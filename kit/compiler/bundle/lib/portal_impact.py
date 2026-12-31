@@ -182,41 +182,6 @@ def capture_cases(root, relative):
     return path.relative_to(root).as_posix(), data
 
 
-def capture_fixtures(root, names):
-    """Explicit regular data files; keep path and bytes bound to the preview."""
-    if len(names) > 256:
-        fail('at most 256 fixture files')
-    captured = {}
-    remaining = 64 * 1024 * 1024
-    for name in names:
-        relative = Path(name)
-        if relative.is_absolute() or not relative.parts or '..' in relative.parts or relative.parts[0].startswith('.'):
-            fail('fixture requires a relative project data path: '+name)
-        # Reject symlink aliases, including symlinked ancestor directories.
-        path = root / relative
-        if path.resolve() != path or not path.is_file():
-            fail('fixture must be a regular file without symlinks: '+name)
-        key = relative.as_posix()
-        if key in captured:
-            fail('duplicate fixture: '+key)
-        if path.stat().st_size > remaining:
-            fail('fixtures exceed 64 MiB')
-        with path.open('rb') as stream:
-            body = stream.read(remaining + 1)
-        remaining -= len(body)
-        if remaining < 0:
-            fail('fixtures exceed 64 MiB')
-        captured[key] = body
-    return captured
-
-
-def fixture_workspace(work, fixtures):
-    for key, body in fixtures.items():
-        path = work / key
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(body)
-
-
 def execute_cases(stage, root, result, args, cases, fixtures=None):
     record = result['entry_cases']
     exe = stage.parent/'entry-runner'
@@ -228,13 +193,7 @@ def execute_cases(stage, root, result, args, cases, fixtures=None):
     record['executable_sha256'] = sha(exe.read_bytes())
     passed = True
     for case, row in zip(cases, record['results']):
-        if fixtures is None:
-            problem = portal_project.run_case(root, exe, case)
-        else:
-            with tempfile.TemporaryDirectory(prefix='entry-case-',dir=stage.parent) as folder:
-                work = Path(folder)
-                fixture_workspace(work, fixtures)
-                problem = portal_project.run_case(work,exe,case)
+        problem = portal_project.run_fixture_case(root,exe,case,fixtures,temp_parent=stage.parent)
         row['outcome'] = 'passed' if problem is None else 'failed'
         if problem is not None:
             row['reason'] = problem
@@ -298,7 +257,7 @@ def main(argv=None):
             case_capture = None
             case_rows = None
             entry_cases = None
-            fixtures = capture_fixtures(root,a.fixture) if a.fixture else None
+            fixtures = portal_project.capture_fixtures(root,a.fixture) if a.fixture else None
             if a.cases is not None:
                 case_capture = capture_cases(root, a.cases)
                 # Parse exactly the bytes hashed into the plan, not a second live read.
@@ -321,7 +280,7 @@ def main(argv=None):
                     fail('source changed during impact; discard results')
                 if case_capture is not None and capture_cases(root, a.cases) != case_capture:
                     fail('case manifest changed during impact; discard results')
-                if fixtures is not None and capture_fixtures(root,a.fixture) != fixtures:
+                if fixtures is not None and portal_project.capture_fixtures(root,a.fixture) != fixtures:
                     fail('fixtures changed during impact; discard results')
             stable()
             result['status'] = 'preview'

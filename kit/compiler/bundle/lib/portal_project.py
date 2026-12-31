@@ -157,6 +157,48 @@ def run_case_supervised(root,exe,case,*,capture=False):
  for label,got,want in [('stdout',streams[0],want_out),('stderr',streams[1],want_err)]:
   if got!=want:return f'{label}: expected {len(want)} bytes {want[:80]!r}, got {len(got)} bytes {bytes(got[:80])!r}'
  return None
+def capture_fixtures(root, names):
+    """Explicit regular data files; keep path and bytes bound to the preview."""
+    if len(names) > 256:
+        err('at most 256 fixture files')
+    captured = {}
+    remaining = 64 * 1024 * 1024
+    for name in names:
+        relative = pathlib.Path(name)
+        if relative.is_absolute() or not relative.parts or '..' in relative.parts or relative.parts[0].startswith('.'):
+            err('fixture requires a relative project data path: '+name)
+        # Reject symlink aliases, including symlinked ancestor directories.
+        path = root / relative
+        if path.resolve() != path or not path.is_file():
+            err('fixture must be a regular file without symlinks: '+name)
+        key = relative.as_posix()
+        if key in captured:
+            err('duplicate fixture: '+key)
+        if path.stat().st_size > remaining:
+            err('fixtures exceed 64 MiB')
+        with path.open('rb') as stream:
+            body = stream.read(remaining + 1)
+        remaining -= len(body)
+        if remaining < 0:
+            err('fixtures exceed 64 MiB')
+        captured[key] = body
+    return captured
+
+
+def fixture_workspace(work, fixtures):
+    for key, body in fixtures.items():
+        path = work / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+
+
+def run_fixture_case(root,exe,case,fixtures,*,temp_parent=None):
+ if fixtures is None:return run_case(root,exe,case)
+ with tempfile.TemporaryDirectory(prefix='entry-case-',dir=temp_parent) as folder:
+  work=pathlib.Path(folder)
+  fixture_workspace(work,fixtures)
+  return run_case(work,exe,case)
+
 def cli(argv=None,*,isolated=None,before_keep=None,pipeline=None):
  p=argparse.ArgumentParser(prog='portal',description=__doc__)
  p.add_argument('--graph',action='store_true',help=argparse.SUPPRESS)
@@ -178,6 +220,7 @@ def cli(argv=None,*,isolated=None,before_keep=None,pipeline=None):
   if cmd=='run':q.add_argument('args',nargs=argparse.REMAINDER)
   if cmd=='test':
    q.add_argument('--cases',help='explicit project-relative JSON entry-process cases')
+   q.add_argument('--fixture',action='append',default=[],help='relative data file; fresh copy per entry case (repeatable)')
    q.add_argument('--named',help='explicit project-relative named native test manifest')
    q.add_argument('--filter',action='append',default=[],help='named qualified ID glob, repeat to OR')
    q.add_argument('--list-named',action='store_true')
@@ -197,6 +240,11 @@ def cli(argv=None,*,isolated=None,before_keep=None,pipeline=None):
   if a.graph and a.command=='semantic':err('graph-v1 supports check, test, build, run, effects and local packages only; semantic mode not qualified')
   if a.command=='semantic':
    return subprocess.run([sys.executable,'-B',str(ROOT/'portal_semantic.py'),'--project',str(root),*a.semantic_args]).returncode
+  fixture_data=None
+  if getattr(a,'fixture',[]):
+   if not a.cases or a.named is not None:err('--fixture requires --cases, separate from named tests')
+   fixture_data=capture_fixtures(root,a.fixture)
+  a.fixture_data=fixture_data
   pending=None
   if getattr(a,'keep_build',False):
    from portal_keep import Candidate
@@ -268,9 +316,11 @@ def cli(argv=None,*,isolated=None,before_keep=None,pipeline=None):
      else:
       if pending:pending.seal(entry_exe)
       for case in cases:
-       failure=run_case(root,entry_exe,case)
+       failure=run_fixture_case(root,entry_exe,case,fixture_data,temp_parent=tmp)
        if failure:print('FAIL case '+case[0]+' ('+failure+')',flush=True)
        else:passes+=1;print('PASS case '+case[0],flush=True)
+    if fixture_data is not None and capture_fixtures(root,a.fixture)!=fixture_data:
+     err('fixtures changed during tests; discard results')
     total=len(tests)+len(cases)
     print(f'{passes}/{total} native tests passed')
     if pending and passes==total:

@@ -1,7 +1,7 @@
 """Rebuild unsigned Portal source artifacts offline from one verified source kit."""
 import argparse,gzip,hashlib,io,json,os,tarfile,tempfile
 from pathlib import Path
-VERSION='1.22.0-rc.2'
+VERSION='1.22.0-rc.3'
 NAME='Portal-Developer-Kit-'+VERSION
 CREATED='2026-12-31T19:24:00Z' # Fixed release metadata epoch, not observed rebuild time.
 PREFIX='compiler/bundle/'

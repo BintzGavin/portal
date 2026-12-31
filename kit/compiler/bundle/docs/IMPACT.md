@@ -30,3 +30,5 @@ portal impact --cases cases.json --fixture fixtures/network.json --expect "$(pyt
 ```
 
 Add each file explicitly, at most 256 files or 64 MiB total. Symlinks, escaping paths, top-level hidden paths and duplicate fixture paths are rejected. `entry_cases.fixtures` records the SHA-256 of every included file. The runner also checks that the original files have not changed during the operation. This is for trusted native programs and relative-path fixtures; absolute paths, network access and other external state are not isolated. It does not replace an OS sandbox, and module tests may still read the real project directory.
+
+The same explicit fixture mode is available in `portal test --cases FILE --fixture DATA` and `portal test --cases FILE --fixture DATA --keep-build`. Every entry case uses the same captured fixture bytes in a fresh directory. If a fixture changes during the test, retention is refused; module tests still run in the original project directory. Pass the same fixture flags when moving from an impact review to full native testing.

@@ -39,10 +39,16 @@ class Candidate:
         self.cases = portal_workspace.contained(root, args.cases, 'case manifest', '.json', True)
         args.cc = portal_workspace.select_cc(args.cc or 'gcc')
         self.driver = Path(args.cc)
+        self.fixture_names = tuple(getattr(args,'fixture',()))
+        self.fixture_expected = self.fixture_hashes(getattr(args,'fixture_data',None))
         self.inputs = self.snapshot()
         data = portal_workspace.manifest_data(root)
         if not isinstance(data, dict) or data.get('edition') != 'graph-v1':
             raise ValueError('--keep-build requires graph-v1')
+
+    @staticmethod
+    def fixture_hashes(data):
+        return None if data is None else {key: hashlib.sha256(body).hexdigest() for key,body in sorted(data.items())}
 
     def snapshot(self):
         files = tree(self.root)
@@ -56,7 +62,13 @@ class Candidate:
                           inspect(root_path(self.root), self.receipt))
             except (TypeError, KeyError, IndexError, AttributeError, RecursionError) as exc:
                 raise ValueError('malformed native preparation receipt') from exc
-        return files, sha(self.cases), native, artifact(self.driver.resolve(strict=True))
+        fixtures = None
+        if self.fixture_names:
+            from portal_project import capture_fixtures
+            fixtures = self.fixture_hashes(capture_fixtures(self.root,self.fixture_names))
+            if fixtures != self.fixture_expected:
+                raise ValueError('fixture inputs changed during tests')
+        return files, sha(self.cases), native, artifact(self.driver.resolve(strict=True)), fixtures
 
     def target(self, name):
         self.out = self.root/layout_names.cache(self.root)/'bin'/name
