@@ -9,8 +9,10 @@ def lower(emitter, op, args, error):
         kind = 'str'
     elif op == 'sort' and vt in ('vec_i64','vec<i64>'):
         kind = 'i64'
+    elif op == 'sort' and vt == 'vec<f64>':
+        kind = 'f64'
     else:
-        expected = 'vec_str or vec<str>' if op == 'sort_str' else 'string or i64 vector'
+        expected = 'vec_str or vec<str>' if op == 'sort_str' else 'string, i64 or f64 vector'
         raise error(f'{op}: expected {expected}, got {vt}')
     emitter.typecheck(vt, False)
     if not hasattr(emitter, 'ordering'):
@@ -24,13 +26,31 @@ def generate(emitter):
     for kind in sorted(getattr(emitter, 'ordering', ())):
         text = kind == 'str'
         tracked = text and kind in emitter.reuse
-        typ = 'S' if text else 'I'
+        typ = 'S' if text else ('F' if kind == 'f64' else 'I')
         def less(a,b):
             return f'lt_cmp({a},{b})<0' if text else f'{a}<{b}'
         meta = ',LTCell **cells' if tracked else ''
-        yield f'static void lt_order_{kind}({typ} *p,size_t n{meta}){{\n if(n<2)return;'
+        yield f'static void lt_order_{kind}({typ} *p,size_t n{meta}){{'
+        if kind == 'f64':
+            yield ' for(size_t i=0;i<n;i++)if(!isfinite(p[i]))lt_panic("nonfinite f64 sort input");'
+        yield ' if(n<2)return;'
+        yield monotone_body(typ,less,tracked)
         yield body(typ,less,tracked)
         yield '}'
+
+def monotone_body(t,less,tracked):
+    # Already ordered inputs need neither scratch nor reordering. A completely
+    # strict descending input needs only swaps, and has no equal-key ties.
+    cell = 'if(cells){LTCell *c=cells[i];cells[i]=cells[j];cells[j]=c;}' if tracked else ''
+    return f"""
+ bool descending={less('p[1]','p[0]')};
+ size_t k=2;
+ while(k<n&&(({less('p[k]','p[k-1]')})==descending))k++;
+ if(k==n){{
+  if(descending)for(size_t i=0,j=n-1;i<j;i++,j--){{{t} x=p[i];p[i]=p[j];p[j]=x;{cell}}}
+  return;
+ }}
+ """
 
 def heap_body(t,less,tracked):
     def swap(a,b):

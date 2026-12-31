@@ -1,0 +1,10 @@
+fn main()->i64{
+ if argc()!=2{return 1;}
+ let body:result<str>=try_read_file(arg(1));if !is_ok(body){return 2;}
+ let fields:vec<str>=split_whitespace(value(body));
+ let values:vec<f64>=vec_new<f64>();var i:i64=0;
+ while i<length(fields){let x:result<f64>=parse_f64(get(fields,i));if !is_ok(x){return 3;}push(values,value(x));i=i+1;}
+ let alias:vec<f64>=values;sort(values);
+ i=0;while i<length(alias){print(f64_text(get(alias,i)));print("\n");i=i+1;}
+ return 0;
+}
