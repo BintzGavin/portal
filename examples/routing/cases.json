@@ -1,0 +1,1 @@
+{"version":1,"cases":[{"name":"routing","args":["fixtures/network.json"],"exit":0,"stdout":"[0,3,1]\n","stderr":""},{"name":"missing","args":["fixtures/missing.json"],"exit":1,"stdout":"invalid input\n","stderr":""}]}

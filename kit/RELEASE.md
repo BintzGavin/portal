@@ -1,6 +1,6 @@
 # Source release operations
 
-Start with [installation](README.md). Keep the prior private kits including 1.22.0-private.4, 1.22.0-private.3 and 1.21.0-private.1 for rollback. These profiles have separate managed IDs and source hashes. Stop active sessions before switching versions. Do not merge installation trees.
+Start with [installation](README.md). Keep your previous verified source archive and installed slot ID for rollback. These profiles have separate managed IDs and source hashes. Stop active sessions before switching versions. Do not merge installation trees.
 
 From the extracted minimal kit, set HOME_DIR to a trusted existing managed home and record the current ID from --list. To upgrade, then revert to that ID, run the following, supplying OLD_ID before rollback.
 

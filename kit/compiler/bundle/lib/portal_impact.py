@@ -182,7 +182,42 @@ def capture_cases(root, relative):
     return path.relative_to(root).as_posix(), data
 
 
-def execute_cases(stage, root, result, args, cases):
+def capture_fixtures(root, names):
+    """Explicit regular data files; keep path and bytes bound to the preview."""
+    if len(names) > 256:
+        fail('at most 256 fixture files')
+    captured = {}
+    remaining = 64 * 1024 * 1024
+    for name in names:
+        relative = Path(name)
+        if relative.is_absolute() or not relative.parts or '..' in relative.parts or relative.parts[0].startswith('.'):
+            fail('fixture requires a relative project data path: '+name)
+        # Reject symlink aliases, including symlinked ancestor directories.
+        path = root / relative
+        if path.resolve() != path or not path.is_file():
+            fail('fixture must be a regular file without symlinks: '+name)
+        key = relative.as_posix()
+        if key in captured:
+            fail('duplicate fixture: '+key)
+        if path.stat().st_size > remaining:
+            fail('fixtures exceed 64 MiB')
+        with path.open('rb') as stream:
+            body = stream.read(remaining + 1)
+        remaining -= len(body)
+        if remaining < 0:
+            fail('fixtures exceed 64 MiB')
+        captured[key] = body
+    return captured
+
+
+def fixture_workspace(work, fixtures):
+    for key, body in fixtures.items():
+        path = work / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+
+
+def execute_cases(stage, root, result, args, cases, fixtures=None):
     record = result['entry_cases']
     exe = stage.parent/'entry-runner'
     if build_root(stage, result['entry'], exe, args):
@@ -193,7 +228,13 @@ def execute_cases(stage, root, result, args, cases):
     record['executable_sha256'] = sha(exe.read_bytes())
     passed = True
     for case, row in zip(cases, record['results']):
-        problem = portal_project.run_case(root, exe, case)
+        if fixtures is None:
+            problem = portal_project.run_case(root, exe, case)
+        else:
+            with tempfile.TemporaryDirectory(prefix='entry-case-',dir=stage.parent) as folder:
+                work = Path(folder)
+                fixture_workspace(work, fixtures)
+                problem = portal_project.run_case(work,exe,case)
         row['outcome'] = 'passed' if problem is None else 'failed'
         if problem is not None:
             row['reason'] = problem
@@ -232,12 +273,15 @@ def main(argv=None):
     p.add_argument('--since',type=Path,help='previous local JSON report')
     p.add_argument('--run',action='store_true',help='execute selected trusted module tests and all explicitly requested entry cases')
     p.add_argument('--cases',help='project-relative entry-process JSON cases; bind exact case bytes to the review and always run them with --run')
+    p.add_argument('--fixture',action='append',default=[],help='relative data file; bind its bytes and use a fresh fixture-only working directory for each entry case (repeatable)')
     p.add_argument('--expect',help='require the exact reviewed plan hash')
     p.add_argument('--cc',default='gcc')
     p.add_argument('--opt',choices=('O0','O1','O2','O3','Os'),default='O2')
     a = p.parse_args(argv)
     try:
         root = portal_workspace.locate(a.project)
+        if a.fixture and a.cases is None:
+            fail('--fixture requires --cases')
         a.cc = portal_workspace.select_cc(a.cc)
         sdk = Path(__file__).resolve().parents[1]
         profile = dict(sdk=sha((sdk/'SHA256SUMS').read_bytes()),cc=a.cc,
@@ -254,6 +298,7 @@ def main(argv=None):
             case_capture = None
             case_rows = None
             entry_cases = None
+            fixtures = capture_fixtures(root,a.fixture) if a.fixture else None
             if a.cases is not None:
                 case_capture = capture_cases(root, a.cases)
                 # Parse exactly the bytes hashed into the plan, not a second live read.
@@ -263,6 +308,9 @@ def main(argv=None):
                 case_rows = portal_project.read_cases(case_dir, 'manifest.json')
                 entry_cases = dict(path=case_capture[0], sha256=sha(case_capture[1]),
                                    status='pending', results=[dict(name=c[0],outcome='pending') for c in case_rows])
+                if fixtures is not None:
+                    entry_cases['fixtures'] = {key:sha(body) for key,body in sorted(fixtures.items())}
+                    entry_cases['working_directory'] = 'fresh-fixture-copy-per-case'
             result = plan(stage,files,old,profile,entry_cases)
 
             if a.expect is not None and result['plan'] != a.expect:
@@ -273,6 +321,8 @@ def main(argv=None):
                     fail('source changed during impact; discard results')
                 if case_capture is not None and capture_cases(root, a.cases) != case_capture:
                     fail('case manifest changed during impact; discard results')
+                if fixtures is not None and capture_fixtures(root,a.fixture) != fixtures:
+                    fail('fixtures changed during impact; discard results')
             stable()
             result['status'] = 'preview'
             if a.run:
@@ -280,7 +330,7 @@ def main(argv=None):
                 result['status'] = module_status
                 if case_rows is not None:
                     result['module_status'] = module_status
-                    case_passed = execute_cases(stage,root,result,a,case_rows)
+                    case_passed = execute_cases(stage,root,result,a,case_rows,fixtures)
                     result['status'] = ('failed' if module_status == 'failed' or not case_passed else
                         ('selected-and-cases-passed' if result['selected'] else 'cases-passed'))
                 stable()

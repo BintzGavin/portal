@@ -19,3 +19,14 @@ The review binds the exact case-file bytes, source, package pins and compiler pr
 `module_status` retains the existing module-only status. `entry_cases` lists the manifest path, SHA-256, entry executable SHA-256 when built, overall outcome and per-case results. Use `--cases` for an entry-only project whose manifest tests list is empty.
 
 The command makes no retained build or source change. Use `portal test --cases FILE --keep-build` to retain the complete tested entry. These are explicit trusted native test processes, not a sandbox or a proof of arbitrary application behavior. Cases can depend on data outside the captured project sources, so keep other test inputs fixed; the compiler's plan does not capture arbitrary external state.
+
+## Pin real application fixture data
+
+For a program that reads files, repeat `--fixture` for each project-relative regular data file. The preview binds the exact relative paths and bytes of those fixtures. An `--expect` run rejects a changed fixture even when the source and case manifest are unchanged. With this option, each entry case runs in a **new** temporary directory containing its own copies of the declared files, so relative writes do not mutate the original fixture or leak into another case. Each temporary working directory is removed after its case, rather than retaining all copies. The ordinary module-test working directory is unchanged. Without `--fixture`, the established entry case behavior and report shape are unchanged.
+
+```sh
+portal impact --cases cases.json --fixture fixtures/network.json > review.json
+portal impact --cases cases.json --fixture fixtures/network.json --expect "$(python3 -c 'import json; print(json.load(open("review.json"))["plan"])')" --run
+```
+
+Add each file explicitly, at most 256 files or 64 MiB total. Symlinks, escaping paths, top-level hidden paths and duplicate fixture paths are rejected. `entry_cases.fixtures` records the SHA-256 of every included file. The runner also checks that the original files have not changed during the operation. This is for trusted native programs and relative-path fixtures; absolute paths, network access and other external state are not isolated. It does not replace an OS sandbox, and module tests may still read the real project directory.
