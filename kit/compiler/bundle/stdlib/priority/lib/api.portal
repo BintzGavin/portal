@@ -1,0 +1,43 @@
+// Use the same strict ordering for every operation. Earlier items go first.
+// Swaps stay within one vector and do not allocate copies of string fields.
+fn descend<T>(q:vec<T>, before:fn(T,T)->bool, start:i64)->void {
+ let n:i64=length(q);
+ var parent:i64=start;
+ while parent<n/2 {
+  var child:i64=parent*2+1;
+  if child+1<n && before(get(q,child+1),get(q,child)){child=child+1;}
+  if !before(get(q,child),get(q,parent)){break;}
+  vec_swap(q,parent,child);
+  parent=child;
+ }
+}
+
+pub fn heapify<T>(q:vec<T>, before:fn(T,T)->bool)->void {
+ var i:i64=length(q)/2;
+ while i>0{i=i-1;descend::<T>(q,before,i);}
+}
+
+pub fn offer<T>(q:vec<T>, item:T, before:fn(T,T)->bool)->void {
+ push(q,item);
+ var child:i64=length(q)-1;
+ while child>0{
+  let parent:i64=(child-1)/2;
+  if !before(get(q,child),get(q,parent)){break;}
+  vec_swap(q,parent,child);
+  child=parent;
+ }
+}
+
+pub fn peek<T>(q:vec<T>)->result<T> {
+ if length(q)==0{return err<T>("empty vector");}
+ return try_get(q,0);
+}
+
+pub fn poll<T>(q:vec<T>, before:fn(T,T)->bool)->result<T> {
+ let n:i64=length(q);
+ if n<2{return try_pop(q);}
+ vec_swap(q,0,n-1);
+ let first:result<T>=try_pop(q);
+ descend::<T>(q,before,0);
+ return first;
+}

@@ -1,0 +1,7 @@
+use "pkg:unicode" as text;
+use "pkg:graphemes" as clusters;
+// A three-cluster display label can preserve combining marks and joined emoji.
+pub fn badge(name:str)->result<str>{
+    let clean:str=text::nfc(name)?;
+    return clusters::prefix(clean,3);
+}

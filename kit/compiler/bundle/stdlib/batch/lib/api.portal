@@ -1,0 +1,16 @@
+fn read_small(path:str)->result<str>{
+ let opened:result<reader>=try_open_regular(path);
+ if !is_ok(opened){return err<str>(concat("cannot open regular file: ",path));}
+ let r:reader=value(opened);
+ let data:str=read_chunk(r,1048576)?;
+ if len(data)==1048576{
+  let extra:str=read_chunk(r,1)?;
+  if len(extra)!=0{return err<str>(concat("file exceeds 1 MiB: ",path));}
+ }
+ let closed:i64=reader_close(r)?;
+ return ok<str>(data);
+}
+pub fn read_files(paths:vec<str>,workers:i64,timeout_ms:i64,output:vec<str>)->result<i64>{
+ if length(paths)>64{return err<i64>("batch exceeds 64 paths");}
+ return parallel_try_map(paths,read_small,workers,timeout_ms,output);
+}

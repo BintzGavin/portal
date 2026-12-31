@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Relocatable private Portal SDK launcher; no global configuration."""
+import argparse,json,os,pathlib,shlex,shutil,subprocess,sys,tempfile
+ROOT=pathlib.Path(__file__).resolve().parents[1];LIB=ROOT/'lib'
+sys.path.insert(0,str(LIB));sys.dont_write_bytecode=True
+os.environ['PYTHONDONTWRITEBYTECODE']='1'
+VERSION='1.22.0-rc.1'
+def invoke(script,args):
+ os.execv(sys.executable,[sys.executable,'-B',str(script),*args])
+def doctor(args):
+ from target_profile import detect,TargetError
+ p=argparse.ArgumentParser(prog='portal doctor');p.add_argument('--cc',help='explicit trusted C driver executable (default gcc)');a=p.parse_args(args)
+ try:
+  cc=shutil.which(a.cc if a.cc is not None else 'gcc')
+  if not cc:raise ValueError('C driver not found or not executable: '+a.cc if a.cc is not None else 'host GCC is required; no automatic installation')
+  cc=os.path.abspath(cc)
+  target=detect(cc)
+  if (target.os,target.libc)!=('linux','gnu'):raise ValueError('only Linux GNU has been qualified, found '+target.triple)
+  with tempfile.TemporaryDirectory(prefix='portal-doctor-') as tmp:
+   d=pathlib.Path(tmp);src=d/'main.portal';exe=d/'health'
+   samples=[([], 'fn main()->i64{print("OK");return 0;}','OK'),
+      (['--callables'],'fn add(k:i64)->fn(i64)->i64{return lambda(k)(n:i64)->i64{return k+n;};} fn main()->i64{let f:fn(i64)->i64=add(19);print_i64(f(23));return 0;}','42')]
+   for flags,s,expected in samples:
+    src.write_text(s)
+    z=subprocess.run([sys.executable,'-B',str(LIB/'portal.py'),*flags,'build',str(src),'-o',str(exe),'--cc',cc],capture_output=True,text=True,timeout=40)
+    if z.returncode:raise ValueError(z.stderr)
+    z=subprocess.run([str(exe)],capture_output=True,text=True,timeout=5)
+    if (z.returncode,z.stdout,z.stderr)!=(0,expected,''):raise ValueError('native health executable failed')
+  report={'version':VERSION,'root':str(ROOT),'python':sys.version.split()[0]}
+  if a.cc is None:report['gcc']=cc
+  else:
+   report['cc']=cc
+   version=subprocess.check_output([cc,'--version'],text=True,timeout=10).splitlines()
+   report['cc_version']=version[0] if version else 'not reported'
+  report.update(target=target.triple,ordinary_native='passed',typed_callable_native='passed',optional_native_libraries='not checked')
+  print(json.dumps(report));return 0
+ except (OSError,ValueError,TargetError,subprocess.SubprocessError) as exc:
+  print('portal doctor: '+str(exc),file=sys.stderr);return 1
+def scaffold(args,typed):
+ from portal_workspace import main as project_main
+ def instructions(root):
+  launcher=shlex.quote(str(ROOT/'bin/portal'))
+  print(f"Created {root}\nNext: cd {shlex.quote(str(root))}")
+  if not typed:
+   print("Ordinary project commands (legacy-compatible):")
+   for cmd in ("check","test","build"):print(f"  {launcher} {cmd}")
+   print(f"  {shlex.quote('./.portal/bin/'+root.name)}")
+   print("For typed Portal projects instead:")
+  else:print("Typed Portal project commands:")
+  for cmd in ("check","test","build","run"):print(f"  {launcher} --callables {cmd}")
+ return project_main(args,scaffold_output=instructions)
+def graph_project(args,explicit=False):
+ # Load verified compiler modules before the project resolver imports them.
+ offset=2 if args[:1]==['--project'] else 0
+ if args[offset:offset+1] in (['build'],['test'],['check'],['effects'],['run']) and (ROOT/'FRONTEND.bin').exists():
+  from portal_image import activate
+  activate()
+ from portal_workspace import locate,manifest_data,ProjectError,new
+ from stdlib_catalog import route
+ if explicit and args[:1]==['new']:
+  if len(args)!=2:raise ProjectError("usage: portal --edition graph-v1 new PATH")
+  new(pathlib.Path(args[1]),lambda path:print(f"Created graph-v1 project {path}"),graph=True)
+  return 0
+ split=2 if len(args)>=2 and args[0]=='--project' else 0
+ if len(args)<=split:
+  if explicit:raise ProjectError("graph-v1 requires a command")
+  return None
+ cmd=args[split]
+ # The manifest opts in independently of the source's contents. A legacy
+ # invocation on a directory without a project retains historical routing.
+ if cmd in ('new','native','doctor','compiler','api','diagnose','stdlib','stdlib-versions','build-session','check-session') and not explicit:return None
+ try:root=locate(pathlib.Path(args[1]) if split else pathlib.Path.cwd())
+ except ProjectError:
+  if explicit:raise
+  return None
+ data=manifest_data(root)
+ edition=data.get('edition') if isinstance(data,dict) else None
+ if edition is not None and edition!='graph-v1':raise ProjectError('unsupported project edition: '+str(edition))
+ if edition!='graph-v1' and not explicit:return None
+ if cmd not in ('check','test','build','run','effects','add','update','package-check','add-stdlib'):
+  raise ProjectError('graph-v1 project command not qualified: '+cmd)
+ routed=route(ROOT,args,lambda a:invoke(LIB/'portal_project.py',['--graph',*a]),typed=True)
+ if routed is not None:return routed
+ # Load compiler code once per graph command. Each root still owns
+ # its compiler state. The project driver executes the program separately.
+ if cmd in ('build','test','check','effects','run') and sys.platform.startswith('linux') and hasattr(os,'fork'):
+  import portal_project,portal_fast
+  sys.argv=[str(LIB/'portal_project.py'),'--graph',*args]
+  driver=portal_fast.once if cmd=='build' else portal_fast.isolated
+  return portal_project.cli(sys.argv[1:],isolated=driver)
+ if cmd=='build' and any(a=='--jobs' or a.startswith('--jobs=') for a in args[split+1:]):
+  import portal_project
+  return portal_project.cli(['--graph',*args])
+ invoke(LIB/'portal_project.py',['--graph',*args])
+
+def cli(args):
+ try:return main(args)
+ except (OSError,ValueError) as exc:
+  print('portal: '+str(exc),file=sys.stderr);return 1
+ except Exception as exc:
+  from portal_workspace import ProjectError
+  if not isinstance(exc,ProjectError):raise
+  print('portal: '+str(exc),file=sys.stderr);return 1
+
+def main(args):
+ if args[:1]==['compiler']:
+  # The existing standalone route does not need project discovery.
+  from portal_fast import run
+  return run(args)
+ if args[:1]==['fast']:
+  from portal_fast import run
+  return run(args[1:])
+ if args==['--version']:print(VERSION);return 0
+ if args==['--version','--json']:
+  from portal_support import identity
+  print(json.dumps(identity(VERSION),sort_keys=True,separators=(',',':')))
+  return 0
+ if args[:1]==['support']:
+  from portal_support import support
+  return support(VERSION,args[1:])
+ if args[:1]==['callers']:
+  from portal_callers import main as callers
+  return callers(args[1:])
+ if args[:1]==['package']:
+  from portal_package import main as export_library
+  return export_library(args[1:])
+ if args[:1]==['pack']:
+  from portal_pack import main as pack
+  return pack(args[1:])
+ if args[:1]==['build-session']:
+  import portal_build_session
+  sys.argv=[str(LIB/'portal_build_session.py'),'--sdk',str(ROOT),*args[1:]]
+  return portal_build_session.protocol()
+ if args and args[0]=='doctor':return doctor(args[1:])
+ if not args or args in (['-h'],['--help']):
+  print('Portal private native SDK\n  portal support [--cc DRIVER] | --version --json\n  portal callers [--project ROOT] [--module PATH] [--format text|compact|json] NAME\n  portal package [--project ROOT] --entry MODULE [--name NAME] --version X.Y.Z (--list | --out DIRECTORY)\n  portal pack [--project ROOT] [--include DATA ...] (--list | --out NEW.tar.gz)\n  portal fast {compiler,check,test,effects,build} ... (see FRONTEND.md)\n  portal fast [--compact | --static-pie] [--roots 1..4] [--project DIR] {build,test} ... (see BUILD.md)\n  portal doctor [--cc DRIVER] | --version\n  portal [--callables] new PATH (local starter)\n  portal --edition graph-v1 new PATH | [--project ROOT] COMMAND\n  portal compiler --edition graph-v1 {check,emit-c,effects,build} SOURCE\n  portal dist [--project ROOT] --out NEW.tar.gz [--with-tests] [--native-receipt RELATIVE_PATH]\n  portal impact [--project ROOT] [--since REPORT] [--cases FILE] [--run] [--expect PLAN]\n  portal api [--callables] [--project ROOT | --stdlib NAME] [--from FILE [--at LINE:COLUMN]] [--format json|text|compact] [QUERY]\n  portal assist [--compact] [--callables | --edition graph-v1] [--source-root ROOT] SOURCE (JSON, read-only)\n  portal diagnose [--callables] [--source-root ROOT] SOURCE -- [args]\n  portal compiler [--callables] {check,emit-c,effects,build} SOURCE [flags]\n  portal [--project ROOT] {check,test,build,run,effects,add,update,package-check,add-stdlib}\n  portal --callables [--project ROOT] {check,test,build,run,effects,add,update,package-check,add-stdlib,semantic}\n  portal [fast] check --diagnostics grouped|json (graph-v1, see PROJECT-CHECK.md)\n  portal [fast] build --preview [--incremental] (graph-v1, see WORKFLOWS.md)\n  portal [fast] test --cases FILE --keep-build [--incremental] (graph-v1, see KEEP.md)\n  portal --callables [--project ROOT] test --named MANIFEST [--filter GLOB | --list-named]\n  portal --callables [--project ROOT] semantic {inspect,verify} [options]\n  portal [--callables] stdlib | stdlib-versions\n  portal [--project ROOT] build --incremental [--jobs N] [--native-receipt RELATIVE_PATH] (graph-v1)\n  portal native {bindgen,prepare,verify,compose} (explicit trusted native bindings and dependency preparation)\n  portal check-session --workspace ROOT [--precompile-runtime] (local checks only)\n  portal build-session --workspace ROOT (--graph-full | --graph-incremental) --keep-build [--test-history] (accepts --roots 1..4, see TEST-SESSION.md)\n  portal build-session --workspace ROOT --graph-incremental --preview\n  portal build-session --workspace ROOT --graph-full [--preview] [--cc DRIVER] [--events | --revalidate] (see FULL-SESSION.md)\n  portal build-session --workspace ROOT [--graph-incremental [--cc DRIVER] [--jobs N] [--revalidate] [--cache-entries N] [--cache-kib K] [--object-dir ABSOLUTE [--object-kib K]]] (trusted local native builds)\nSee '+str(ROOT/'docs/PORTAL-GETTING-STARTED.md'))
+  return 0
+ if args[:2]==['--edition','graph-v1']:return graph_project(args[2:],explicit=True)
+ if args[0]=='dist':
+  from portal_dist import main as export
+  return export(args[1:])
+ if args[0]=='impact':
+  from portal_impact import main as impact
+  return impact(args[1:])
+ if args[0]=='assist':
+  from portal_assist import main as assist
+  return assist(args[1:])
+ if args[0]=='--edition':raise ValueError('usage: portal --edition graph-v1 COMMAND')
+ if args[0]!='--callables':
+  result=graph_project(args)
+  if result is not None:return result
+ if args[0]=='new':return scaffold(args,typed=False)
+ if args[:2]==['--callables','new']:return scaffold(args[1:],typed=True)
+ if args[0]=='native':
+  if args[1:]==[] or args[1:] in (['-h'],['--help']):
+   print('portal [--project ROOT] build --native-receipt RELATIVE_PATH [--incremental] (graph-v1)\n  portal native {bindgen,prepare,verify,compose}\n  bindgen: explicit trusted Clang scalar declarations\n  prepare: compile and pin trusted native artifacts\n  verify: recheck preparation receipt\n  compose: explicitly combine distinct static native manifest scopes');return 0
+  if args[1]=='compose':invoke(LIB/'portal_native_compose.py',args[2:])
+  if args[1]=='bindgen':invoke(LIB/'portal_native_bindgen.py',args[2:])
+  invoke(LIB/'portal_native_prepare.py',args[1:])
+ if args[0]=='api':
+  from portal_api import main as lookup
+  return lookup(args[1:])
+ if args[0]=='diagnose':invoke(LIB/'portal_diagnose.py',args[1:])
+ if args[0]=='--callables':
+  from stdlib_catalog import route
+  routed=route(ROOT,args[1:],lambda a:invoke(LIB/'portal_project.py',a),typed=True)
+  if routed is not None:return routed
+  invoke(LIB/'portal_project.py',args[1:])
+ if args[0]=='check-session':invoke(LIB/'portal-check-cached.py',['--core',str(LIB),'--frontend',str(LIB),*args[1:]])
+ # Exact historical project launcher remains available under bin/portal-classic.
+ invoke(ROOT/'bin/portal-classic',args)
+if __name__=='__main__':sys.exit(cli(sys.argv[1:]))

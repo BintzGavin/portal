@@ -1,0 +1,10 @@
+pub fn nfd(s:str)->result<str>{return __g_uc151_nfd(s);}
+pub fn nfc(s:str)->result<str>{return __g_uc151_nfc(s);}
+pub fn nfkd(s:str)->result<str>{return __g_uc151_nfkd(s);}
+pub fn nfkc(s:str)->result<str>{return __g_uc151_nfkc(s);}
+pub fn fold(s:str)->result<str>{return __g_uc151_fold(s);}
+
+// Canonical caseless matching (Unicode 15.1 D145).
+pub fn key(s:str)->result<str>{
+ return __g_uc151_key(s);
+}

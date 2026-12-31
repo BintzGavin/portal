@@ -1,0 +1,31 @@
+// Produce a fresh collection only if every step succeeds.
+pub fn expand<A,B>(source:vec<A>,step:fn(A)->result<vec<B>>)->result<vec<B>>{
+ arena{
+  let output:vec<B>=vec_new<B>();
+  var i:i64=0;
+  while i<length(source){
+   arena{
+    let group:vec<B>=step(get(source,i))?;
+    var j:i64=0;
+    while j<length(group){push(output,get(group,j));j=j+1;}
+   }
+   i=i+1;
+  }
+  return ok<vec<B>>(output);
+ }
+}
+pub fn collect<A,B>(source:vec<A>,step:fn(A)->result<B>)->result<vec<B>>{
+ arena{
+  let output:vec<B>=vec_new<B>();
+  var i:i64=0;
+  while i<length(source){
+   arena{push(output,step(get(source,i))?);}
+   i=i+1;
+  }
+  return ok<vec<B>>(output);
+ }
+}
+pub fn recover<T>(source:result<vec<T>>,handler:fn(result<vec<T>>)->result<vec<T>>)->result<vec<T>>{
+ if is_ok(source){return source;}
+ return handler(source);
+}

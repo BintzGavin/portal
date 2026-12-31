@@ -1,0 +1,22 @@
+// Begin at zero and advance using the returned byte offsets.
+pub fn next_boundary(s:str,offset:i64)->result<i64>{return __g_uc151_cluster(s,offset);}
+pub fn count(s:str)->result<i64>{
+ var offset:i64=0;
+ var n:i64=0;
+ while offset<len(s){
+  offset=next_boundary(s,offset)?;
+  n=n+1;
+ }
+ return ok<i64>(n);
+}
+pub fn prefix(s:str,limit:i64)->result<str>{
+ if limit<0{return err<str>("negative cluster limit");}
+ if !valid_utf8(s){return err<str>("invalid UTF-8");}
+ var offset:i64=0;
+ var n:i64=0;
+ while offset<len(s)&&n<limit{
+  offset=next_boundary(s,offset)?;
+  n=n+1;
+ }
+ return ok<str>(slice(s,0,offset));
+}

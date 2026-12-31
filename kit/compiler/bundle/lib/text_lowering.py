@@ -1,0 +1,95 @@
+"""Lower transient strings at audited, synchronous native built-in calls.
+
+Only use this after symbol resolution, arity checks and callable lowering.
+No view may reach user code, an FFI, a setter, a return, or a slice.
+"""
+# These operations synchronously finish reading their inputs. Their result
+# (including all errors) cannot reference those bytes. No callbacks.
+_READERS = frozenset({
+    'len', 'byte', 'find_byte', 'eq', 'cmp', 'print', 'eprint', 'valid_utf8',
+    'parse_i64', 'parse_f64', 'read_u8', 'read_u16_le', 'read_u16_be',
+    'read_u32_le', 'read_u32_be', 'read_i64_le', 'read_i64_be',
+})
+
+
+def _inert(expr):
+    # Can this later argument mutate or consume a buffer? Arithmetic
+    # may still trap. Do not reorder it, hoist it, or skip its checks.
+    # Traverse without using additional recursion depth. Only consider
+    # pure scalar/string observers, never user functions or opaque calls.
+    pending = [expr]
+    while pending:
+        node = pending.pop()
+        kind = node[0]
+        if kind in ('name', 'str', 'num', 'float', 'bool'):
+            continue
+        if kind == 'un':
+            pending.append(node[2])
+        elif kind == 'field':
+            pending.append(node[1])
+        elif kind == 'bin':
+            pending.extend(node[2:4])
+        elif kind == 'call' and node[1] in _PURE_READS:
+            pending.extend(node[2])
+        else:
+            return False
+    return True
+
+
+_PURE_READS = (_READERS - {'print', 'eprint'}) | {'buffer_value', 'i64_text'}
+
+
+def text_argument(emitter, consumer, args, index):
+    """Return the normal (type, expression, prelude) tuple for a str argument."""
+    if getattr(emitter,'reuse',None):
+        transient=inline_view(emitter,consumer,args,index)
+        if transient is not None:return transient
+    node = args[index]
+    if node[0] == 'call' and len(node[2]) == 1:
+        producer = node[1]
+        # Private scratch cannot alias buffer_append's destination. A buffer
+        # view can, even if the source used two different variable names.
+        decimal = producer == 'i64_text' and (
+            consumer in _READERS or consumer == 'buffer_append')
+        view = (producer == 'buffer_value' and consumer in _READERS
+                and all(_inert(x) for x in args[index + 1:]))
+        if decimal or view:
+            t, val, pre = emitter.materialize(emitter.expr(node[2][0]))
+            emitter.need(t, 'i64' if decimal else 'buffer')
+            if decimal:
+                scratch = emitter.fresh()
+                pre.append(f'char {scratch}[20];')
+                return 'str', f'lt_decimal_span({scratch},{val})', pre
+            return 'str', f'lt_buffer_view({val})', pre
+    return emitter.expr(node)
+
+
+def append_snapshot(emitter, args):
+    """Handle direct snapshot append. User calls and saved strings stay owned."""
+    source = args[1]
+    if source[:2] != ('call', 'buffer_value') or len(source[2]) != 1:
+        return None
+    t, dst, pre = emitter.materialize(emitter.expr(args[0]))
+    emitter.need(t, 'buffer')
+    t, src, tail = emitter.materialize(emitter.expr(source[2][0]))
+    emitter.need(t, 'buffer')
+    return 'void', f'lt_buffer_extend({dst},{src})', pre + tail
+
+
+def inline_view(emitter, consumer, args, index):
+    """A single get consumed synchronously. Reject any later effect."""
+    if consumer not in {'len','byte','find_byte','eq','cmp','valid_utf8','print','eprint'}:
+        return None
+    if any(x[0] not in ('str','num','name') for x in args[index+1:]):
+        return None
+    base = args[index]
+    while base[0]=='field':
+        base=base[1]
+    if base[:2] != ('call','get'):
+        return None
+    previous=getattr(emitter,'transient_get',None)
+    emitter.transient_get=base
+    try:
+        return emitter.expr(args[index])
+    finally:
+        emitter.transient_get=previous

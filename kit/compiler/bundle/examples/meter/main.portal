@@ -1,0 +1,16 @@
+use "pkg:rules" as schedule;
+record Reading { unit:str; cycles:i64; interval:i64; }
+record Reminder { unit:str; remaining:i64; }
+
+fn reminder(raw:str)->result<str>{
+    let event:Reading=json_decode<Reading>(raw)?;
+    let left:i64=schedule::remaining(event.cycles,event.interval)?;
+    return json_encode<Reminder>(Reminder(event.unit,left));
+}
+fn main()->i64{
+    let reply:result<str>=reminder(arg(1));
+    if !is_ok(reply){print("invalid reading\n");return 1;}
+    print(value(reply));
+    print("\n");
+    return 0;
+}

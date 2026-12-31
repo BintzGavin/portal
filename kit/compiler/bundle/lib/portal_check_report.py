@@ -1,0 +1,91 @@
+"""A per-invocation view of independent graph checks. No diagnostic cache."""
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+import portal_fast
+from portal_assist import span
+
+
+def isolated(root, args, capture):
+    # Only the compiler exception supplies identity. Do not infer it from
+    # stderr, a basename or an error code. Preserve opaque driver output.
+    with tempfile.TemporaryFile() as side:
+        def failure(exit_error):
+            exc = exit_error.__context__
+            point = getattr(exc, 'project_location', None)
+            if point is None:
+                return
+            code, path, token, message = point
+            file = Path(path)
+            if not file.is_absolute() or not file.is_relative_to(root):
+                return
+            try:
+                raw = file.read_bytes()
+                pos = span(raw, token)
+            except (OSError, UnicodeError):
+                return
+            if pos is None:
+                return
+            item = dict(code=code, file=str(file.relative_to(root)),
+                        span=[pos['startByte'],pos['endByte']],
+                        line=pos['line'], column=pos['column'], message=message)
+            side.write(json.dumps([item,hashlib.sha256(raw).hexdigest(),str(exc)]).encode())
+            side.flush()
+
+        result = portal_fast.isolated(root, args, True, on_failure=failure)
+        side.seek(0)
+        data = side.read()
+        result.point = None
+        if result.returncode == 1 and data and not result.stdout:
+            item, sha, expected = json.loads(data)
+            if result.stderr == 'portal: '+expected+'\n':
+                result.point = item, sha
+        return result
+
+
+def check(root, sources, args, compile_source):
+    roots, issues, seen = [], [], {}
+    args.isolated = isolated
+    for file in sources:
+        name = str(file.relative_to(root))
+        result = compile_source(root, file, 'check', args) if file.is_file() else None
+        ok = result is not None and result.returncode == 0
+        row = dict(file=name, ok=ok)
+        roots.append(row)
+        if ok:
+            if result.stderr or result.stdout:
+                row['output'] = result.stdout+result.stderr
+            continue
+        if result is None:
+            item = dict(code='source.root', file=name, message='expected a regular project source')
+        elif result.point:
+            item, sha = result.point
+            key = (sha, json.dumps(item, sort_keys=True))
+            if key in seen:
+                row['cause'] = seen[key]
+                continue
+            seen[key] = len(issues)
+        else:
+            item = dict(code='compiler', message=(result.stdout+result.stderr).rstrip()
+                        or 'compiler exited '+str(result.returncode))
+        row['cause'] = len(issues)
+        issues.append(item)
+    if args.diagnostics == 'json':
+        print(json.dumps(dict(ok=not issues, roots=roots, diagnostics=issues), separators=(',',':')))
+    else:
+        affected = [[] for _ in issues]
+        for row in roots:
+            print(('OK' if row['ok'] else 'FAIL')+' check '+row['file'], flush=True)
+            if 'output' in row:
+                print(row['output'], file=sys.stderr, end='')
+            if not row['ok']:
+                affected[row['cause']].append(row['file'])
+        for item, names in zip(issues, affected):
+            where = item.get('file','')
+            if 'line' in item:
+                where += f":{item['line']}:{item['column']}"
+            print((where+': ' if where else '')+item['message']+' ['+', '.join(names)+']',file=sys.stderr)
+    return int(bool(issues))

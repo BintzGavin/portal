@@ -1,0 +1,286 @@
+{
+  "checker_overlay": {
+    "core/livec.py": "7ac8c93456312d05d888356867b7c0ff21d0332595aae52e2d09de16962c197c",
+    "core/native_check.py": "e9335441edb64b40501e71b52589de6b8cbd3c8f1408bceb7a534081ba6210cb",
+    "portal-check-cached.py": "d7c803c0a6667eed699fa36f1c494b367d03b47f832fd6e1a982b5645c66d357",
+    "portal_check_cache.py": "c1ba139ed6cce3d4dbaad585699d91aae839260d1236e6d1d4f9d1cc10126edc"
+  },
+  "historical_core": {
+    "csv_runtime.h": "dae97e48f8312fbe8d24f61d6c3b8b9683e92fadce9c790373fc84b827cb109f",
+    "directory_runtime.h": "cec49b766ce83fa9279506d561c6957a0c8fe86e4ed496d3fe0f6cbcab38b11c",
+    "effect_report.py": "28d837b14696b077e059a4c0d848e2291673c93ed43f81792b502eb7097ee329",
+    "ffi_local.py": "30d73dadd133b26e863a7d10cff0206c29dabe2cb87ec775c3761fbbf52e9987",
+    "ffi_native.py": "90c13d1c76c234d8752218e0204271afc3bd2dc5d0dca78a07d3dc5ca40fa095",
+    "ffi_zlib.h": "a05d5d2b7d39ad23576c4fe36c639851caf64942e27d47b6c3466bf70bbe1288",
+    "generics.py": "d53a841363d1e9da904a910c72538b531fc32d199b2fa8a99ebf2bca83216e4d",
+    "http_runtime.h": "5ed2b6b4f06dcd9b03bb0f03aff17b72190ae8c14a5827af6443ba32e29649a5",
+    "incremental.py": "2a9320c91385e345143cbb8a2e5d1346cc08f258fe7189400c7aa9c60bc8001a",
+    "json_dom_runtime.h": "c3f41b76a20daa7433fbfe7e138fcb1ec615e4996a8cb97654e408212aedbd21",
+    "live.py": "d51b5e9e62e313c58917d53387ef415989a08f457894c8972de38f2baa20b7c1",
+    "live_dev.py": "14b38408bef4620806b8f1d470cbff972261d7d2c6dffced47c9e71989fdfb01",
+    "live_lsp.py": "24c050530af2d40585890b664c3149a7b23fe37df78156f7af0fc55a6cd5505b",
+    "livec.py": "04915fa7093ca37fe4af3426b6eafe34ac8402dd95fdec1fdecc2bd1d5d4fc69",
+    "lsp_symbols.py": "9899a379b345912e3c77f9d4521a8cd44462cb0b4afd226863b94c498abfa6de",
+    "map_codegen.py": "4044535eac2a9e3986f6e92c2b26200f049d8d6576af1a6176bfad498f9ce2b0",
+    "native_project.py": "a01d6d245058915db33592058fcdbf2074a961ed38ac16e91a60c418c7e698ec",
+    "packages.py": "a991fbd4477adace0e58d31c940c28d7c0848d1dd14982516a2961c5065b8ccc",
+    "policy_fast.py": "3c8aba300889e6517a10041b0d61f5f75f36acfb50cd9e4522c6e3451baa6b06",
+    "policy_runtime.h": "d75f58f8e8d860042a3046f49094f8c4684fbf3709f28deadb52ff96b22acbf4",
+    "process_runtime.h": "0e2175658e6065ba9f80f0090d56098139e2944b56777abf0889fff40e5d174b",
+    "runtime.h": "15929c94a33f544b7859296b74140665246a0d98bc2f59cf66b6b77a6c6fe1e9",
+    "runtime_i64.h": "a06f167920ea69ae141792689732c935809b29da36470c49a73d62d81e5d7ad2",
+    "runtime_policy_scalar.h": "d55d92e8fc2b7b4a28033cdc0c39bb1c7d0db264cd08cee35059fd1c11f9b9a6",
+    "runtime_task.h": "cf893cd29d76d1ac469205858d8808756b38dee4405b459319e2ec2c916d0984",
+    "service_runtime.h": "7d8e6b4e98f2b67acf985553820d865ba9dc9a8b91df316c12f10e5b6fada6eb",
+    "source_locations.py": "bd63f5ae4fb30218f2be3df2dd7b115e3b92356a08fc19d7dcfda10e735b8015",
+    "sqlite_runtime.h": "5d4a2ea982b0ef959397b595bd647090845ff49ec8c0b8ca0e49e40e0b36c913",
+    "stdin_runtime.h": "65d765c788d4695f9d253cc31ef029ae5b9a831024942d3bd2615588455f4e70",
+    "target_profile.py": "4694ac7b3ec231023d0c405ae0b1995e3a8fea88557c12e12c326b1097f50a35",
+    "task_codegen.py": "aed14b49fafb46f406cdc28dadf1339b89c9368678c06a9eb1575b0a70517b33"
+  },
+  "legacy_catalog_manifest": "1445a1e6ffb5fb8fe2d5aa98383d1d8a78344c96261d562a254dfa17a7109f15",
+  "legacy_launcher": "7fc150f16524433f7ffd5d8d8bcfec920aabf4284ed863ab41933fea047b53d0",
+  "native_check_fixed_receipt": "168e69e03e82af08fbca80157970f0c29c15ec99feb0f5c7b982f4969b6e4a47",
+  "opaque_compiler": {
+    "portal.py": "8de8b3c284fa05eb238512f8faa1d711e1214b4c4878daead64bed7d7e77caad",
+    "portal_callable.py": "46b00ba6defac23fbf045b3a707369e741bb1315bd5ae91ab63eb2be3be2060e",
+    "portal_core.py": "d646fef223f03aa7c38bfb5c1611dacb70d932dcde8e5daffd73fbdf8a0b8761",
+    "portal_dag_runtime.h": "ceddaa9c9adb8bc6e72b30f37a76627889504675041edf25fac6ab2be2d69584",
+    "portal_frontend.py": "99a9a0a70a6af7ec3b7a27cd87e67163cf141fe6d10bbaa02a0ac0132846e4bd",
+    "portal_generic_core.py": "dadae593e0b4595f4d95ca5ede2705211655fc40d6d332f8a58e9db8bf644f4a",
+    "portal_native.py": "686e4f306c2202a02ce1beb58d6ddb03a652c26789546fc67acf8655f2f76a68",
+    "portal_opaque.py": "ad0bc8183c5913e03b895d08e3f59eec17c5bf04cd5085df20e953d0a1442261",
+    "portal_packages.py": "e77c933f916db19bb16bc6f84e1baa309f09e50ea177d0c992e65e5bed9b1614",
+    "portal_records.py": "f8cb2721f4e8cadff37190b938b0220a6167625ff57a40de4efcfe825578d99c",
+    "portal_types.py": "c7f2ea4fade026196e5eb856823ecc16b3372642184ec0521da6324b2c846749"
+  },
+  "pilot11_owned_vector_result_overlay": {
+    "base_pilot10_archive_sha256": "fa626ea807683c775c40be176070ffc5040cef7d638f63b0c3cf70522f15a2b1",
+    "guarded_sources": {
+      "lib/portal.py": {
+        "after": "1206e63f94cf6d02bf76b9ea3a809558ec6035bb47ddeb08307ea50e91287cad",
+        "before": "64b486b1dee4b70e7809162ae6492563259d5bf7b8a1991b1cb90b22902bc7c7"
+      },
+      "lib/portal_core.py": {
+        "after": "972c1fed6b8597a3e039b4a52cc8b5f77e96fe322c62fb820f59171c24a2ae05",
+        "before": "599f10b51c77d52312d4551c2aeb5693f3bb8ab19a010d828e6c993defc04eb1"
+      }
+    },
+    "qualified_owned_compose_archive_sha256": "4954acc96a2501a58b9dbcb887c563452fa00bec145fcd2ad4942f03c7bb15ca"
+  },
+  "pilot14_entry_process_cases": {
+    "base_pilot13_archive_sha256": "f114a2caa9a1f00a074d57d6073f46869b163972bbc54c8fb347565cb7176954",
+    "case_overlay_sha256": "5cc5a0fd90aad3f6953969aab194dd620ddb487b679706b5bc902022841cf7dc",
+    "guarded_sources": {
+      "lib/portal_project.py": {
+        "after": "664e5629eccd06825e56f1197bb5993e410265dc3042f52a0bcb857a184c90cb",
+        "before": "857f974763f5588f94607c64e435f59238ebe71d8355c464db82628c082eefd4",
+        "overlay_before": "6d50617ea41ec0e6d3e95e703112539c0dd4bb1e686e116d04712512ed0339ea"
+      }
+    },
+    "supervisor_repair_sha256": "0319b218651d3fb4aca6b85fde14553bdb1df3ccc365e7bb2ef7b1aa92cb4d0f"
+  },
+  "pilot3_preparation_overlay": {
+    "helper_sha256": "5ede106f78380e776f0c8d9da63d3b4f0a2acfabc000c1d40ecaae9fca173fa8",
+    "launcher_after": "ae87dc43580a889de3675eaf2e823ce14ffbcac26982f91bfcf8357c449dd2e1",
+    "launcher_before": "09dbe6502678bd6830b45541f884763595d5d0a6c6bf0732aab9afe351735a0b",
+    "pilot2_archive_sha256": "1a3df2b1d147cc04cb1a4eafac1a1013983e3529a292d7716f2ca5512511e6bb",
+    "prepare_archive_sha256": "9d9c1e88a17773f02abaa2a99fe13e1730881fabdbabc611ab1bed3e524c8996",
+    "pthread_archive_sha256": "100e7f23bddfce9c5ef738bacec99e76d89dc34603895e0fa28e4b343ccd286c",
+    "scope": "exact revised helper, explicit launcher route, docs and sample packaging only; compiler/runtime modules unchanged",
+    "supersedes": "0.0.0-private-native-pilot.2",
+    "version": "0.0.0-private-native-pilot.3",
+    "zstd_adoption_archive_sha256": "9002a307d8e0f602747f01988c0022b0a4414a24d9f18ba9a5a626f28746d5cf"
+  },
+  "pilot4_joint_overlay": {
+    "build_session_integrated": "495eedda423569c027d5d45a413c9450f42eea1517b4e1bff273fc40a7810cbc",
+    "build_session_prototype": "c4231abc6dc667acaf1a4c9e16cb53ee191f521852707a449fa68efb61a00f2b",
+    "fork_archive_sha256": "7cb52ecea2925cc9ffa5460a5f192902a195a4b1b9261aceeb97e58962d6c893",
+    "guarded_shared_overlay": {
+      "portal_core.py": {
+        "after": "6c47935f7c868a4c159aaafa47c24947fbb1bb45a38288f79f13b8984b5fdcd1",
+        "before": "db7ca71fedf899933fdd85e07e950b34dde6e548800468ff3900357e420fe13a"
+      },
+      "portal_native.py": {
+        "after": "ce796ed42e2a137ea22751f53379a1cf7c232528645513d93fea2c95d5c4ed8b",
+        "before": "686e4f306c2202a02ce1beb58d6ddb03a652c26789546fc67acf8655f2f76a68"
+      },
+      "portal_shared.py": {
+        "after": "66f6b1fb55bf333cf76a352defa8b40e540ee6325a2c395abb4b0e8f346ac432",
+        "before": null
+      }
+    },
+    "launcher_after": "9c62ab16c18445b0545f87126ae0faf199c8cfb23f797814017c502f72e3a38e",
+    "launcher_before": "ae87dc43580a889de3675eaf2e823ce14ffbcac26982f91bfcf8357c449dd2e1",
+    "pilot3_archive_sha256": "a45241f1d1bfb95a202531c9c43af35f4dab9a908863abede47489b76da2e125",
+    "scope": "exact guarded shared ABI compiler overlay; local JSON-lines build session and docs/samples; static native prepare unchanged",
+    "shared_archive_sha256": "7639ed23f8f4fbcce23529b0750e01830d9c2ef1335dc5b407977f127cbf6000",
+    "supersedes": "0.0.0-private-native-pilot.3",
+    "version": "0.0.0-private-native-pilot.4"
+  },
+  "pilot5_callback_overlay": {
+    "callback_overlay_sha256": "0bf05dc080e8a732ff15ffccd41ef1e76be94841a9bfe510e4b3c45c07ace27a",
+    "guards": {
+      "docs/NATIVE-SYNC-CALLBACK-PILOT.md": {
+        "after": "91846fb83bd0fbee8e83902ba1e2b4981d53fa7b44de6ba6d3b27fa4b0d4260c",
+        "before": null
+      },
+      "lib/effect_report.py": {
+        "after": "6dacda7df4214eaabda4c5b773daffa673f0cb3fbe7b9c461d3a39b5f097109c",
+        "before": "c894f0d101247238276ec988f45b9f965c8c61ae96e24a213b24f152a4ec19c2"
+      },
+      "lib/portal_core.py": {
+        "after": "d46f73ab788e6d54a19253f79c8f7d7ba4f1f9f357dcb908729e9be5b6a1b8da",
+        "before": "6c47935f7c868a4c159aaafa47c24947fbb1bb45a38288f79f13b8984b5fdcd1"
+      },
+      "lib/portal_frontend.py": {
+        "after": "a98d4d8ed1588ca023295329bc82b1238a6d3cb0a1e91ba98df8a3b8e1c23769",
+        "before": "99a9a0a70a6af7ec3b7a27cd87e67163cf141fe6d10bbaa02a0ac0132846e4bd"
+      },
+      "lib/portal_native.py": {
+        "after": "3de0f08b399ba5009628180ff56c030ad9dee07cbe102552d5c97dd4ce92c2b5",
+        "before": "ce796ed42e2a137ea22751f53379a1cf7c232528645513d93fea2c95d5c4ed8b"
+      },
+      "lib/portal_sync_callback.py": {
+        "after": "bf8cddc057a216008735b4f773246093de2bab1526f2d2f2ac63ec0c4d09e848",
+        "before": null
+      }
+    },
+    "launcher_after": "a0e934576aeb306da69ff66eb50d4437205caf262634a3bff43965085db6cf50",
+    "launcher_before": "9c62ab16c18445b0545f87126ae0faf199c8cfb23f797814017c502f72e3a38e",
+    "pilot4_archive_sha256": "859fc3dbca7ae3507822a3a65ead9fc53f99a3d845fb32e122298fc00a6a9f06",
+    "scope": "exact guarded format4 callback overlay on dynamic pilot4, plus launcher version, docs and sample packaging",
+    "supersedes": "0.0.0-private-native-pilot.4",
+    "version": "0.0.0-private-native-pilot.5"
+  },
+  "pilot7_joint_candidate": {
+    "base_archive_sha256": "ced98e8728c2aa476a816611d3f6545320851d2f99d086aea2e9c5cd411fc5d5",
+    "launcher_after": "71c3bcad974345ed3bdfee64c93bc1e0b6d854a3d721c7e12eaa4ea1a61727e8",
+    "pool_archive_sha256": "e302bbd3e482dd10ff049de51622751e2fc81a15b3d912c985a0c1878dd0cb12",
+    "pool_exact_pins": {
+      "base_manifest_sha256": "64f39f9368852238c67b4b02764b7f75a17fd966207952ebeeb39d6f9972851b",
+      "files": {
+        "effect_report.py": {
+          "after": "7db35f979bb40bcc5673397277580a21c99db63968613ab9bb54cf6e643bdac5",
+          "before": "6dacda7df4214eaabda4c5b773daffa673f0cb3fbe7b9c461d3a39b5f097109c"
+        },
+        "http_runtime.h": {
+          "after": "e255ba8024973370d497808681d957b3b396f772b01406c9f90bd1fedadcd0ae",
+          "before": "5ed2b6b4f06dcd9b03bb0f03aff17b72190ae8c14a5827af6443ba32e29649a5"
+        },
+        "livec.py": {
+          "after": "993ea29af25a74600358e0f12558245ada3086202a1ae15fc22f9d9a2fcf35bc",
+          "before": "fa11d58659199e6166229d2391d2764cd7e097cae9e7d6a3cdaa00a8f40559b8"
+        },
+        "portal_core.py": {
+          "after": "5703aae29b46e90b97558c6f797538ce202369f58c5188760e5162daa78503e1",
+          "before": "d46f73ab788e6d54a19253f79c8f7d7ba4f1f9f357dcb908729e9be5b6a1b8da"
+        }
+      }
+    },
+    "scope": "two disjoint guarded source overlays, explicit sample/qualification packaging only; prior callback/manifest/bindgen/prepare/build-session unchanged; no implicit listener",
+    "supersedes": "0.0.0-private-native-pilot.6 only on explicit acceptance",
+    "vector_archive_sha256": "3def8897dd801b1938e9bd69d1756fd8c59a1fa6c610d386612da72db0846d72",
+    "vector_exact_pins": {
+      "docs/VECTOR-CAPTURE-PILOT.md": {
+        "after": "b966aaf1acfc805b72482da51a9e9e0f7917b5a875536cb434f4cad2a9ec3e87",
+        "before": null
+      },
+      "lib/portal_dag_runtime.h": {
+        "after": "d87a08153e67668eaf2268d750d6a9681d3ffe960bc923a4309ff94eca1bb9a1",
+        "before": "ceddaa9c9adb8bc6e72b30f37a76627889504675041edf25fac6ab2be2d69584"
+      },
+      "lib/portal_frontend.py": {
+        "after": "157255820a6c4dfba805f63bd4d045cd834f4af86674f7b29a17a1e914bd2287",
+        "before": "a98d4d8ed1588ca023295329bc82b1238a6d3cb0a1e91ba98df8a3b8e1c23769"
+      }
+    },
+    "version": "0.0.0-private-native-pilot.7"
+  },
+  "pilot8_compose_guard_overlay": {
+    "guards": {
+      "bin/portal": {
+        "after": "b877e2eec224f11b0f8761bddd0be857134a35910ae83f2546a4a0d54ba747a1",
+        "before": "71c3bcad974345ed3bdfee64c93bc1e0b6d854a3d721c7e12eaa4ea1a61727e8"
+      },
+      "docs/NATIVE-BINDGEN-HEADER-GUARD-PILOT.md": {
+        "after": "7037cf3a9afee89c5f6596a3b0d7f7536b901eddc884f2f1dd9a7cc6d9cba1f0",
+        "before": null
+      },
+      "docs/NATIVE-COMPOSE-PILOT.md": {
+        "after": "5b3f632a44a95a2d4767cee8f9d4596b0b13f682711c7053d179f1dd3786e91f",
+        "before": null
+      },
+      "lib/portal_native_bindgen.py": {
+        "after": "cbf54f02c960ded00701913229646a38a0e284a82fa907484a8dc68d6ec05a83",
+        "before": "b1d23bcc84cb0648401f74010985da1143adc694b502388203a7f394e7d01c6f"
+      },
+      "lib/portal_native_compose.py": {
+        "after": "0241d0e81176b5abd2d65130f37b8d2662b8486b2654f8bf727047c7f0948538",
+        "before": null
+      }
+    },
+    "overlay_archive_sha256": "4350bbc8917893843661e05543e2d4b5de29e8d513df32d22e3582fdf8a96ac7",
+    "pilot7_archive_sha256": "e98e92afd5cfaa6ae6e497234027a75d0f231aec110594023d16418d8e47511e",
+    "scope": "exact compose+unique guard overlay, version/docs/current and historical fixture packaging; no retained vector candidate changes",
+    "supersedes": "0.0.0-private-native-pilot.7",
+    "version": "0.0.0-private-native-pilot.8"
+  },
+  "pilot9_explicit_frozen_vector_overlay": {
+    "base_pilot8_archive_sha256": "6e5c15f02288b972e9af036f4f24d02f3179c67b8c3d66c559ce7e9ef7a31df3",
+    "format5_retained": "excluded",
+    "qualified_pilot7_frozen_archive_sha256": "221cbe0b6522d9a2aec61ff8cc5387e82cbacc2327ebe7b43dee73c21b281c1d",
+    "qualified_pilot8_frozen_archive_sha256": "02f171c7edecc3c35fa8ff24168f07a4e8722db2759cb7c4f575cbad506549f1",
+    "source_guards": {
+      "lib/portal.py": {
+        "after": "64b486b1dee4b70e7809162ae6492563259d5bf7b8a1991b1cb90b22902bc7c7",
+        "before": "8de8b3c284fa05eb238512f8faa1d711e1214b4c4878daead64bed7d7e77caad"
+      },
+      "lib/portal_core.py": {
+        "after": "529fa023f3f5ca1eac2baf155be7bb0479742491f26a3856a95dc926707d36f4",
+        "before": "5703aae29b46e90b97558c6f797538ce202369f58c5188760e5162daa78503e1"
+      },
+      "lib/portal_dag_runtime.h": {
+        "after": "bdda79fcbdb51ee570f8fdd3dda61022954e9282b0c717107ef3edb6924bac20",
+        "before": "d87a08153e67668eaf2268d750d6a9681d3ffe960bc923a4309ff94eca1bb9a1"
+      },
+      "lib/portal_frontend.py": {
+        "after": "0f73392f6d35a272f0eb4725cc2173502c12c41811e5d342b34c08b44049ba70",
+        "before": "157255820a6c4dfba805f63bd4d045cd834f4af86674f7b29a17a1e914bd2287"
+      }
+    }
+  },
+  "scope": "private Linux GNU source-derived SDK; joint pilot.4 guarded shared ABI and local build session; inherited static formats and preparation",
+  "superseding_private_pilot": {
+    "launcher_after": "09dbe6502678bd6830b45541f884763595d5d0a6c6bf0732aab9afe351735a0b",
+    "launcher_before": "de1d56ece3efbc6c6423ef87d26abb3f48ba635466de2cbf3d1565bf15e91d27",
+    "original_archive_sha256": "9583ab9896972aa5e5b3b6d16e38c4c15ff0cc1ea9e43f37b44155c516a4fae8",
+    "overlay_guard": {
+      "docs/HTTP-SQLITE-LOCAL.md": {
+        "after": "35f3f7764fe0686a08aa59aa4c4d57e7545a648b7bb5d17f71ad0b298de26e02",
+        "before": "4b125eb03cf5ac3aa35342b7a76c165395267049cc0a33609c609e501c94057c"
+      },
+      "lib/effect_report.py": {
+        "after": "c894f0d101247238276ec988f45b9f965c8c61ae96e24a213b24f152a4ec19c2",
+        "before": "28d837b14696b077e059a4c0d848e2291673c93ed43f81792b502eb7097ee329"
+      },
+      "lib/livec.py": {
+        "after": "fa11d58659199e6166229d2391d2764cd7e097cae9e7d6a3cdaa00a8f40559b8",
+        "before": "7ac8c93456312d05d888356867b7c0ff21d0332595aae52e2d09de16962c197c"
+      },
+      "lib/portal_core.py": {
+        "after": "db7ca71fedf899933fdd85e07e950b34dde6e548800468ff3900357e420fe13a",
+        "before": "d646fef223f03aa7c38bfb5c1611dacb70d932dcde8e5daffd73fbdf8a0b8761"
+      },
+      "lib/sqlite_runtime.h": {
+        "after": "5c7a81719e536a653a0f0d54e872f5644dd97b538d6c8d74cc17f0e746f91356",
+        "before": "5d4a2ea982b0ef959397b595bd647090845ff49ec8c0b8ca0e49e40e0b36c913"
+      }
+    },
+    "prepared_statement_overlay_archive_sha256": "44f78345d3efbf275edf5a1d25df9c600bb89f495aaa62ca6116f6e4358f27b9",
+    "scope_note": "Inherited provenance sections identify original pre-overlay sources, not current file hashes. Current installed bytes are in SHA256SUMS. No source modifications outside guarded overlay and version/docs/sample packaging.",
+    "supersedes": "0.0.0-private-native-pilot.1",
+    "version": "0.0.0-private-native-pilot.2"
+  },
+  "unified_checker": "a77a89c8ddd6e3c50ac352eaeade4cb5358c7387c02dc972b47408f691577de5"
+}

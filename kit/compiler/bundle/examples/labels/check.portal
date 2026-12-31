@@ -1,0 +1,6 @@
+use "short.portal" as display;
+fn main()->i64{
+    if !eq(value(display::badge("Zephyr")),"Zep"){return 1;}
+    if !eq(value(display::badge("東京")),"東京"){return 2;}
+    return 0;
+}

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "accent",
+      "args": [
+        "Caféine"
+      ],
+      "stdout": "Caf\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "name": "combine",
+      "args": [
+        "Ångström"
+      ],
+      "stdout": "Ång\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "name": "flag",
+      "args": [
+        "🇨🇦ABX"
+      ],
+      "stdout": "🇨🇦AB\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "name": "emoji",
+      "args": [
+        "🎨👩‍🔧a!"
+      ],
+      "stdout": "🎨👩‍🔧a\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "name": "short",
+      "args": [
+        "山"
+      ],
+      "stdout": "山\n",
+      "stderr": "",
+      "exit": 0
+    }
+  ]
+}

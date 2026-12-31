@@ -1,0 +1,14 @@
+// Open a regular file. All members together may expand to max_bytes.
+pub fn open(path:str,max_bytes:i64)->result<reader>{
+ return __g_gzip_open(path,max_bytes);
+}
+
+// Verify through EOF after a prefix read. Close on success.
+// On error, the caller can close explicitly or let the owning region drop.
+pub fn finish(source:reader)->result<i64>{
+ while true{arena{
+  let part:str=read_chunk_view(source,65536)?;
+  if len(part)==0{break;}
+ }}
+ return reader_close(source);
+}

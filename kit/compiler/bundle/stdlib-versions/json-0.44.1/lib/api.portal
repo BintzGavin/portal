@@ -1,0 +1,358 @@
+// SOURCE: json.portal
+// Strict, reusable byte-oriented JSON validator and immediate object member reader.
+// Kinds: 1 object, 2 number, 3 string, 4 array, 5 boolean, 6 null.
+// Decoded strings are UTF-8, numbers are unchanged JSON lexemes, containers return raw spans.
+// Negative end is malformed. Depth limit 256 prevents unbounded native stack use.
+pub record JsonValue { end:i64; kind:i64; text:str; }
+pub record JsonMember { key:str; kind:i64; text:str; }
+fn json_bad()->JsonValue { return JsonValue(-1,0,""); }
+fn json_space(s:str,i:i64)->i64 {
+ var j:i64=i;
+ while j<len(s) && (byte(s,j)==32 || byte(s,j)==9 || byte(s,j)==10 || byte(s,j)==13) {j=j+1;}
+ return j;
+}
+fn json_digit(c:i64)->bool { return c>=48 && c<=57; }
+fn json_hex(c:i64)->i64 {
+ if c>=48 && c<=57 {return c-48;}
+ if c>=65 && c<=70 {return c-55;}
+ if c>=97 && c<=102 {return c-87;}
+ return -1;
+}
+fn json_hex4(s:str,i:i64)->i64 {
+ if len(s)-i<4 {return -1;}
+ var j:i64=0;var n:i64=0;
+ while j<4 {
+  let c:i64=json_hex(byte(s,i+j));if c<0 {return -1;}
+  n=n*16+c;j=j+1;
+ }
+ return n;
+}
+fn json_scalar(b:buffer,u:i64)->void {
+ if u<128 {buffer_byte(b,u);return;}
+ if u<2048 {
+  buffer_byte(b,192+u/64);buffer_byte(b,128+u%64);return;
+ }
+ if u<65536 {
+  buffer_byte(b,224+u/4096);buffer_byte(b,128+(u/64)%64);buffer_byte(b,128+u%64);return;
+ }
+ buffer_byte(b,240+u/262144);buffer_byte(b,128+(u/4096)%64);
+ buffer_byte(b,128+(u/64)%64);buffer_byte(b,128+u%64);
+}
+fn json_string(s:str,at:i64)->JsonValue {
+ if at>=len(s) || byte(s,at)!=34 {return json_bad();}
+ var i:i64=at+1;
+ // Allocation-free common case. The public reader validates UTF-8 once.
+ while i<len(s) {
+  let c:i64=byte(s,i);
+  if c==34 {return JsonValue(i+1,3,slice(s,at+1,i));}
+  if c<32 {return json_bad();}
+  if c==92 {break;}
+  i=i+1;
+ }
+ if i>=len(s) {return json_bad();}
+ let b:buffer=buffer_new();buffer_append(b,slice(s,at+1,i));
+ while i<len(s) {
+  let c:i64=byte(s,i);
+  if c==34 {return JsonValue(i+1,3,buffer_take(b));}
+  if c<32 {return json_bad();}
+  if c!=92 {
+   buffer_byte(b,c);i=i+1;
+  } else {
+   i=i+1;if i>=len(s) {return json_bad();}
+   let e:i64=byte(s,i);i=i+1;
+   if e==34 || e==92 || e==47 {buffer_byte(b,e);}
+   else {
+    if e==98 {buffer_byte(b,8);}
+    else {
+     if e==102 {buffer_byte(b,12);}
+     else {
+      if e==110 {buffer_byte(b,10);}
+      else {
+       if e==114 {buffer_byte(b,13);}
+       else {
+        if e==116 {buffer_byte(b,9);}
+        else {
+         if e!=117 {return json_bad();}
+         var u:i64=json_hex4(s,i);if u<0 {return json_bad();}i=i+4;
+         if u>=55296 && u<=56319 {
+          if len(s)-i<6 || byte(s,i)!=92 || byte(s,i+1)!=117 {return json_bad();}
+          let lo:i64=json_hex4(s,i+2);
+          if lo<56320 || lo>57343 {return json_bad();}
+          u=65536+(u-55296)*1024+lo-56320;i=i+6;
+         } else {
+          if u>=56320 && u<=57343 {return json_bad();}
+         }
+         json_scalar(b,u);
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+ return json_bad();
+}
+fn json_number(s:str,at:i64)->JsonValue {
+ var i:i64=at;
+ if i<len(s) && byte(s,i)==45 {i=i+1;}
+ if i>=len(s) || !json_digit(byte(s,i)) {return json_bad();}
+ if byte(s,i)==48 {i=i+1;}
+ else {while i<len(s) && json_digit(byte(s,i)) {i=i+1;}}
+ if i<len(s) && byte(s,i)==46 {
+  i=i+1;if i>=len(s) || !json_digit(byte(s,i)) {return json_bad();}
+  while i<len(s) && json_digit(byte(s,i)) {i=i+1;}
+ }
+ if i<len(s) && (byte(s,i)==101 || byte(s,i)==69) {
+  i=i+1;if i<len(s) && (byte(s,i)==43 || byte(s,i)==45) {i=i+1;}
+  if i>=len(s) || !json_digit(byte(s,i)) {return json_bad();}
+  while i<len(s) && json_digit(byte(s,i)) {i=i+1;}
+ }
+ return JsonValue(i,2,slice(s,at,i));
+}
+fn json_literal(s:str,i:i64,word:str,kind:i64)->JsonValue {
+ if len(s)-i<len(word) || !eq(slice(s,i,i+len(word)),word) {return json_bad();}
+ return JsonValue(i+len(word),kind,word);
+}
+fn json_value(s:str,at:i64,depth:i64,members:vec<JsonMember>)->JsonValue {
+ if depth>256 {return json_bad();}
+ var i:i64=json_space(s,at);
+ if i>=len(s) {return json_bad();}
+ let c:i64=byte(s,i);
+ if c==34 {return json_string(s,i);}
+ if c==45 || json_digit(c) {return json_number(s,i);}
+ if c==116 {return json_literal(s,i,"true",5);}
+ if c==102 {return json_literal(s,i,"false",5);}
+ if c==110 {return json_literal(s,i,"null",6);}
+ if c!=123 && c!=91 {return json_bad();}
+ let start:i64=i; i=json_space(s,i+1);
+ if c==123 {
+  if i<len(s) && byte(s,i)==125 {return JsonValue(i+1,1,slice(s,start,i+1));}
+  let keys:map_str_i64=map_str_i64();
+  while i<len(s) {
+   let key:JsonValue=json_string(s,i);
+   if key.end<0 || map_get(keys,key.text,0)!=0 {return json_bad();}
+   map_put(keys,key.text,1);
+   i=json_space(s,key.end);
+   if i>=len(s) || byte(s,i)!=58 {return json_bad();}
+   let item:JsonValue=json_value(s,i+1,depth+1,members);
+   if item.end<0 {return json_bad();}
+   if depth==0 {push(members,JsonMember(key.text,item.kind,item.text));}
+   i=json_space(s,item.end);
+   if i>=len(s) {return json_bad();}
+   if byte(s,i)==125 {return JsonValue(i+1,1,slice(s,start,i+1));}
+   if byte(s,i)!=44 {return json_bad();}
+   i=json_space(s,i+1);
+  }
+ } else {
+  if i<len(s) && byte(s,i)==93 {return JsonValue(i+1,4,slice(s,start,i+1));}
+  while i<len(s) {
+   let item:JsonValue=json_value(s,i,depth+1,members);
+   if item.end<0 {return json_bad();}
+   i=json_space(s,item.end);
+   if i>=len(s) {return json_bad();}
+   if byte(s,i)==93 {return JsonValue(i+1,4,slice(s,start,i+1));}
+   if byte(s,i)!=44 {return json_bad();}
+   i=json_space(s,i+1);
+  }
+ }
+ return json_bad();
+}
+// The caller supplies a fresh vector; discard it if validation fails.
+pub fn json_parse(s:str,members:vec<JsonMember>)->JsonValue {
+ if !valid_utf8(s) {return json_bad();}
+ let v:JsonValue=json_value(s,0,0,members);
+ if v.end<0 || json_space(s,v.end)!=len(s) {return json_bad();}
+ return v;
+}
+pub fn json_get(members:vec<JsonMember>,key:str)->JsonMember {
+ var i:i64=0;
+ while i<length(members) {
+  let m:JsonMember=get(members,i);
+  if eq(m.key,key) {return m;}
+  i=i+1;
+ }
+ return JsonMember("",0,"");
+}
+// Strict nonnegative i64 integer token. No decimal point/exponent or sign.
+// JSON -0 is mathematically zero and accepted as a nonnegative integer value.
+pub fn json_nonnegative(m:JsonMember)->result<i64> {
+ if m.kind!=2 || len(m.text)==0 {return err<i64>("expected integer");}
+ if eq(m.text,"-0") {return ok<i64>(0);}
+ var i:i64=0;var n:i64=0;
+ while i<len(m.text) {
+  let c:i64=byte(m.text,i);
+  if !json_digit(c) {return err<i64>("expected nonnegative integer");}
+  let d:i64=c-48;
+  if n>(9223372036854775807-d)/10 {return err<i64>("integer overflow");}
+  n=n*10+d;i=i+1;
+ }
+ return ok<i64>(n);
+}
+// SOURCE: json-write.portal
+// Typed construction and compact encoding. Kind/text representations match the reader.
+// Containers use validated raw spans; their internal whitespace is preserved.
+// All returned strings belong to the caller's lexical region.
+pub fn json_string_value(s:str)->JsonValue { return JsonValue(0,3,s); }
+pub fn json_i64_value(n:i64)->JsonValue {
+ let b:buffer=buffer_new();buffer_integer(b,n);
+ return JsonValue(0,2,buffer_take(b));
+}
+pub fn json_bool_value(v:bool)->JsonValue {
+ if v {return JsonValue(0,5,"true");}
+ return JsonValue(0,5,"false");
+}
+pub fn json_null_value()->JsonValue { return JsonValue(0,6,"null"); }
+pub fn json_object_value(s:str)->JsonValue { return JsonValue(0,1,s); }
+pub fn json_array_value(s:str)->JsonValue { return JsonValue(0,4,s); }
+pub fn json_member(key:str,v:JsonValue)->JsonMember { return JsonMember(key,v.kind,v.text); }
+fn json_hex_ascii(v:i64)->i64 {
+ if v<10 {return 48+v;}
+ return 87+v;
+}
+// This low-level append function validates first, avoiding partial writes for invalid strings.
+fn json_write_quoted(b:buffer,s:str)->bool {
+ if !valid_utf8(s) {return false;}
+ buffer_byte(b,34);
+ var i:i64=0;var run:i64=0;
+ while i<len(s) {
+  let c:i64=byte(s,i);
+  if c<32 || c==34 || c==92 {
+   if i>run {buffer_append(b,slice(s,run,i));}
+   buffer_byte(b,92);
+   if c==34 || c==92 {buffer_byte(b,c);}
+   else {
+    if c==8 {buffer_byte(b,98);}
+    else {
+     if c==12 {buffer_byte(b,102);}
+     else {
+      if c==10 {buffer_byte(b,110);}
+      else {
+       if c==13 {buffer_byte(b,114);}
+       else {
+        if c==9 {buffer_byte(b,116);}
+        else {buffer_append(b,"u00");buffer_byte(b,json_hex_ascii(c/16));buffer_byte(b,json_hex_ascii(c%16));}
+       }
+      }
+     }
+    }
+   }
+   run=i+1;
+  }
+  i=i+1;
+ }
+ if i>run {buffer_append(b,slice(s,run,i));}
+ buffer_byte(b,34);
+ return true;
+}
+// Low-level value write validates all raw values before append. String escaping is UTF-8.
+fn json_write_value(b:buffer,v:JsonValue)->bool {
+ if v.kind==3 {return json_write_quoted(b,v.text);}
+ if v.kind==2 {
+  let n:JsonValue=json_number(v.text,0);
+  if n.end<0 || n.end!=len(v.text) {return false;}
+  buffer_append(b,v.text);return true;
+ }
+ if v.kind==5 {
+  if !eq(v.text,"true") && !eq(v.text,"false") {return false;}
+  buffer_append(b,v.text);return true;
+ }
+ if v.kind==6 {
+  if !eq(v.text,"null") {return false;}
+  buffer_append(b,v.text);return true;
+ }
+ if v.kind!=1 && v.kind!=4 {return false;}
+ let members:vec<JsonMember>=vec_new<JsonMember>();
+ let checked:JsonValue=json_parse(v.text,members);
+ if checked.end<0 || checked.kind!=v.kind {return false;}
+ buffer_append(b,checked.text);return true;
+}
+pub fn json_encode(v:JsonValue)->result<str> {
+ let b:buffer=buffer_new();
+ if !json_write_value(b,v) {return err<str>("invalid JSON value");}
+ return ok<str>(buffer_take(b));
+}
+pub fn json_encode_object(fields:vec<JsonMember>)->result<str> {
+ let b:buffer=buffer_new();let keys:map_str_i64=map_str_i64();
+ buffer_byte(b,123);var i:i64=0;
+ while i<length(fields) {
+  let m:JsonMember=get(fields,i);
+  if map_get(keys,m.key,0)!=0 {return err<str>("duplicate JSON key");}
+  map_put(keys,m.key,1);
+  if i>0 {buffer_byte(b,44);}
+  if !json_write_quoted(b,m.key) {return err<str>("invalid JSON key");}
+  buffer_byte(b,58);
+  if !json_write_value(b,JsonValue(0,m.kind,m.text)) {return err<str>("invalid JSON member value");}
+  i=i+1;
+ }
+ buffer_byte(b,125);
+ let out:str=buffer_take(b);
+ // Validate assembled structure rather than silently allowing a valid fragment to exceed depth 256.
+ let checked:vec<JsonMember>=vec_new<JsonMember>();
+ if json_parse(out,checked).end<0 {return err<str>("JSON object exceeds parser limits");}
+ return ok<str>(out);
+}
+pub fn json_encode_array(items:vec<JsonValue>)->result<str> {
+ let b:buffer=buffer_new();buffer_byte(b,91);var i:i64=0;
+ while i<length(items) {
+  if i>0 {buffer_byte(b,44);}
+  if !json_write_value(b,get(items,i)) {return err<str>("invalid JSON array element");}
+  i=i+1;
+ }
+ buffer_byte(b,93);
+ let out:str=buffer_take(b);
+ let checked:vec<JsonMember>=vec_new<JsonMember>();
+ if json_parse(out,checked).end<0 {return err<str>("JSON array exceeds parser limits");}
+ return ok<str>(out);
+}
+// Traverse immediate array elements; nested values remain reparsable raw spans.
+// Caller supplies a fresh vector, and discards partial values on invalid input.
+pub fn json_array_items(s:str,items:vec<JsonValue>)->bool {
+ if !valid_utf8(s) {return false;}
+ var i:i64=json_space(s,0);if i>=len(s) || byte(s,i)!=91 {return false;}
+ i=json_space(s,i+1);
+ if i<len(s) && byte(s,i)==93 {return json_space(s,i+1)==len(s);}
+ let unused:vec<JsonMember>=vec_new<JsonMember>();
+ while i<len(s) {
+  let v:JsonValue=json_value(s,i,1,unused);if v.end<0 {return false;}
+  push(items,v);i=json_space(s,v.end);
+  if i>=len(s) {return false;}
+  if byte(s,i)==93 {return json_space(s,i+1)==len(s);}
+  if byte(s,i)!=44 {return false;}
+  i=json_space(s,i+1);
+ }
+ return false;
+}
+// SOURCE: json-f64.portal
+// Only floating consumers opt into finite f64 conversion; existing JSON parser
+// continues to preserve arbitrary valid number lexemes and strict integer schema.
+pub fn json_value_f64(v:JsonValue)->result<f64> {
+ if v.kind!=2 {return err<f64>("expected JSON number");}
+ return parse_f64(v.text);
+}
+pub fn json_as_f64(m:JsonMember)->result<f64> {return json_value_f64(JsonValue(0,m.kind,m.text));}
+pub fn json_f64_value(v:f64)->JsonValue {return JsonValue(0,2,f64_text(v));}
+// Optional member state: !present means absent; is_null implies present.
+// item is meaningful only when present && !is_null; otherwise exactly 0.
+pub record JsonOptionalI64 { present:bool; is_null:bool; item:i64; }
+pub fn json_signed_i64(m:JsonMember)->result<i64>{
+ if m.kind!=2||len(m.text)==0{return err<i64>("expected signed integer");}
+ var i:i64=0;
+ if byte(m.text,0)==45{i=1;}
+ if i>=len(m.text){return err<i64>("expected signed integer");}
+ if byte(m.text,i)==48&&len(m.text)>i+1{return err<i64>("invalid integer lexeme");}
+ while i<len(m.text){let c:i64=byte(m.text,i);if c<48||c>57{return err<i64>("expected signed integer");}i=i+1;}
+ return parse_i64(m.text);
+}
+pub fn json_optional_i64(m:JsonMember)->result<JsonOptionalI64>{
+ if m.kind==0 {
+  if len(m.key)!=0||len(m.text)!=0{return err<JsonOptionalI64>("invalid missing member");}
+  return ok<JsonOptionalI64>(JsonOptionalI64(false,false,0));
+ }
+ if m.kind==6 {
+  if !eq(m.text,"null"){return err<JsonOptionalI64>("invalid null member");}
+  return ok<JsonOptionalI64>(JsonOptionalI64(true,true,0));
+ }
+ let n:i64=json_signed_i64(m)?;
+ return ok<JsonOptionalI64>(JsonOptionalI64(true,false,n));
+}

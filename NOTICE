@@ -1,0 +1,8 @@
+Portal
+Copyright 2026 Swirl Creative LLC
+
+Original Portal project source is distributed under the Apache License, Version 2.0.
+
+The compiler includes modified/compacted Unicode 15.1.0 data tables. Unicode, Inc. copyright and permission notices are retained in kit/compiler/bundle/lib/ucd/UNICODE-LICENSE.txt and kit/compiler/bundle/lib/ucd/copyright. See kit/compiler/bundle/docs/UNICODE-PROVENANCE.json for source hashes and attribution. These data are subject to their own terms, not relicensed by Portal.
+
+The separately installed compiler, system libraries and optional native dependencies retain their own licenses and notices.

@@ -1,0 +1,32 @@
+// Zero means success. Unclassified failures are -1. Positive codes belong to callers.
+pub record Failure { code:i64; message:str; }
+pub fn number<T>(status:result<T>)->i64{
+ return __g_fault_number(status);
+}
+pub fn describe<T>(status:result<T>)->Failure{
+ if is_ok(status){return Failure(0,"");}
+ return Failure(__g_fault_number(status),error(status));
+}
+pub fn reject<T>(code:i64,message:str)->result<T>{
+ if code<1{return err<T>(message);}
+ return __g_fault_tag(err<T>(message),code);
+}
+pub fn context<T>(status:result<T>,prefix:str)->result<T>{
+ if is_ok(status){return status;}
+ return __g_fault_tag(err<T>(concat(prefix,error(status))),__g_fault_number(status));
+}
+pub fn missing()->i64{return 0-2;}
+pub fn denied()->i64{return 0-3;}
+pub fn invalid()->i64{return 0-4;}
+pub fn not_regular()->i64{return 0-5;}
+pub fn too_large()->i64{return 0-6;}
+pub fn unavailable()->i64{return 0-7;}
+pub fn io()->i64{return 0-8;}
+pub fn load(path:str,max_bytes:i64)->result<str>{
+ return __g_fault_load(path,max_bytes);
+}
+// Restore a transported failure with a new success payload type.
+// Codes describe application state. They do not establish authority.
+pub fn rethrow<T>(failure:Failure)->result<T>{
+ return __g_fault_tag(err<T>(failure.message),failure.code);
+}

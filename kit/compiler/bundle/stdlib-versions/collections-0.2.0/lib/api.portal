@@ -1,0 +1,96 @@
+// Stable indirect bottom-up merge, alternating two buffers instead of copying on each pass.
+// Strict weak-order comparator, stable ties. All ordinary bounds/overflow checks retained.
+fn merge_pass<T>(rows:vec<T>, less:fn(T,T)->bool, source:vec<i64>, dest:vec<i64>, n:i64, width:i64)->void {
+ var base:i64=0;
+ while base<n {
+  // Compute clipped run lengths before adding, avoiding overflow for partial runs.
+  var left:i64=width;if left>n-base{left=n-base;}
+  let mid:i64=base+left;
+  var right:i64=width;if right>n-mid{right=n-mid;}
+  let end:i64=mid+right;
+  var a:i64=base;var b:i64=mid;var j:i64=base;
+  if a<mid&&b<end {
+   var ai:i64=get(source,a);var bi:i64=get(source,b);
+   var av:T=get(rows,ai);var bv:T=get(rows,bi);
+   while a<mid&&b<end {
+    if less(bv,av){
+     set(dest,j,bi);b=b+1;
+     if b<end{bi=get(source,b);bv=get(rows,bi);}
+    }else{
+     set(dest,j,ai);a=a+1;
+     if a<mid{ai=get(source,a);av=get(rows,ai);}
+    }
+    j=j+1;
+   }
+  }
+  while a<mid{set(dest,j,get(source,a));a=a+1;j=j+1;}
+  while b<end{set(dest,j,get(source,b));b=b+1;j=j+1;}
+  base=end;
+ }
+}
+pub fn stable_order<T>(rows:vec<T>, less:fn(T,T)->bool)->vec<i64> {
+ let order:vec<i64>=vec_new<i64>();
+ let n:i64=length(rows);
+ arena{
+  let scratch:vec<i64>=vec_new<i64>();
+  var i:i64=0;while i<n{push(order,i);push(scratch,0);i=i+1;}
+  var width:i64=1;var at_order:bool=true;
+  while width<n {
+   if at_order{merge_pass::<T>(rows,less,order,scratch,n,width);}
+   else{merge_pass::<T>(rows,less,scratch,order,n,width);}
+   at_order=!at_order;
+   // width never overflows for representable collection sizes.
+   if width>n-width{width=n;}else{width=width*2;}
+  }
+  if !at_order{
+   i=0;while i<n{set(order,i,get(scratch,i));i=i+1;}
+  }
+ }
+ return order;
+}
+
+// Build a new vector in stable order; caller owns it independently of the input.
+pub fn stable_sorted<T>(rows:vec<T>, less:fn(T,T)->bool)->vec<T> {
+  let output:vec<T>=vec_new<T>();
+  arena {
+    let order:vec<i64>=stable_order::<T>(rows,less);
+    var i:i64=0;
+    while i<length(order){push(output,get(rows,get(order,i)));i=i+1;}
+  }
+  return output;
+}
+
+// Build unique string key -> input index. Duplicate keys fail without discarding
+// earlier entries; caller should discard incomplete mapping when false.
+pub fn unique_index<T>(rows:vec<T>, key:fn(T)->str, index:map<i64>)->bool {
+  var i:i64=0;
+  while i<length(rows) {
+    if !map_add(index,key(get(rows,i)),i){return false;}
+    i=i+1;
+  }
+  return true;
+}
+
+// Finish comparisons before the first mutation. The comparator must define
+// a strict weak order and leave rows unchanged.
+pub fn stable_sort<T>(rows:vec<T>, less:fn(T,T)->bool)->void {
+ arena {
+  let order:vec<i64>=stable_order::<T>(rows,less);
+  let n:i64=length(order);
+  var start:i64=0;
+  while start<n {
+   var i:i64=start;
+   var next:i64=get(order,i);
+   // order[destination] is the original source. Close each cycle without
+   // copying payloads. The last swap already completed the final position.
+   while next!=start {
+    vec_swap(rows,i,next);
+    set(order,i,i);
+    i=next;
+    next=get(order,i);
+   }
+   set(order,i,i);
+   start=start+1;
+  }
+ }
+}

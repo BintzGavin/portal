@@ -1,0 +1,189 @@
+{
+  "host_provided_not_bundled": [
+    {
+      "components": [
+        "CPython standard library including fcntl, zlib for packing",
+        "/usr/bin/env"
+      ],
+      "required_for": "SDK"
+    },
+    {
+      "components": [
+        "GCC or Clang",
+        "assembler and linker",
+        "glibc headers, startup and runtime",
+        "compiler support runtime"
+      ],
+      "required_for": "native build"
+    },
+    {
+      "components": [
+        "LLD for compact",
+        "GNU readelf and static host archives for static PIE"
+      ],
+      "required_for": "compact or static PIE"
+    },
+    {
+      "components": [
+        "GNU Make",
+        "POSIX shell and GNU coreutils",
+        "system C build tools"
+      ],
+      "required_for": "C source handoff"
+    },
+    {
+      "components": [
+        "libm",
+        "POSIX threads",
+        "libdl",
+        "zlib",
+        "SQLite 3",
+        "libcurl for explicit local bindings"
+      ],
+      "required_for": "optional program features"
+    },
+    {
+      "components": [
+        "GCC",
+        "pkg-config",
+        "selected headers, objects, archives and shared libraries",
+        "Clang for bindgen",
+        "PCRE2 or other libraries only when required by user projects"
+      ],
+      "required_for": "optional native preparation or user FFI"
+    }
+  ],
+  "included": [
+    {
+      "action": "Original project source licensed by Swirl Creative LLC; preserve notices and independently check linked or copied external dependencies.",
+      "component": "Portal compiler, emitted runtime templates, packages, docs and examples",
+      "license": "Apache-2.0"
+    },
+    {
+      "action": "Preserve Unicode permission, modification and historical Debian attribution notices.",
+      "additional_attribution": "lib/ucd/copyright (historical Debian text)",
+      "component": "Unicode derived tables",
+      "input_sha256_file": "lib/ucd/sources.sha256",
+      "license_conclusion": "Unicode-3.0",
+      "license_notice": "Unicode-3.0",
+      "notice": "lib/ucd/UNICODE-LICENSE.txt",
+      "provenance": "docs/UNICODE-PROVENANCE.json",
+      "review_tool": "bin/portal-notices",
+      "version": "15.1.0"
+    }
+  ],
+  "kit": "1.22.0-rc.1",
+  "packages": [
+    {
+      "manifest_sha256": "2789a3edcfbaabc201df1e110b3dd92d973b4ac918b25fa5fbd73d3326a9ff8a",
+      "name": "collections",
+      "path": "stdlib-versions/collections-0.2.0/portal-package.json",
+      "version": "0.2.0"
+    },
+    {
+      "manifest_sha256": "421698ba47663f297d92a6f0238cf9a48fcde36dffa2dd052aec2a9e4f2cc027",
+      "name": "json",
+      "path": "stdlib-versions/json-0.44.1/portal-package.json",
+      "version": "0.44.1"
+    },
+    {
+      "manifest_sha256": "c34222bba42ee79919d374fd267f35b0c62930412a40b42b9a647b6ef0b32b99",
+      "name": "attempt",
+      "path": "stdlib/attempt/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "8631a0040c858619f68ce5aec0e3cea5c1f6fd57f726ad052a9a4b30bddbc63f",
+      "name": "batch",
+      "path": "stdlib/batch/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "8c580273c986a778b708b8cfcea1a3b721e94ba2c12c129022ee6476f11d39fa",
+      "name": "collections",
+      "path": "stdlib/collections/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "f844ce1a93e9ed8d7cd005217e5d6ea17ada72cde9bdaf089503c4ead7824356",
+      "name": "fault",
+      "path": "stdlib/fault/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "9199ab08cb48e3950ab465cd8a1e3797bcb5fe83ea5b6725c458f3f97010bce3",
+      "name": "gather",
+      "path": "stdlib/gather/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "95042252cb38d616e8169542af5e6e1282c1d5f77555200f92783591b041ae17",
+      "name": "graphemes",
+      "path": "stdlib/graphemes/portal-package.json",
+      "version": "15.1.0"
+    },
+    {
+      "manifest_sha256": "f98fb4c6cac53676190cdbe57776c875602293ce77e92ed15abd9f11c0770691",
+      "name": "gzip",
+      "path": "stdlib/gzip/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "020d42a017dae3fe8bacd26bbf2372a2678cb6e46f86f7e76a224a5e9bc57152",
+      "name": "json",
+      "path": "stdlib/json/portal-package.json",
+      "version": "0.44.0"
+    },
+    {
+      "manifest_sha256": "78ff84c948f5dd045f6deb5f7c85ce26756eb48bee9e0ca3b08db6fed2d78b50",
+      "name": "priority",
+      "path": "stdlib/priority/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "0e229cfb81f57747874a5ec8e0d93daddc7a902d3c15ccdefc0c7d28cb3af56d",
+      "name": "publish",
+      "path": "stdlib/publish/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "da40acca6ae59eb9f337aeaaacc9b3de01a4e7148d8f80ab3b70443936d7608b",
+      "name": "text",
+      "path": "stdlib/text/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "1a0daadf36b585b0ceafdb8d8477419c49cc381c07121afdf4f3d0c7dcf34dae",
+      "name": "time",
+      "path": "stdlib/time/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "a07850b98ee9434554a395ae8305546f794312dcb58d68d75d391b4b29800e00",
+      "name": "unicode",
+      "path": "stdlib/unicode/portal-package.json",
+      "version": "15.1.0"
+    },
+    {
+      "manifest_sha256": "85ae26628f7b72ed96ee441906a69468526bba3e5eb4d7ae674e24293e580ece",
+      "name": "utc",
+      "path": "stdlib/utc/portal-package.json",
+      "version": "0.44.0"
+    }
+  ],
+  "previous_profile_sha256": "1d46c459c7e75023b159bbad09ce238423689dd1c711aea0128c3205841117c0",
+  "profile": "Source release candidate with pinned packages, source callers, diagnostics, case-aware impact and optional parallel retained builds.",
+  "scope": "Source repository kit only; no external application dependency or output clearance decision.",
+  "source_license": {
+    "copyright_holder": "Swirl Creative LLC",
+    "license": "Apache-2.0",
+    "third_party": "Unicode data retains its own license; host dependencies are not bundled."
+  },
+  "status": "unsigned source release candidate",
+  "upstream": {
+    "archive_sha256": "49b65864173b77fd2d7afb1bfb52be51997992a5984dcd9d6382c99af67f58f9",
+    "kit": "1.15.0",
+    "relationship": "Earlier compiler. This SDK changes code selection and project names, including standard package paths.",
+    "tree_manifest_sha256": "c0bd27bc44679eb63fd251c33a272acf7a2d4ad18fdb36ef482dd6dc2aa04c8c"
+  }
+}

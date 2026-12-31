@@ -1,0 +1,7 @@
+use "pkg:rules" as schedule;
+fn main()->i64{
+    if is_ok(schedule::remaining(1,0)){return 1;}
+    if value(schedule::remaining(120,120))!=0{return 2;}
+    if value(schedule::remaining(51,60))!=9{return 3;}
+    return 0;
+}

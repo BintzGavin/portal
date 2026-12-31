@@ -1,0 +1,30 @@
+# Splitting and joining fields
+
+    let words:vec<str>=split_whitespace("  red\t blue ");
+    sort(words);
+    print(join(words,","));
+    let parts:vec<str>=split("a::::b::","::");
+    print(join(parts,"/"));
+
+The two printed strings are `blue,red` and `a//b/`. Everything operates on bytes, including embedded zero bytes. No locale, quoting, regular expression or automatic Unicode whitespace handling is implied.
+
+* split_whitespace(text) returns a new vec<str>. It collapses runs of ASCII space and bytes 9 through 13 and skips leading and trailing runs. Empty or all-blank input produces zero fields.
+* split(text, separator) uses exact, left-to-right, non-overlapping matches. Adjacent delimiters and both ends preserve empty fields. Empty input has one empty field. An empty separator traps. Use try_split(text, separator) for a result<vec<str>> with the error `empty separator` instead. Memory exhaustion retains the runtime's existing behavior.
+* join(fields, separator) accepts vec<str> or legacy vec_str, including reusable vectors. It puts the separator between fields and returns an immutable string independent of subsequent changes. Empty separators are valid here. Joining zero fields yields an empty string.
+
+The returned vector is mutable. Its descriptors normally share a single immutable snapshot owned by the current region or an ancestor. The runtime uses its existing slab sharing policy or copies the input. Existing region escapes and promotion rules still apply. For a long stream use a short arena per row. For a very large input, retaining the vector may keep the entire snapshot. A compile-time C comparison mode LT_PARTS_COPY instead inserts each field with ordinary owned push. There is no user-facing storage switch. Multi-byte splitting uses a linear prefix table with one size_t per delimiter byte if a match can fit. Joining checks the total before allocation. The split and join operations are classified mutable_collection and do not grant worker access. Existing declarations with the same names take precedence in their own modules.
+
+See the source and test receipts in the private 1.4.0 update. Use the standard monolithic build for stdin and files with streaming restrictions. Local GNU/Linux is the tested host.
+
+## Literal substitution
+
+    let path:str=replace_all("root::a::b","::","/");
+    print(path);
+
+replace_all(text, search, replacement) constructs an immutable string. It replaces non-overlapping left-to-right matches in the original bytes. New bytes are never matched again. An empty replacement removes matches. A missing match leaves the byte sequence unchanged. An empty search is an error. Use try_replace_all for a result<str> with a recoverable empty-search or size-overflow error. The direct form traps on either error. Out-of-memory behavior remains unchanged.
+
+A single-byte pattern uses memchr. Longer patterns share a prefix matcher with split. If the replacement width differs, a first pass computes the exact size with overflow checks. No field vector is needed. Either overload preserves the original input. Valid UTF-8 input and complete UTF-8 search and replacement sequences retain UTF-8 validity. Operations on arbitrary byte fragments can split encoded characters. No normalization or regular-expression processing is performed.
+
+For lexicographic byte order use cmp(a,b) compared with zero. Direct relational operators on strings remain unsupported and now suggest cmp. Equality still uses eq.
+
+Splitting and joining are mutable_collection operations. Substitution returns plain text and is classified as a pure operation in the effects report. Worker permissions are unchanged.

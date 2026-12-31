@@ -1,0 +1,10 @@
+// Signed distance between two meter readings, with a checked input boundary.
+fn main()->i64{
+    let before:result<i64>=parse_i64(arg(1));
+    let after:result<i64>=parse_i64(arg(2));
+    if !is_ok(before)||!is_ok(after){print("invalid reading\n");return 1;}
+    if value(before)<0||value(after)<0{print("invalid reading\n");return 1;}
+    print_i64(value(after)-value(before));
+    print("\n");
+    return 0;
+}

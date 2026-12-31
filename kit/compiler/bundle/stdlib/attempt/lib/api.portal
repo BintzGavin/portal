@@ -1,0 +1,14 @@
+// Preserve the existing failure across a change of success type.
+pub fn then<A,B>(source:result<A>,step:fn(A)->result<B>)->result<B>{
+ let ready:A=source?;
+ return step(ready);
+}
+pub fn transform<A,B>(source:result<A>,project:fn(A)->B)->result<B>{
+ let ready:A=source?;
+ return ok<B>(project(ready));
+}
+// The handler can inspect the full failed result, including an optional code.
+pub fn recover<T>(source:result<T>,handler:fn(result<T>)->result<T>)->result<T>{
+ if is_ok(source){return source;}
+ return handler(source);
+}

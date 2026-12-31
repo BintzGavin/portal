@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "due",
+      "args": [
+        "{\"cycles\":400,\"interval\":300,\"unit\":\"rotor\"}"
+      ],
+      "stdout": "{\"unit\":\"rotor\",\"remaining\":0}\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "name": "advance",
+      "args": [
+        "{\"cycles\":18,\"interval\":20,\"unit\":\"送風機\"}"
+      ],
+      "stdout": "{\"unit\":\"送風機\",\"remaining\":2}\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "name": "bad",
+      "args": [
+        "{\"unit\":\"motor\",\"cycles\":-1,\"interval\":5}"
+      ],
+      "stdout": "invalid reading\n",
+      "stderr": "",
+      "exit": 1
+    },
+    {
+      "name": "missing",
+      "args": [
+        "{}"
+      ],
+      "stdout": "invalid reading\n",
+      "stderr": "",
+      "exit": 1
+    }
+  ]
+}

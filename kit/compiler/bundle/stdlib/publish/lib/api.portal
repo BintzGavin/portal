@@ -1,0 +1,18 @@
+pub record Receipt { bytes:i64; synced:bool; }
+
+pub fn copy_new(input:str,output:str)->result<Receipt>{
+ arena{
+  let r:reader=try_open_regular(input)?;
+  let w:staged_writer=stage_begin(output)?;
+  var total:i64=0;
+  while true{arena{
+   let part:str=read_chunk_view(r,65536)?;
+   if len(part)==0{break;}
+   let written:i64=stage_write(w,part)?;
+   total=total+written;
+  }}
+  let closed:i64=reader_close(r)?;
+  let synced:bool=stage_commit(w)?;
+  return ok<Receipt>(Receipt(total,synced));
+ }
+}

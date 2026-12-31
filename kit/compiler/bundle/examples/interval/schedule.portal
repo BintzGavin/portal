@@ -1,0 +1,6 @@
+// Number of cycles left until the next maintenance check, or zero when due.
+pub fn remaining(used:i64,limit:i64)->result<i64>{
+    if used<0||limit<1{return err<i64>("invalid interval");}
+    if used>=limit{return ok<i64>(0);}
+    return ok<i64>(limit-used);
+}

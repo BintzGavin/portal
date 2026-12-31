@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Relocatable launcher: no network, no PATH writes, no global installation."""
+from pathlib import Path
+import argparse,json,os,shlex,shutil,subprocess,sys
+# Do not generate bytecode caches inside the installed toolchain.
+os.environ["PYTHONDONTWRITEBYTECODE"]="1"
+sys.dont_write_bytecode=True
+sys.dont_write_bytecode=True
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"lib"))
+VERSION='1.22.0-rc.1'
+def run(args):
+    command=[sys.executable,str(ROOT/"lib"/"portal_workspace.py"),*args]
+    if args and args[0]=="new":
+        p=subprocess.run(command,capture_output=True,text=True)
+        print(p.stdout.replace("python3 "+str(ROOT/"lib"/"portal_workspace.py"),shlex.quote(str(ROOT/"bin"/"portal"))),end="")
+        print(p.stderr,end="",file=sys.stderr)
+        return p.returncode
+    os.execv(sys.executable,command)
+def doctor():
+    from target_profile import detect, TargetError
+    import tempfile
+    cc=shutil.which("gcc")
+    if not cc:
+        print("portal doctor: GCC not found on PATH; install a host GCC toolchain separately",file=sys.stderr)
+        return 1
+    try:
+        target=detect(cc)
+        if (target.os,target.libc)!=("linux","gnu"):
+            raise TargetError(f"Stage44 catalog is qualified on Linux GNU; detected {target.triple}")
+        with tempfile.TemporaryDirectory(prefix="portal-doctor-") as d:
+            p=Path(d)/"main.portal";o=Path(d)/"health"
+            p.write_text('fn main()->i64 {print("OK\\n");return 0;}\n')
+            q=subprocess.run([sys.executable,str(ROOT/"lib"/"portal_compiler.py"),"build",str(p),"-o",str(o)],capture_output=True,text=True)
+            if q.returncode:raise TargetError(q.stderr.strip() or "native compilation failed")
+            q=subprocess.run([str(o)],capture_output=True,text=True,timeout=5)
+            if q.returncode or q.stdout!="OK\n":raise TargetError("native health executable failed")
+        print(json.dumps({"version":VERSION,"root":str(ROOT),"python":sys.version.split()[0],"gcc":cc,"target":target.triple,"native_smoke":"passed"}));return 0
+    except (OSError,TargetError,subprocess.SubprocessError) as e:
+        print(f"portal doctor: {e}",file=sys.stderr);return 1
+def main(args):
+    if args==["--version"]:print(VERSION);return 0
+    if args==["doctor"]:return doctor()
+    from stdlib_catalog import route
+    routed=route(ROOT,args,run)
+    if routed is not None:return routed
+    if args and args[0]=="graph":
+        # Graphs are offline local registries only. Fixed installed SDK, no provider lookup.
+        if "--sdk" in args[1:] or any(a.startswith("--sdk=") for a in args[1:]):
+            print("portal graph: SDK is the installed toolchain",file=sys.stderr);return 1
+        os.execv(sys.executable,[sys.executable,str(ROOT/"lib"/"graphpack.py"),"--sdk",str(ROOT),*args[1:]])
+    if args in (["--help"],["-h"],[]):
+        print("Local additions: doctor | --version | stdlib | stdlib-versions | graph --registry PATH {identity,pack} | [--project PATH] add-stdlib NAME[@VERSION] [--alias NAME]",flush=True)
+        return run(["--help"])
+    if args and args[0]=="compiler":
+        os.execv(sys.executable,[sys.executable,str(ROOT/"lib"/"portal_compiler.py"),*args[1:]])
+    return run(args)
+if __name__=="__main__":sys.exit(main(sys.argv[1:]))

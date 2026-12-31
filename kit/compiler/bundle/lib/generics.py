@@ -1,0 +1,141 @@
+"""Static generic functions: deterministic finite monomorphization before C lowering.
+
+A template has no generated ABI and is typechecked after substitution. No runtime
+boxing, dispatch, casts or type tags. Existing compiler checks run for every
+reachable instantiation, including lexical arena and transitive worker effects.
+"""
+import hashlib
+from source_locations import carry
+
+
+def split_template(name):
+    if '<' not in name:
+        return name, ()
+    base, params = name[:-1].split('<', 1)
+    return base, tuple(params.split(','))
+
+
+def specialize(program, native_types, builtins, Error):
+    records, functions = program
+    templates = {}
+    ordinary = []
+    names = set(builtins) | {name for name, _ in records}
+    reserved = {'main','vec','result','map','vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'}
+    concrete_records = {name for name, _ in records}
+    for function in functions:
+        name, params = split_template(function[0])
+        if not params:
+            ordinary.append(function)
+            continue
+        if name in names or name in reserved or name in native_types or name.startswith('__g_'):
+            raise Error('duplicate/reserved generic function '+name)
+        names.add(name)
+        if len(params) != len(set(params)) or any(p in native_types or p in concrete_records or p in ('vec','result','map') for p in params):
+            raise Error('duplicate or shadowing generic type parameter in '+name)
+        templates[name] = (params, function)
+    for function in ordinary:
+        if function[0] in templates:
+            raise Error('generic and ordinary function name conflict '+function[0])
+    # Preserve all existing compiler behavior and binary bytes when no generics are used.
+    # Calls with explicit type arguments are still rejected rather than accepted as a no-op.
+    emitted = []
+    instances = {}
+    emitted_names = set()
+    active = []
+    pending = []
+    labels = {}
+    scalars = {'i64','bool','str'} | ({'f64'} if 'f64' in native_types else set()) | concrete_records
+
+    def typearg(t):
+        if t.startswith('__g_array_'):return typearg(t[len('__g_array_'):])
+        if t.startswith('__g_presence_'):return typearg(t[len('__g_presence_'):])
+        if t in scalars:
+            return True
+        for head in ('vec','result','map'):
+            if t.startswith(head+'<') and t.endswith('>'):
+                return t[len(head)+1:-1] in scalars
+        return False
+
+    def subst(t, env):
+        if t.startswith('__g_array_'):return '__g_array_'+subst(t[len('__g_array_'):],env)
+        if t.startswith('__g_presence_'):return '__g_presence_'+subst(t[len('__g_presence_'):],env)
+        if t in env:
+            return env[t]
+        if t.startswith('vec<') and t.endswith('>'):
+            return 'vec<'+subst(t[4:-1],env)+'>'
+        if t.startswith('map<') and t.endswith('>'):
+            return 'map<'+subst(t[4:-1],env)+'>'
+        if t.startswith('result<') and t.endswith('>'):
+            return 'result<'+subst(t[7:-1],env)+'>'
+        return t
+
+    def instantiate(name, args):
+        if name not in templates:
+            raise Error('explicit type arguments on non-generic function '+name)
+        params, function = templates[name]
+        _,p,r,body=function
+        if len(params) != len(args):
+            raise Error(f'generic {name}: expected {len(params)} type arguments, got {len(args)}')
+        for t in args:
+            if not typearg(t):
+                raise Error(f'generic {name}: unsupported concrete type argument {t}')
+        key = (name, tuple(args))
+        if key in instances:
+            return instances[key]
+        if len(instances)>=1024:
+            raise Error('generic specialization limit exceeded (1024)')
+        # A recursive template with a different specialization can cause unbounded
+        # instantiation or ambiguous recursion. Same-type recursion is ordinary recursion.
+        if any(other[0]==name and other!=key for other in active):
+            raise Error('polymorphic recursion not supported in '+name)
+        tag = '__g_'+hashlib.sha256(repr(key).encode()).hexdigest()[:32]
+        if tag in emitted_names:
+            raise Error('generic specialization symbol collision')
+        emitted_names.add(tag)
+        instances[key] = tag
+        labels[tag] = name+'::<'+','.join(args)+'>'
+        env = dict(zip(params,args))
+        active.append(key)
+        try:
+            concrete = carry(function,(tag,[(n,subst(t,env)) for n,t in p],subst(r,env),walk_block(body,env)))
+        finally:
+            active.pop()
+        pending.append(concrete)
+        return tag
+
+    def expr(e,env):
+        if e is None:return None
+        k=e[0]
+        if k=='call':
+            if e[1] in templates:
+                raise Error('generic function '+e[1]+' requires explicit ::<Type> arguments')
+            return (k,e[1],[expr(a,env) for a in e[2]])
+        if k=='tcall':
+            target=instantiate(e[1],[subst(t,env) for t in e[2]])
+            return ('call',target,[expr(a,env) for a in e[3]])
+        if k=='gcall':return (k,e[1],subst(e[2],env),[expr(a,env) for a in e[3]])
+        if k=='field':return (k,expr(e[1],env),e[2])
+        if k=='try':return (k,expr(e[1],env))
+        if k=='un':return (k,e[1],expr(e[2],env))
+        if k=='bin':return (k,e[1],expr(e[2],env),expr(e[3],env))
+        return e
+
+    def walk_block(ss,env):
+        out=[]
+        for s in ss:
+            k=s[0]
+            if k=='def':out.append((k,s[1],s[2],subst(s[3],env),expr(s[4],env)))
+            elif k=='set':out.append((k,s[1],expr(s[2],env)))
+            elif k=='set_field':out.append((k,s[1],s[2],expr(s[3],env)))
+            elif k=='arena':out.append((k,walk_block(s[1],env)))
+            elif k=='if':out.append((k,expr(s[1],env),walk_block(s[2],env),walk_block(s[3],env)))
+            elif k=='match':out.append((k,expr(s[1],env),[[subst(en,env),v,walk_block(body,env)] for en,v,body in s[2]]))
+            elif k=='while':out.append((k,expr(s[1],env),walk_block(s[2],env)))
+            elif k in ('return','expr'):out.append((k,expr(s[1],env)))
+            else:out.append(s)
+        return [carry(original,value) for original,value in zip(ss,out)]
+
+    for function in ordinary:
+        name,p,r,b=function
+        emitted.append(carry(function,(name,p,r,walk_block(b,{}))))
+    return (records,emitted+pending),labels

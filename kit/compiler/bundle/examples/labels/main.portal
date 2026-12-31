@@ -1,0 +1,8 @@
+use "short.portal" as display;
+fn main()->i64{
+    let label:result<str>=display::badge(arg(1));
+    if !is_ok(label){return 1;}
+    print(value(label));
+    print("\n");
+    return 0;
+}

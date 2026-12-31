@@ -1,0 +1,125 @@
+use "calendar.portal" as calendar;
+
+// Timestamp is UTC Unix seconds rounded down, plus a nanosecond remainder.
+// Instant is a local monotonic clock sample. Durations are nonnegative.
+pub record Timestamp { seconds:i64; nanos:i64; }
+pub record Instant { ticks:i64; }
+pub record Duration { nanos:i64; }
+
+pub fn timestamp(seconds:i64,nanos:i64)->result<Timestamp>{
+ if seconds<0-62135596800||seconds>253402300799||nanos<0||nanos>=1000000000{
+  return err<Timestamp>("timestamp out of range");
+ }
+ return ok<Timestamp>(Timestamp(seconds,nanos));
+}
+pub fn nanoseconds(n:i64)->result<Duration>{
+ if n<0{return err<Duration>("negative duration");}
+ return ok<Duration>(Duration(n));
+}
+pub fn milliseconds(n:i64)->result<Duration>{
+ if n<0||n>9223372036854{return err<Duration>("duration out of range");}
+ return nanoseconds(n*1000000);
+}
+pub fn now()->result<Timestamp>{
+ let n:i64=__g_time_wall()?;
+ var sec:i64=n/1000000000;
+ var sub:i64=n%1000000000;
+ if sub<0{sec=sec-1;sub=sub+1000000000;}
+ return timestamp(sec,sub);
+}
+pub fn monotonic()->result<Instant>{
+ let n:i64=__g_time_tick()?;
+ return ok<Instant>(Instant(n));
+}
+pub fn deadline(start:Instant,span:Duration)->result<Instant>{
+ if start.ticks<0||span.nanos<0||span.nanos>9223372036854775807-start.ticks{
+  return err<Instant>("deadline out of range");
+ }
+ return ok<Instant>(Instant(start.ticks+span.nanos));
+}
+pub fn elapsed(start:Instant,end:Instant)->result<Duration>{
+ if start.ticks<0||end.ticks<start.ticks{return err<Duration>("reversed or invalid instants");}
+ return nanoseconds(end.ticks-start.ticks);
+}
+pub fn remaining(end:Instant)->result<Duration>{
+ if end.ticks<0{return err<Duration>("invalid deadline");}
+ let current:Instant=monotonic()?;
+ if current.ticks>=end.ticks{return nanoseconds(0);}
+ return nanoseconds(end.ticks-current.ticks);
+}
+pub fn sleep_until(end:Instant)->result<i64>{
+ return __g_time_wait(end.ticks);
+}
+pub fn sleep_for(span:Duration)->result<i64>{
+ let start:Instant=monotonic()?;
+ let end:Instant=deadline(start,span)?;
+ return sleep_until(end);
+}
+pub fn advance(t:Timestamp,d:Duration)->result<Timestamp>{
+ let valid:Timestamp=timestamp(t.seconds,t.nanos)?;
+ let span:Duration=nanoseconds(d.nanos)?;
+ let ns:i64=valid.nanos+span.nanos%1000000000;
+ return timestamp(valid.seconds+span.nanos/1000000000+ns/1000000000,ns%1000000000);
+}
+pub fn compare(a:Timestamp,b:Timestamp)->result<i64>{
+ let x:Timestamp=timestamp(a.seconds,a.nanos)?;
+ let y:Timestamp=timestamp(b.seconds,b.nanos)?;
+ if x.seconds<y.seconds||(x.seconds==y.seconds&&x.nanos<y.nanos){return ok<i64>(0-1);}
+ if x.seconds==y.seconds&&x.nanos==y.nanos{return ok<i64>(0);}
+ return ok<i64>(1);
+}
+pub fn between(start:Timestamp,end:Timestamp)->result<Duration>{
+ let order:i64=compare(start,end)?;
+ if order>0{return err<Duration>("reversed timestamps");}
+ var secs:i64=end.seconds-start.seconds;var sub:i64=end.nanos-start.nanos;
+ if sub<0{secs=secs-1;sub=sub+1000000000;}
+ if secs>9223372036||(secs==9223372036&&sub>854775807){return err<Duration>("duration out of range");}
+ return nanoseconds(secs*1000000000+sub);
+}
+fn digits(s:str,pos:i64,n:i64)->i64{
+ var i:i64=0;var v:i64=0;
+ while i<n{
+  let d:i64=byte(s,pos+i)-48;
+  if d<0||d>9{return 0-1;}
+  v=v*10+d;i=i+1;
+ }
+ return v;
+}
+// Strict interoperable profile. Offset -00:00 means unknown and is rejected.
+pub fn parse(s:str)->result<Timestamp>{
+ let n:i64=len(s);
+ if n<20||n>35{return err<Timestamp>("timestamp length");}
+ if byte(s,4)!=45||byte(s,7)!=45||byte(s,10)!=84||byte(s,13)!=58||byte(s,16)!=58{
+  return err<Timestamp>("timestamp separators");
+ }
+ let civil:calendar::Utc=calendar::Utc(digits(s,0,4),digits(s,5,2),digits(s,8,2),digits(s,11,2),digits(s,14,2),digits(s,17,2));
+ let sec:i64=calendar::to_epoch(civil)?;
+ var pos:i64=19;var ns:i64=0;
+ if byte(s,pos)==46{
+  pos=pos+1;let first:i64=pos;
+  while pos<n&&byte(s,pos)>=48&&byte(s,pos)<=57{pos=pos+1;}
+  var width:i64=pos-first;
+  if width<1||width>9{return err<Timestamp>("expected 1 to 9 fractional digits");}
+  ns=digits(s,first,width);
+  while width<9{ns=ns*10;width=width+1;}
+ }
+ if pos+1==n&&byte(s,pos)==90{return timestamp(sec,ns);}
+ if pos+6!=n||byte(s,pos+3)!=58{return err<Timestamp>("expected UTC offset");}
+ let h:i64=digits(s,pos+1,2);let m:i64=digits(s,pos+4,2);
+ if h<0||h>23||m<0||m>59{return err<Timestamp>("invalid UTC offset");}
+ let offset:i64=h*3600+m*60;
+ if byte(s,pos)==43{return timestamp(sec-offset,ns);}
+ if byte(s,pos)==45&&offset!=0{return timestamp(sec+offset,ns);}
+ return err<Timestamp>("invalid or unknown UTC offset");
+}
+pub fn format(t:Timestamp)->result<str>{
+ let valid:Timestamp=timestamp(t.seconds,t.nanos)?;
+ let civil:calendar::Utc=calendar::from_epoch(valid.seconds)?;
+ let whole:str=calendar::format_iso(civil)?;
+ let b:buffer=buffer_new();
+ buffer_append(b,slice(whole,0,19));buffer_byte(b,46);
+ var divisor:i64=100000000;
+ while divisor>0{buffer_byte(b,48+(valid.nanos/divisor)%10);divisor=divisor/10;}
+ buffer_byte(b,90);
+ return ok<str>(buffer_take(b));
+}

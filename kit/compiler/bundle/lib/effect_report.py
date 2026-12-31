@@ -1,0 +1,105 @@
+"""Conservative source-level transitive capability report for checked Portal.
+Effects are categories, not a proof of purity, determinism, or native safety.
+"""
+import re
+import vector_edits
+import parts_codegen
+import numeric_codegen
+import presence
+from pathlib import Path
+
+GROUPS={
+ 'clock': '__g_time_wall __g_time_tick',
+ 'wait': '__g_time_wait',
+ 'arguments': 'arg argc',
+ 'stdio': 'print print_i64 eprint flush stdin_open stdin_read_chunk stdin_read_line stdin_read_record stdin_close',
+ 'process_exit': 'fail',
+ 'local_process': 'process_run process_communicate __m_intrinsic_process_communicate',
+ 'file_read': 'open_input read_at __m_intrinsic_open_input __m_intrinsic_read_at reader_seek reader_tell __m_intrinsic_reader_seek __m_intrinsic_reader_tell __g_fault_load __g_gzip_open list_directory stat_entry csv_read read_file try_read_file try_open try_open_regular read_line read_record read_line_view read_chunk read_chunk_view reader_regular reader_close',
+ 'file_write': 'stage_begin stage_write stage_commit stage_abort writer_create writer_write writer_flush writer_close',
+ 'file_transaction': 'txn_open txn_write txn_close',
+ 'sqlite': 'db_changes __m_intrinsic_db_changes db_open db_close db_exec db_prepare stmt_param_count stmt_bind_i64 stmt_bind_f64 stmt_bind_text stmt_bind_blob stmt_bind_null stmt_blob stmt_blob_size stmt_is_null stmt_step stmt_i64 stmt_f64 stmt_text stmt_reset stmt_close',
+ 'loopback_http': 'http_listen_on http_listen http_port http_next http_pool_next http_pool_done http_status http_method http_path http_body http_header http_reply http_reply_json http_call http_response_status http_response_body',
+ 'native_policy': 'policy_open policy_reload policy_eval policy_generation',
+ 'tasks': 'task_cancelled parallel_map parallel_read_map parallel_try_map',
+ 'mutable_collection': 'jdoc_first jdoc_next jdoc_name jdoc_parse jdoc_new jdoc_kind jdoc_text jdoc_size jdoc_at jdoc_key jdoc_get jdoc_set jdoc_replace jdoc_put jdoc_replace_from __m_intrinsic_jdoc_replace __m_intrinsic_jdoc_put __m_intrinsic_jdoc_replace_from jdoc_add jdoc_remove jdoc_serialize csv_encode buffer_new buffer_append buffer_clear buffer_byte buffer_integer buffer_write_int buffer_value buffer_take vec_i64 vec_str push_i64 push_str get_i64 get_str set_i64 len_i64 len_str sort_str map_str_i64 map_put map_insert_new map_get map_new map_store map_add map_find map_erase map_keys map_length map_accumulate vec_new push get try_get set length same_vec try_pop vec_swap sort',
+}
+PLAIN=set('__g_fault_number __g_fault_tag parse_i64 i64_text concat parse_f64 i64_to_f64 f64_to_i64 try_f64_add try_f64_sub try_f64_mul try_f64_div f64_text f64_signbit len find_byte valid_utf8 __g_uc151_nfc __g_uc151_nfd __g_uc151_nfkc __g_uc151_nfkd __g_uc151_fold __g_uc151_key __g_uc151_cluster read_u8 read_u16_le read_u16_be read_u32_le read_u32_be read_i64_le read_i64_be byte slice eq cmp is_ok value error ok err'.split())
+PLAIN.update(numeric_codegen.OPS)
+PLAIN.update(numeric_codegen.QUALIFIED)
+GROUPS['mutable_collection']+=' '+' '.join(parts_codegen.COLLECTION)
+import math_codegen
+PLAIN.update(math_codegen.OPS)
+PLAIN.update(math_codegen.QUALIFIED)
+PLAIN.update(parts_codegen.TEXT)
+PLAIN.update(k for k,v in parts_codegen.QUALIFIED.items() if v in parts_codegen.TEXT)
+CLASS={name:effect for effect,names in GROUPS.items() for name in names.split()}
+CATEGORIES=set(GROUPS)|{'curated_native','local_native','unknown'}
+
+def report(emitter,root):
+ bodies=emitter.function_bodies
+ direct={n:set() for n in bodies};calls={n:set() for n in bodies};sites={n:[] for n in bodies}
+ def walk(owner,node,line=None):
+  if not isinstance(node,(tuple,list)):return
+  line=getattr(node,'line',None) or line
+  if isinstance(node,tuple) and node:
+   target=node[1] if node[0] in ('call','gcall') else None
+   if target is not None:
+    if node[0]=='gcall' and (target in ('json_decode','json_encode','count_of','item_at') or target in presence.OPS):pass
+    elif node[0]=='gcall' and target in ('freeze','group_dense','append_all','vec_filled','vec_reuse','json_append','json_encode_array'):
+     category='mutable_collection';direct[owner].add(category);sites[owner].append((category,target,line))
+    elif target in parts_codegen.QUALIFIED and parts_codegen.QUALIFIED[target] in parts_codegen.COLLECTION:
+     direct[owner].add('mutable_collection');sites[owner].append(('mutable_collection',parts_codegen.QUALIFIED[target],line))
+    elif target in vector_edits.QUALIFIED:
+     direct[owner].add('mutable_collection');sites[owner].append(('mutable_collection',vector_edits.QUALIFIED[target],line))
+    elif target in bodies:calls[owner].add(target)
+    elif target in emitter.foreign:
+     category='local_native' if emitter.foreign[target][0]=='local' else 'curated_native'
+     direct[owner].add(category);sites[owner].append((category,target,line))
+     if category=='local_native':
+      for t in emitter.foreign[target][2]:
+       if t.startswith('__pc_sig_') and t+'_call' in bodies:calls[owner].add(t+'_call')
+    elif target in CLASS:
+     category=CLASS[target];direct[owner].add(category);sites[owner].append((category,target,line))
+     if target=='map_accumulate':calls[owner].add(node[2][4][1])
+     if target in ('parallel_map','parallel_read_map','parallel_try_map'):
+      cb=node[2][1][1];calls[owner].add(cb)
+      direct[owner].add('mutable_collection');sites[owner].append(('mutable_collection',target,line))
+    elif target not in PLAIN and target not in emitter.records:
+     direct[owner].add('unknown');sites[owner].append(('unknown',target,line))
+  for child in node:walk(owner,child,line)
+ for n,b in bodies.items():walk(n,b)
+ inferred={n:set(v) for n,v in direct.items()}
+ changed=True
+ while changed:
+  changed=False
+  for n,edges in calls.items():
+   expanded=inferred[n].union(*(inferred[e] for e in edges))
+   if expanded!=inferred[n]:inferred[n]=expanded;changed=True
+ def readable(n):
+  n=emitter.generic_labels.get(n,n)
+  return re.sub(r'__m_[0-9a-f]{24}_','',n)
+ functions=[]
+ for f in emitter.fs:
+  n=f[0]
+  functions.append({'symbol':n,'name':readable(n),'source':Path(f.source).resolve().relative_to(root).as_posix(),'line':f.line,
+   'direct':sorted(direct[n]),'transitive':sorted(inferred[n]),'calls':sorted(calls[n]),
+   'sites':[{'effect':e,'operation':readable(op),'line':line} for e,op,line in sites[n]]})
+ entry='policy' if emitter.policy_module else 'main'
+ return {'version':1,'entry':entry,'effects':sorted(inferred[entry]),'functions':functions,'scope':'checked reachable native source capability classes; not runtime isolation'}
+
+def validate(report,allow,Error):
+ if allow is None:return
+ allowed=set() if allow=='none' else set(allow.split(','))
+ if allowed-CATEGORIES:raise Error('unknown effect category '+','.join(sorted(allowed-CATEGORIES)))
+ denied=set(report['effects'])-allowed
+ if not denied:return
+ # Entry transitive reachability; report only actual reachable sites.
+ graph={f['symbol']:f for f in report['functions']};seen=set();pending=[report['entry']];witness={}
+ while pending:
+  n=pending.pop(0)
+  if n in seen:continue
+  seen.add(n);f=graph[n];pending.extend(f['calls'])
+  for s in f['sites']:
+   if s['effect'] in denied:witness.setdefault(s['effect'],f"{f['source']}:{s['line'] or f['line']} {f['name']} -> {s['operation']}")
+ raise Error('effect category not allowed: '+'; '.join(f'{e} ({witness.get(e,"entry")})' for e in sorted(denied)))

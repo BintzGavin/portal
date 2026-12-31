@@ -1,0 +1,65 @@
+// Whole seconds UTC, proleptic Gregorian years 0001-9999.
+// Epoch seconds are restricted before arithmetic, so all intermediates fit i64.
+pub record Utc { year:i64; month:i64; day:i64; hour:i64; minute:i64; second:i64; }
+fn leap(y:i64)->bool { return y%4==0&&(y%100!=0||y%400==0); }
+fn month_days(y:i64,m:i64)->i64 {
+ if m==2 { if leap(y){return 29;} return 28; }
+ if m==4||m==6||m==9||m==11{return 30;} return 31;
+}
+fn valid(t:Utc)->bool {
+ if t.year<1||t.year>9999||t.month<1||t.month>12||t.hour<0||t.hour>23||t.minute<0||t.minute>59||t.second<0||t.second>59{return false;}
+ return t.day>=1&&t.day<=month_days(t.year,t.month);
+}
+pub fn from_epoch(seconds:i64)->result<Utc> {
+ if seconds<0-62135596800||seconds>253402300799{return err<Utc>("epoch out of UTC range");}
+ var days:i64=seconds/86400;
+ var remainder:i64=seconds%86400;
+ if remainder<0 {days=days-1;remainder=remainder+86400;}
+ // March-based 400-year cycles. 719468 maps the civil epoch of
+ // year 0 March 1 to Unix 1970-01-01. z is nonnegative in our range.
+ let z:i64=days+719468;
+ let era:i64=z/146097;
+ let doe:i64=z-era*146097;
+ let yoe:i64=(doe-doe/1460+doe/36524-doe/146096)/365;
+ let doy:i64=doe-(365*yoe+yoe/4-yoe/100);
+ let mp:i64=(5*doy+2)/153;
+ let d:i64=doy-(153*mp+2)/5+1;
+ var m:i64=mp+3;
+ var y:i64=yoe+era*400;
+ if m>12 {m=m-12;y=y+1;}
+ return ok<Utc>(Utc(y,m,d,remainder/3600,(remainder%3600)/60,remainder%60));
+}
+pub fn to_epoch(t:Utc)->result<i64> {
+ if !valid(t){return err<i64>("invalid UTC components");}
+ var y:i64=t.year;
+ var mp:i64=t.month-3;
+ if t.month<3 {y=y-1;mp=t.month+9;}
+ let era:i64=y/400;
+ let yoe:i64=y-era*400;
+ let doy:i64=(153*mp+2)/5+t.day-1;
+ let doe:i64=yoe*365+yoe/4-yoe/100+doy;
+ return ok<i64>((era*146097+doe-719468)*86400+t.hour*3600+t.minute*60+t.second);
+}
+fn fixed_digits(b:buffer,n:i64,width:i64)->void {
+ var divisor:i64=1;var i:i64=1;
+ while i<width {divisor=divisor*10;i=i+1;}
+ while divisor>0 {buffer_byte(b,48+(n/divisor)%10);divisor=divisor/10;}
+}
+pub fn format_iso(t:Utc)->result<str> {
+ if !valid(t){return err<str>("invalid UTC components");}
+ let b:buffer=buffer_new();
+ fixed_digits(b,t.year,4);buffer_byte(b,45);fixed_digits(b,t.month,2);buffer_byte(b,45);fixed_digits(b,t.day,2);
+ buffer_byte(b,84);fixed_digits(b,t.hour,2);buffer_byte(b,58);fixed_digits(b,t.minute,2);buffer_byte(b,58);fixed_digits(b,t.second,2);buffer_byte(b,90);
+ return ok<str>(buffer_take(b));
+}
+fn digits(s:str,at:i64,width:i64)->i64 {
+ var i:i64=0;var n:i64=0;
+ while i<width {let c:i64=byte(s,at+i)-48;if c<0||c>9{return 0-1;}n=n*10+c;i=i+1;}return n;
+}
+pub fn parse_iso(s:str)->result<Utc> {
+ if len(s)!=20 {return err<Utc>("expected UTC YYYY-MM-DDTHH:MM:SSZ");}
+ if byte(s,4)!=45||byte(s,7)!=45||byte(s,10)!=84||byte(s,13)!=58||byte(s,16)!=58||byte(s,19)!=90{return err<Utc>("expected UTC YYYY-MM-DDTHH:MM:SSZ");}
+ let t:Utc=Utc(digits(s,0,4),digits(s,5,2),digits(s,8,2),digits(s,11,2),digits(s,14,2),digits(s,17,2));
+ if !valid(t){return err<Utc>("invalid UTC components");}
+ return ok<Utc>(t);
+}

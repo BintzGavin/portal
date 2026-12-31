@@ -1,0 +1,27 @@
+# Portal 1.22.0-rc.1 · source release scope
+
+This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
+
+The proposed initial environment is trusted Debian 13.7, Linux 6.18.64 x86-64 with glibc 2.41, CPython 3.12.14 and GCC 14.2.0. The inherited local probe also recognizes CPython 3.13.5 and Clang 19.1.7 with GNU system tools. The probe checks installed files, a version profile and two native programs. It does not authenticate a distribution, identify the complete toolchain or certify another host. No support commitment, second host, other OS, cross-compilation, musl or other architecture is approved.
+
+CLI revision 1 covers --version, --version --json, support, pack and graph-v1 check, build, test, add, update and package-check. Machine consumers must check the exit status and expected schema. Treat missing JSON, a failed command or an unknown revision as failure. Human wording can change. portal-version-1 separates installed digest and source digest. The local precompiled image affects only the former. portal-support-1 has pass, fail and not_run stages. The separate portal-notices helper is experimental.
+
+Use graph-v1 source, lock format 1 and source transport format 1. All inputs and dependencies must remain stable during an operation. Pack covers the entry and each test, all verified pins and explicitly selected regular data. Source snapshots have a 10,000-file and 64 MiB limit. Up to 256 additional data files may be selected within the 64 MiB payload limit. Symlinks and native project configurations are unsupported. Rebuild for each new target, toolchain and SDK. The local C11 source adapter requires an exact header signature and synchronous borrowed byte spans. Do not retain borrowed pointers. No binary ABI is promised across versions.
+
+Build only trusted code. Tests and native tools can execute programs with your privileges. Changes between checks can escape detection. Restart sessions when changing SDKs or toolchains. The SDK and output files are unsigned. The scope excludes concurrent writers and network filesystem guarantees.
+
+The source provenance record preserves historical filenames. This revision uses Portal names. Rebuild policy modules together with their hosts. The binary ABI remains rebuild-required.
+
+## JSON document storage
+
+This revision keeps the existing document API and the same byte, text, node and depth limits. The runtime uses bounded internal node IDs. Large objects share a key index for duplicate checks, reads and writes. Positional reads can build a separate array of child IDs. Sibling traversal and serialization retain insertion order. No new dependencies are required.
+
+The first indexed access may scan the whole container. Key probes compare decoded bytes and can still be linear in the worst case. Removing a position can shift later entries. Use jdoc_first and jdoc_next for a sequential pass. The document owns its indexes across caller arena exits. Replacing a subtree discards its child indexes and invalidates descendants. Node IDs are local to one document and are never recycled. Edits still consume cumulative node and text budgets. Reparse periodically when necessary. Do not share mutable documents across threads.
+
+## Reader composition
+
+See [combining regular files](INPUTS.md) for independent regular inputs and owned positional reads. Both retain file_read effects. The original single-reader and borrowing limits are unchanged.
+
+## Parallel batches
+
+See [shared task context](TASK-CONTEXT.md) for the six-argument parallel_try_map overload with a count or vector and immutable context. No new runtime dependencies are required. Existing worker and ownership restrictions remain in force.

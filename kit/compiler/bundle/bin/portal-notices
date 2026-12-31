@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Stage or verify Unicode notice materials for one specific local artifact."""
+import argparse,hashlib,json,sys,tempfile
+from pathlib import Path
+sys.dont_write_bytecode=True
+ROOT=Path(__file__).resolve().parents[1]
+PROFILE='1.22.0-rc.1'
+NOTICE_FILES={'UNICODE-LICENSE.txt':'lib/ucd/UNICODE-LICENSE.txt',
+              'DEBIAN-UNICODE-COPYRIGHT.txt':'lib/ucd/copyright',
+              'UNICODE-PROVENANCE.json':'docs/UNICODE-PROVENANCE.json'}
+
+def sha(b):return hashlib.sha256(b).hexdigest()
+
+def digest(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('expected a regular artifact file')
+    with path.open('rb') as f:
+        return hashlib.file_digest(f,'sha256').hexdigest()
+
+def packet(artifact):
+    raw=(ROOT/'SHA256SUMS').read_bytes()
+    rows=raw.decode().splitlines()
+    pins={p:d for d,p in (r.split('  ',1) for r in rows)}
+    if len(pins)!=len(rows) or (ROOT.parent.name=='versions' and ROOT.name!=sha(raw)):
+        raise ValueError('invalid installation manifest')
+    parts={}
+    for name,rel in NOTICE_FILES.items():
+        p=ROOT/rel
+        if p.is_symlink() or not p.is_file():
+            raise ValueError('expected installed notice '+rel)
+        data=p.read_bytes()
+        if sha(data)!=pins.get(rel):raise ValueError('notice digest mismatch '+rel)
+        parts[name]=data
+    meta=json.loads(parts['UNICODE-PROVENANCE.json'])
+    if (sha(parts['UNICODE-LICENSE.txt'])!=meta['additional_notice_sha256'] or
+        sha(parts['DEBIAN-UNICODE-COPYRIGHT.txt'])!=meta['debian_notice_sha256']):
+        raise ValueError('Unicode notice mismatch')
+    item={'format':1,'profile':PROFILE,'subject_sha256':digest(artifact),
+          'sdk_source_sha256':sha(b''.join(l for l in raw.splitlines(True)if not l.endswith(b'  FRONTEND.bin\n'))),
+          'scope':'operator-selected Unicode review','notice_license':'Unicode-3.0'}
+    parts['ARTIFACT.json']=(json.dumps(item,sort_keys=True,indent=2)+'\n').encode()
+    parts['NOTICE.txt']=("""Unicode data review
+Portal uses modified and compacted tables derived from Unicode 15.1.0 data,
+© 2023 Unicode, Inc. See UNICODE-PROVENANCE.json for exact source and table hashes.
+The Unicode License V3 and historical Debian copyright text are preserved as supplied.
+The historical text mentions older data releases. Keep the historical attribution and the Unicode License V3 notice.
+Keep applicable copyright, permission and modification notices with copies and documentation.
+The operator selected this artifact. This packet does not determine actual library use,
+cover other components, authenticate a publisher or grant redistribution rights.
+""").encode()
+    parts['SHA256SUMS']=''.join(sha(b)+'  '+k+'\n'for k,b in sorted(parts.items())).encode()
+    return item,parts
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--unicode',action='store_true',required=True,help='explicitly select Unicode review')
+    p.add_argument('artifact',type=Path)
+    mode=p.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--out',type=Path,metavar='NEW_DIRECTORY')
+    mode.add_argument('--verify',type=Path,metavar='EXISTING_DIRECTORY')
+    opts=p.parse_args()
+    try:
+        item,parts=packet(opts.artifact)
+        dst=opts.out or opts.verify
+        if dst.is_symlink():raise ValueError('symlink destination unsupported')
+        if opts.out:
+            if dst.exists() or dst.resolve().is_relative_to(ROOT):
+                raise ValueError('choose a new location outside the installed SDK')
+            with tempfile.TemporaryDirectory(dir=dst.parent)as tmp:
+                work=Path(tmp)/'packet';work.mkdir()
+                for name,data in parts.items():(work/name).write_bytes(data)
+                if packet(opts.artifact)!=(item,parts) or dst.exists() or dst.is_symlink():
+                    raise ValueError('artifact or destination changed')
+                work.rename(dst)
+        else:
+            if not dst.is_dir() or {f.name for f in dst.iterdir()}!=set(parts):
+                raise ValueError('unexpected notice file set')
+            for name,data in parts.items():
+                f=dst/name
+                if f.is_symlink() or not f.is_file() or f.stat().st_size!=len(data) or f.read_bytes()!=data:
+                    raise ValueError('artifact or notice mismatch at '+name)
+        print(json.dumps(item,sort_keys=True))
+    except (ValueError,KeyError,TypeError,OSError)as e:p.error(str(e))
+if __name__=='__main__':main()

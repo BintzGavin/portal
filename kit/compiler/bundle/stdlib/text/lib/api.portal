@@ -1,0 +1,68 @@
+// Plain bytes and ASCII. Unicode case folding lives in package unicode.
+pub record Parts{before:str;after:str;}
+fn space(c:i64)->bool{return c==32||(c>=9&&c<=13);}
+pub fn trim_ascii(s:str)->str{
+ var begin:i64=0;var end:i64=len(s);
+ while begin<end&&space(byte(s,begin)){begin=begin+1;}
+ while end>begin&&space(byte(s,end-1)){end=end-1;}
+ return slice(s,begin,end);
+}
+// First exact nonempty delimiter only. The rest is returned unchanged.
+pub fn split_once(s:str,delimiter:str)->result<Parts>{
+ let n:i64=len(delimiter);
+ if n==0{return err<Parts>("empty separator");}
+ let last:i64=len(s)-n;
+ var start:i64=0;
+ while start<=last{
+  let p:i64=find_byte(s,start,last+1,byte(delimiter,0));
+  if p>last{break;}
+  if n==1||eq(slice(s,p,p+n),delimiter){
+   return ok<Parts>(Parts(slice(s,0,p),slice(s,p+n,len(s))));
+  }
+  start=p+1;
+ }
+ return err<Parts>("separator missing");
+}
+pub fn lower_ascii(s:str)->str{
+ let out:buffer=buffer_new();var i:i64=0;
+ while i<len(s){
+  let c:i64=byte(s,i);
+  if c>=65&&c<=90{buffer_byte(out,c+32);}else{buffer_byte(out,c);}
+  i=i+1;
+ }
+ return buffer_value(out);
+}
+// Lexical slash-separated names. A trailing slash yields an empty basename.
+pub fn basename(path:str)->str{
+ var at:i64=len(path);
+ while at>0&&byte(path,at-1)!=47{at=at-1;}
+ return slice(path,at,len(path));
+}
+pub fn stem(path:str)->str{
+ let name:str=basename(path);
+ var start:i64=0;
+ while start<len(name)&&byte(name,start)==46{start=start+1;}
+ var p:i64=len(name);
+ while p>start{
+  p=p-1;
+  if byte(name,p)==46{return slice(name,0,p);}
+ }
+ return name;
+}
+// RFC 3986 unreserved bytes only. Encodes a component, including slash.
+pub fn percent_encode(s:str)->str{
+ let out:buffer=buffer_new();let hex:str="0123456789ABCDEF";
+ var i:i64=0;
+ while i<len(s){
+  let c:i64=byte(s,i);
+  if (c>=48&&c<=57)||(c>=65&&c<=90)||(c>=97&&c<=122)||c==45||c==46||c==95||c==126{
+   buffer_byte(out,c);
+  }else{
+   buffer_byte(out,37);
+   buffer_byte(out,byte(hex,c/16));
+   buffer_byte(out,byte(hex,c%16));
+  }
+  i=i+1;
+ }
+ return buffer_value(out);
+}
