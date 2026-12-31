@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "packages": {
+    "queue": {
+      "files_sha256": {
+        "lib/api.portal": "7f3091eca20a724d478728579ae3b2b3121138b42f3df595e70a0c20b20c617c"
+      },
+      "manifest": {
+        "entry": "lib/api.portal",
+        "files": [
+          "lib/api.portal"
+        ],
+        "name": "priority",
+        "version": "0.1.0"
+      },
+      "sha256": "f941b6f04fd93140008a2d76d094885d9163ad1f6fdf18c142e7197199d9df0f"
+    }
+  }
+}

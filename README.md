@@ -31,4 +31,6 @@ cd hello
 
 Portal provides reusable packages, pinned dependencies, direct caller discovery, precise diagnostics, and reviewable [selective native test and entry-case validation](kit/compiler/bundle/docs/IMPACT.md). Serial compilation is the default; optional retained sessions can parallelize several affected entry and test roots when CPU and memory permit.
 
+For a native application beyond the starter, see the [weighted route planner](examples/routing), with a reproducible independent correctness oracle and scale checks.
+
 See the [developer guide](kit/compiler/bundle/docs/PORTAL-GETTING-STARTED.md) and [release operations](kit/RELEASE.md). [Janus](https://github.com/BintzGavin/janus), the application execution layer, is independent of Portal.

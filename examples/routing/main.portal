@@ -1,0 +1,48 @@
+use "pkg:queue" as queue;
+record Pending { node:i64; distance:i64; }
+fn earlier(a:Pending,b:Pending)->bool{return a.distance<b.distance;}
+record Edge { source:i64; target:i64; cost:i64; }
+record Network { nodes:i64; start:i64; edges:Edge[]; }
+fn solve(g:Network)->result<i64[]> {
+ if g.nodes<1||g.nodes>10000||g.start<0||g.start>=g.nodes{return err<i64[]>("invalid network");}
+ let from:vec<i64>=vec_new<i64>();
+ let targets:vec<i64>=vec_new<i64>();
+ let weights:vec<i64>=vec_new<i64>();
+ var i:i64=0;
+ while i<count_of<Edge>(g.edges){
+  let e:Edge=item_at<Edge>(g.edges,i)?;
+  if e.source<0||e.source>=g.nodes||e.target<0||e.target>=g.nodes||e.cost<0||e.cost>1000000000{return err<i64[]>("invalid edge");}
+  push(from,e.source);push(targets,e.target);push(weights,e.cost);i=i+1;
+ }
+ let destinations:i64[][]=group_dense<i64>(g.nodes,from,targets)?;
+ let costs:i64[][]=group_dense<i64>(g.nodes,from,weights)?;
+ let dist:vec<i64>=vec_new<i64>();
+ i=0;while i<g.nodes{push(dist,-1);i=i+1;}
+ set(dist,g.start,0);
+ let pending:vec<Pending>=vec_new<Pending>();
+ queue::offer::<Pending>(pending,Pending(g.start,0),earlier);
+ while length(pending)>0 {
+  let current:Pending=queue::poll::<Pending>(pending,earlier)?;
+  let u:i64=current.node;let best:i64=current.distance;
+  if get(dist,u)==best{
+   let to:i64[]=item_at<i64[]>(destinations,u)?;let weights_here:i64[]=item_at<i64[]>(costs,u)?;
+   i=0;while i<count_of<i64>(to){
+    let v:i64=item_at<i64>(to,i)?;let candidate:i64=best+item_at<i64>(weights_here,i)?;
+    let prev:i64=get(dist,v);
+    if prev<0||candidate<prev{
+     set(dist,v,candidate);
+     queue::offer::<Pending>(pending,Pending(v,candidate),earlier);
+    }
+    i=i+1;
+   }
+  }
+ }
+ return freeze<i64>(dist);
+}
+fn main()->i64{
+ if argc()!=2{print("usage: route FILE\n");return 1;}
+ let input:result<str>=try_read_file(arg(1));if !is_ok(input){print("invalid input\n");return 1;}
+ let network:result<Network>=json_decode<Network>(value(input));if !is_ok(network){print("invalid network\n");return 1;}
+ let result:result<i64[]>=solve(value(network));if !is_ok(result){print("invalid network\n");return 1;}
+ let output:result<str>=json_encode<i64[]>(value(result));if !is_ok(output){return 1;}print(value(output));print("\n");return 0;
+}
