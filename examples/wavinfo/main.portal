@@ -1,0 +1,41 @@
+record Wave { channels:i64; sample_rate:i64; bits_per_sample:i64; frames:i64; data_bytes:i64; chunks:i64; }
+fn inspect(r:reader)->result<Wave>{
+ let header:str=read_at(r,0,12)?;
+ if len(header)!=12||!eq(slice(header,0,4),"RIFF")||!eq(slice(header,8,12),"WAVE"){return err<Wave>("not a RIFF WAVE file");}
+ let end:i64=read_u32_le(header,4)?+8;
+ if end<12 || len(read_at(r,end-1,1)?)!=1 || len(read_at(r,end,1)?)!=0{return err<Wave>("file length mismatch");}
+ var pos:i64=12;var channels:i64=0;var rate:i64=0;var bits:i64=0;var alignment:i64=0;
+ var data:i64=-1;var chunks:i64=0;
+ while pos<end{
+  chunks=chunks+1;
+  if chunks>100000||end-pos<8{return err<Wave>("invalid chunk table");}
+  let h:str=read_at(r,pos,8)?;
+  if len(h)!=8{return err<Wave>("truncated chunk header");}
+  let id:str=slice(h,0,4);let size:i64=read_u32_le(h,4)?;let offset:i64=pos+8;
+  let next:i64=offset+size+(size%2);
+  if next>end{return err<Wave>("chunk exceeds RIFF size");}
+  if eq(id,"fmt "){
+   if channels!=0||data>=0||size!=16{return err<Wave>("unsupported or repeated PCM format");}
+   let f:str=read_at(r,offset,16)?;
+   if len(f)!=16||read_u16_le(f,0)?!=1{return err<Wave>("not integer PCM");}
+   channels=read_u16_le(f,2)?;rate=read_u32_le(f,4)?;bits=read_u16_le(f,14)?;
+   alignment=read_u16_le(f,12)?;let byte_rate:i64=read_u32_le(f,8)?;
+   if channels<1||rate<1|| (bits!=8&&bits!=16&&bits!=24&&bits!=32) || alignment!=channels*(bits/8)||byte_rate!=rate*alignment{return err<Wave>("inconsistent PCM format");}
+  }
+  if eq(id,"data"){
+   if channels==0||data>=0||size%alignment!=0{return err<Wave>("invalid PCM data");}
+   data=size;
+  }
+  pos=next;
+ }
+ if channels==0||data<0{return err<Wave>("missing fmt or data");}
+ return ok<Wave>(Wave(channels,rate,bits,data/alignment,data,chunks));
+}
+fn main()->i64{
+ if argc()!=2{print("usage: wavinfo FILE\n");return 1;}
+ let r:result<reader>=open_input(arg(1));if !is_ok(r){print("invalid input\n");return 2;}
+ let info:result<Wave>=inspect(value(r));let closed:result<i64>=reader_close(value(r));if !is_ok(closed){return 2;}
+ if !is_ok(info){print(error(info));print("\n");return 2;}
+ let output:result<str>=json_encode<Wave>(value(info));if !is_ok(output){return 2;}
+ print(value(output));print("\n");return 0;
+}
