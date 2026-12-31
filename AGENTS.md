@@ -2,6 +2,8 @@
 
 Portal is a general-purpose native systems language for agent-driven development. Treat the source kit as the current implementation, not generated binaries.
 
+Install from the [canonical Portal source repository](https://github.com/BintzGavin/portal). The [PyPI package `portal`](https://pypi.org/project/portal/) is a separate Python project.
+
 ## Get to a runnable baseline
 
 - Follow [the source kit README](kit/README.md) and [getting started](kit/compiler/bundle/docs/PORTAL-GETTING-STARTED.md). Use a dedicated installation directory and the absolute `current/bin/portal` executable from that installation.

@@ -4,6 +4,8 @@ A general-purpose native systems language designed for agent-driven development.
 
 Portal explores what a compiler can do when the primary author is an agent: help the developer locate affected code, make precise edits, validate the outcome and produce efficient native programs.
 
+Install from the [canonical Portal source repository](https://github.com/BintzGavin/portal). The [PyPI package `portal`](https://pypi.org/project/portal/) is a separate Python project.
+
 ## Build from source
 
 This checkout contains the complete source developer kit under [`kit/`](kit/). The current source candidate compiles on a Linux x86-64 GNU environment using Python and GCC. The kit has an offline installer and versioned local package catalog. Start in the repository root:
