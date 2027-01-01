@@ -78,7 +78,7 @@ def qualify(python, drivers, report):
                 run([portal, "test", "--cc", cc, "--cases", "cases.json", "--keep-build"], cwd=labels)
                 assert run([labels / ".portal/bin/labels", "🎨👩‍🔧a!"]) == "🎨👩‍🔧a\n".encode()
                 row["checks"]["unicode_labels"] = "pass"
-                for app in ("routing", "wavinfo", "range-scan", "readings"):
+                for app in ("routing", "wavinfo", "range-scan", "readings", "reachability", "time-window"):
                     dest = w / app
                     shutil.copytree(ROOT / "examples" / app, dest)
                     if app in ("range-scan", "readings"):
@@ -87,6 +87,8 @@ def qualify(python, drivers, report):
                         run([portal, "test", "--cc", cc, "--cases", "cases.json",
                              *fixtures, "--keep-build"], cwd=dest)
                     else:
+                        if app in ("reachability", "time-window"):
+                            run([portal, "package-check"], cwd=dest)
                         run([portal, "build", "--cc", cc], cwd=dest)
                         run([python, "-B", dest / "check.py"], cwd=dest)
                     row["checks"][app] = "pass"
