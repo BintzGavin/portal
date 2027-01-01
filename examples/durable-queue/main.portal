@@ -1,0 +1,77 @@
+// A local durable FIFO mailbox with stable submit and take request IDs.
+// All cooperating processes use the same data path and transaction lock.
+fn reply(id:i64,units:i64)->str{
+ return concat(concat(concat(i64_text(id)," "),i64_text(units)),"\n");
+}
+fn entry(kind:i64,id:i64,a:i64,b:i64)->str{
+ return concat(concat(concat(i64_text(kind)," "),i64_text(id)),concat(" ",reply(a,b)));
+}
+fn queued(tx:TxnData,op:str,id:i64,units:i64)->result<str>{
+ let fields:vec<str>=split_whitespace(tx.data);
+ let n:i64=length(fields);
+ if n%4!=0 || n>400000{return err<str>("invalid or oversized queue");}
+ let job_index:map_str_i64=map_str_i64();
+ let take_index:map_str_i64=map_str_i64();
+ let jobs:vec<i64>=vec_new<i64>();let amounts:vec<i64>=vec_new<i64>();
+ let taken:vec<i64>=vec_new<i64>();let taken_amount:vec<i64>=vec_new<i64>();
+ var head:i64=0;
+ var i:i64=0;
+ while i<n{
+  let k:i64=parse_i64(get(fields,i))?;
+  let x:i64=parse_i64(get(fields,i+1))?;
+  let a:i64=parse_i64(get(fields,i+2))?;
+  let b:i64=parse_i64(get(fields,i+3))?;
+  if x<=0{return err<str>("invalid stored ID");}
+  let key:str=i64_text(x);
+  if k==1{
+   if b!=0 || map_get(job_index,key,-1)!=-1{return err<str>("invalid stored submit");}
+   map_put(job_index,key,length(jobs));push(jobs,x);push(amounts,a);
+  }else if k==2{
+   if map_get(take_index,key,-1)!=-1{return err<str>("duplicate stored request");}
+   if head<length(jobs){
+    if a!=get(jobs,head) || b!=get(amounts,head){return err<str>("invalid stored FIFO outcome");}
+    head=head+1;
+   }else if a!=0 || b!=0{return err<str>("invalid stored empty outcome");}
+   map_put(take_index,key,length(taken));push(taken,a);push(taken_amount,b);
+  }else{return err<str>("invalid stored operation");}
+  i=i+4;
+ }
+ if eq(op,"count"){return ok<str>(concat(i64_text(length(jobs)-head),"\n"));}
+ let key:str=i64_text(id);
+ if eq(op,"submit"){
+  let index:i64=map_get(job_index,key,-1);
+  if index!=-1{
+   if get(amounts,index)!=units{return err<str>("job ID reused with different data");}
+   return ok<str>(reply(id,units));
+  }
+  if n==400000{return err<str>("queue history full");}
+  let bytes:i64=txn_write(tx.handle,concat(concat(tx.data,"\n"),entry(1,id,units,0)))?;
+  return ok<str>(reply(id,units));
+ }
+ let index:i64=map_get(take_index,key,-1);
+ if index!=-1{return ok<str>(reply(get(taken,index),get(taken_amount,index)));}
+ if n==400000{return err<str>("queue history full");}
+ var a:i64=0;var b:i64=0;
+ if head<length(jobs){a=get(jobs,head);b=get(amounts,head);}
+ let bytes:i64=txn_write(tx.handle,concat(concat(tx.data,"\n"),entry(2,id,a,b)))?;
+ return ok<str>(reply(a,b));
+}
+fn main()->i64{
+ if argc()<3{return 1;}
+ let op:str=arg(2);
+ var id:i64=0;var units:i64=0;
+ if eq(op,"submit") || eq(op,"take"){
+  if (eq(op,"submit") && argc()!=5) || (eq(op,"take") && argc()!=4){return 1;}
+  let p:result<i64>=parse_i64(arg(3));if !is_ok(p){return 1;}
+  id=value(p);if id<=0{return 1;}
+  if eq(op,"submit"){let u:result<i64>=parse_i64(arg(4));if !is_ok(u){return 1;}units=value(u);}
+ }else if !eq(op,"count") || argc()!=3{return 1;}
+ let opened:result<TxnData>=txn_open(arg(1));
+ if !is_ok(opened){eprint(error(opened));return 2;}
+ let tx:TxnData=value(opened);
+ let outcome:result<str>=queued(tx,op,id,units);
+ let closed:result<i64>=txn_close(tx.handle);
+ if !is_ok(outcome){eprint(error(outcome));return 3;}
+ if !is_ok(closed){eprint(error(closed));return 4;}
+ print(value(outcome));return 0;
+}
