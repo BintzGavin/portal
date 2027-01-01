@@ -160,6 +160,8 @@ def qualify(python, drivers, report):
                 row["checks"]["safe_native_concat_fusion"] = "pass"
                 run([python, "-B", ROOT / "qa/native-shared-qualification.py", portal, "--cc", cc])
                 row["checks"]["gnu_prepared_shared_and_profile_guard"] = "pass"
+                run([python, "-B", ROOT / "qa/namespace-operations.py", portal, "--cc", cc])
+                row["checks"]["local_namespace_operations"] = "pass"
                 run([python, "-B", ROOT / "qa/f32-native.py", "--portal", portal, "--cc", cc, "--rows", "103"])
                 row["checks"]["binary32_numeric_and_signal"] = "pass"
                 run([python, "-B", ROOT / "qa/environment.py", portal])

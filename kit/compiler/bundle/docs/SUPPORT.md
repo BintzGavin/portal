@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.27 · source release scope
+# Portal 1.22.0-rc.28 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -33,6 +33,10 @@ Closed trees of native builtin concatenation with audited non-mutating leaves ma
 ## Prepared shared libraries
 
 Optional prepared shared libraries are a GNU GCC-only monolithic graph-v1 feature on the qualified Linux x86-64 GNU host. Build-time closure verification and the normal dynamic loader are separate trust boundaries. Ordinary and other supported Clang build paths remain separately qualified; prepared shared via Clang is explicitly refused. See [native shared preparation](WORKFLOWS.md#optional-prepared-shared-libraries).
+
+## Local filesystem namespace
+
+The four [descriptor-relative local namespace operations](FILESYSTEM.md) support ordinary, typed and graph-v1 Linux GNU native paths, including ordinary and graph incremental builds. They use explicit existing parent directories, fail rather than overwrite a destination, report file_write effects and are refused in worker and live policy bodies. They do not promise a filesystem sandbox or crash durability.
 
 ## Parallel batches
 

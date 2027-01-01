@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.27
+# Portal source kit · 1.22.0-rc.28
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -111,7 +111,7 @@ For a group of exact names, `api --builtin --batch NAME...` returns a version-3 
 
 Agent format gives concise signatures, arity, examples, direct capability categories and constraints without repeating source provenance/scope. Common constraints appear once as numbered notes. Request `--format compact` for the whole structured report including source hashes, or `--format text` for readable source locations. Existing single-name commands keep their prior version and output format.
 
-Run `"$P" stdlib-versions` for the local catalog and `"$P" api --stdlib text --format text` for package signatures. See the short references for [text](TEXT.md), [Unicode](UNICODE.md), [numbers](NUMBERS.md), [math](MATH.md), [grouping](GROUPS.md), [sorting integers, floating point readings and text](ORDERING.md), [fields](FIELDS.md), [independent regular files](INPUTS.md), [shared task context](TASK-CONTEXT.md) and [child processes](COMMUNICATE.md).
+Run `"$P" stdlib-versions` for the local catalog and `"$P" api --stdlib text --format text` for package signatures. See the short references for [text](TEXT.md), [Unicode](UNICODE.md), [numbers](NUMBERS.md), [math](MATH.md), [grouping](GROUPS.md), [sorting integers, floating point readings and text](ORDERING.md), [fields](FIELDS.md), [independent regular files](INPUTS.md), [local filesystem namespace](FILESYSTEM.md), [shared task context](TASK-CONTEXT.md) and [child processes](COMMUNICATE.md).
 
 ## Start a new project
 

@@ -282,5 +282,37 @@
     "supersedes": "0.0.0-private-native-pilot.1",
     "version": "0.0.0-private-native-pilot.2"
   },
-  "unified_checker": "a77a89c8ddd6e3c50ac352eaeade4cb5358c7387c02dc972b47408f691577de5"
+  "unified_checker": "a77a89c8ddd6e3c50ac352eaeade4cb5358c7387c02dc972b47408f691577de5",
+  "rc28_namespace_overlay": {
+    "base_commit": "b17e3a7eee196b2cf63e6fb99dac1b83c64581e4",
+    "base_sdk_manifest_sha256": "fe66fe197048cf56c20adaecb8ff54a2bd1405ffe8bdbf21b054baffe9b3616c",
+    "guarded_sources": {
+      "lib/effect_report.py": {
+        "after": "ddd3a6c06016c966041da44baf0e59df8f6e302a60103fe5e2b0c2f796859c5c",
+        "before": "34789955fdb902691ff9fbd95b5d6cad93ff2ec8753d57093e58b28b0b078001"
+      },
+      "lib/namespace_codegen.py": {
+        "after": "a9d8fb135c6e2abb256c171ef986e1146dfc5837b904c58158681014ac9e07b9",
+        "before": null
+      },
+      "lib/namespace_runtime.h": {
+        "after": "f7653b08598b48e96447e06c1588b9123c8b4c9cfda117cba0a7df22b7e96cfb",
+        "before": null
+      },
+      "lib/portal_builtin.py": {
+        "after": "834fc62e4265e37ddca52cefa57d7896fa9f8e5e6533de2d3e48af180651f438",
+        "before": "e231dddfffa3309ccbff922f54849995366e32ebef7a44e8f3f9a65725ff8740"
+      },
+      "lib/portal_compiler.py": {
+        "after": "eed326b099529e373a4d25d9e1fa5a38b7376fc344e8c5005a5b3a0a307b9fc8",
+        "before": "bbe3c511903bf67b1e12a5194d8fe622f98c99ae8eb395d7386899cededfd1c1"
+      },
+      "lib/portal_core.py": {
+        "after": "e8a6666fdc6ecb7c9160e7b8403d4275f15dadd7607f4935de2cb3c01997b9c7",
+        "before": "3d4a74ebe3e2470d793e00c33eb445675f0d2ce86cd44c03e9e621b9760f47a1"
+      }
+    },
+    "reviewed_patch_sha256": "7fd3f446b0e19fe70f135a83cb6958de54641f3bf33e77f284f732c4f22d9154",
+    "scope": "Explicit trusted local descriptor-relative filesystem namespace operations; source-only overlay before RC28 release packaging. Historical provenance sections retain their prior meaning."
+  }
 }

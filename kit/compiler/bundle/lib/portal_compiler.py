@@ -34,6 +34,7 @@ import math_codegen
 import communicate
 import affected
 import environment_codegen
+import namespace_codegen
 import reuse_codegen
 import iteration_scope
 import checked_select
@@ -472,7 +473,7 @@ def load_project(path,root,foreign=None,read_source=None):
                 for i,x in enumerate(a):
                     if ((n in ('parallel_map','parallel_read_map','parallel_try_map') and i==1) or (n=='map_accumulate' and i==4)) and x[0]=='name':args.append(('name',resolve(x[1])))
                     else:args.append(expr(x))
-                target=vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or resolve(n)
+                target=vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or resolve(n)
                 return ('call',hints.resolved_call(n,target),args)
             if k=='tcall':return ('tcall',resolve(e[1]),[ty(t) for t in e[2]],[expr(x) for x in e[3]])
             if k=='gcall':return ('gcall',e[1],ty(e[2]),[expr(x) for x in e[3]])
@@ -833,6 +834,8 @@ class Emit:
                     return 'void',f'{stem}assign_{e}({m},{entry},{result},!{present})',pre
                 operation='store' if n=='map_store' else 'add'
                 return ('void' if n=='map_store' else 'bool'),f'{stem}{operation}_{e}({m},{k},{x})',pre
+            if n in namespace_codegen.QUALIFIED or (n in namespace_codegen.OPS and n not in self.sig):
+                return namespace_codegen.lower(self,n,a,TYPES,Error)
             if n==environment_codegen.QUALIFIED or (n==environment_codegen.NAME and n not in self.sig):
                 return environment_codegen.lower(self,n,a,TYPES,Error)
             if n==affected.QUALIFIED or (n==affected.NAME and n not in self.sig):
@@ -1139,6 +1142,7 @@ class Emit:
                 raise
         if getattr(self,'width_used',False):c.insert(1,'#include "fixed_widths.h"')
         if getattr(self,'environment_used',False):c.insert(1,environment_codegen.runtime())
+        if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime())
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records):
             c.insert(1,'#include "float32_runtime.h"')
         if self.process_used:
@@ -1327,6 +1331,7 @@ def main(*, read_source=None, check_dependencies=None):
             # span through both transformations; group them by that file.
             foreign={};emitter=Emit(load_project(src,root,foreign),foreign)
             emitted=emitter.compile(partition=True)
+            if getattr(emitter,'namespace_used',False) and (target.os,target.libc)!=('linux','gnu'):raise Error('namespace operations require Linux GNU target')
             if a.allow_effects is not None:effect_report.validate(effect_report.report(emitter,root),a.allow_effects,Error)
             modules={}
             for f in emitter.fs:
@@ -1362,6 +1367,7 @@ def main(*, read_source=None, check_dependencies=None):
         if a.debug:features.add('debug')
         target.validate(features)
         if emitter.process_used and (target.os,target.libc)!=('linux','gnu'):raise Error('process_run requires Linux GNU target')
+        if getattr(emitter,'namespace_used',False) and (target.os,target.libc)!=('linux','gnu'):raise Error('namespace operations require Linux GNU target')
         if emitter.gzip_used and (target.os,target.libc)!=('linux','gnu'):raise Error('gzip readers require Linux GNU target')
         if emitter.stdin_used and not ((target.os=='linux' and target.libc=='gnu') or target.os=='darwin'):raise Error('stdin streaming requires Linux GNU or macOS target')
         if emitter.directory_used and not ((target.os=='linux' and target.libc=='gnu') or target.os=='darwin'):raise Error('directory metadata requires Linux GNU or macOS target')
