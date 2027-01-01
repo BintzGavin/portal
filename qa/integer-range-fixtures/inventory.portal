@@ -1,0 +1,14 @@
+record Item{label:str;units:i64;}
+fn main()->i64{
+ let m:map<i64,Item>=map_new<i64,Item>();let alias:map<i64,Item>=m;
+ let lines:vec<str>=split(read_file(arg(1)),"\n");
+ for i in range(0,length(lines)){arena{
+  let f:vec<str>=split(get(lines,i),"\t");let op:str=get(f,0);let k:i64=value(parse_i64(get(f,1)));
+  if eq(op,"S"){map_store(m,k,Item(get(f,2),value(parse_i64(get(f,3)))));}
+  else if eq(op,"A"){let added:bool=map_add(alias,k,Item(get(f,2),value(parse_i64(get(f,3)))));if added{print("A1\n");}else{print("A0\n");}}
+  else if eq(op,"D"){let deleted:bool=map_erase(alias,k);if deleted{print("D1\n");}else{print("D0\n");}}
+  else {let keys:vec<i64>=map_range_keys(alias,k,value(parse_i64(get(f,2))));
+   print("Q");print_i64(length(keys));print("\n");for j in range(0,length(keys)){let id:i64=get(keys,j);let v:Item=value(map_find(m,id));print_i64(id);print(":");print(v.label);print(":");print_i64(v.units);print("\n");}}
+ }}
+ return 0;
+}

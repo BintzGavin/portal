@@ -72,12 +72,12 @@ def rows(compiler, origin):
         ('map_find','map_find(m: map<T>, key: str) -> result<T>',2,'Missing key is a result error.'),
         ('map_erase','map_erase(m: map<T>, key: str) -> bool',2,'Returns whether the key was removed.'),
         ('map_keys','map_keys(m: map<T>) -> vec<str>',1,'Returns a fresh key vector.'),
-        ('map_range_keys','map_range_keys(m: map<T>, low: str, high: str) -> vec<str>',3,'Returns owned byte-sorted keys in the half-open interval [low, high). Empty for low >= high.'),
+        ('map_range_keys','map_range_keys(m: map<T>, low: str, high: str) -> vec<str>',3,'Returns owned sorted keys in the half-open interval [low, high). Empty for low >= high.'),
         ('map_length','map_length(m: map<T>) -> i64',1,'Number of entries.'),
         ('map_accumulate','map_accumulate(m: map<T>, key: str, initial: T, delta: D, worker: fn(T,D)->T) -> void',5,'Named top-level worker; plain immutable D. Worker receives existing value or initial and delta, and its result is stored.'),
     ):
         if name=='map_range_keys':
-            entry(name,form(syntax,arity),['T is inferred from map<T>; keys are strings.',note])
+            entry(name,[form(syntax,arity),form('map_range_keys(m: map<i64,T>, low: i64, high: i64) -> vec<i64>',arity)],['Value T and key kind are inferred from the map; keys are str or i64.','Keys are sorted in native signed order for i64; ranges are half-open.',note])
         else:
             native=syntax.replace('m: map<T>','m: map<i64,T>').replace('key: str','key: i64')
             if name=='map_keys':native=native.replace('vec<str>','vec<i64>')

@@ -55,7 +55,7 @@ def main():
    'bool-key':('fn main()->i64{let m:map<bool,str>=map_new<bool,str>();return 0;}','map key type must be concrete str or i64'),
    'escape':('fn main()->i64{var m:map<i64,str>=map_new<i64,str>();arena{m=map_new<i64,str>();}return 0;}','arena reference escape'),
    'return':('fn make()->map<i64,str>{arena{return map_new<i64,str>();}} fn main()->i64{let m:map<i64,str>=make();return map_length(m);}','owned reference cannot return across arena'),
-   'range':('fn main()->i64{let m:map<i64,str>=map_new<i64,str>();return length(map_range_keys(m,"a","z"));}','map_range_keys requires string keys'),
+   'range':('fn main()->i64{let m:map<i64,str>=map_new<i64,str>();return length(map_range_keys(m,"a","z"));}','expected i64, got str'),
    'ffi':('extern "local" fn consume(x:map<i64,str>)->result<i64>; fn main()->i64{let m:map<i64,str>=map_new<i64,str>();return value(consume(m));}','native integer-key maps have no local C ABI')}
   for name,(source,expected) in negatives.items():
    src=w/f'{name}.portal';src.write_text(source)

@@ -29,7 +29,7 @@ Both APIs have worst-case O(n log n) comparisons. Stable custom sorting uses two
 
 ## Query a range of map keys
 
-`map_range_keys(m: map<T>, low: str, high: str) -> vec<str>` returns a new owned, byte-sorted vector of the current keys in the half-open range `[low, high)`. Equal or reversed bounds return an empty vector. The existing `map_keys` returns all current sorted keys; obtain values via `map_find`. Old result vectors are independent of later map mutations.
+`map_range_keys(m: map<T>, low: str, high: str) -> vec<str>` returns a new owned, byte-sorted vector of the current keys in the half-open range `[low, high)`. Equal or reversed bounds return an empty vector. The existing `map_keys` returns all current sorted keys; obtain values via `map_find`. Old result vectors are independent of later map mutations. For `map<i64,T>`, the bounds are i64 and the returned vector contains ascending signed integer keys; both forms use the same half-open interval semantics.
 
     let keys:vec<str>=map_range_keys(counts,"a","c");
 

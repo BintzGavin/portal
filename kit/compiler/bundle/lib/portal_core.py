@@ -933,11 +933,16 @@ class Emit:
             if n==map_codegen.QUALIFIED or (n==map_codegen.NAME and n not in self.sig):
                 if len(a)!=3:raise Error('map_range_keys wrong argument count')
                 mt,m,pre=self.materialize(self.expr(a[0]))
-                if int_map_codegen.integer(mt):raise Error('map_range_keys requires string keys')
-                if not mt.startswith('map<'):raise Error('map_range_keys expects map<T>')
-                e=mt[4:-1];self.typecheck(mt,False)
-                lt,lo,lp=self.materialize(self.expr(a[1]));self.need(lt,'str');pre+=lp
-                ht,hi,hp=self.materialize(self.expr(a[2]));self.need(ht,'str');pre+=hp
+                intmap=int_map_codegen.integer(mt)
+                if not intmap and not mt.startswith('map<'):raise Error('map_range_keys expects map<T>')
+                e=int_map_codegen.value(mt) if intmap else mt[4:-1];self.typecheck(mt,False)
+                kt='i64' if intmap else 'str'
+                lt,lo,lp=self.materialize(self.expr(a[1]));self.need(lt,kt);pre+=lp
+                ht,hi,hp=self.materialize(self.expr(a[2]));self.need(ht,kt);pre+=hp
+                if intmap:
+                    if not hasattr(self,'range_intmaps'):self.range_intmaps=set()
+                    self.range_intmaps.add(e)
+                    return 'vec<i64>',f'lt_gimap_range_{e}({m},{lo},{hi})',pre
                 if not hasattr(self,'range_maps'):self.range_maps=set()
                 self.range_maps.add(e)
                 return 'vec<str>',f'lt_gmap_range_{e}({m},{lo},{hi})',pre
@@ -1428,7 +1433,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
         for e in sorted(self.maps):
             c.extend(map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),map_fields[e],e in self.erased_maps,e in getattr(self,'range_maps',set())))
         for e in sorted(getattr(self,'intmaps',())):
-            c.extend(int_map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),intmap_fields[e],e in self.erased_intmaps))
+            c.extend(int_map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),intmap_fields[e],e in self.erased_intmaps,e in getattr(self,'range_intmaps',set())))
         if self.share_values or any(op=='freeze' for op,_ in self.array_ops):
             c.insert(c.index('#include "runtime.h"')+1,SOURCE_CORE.joinpath('value_storage.h').read_text())
         if self.array_ops:c.append(arrays.runtime(self,TYPES,Error))
