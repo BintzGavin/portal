@@ -24,8 +24,6 @@ cases={
  'recursive':'enum E{A;B(E);}fn main()->i64{return 0;}',
  'resource':'enum E{A;B(reader);}fn main()->i64{return 0;}',
  'vector-payload':'enum E{A;B(vec<i64>);}fn main()->i64{return 0;}',
- 'vector':'enum E{A;B(str);}fn main()->i64{let e:vec<E>=vec_new<E>();return 0;}',
- 'result':'enum E{A;B(str);}fn main()->i64{let e:result<E>=ok<E>(E::A);return 0;}',
  'array':'enum E{A;B(str);}fn main()->i64{let e:vec<E>=vec_new<E>();return 0;}',
  'record':'enum E{A;B(str);}record R{e:E;}fn main()->i64{return 0;}',
  'optional':'enum E{A;B(str);}fn main()->i64{let e:E?=present<E>(E::A);return 0;}',

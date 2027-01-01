@@ -1,0 +1,10 @@
+use "jobs.portal" as m;
+fn main()->i64 {
+ let jobs:vec<m::Outcome>=value(m::import_jobs("Q\tjob\t3\nR\t8\nD\t\nF\tx"));
+ var i:i64=0;while i<length(jobs){print(m::show(get(jobs,i)));i=i+1;}
+ let out:result<m::Outcome>=try_pop(jobs);if !is_ok(out)||length(jobs)!=3{return 1;}
+ print(m::show(value(out)));
+ let bad:result<vec<m::Outcome>>=m::import_jobs("Q\tjob\t3\nQ\ty\toops");if is_ok(bad){return 2;}print(error(bad));
+ let empty:vec<m::Outcome>=value(m::import_jobs(""));if is_ok(try_pop(empty)){return 3;}
+ return 0;
+}

@@ -30,7 +30,7 @@ def lower(emitter, name, args, types, error):
     else:
         raise error(op + ': expected vector')
     plain = getattr(emitter, 'plain_owned_record', emitter.immutable_value)
-    if not plain(element):
+    if not plain(element) and not (op=='try_pop' and element in emitter.payload_enums):
         raise error(op + ': expected plain data elements')
     emitter.typecheck(vt, False)
     temp = emitter.fresh()

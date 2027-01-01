@@ -701,7 +701,7 @@ class Emit:
         if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str') or t in self.enums:return True
         return t in self.records and t not in self.native_records and all(self.batch_plain(x) for x in self.records[t].values())
     def batch_result(self,t):
-        return t.startswith('vec<') and t.endswith('>') and t[4:-1] in self.records and self.batch_plain(t[4:-1])
+        return t.startswith('vec<') and t.endswith('>') and (t[4:-1] in self.payload_enums or (t[4:-1] in self.records and self.batch_plain(t[4:-1])))
     def typecheck(self,t,void=True):
         payload_enums.check_type(self,t,Error)
         if fp32.contains(t,self.records):self.f32_used=True
@@ -737,7 +737,7 @@ class Emit:
                 self.typecheck(e,False);self.results.add(e);TYPES[t]='LTPrimitiveVectorResult_'+e[4:-1];return t
             if self.batch_result(e) or (self.portal_frozen and e.startswith('vec<') and e.endswith('>')):
                 item=e[4:-1]
-                if item not in self.records or item in self.native_records or not self.plain_owned_record(item):
+                if item not in self.payload_enums and (item not in self.records or item in self.native_records or not self.plain_owned_record(item)):
                     raise Error("owned vector result requires nominal plain-data record elements")
                 self.typecheck(e,False)
                 self.results.add(e);TYPES[t]='Result___pc_vec_'+item
@@ -1437,6 +1437,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
         for e in sorted(self.vecs):
             ct=TYPES[e];v='GVec_'+e
             def copies(t,z):
+                if t in self.payload_enums:return payload_enums.escape(self,t,z,'v->owner',enum_symbol)
                 if t=='__pc_env':return [f'{z}=lt___pc_promote(v->owner,{z});']
                 if self.portal_frozen and t=='frozen_i64':return [f'{z}=pc_frozen_promote(v->owner,{z});']
                 if t=='str':

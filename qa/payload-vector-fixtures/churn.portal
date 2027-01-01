@@ -1,0 +1,22 @@
+enum Outcome {None; Text(str); Count(i64);}
+fn wrap(v:vec<Outcome>)->result<vec<Outcome>> {arena {return ok<vec<Outcome>>(v);}}
+fn make(n:i64)->result<vec<Outcome>> {
+ arena {
+  let v:vec<Outcome>=vec_new<Outcome>();
+  var i:i64=0;
+  while i<n{arena {push(v,Outcome::Text(concat("item:",i64_text(i))));}i=i+1;}
+  return ok<vec<Outcome>>(v);
+ }
+}
+fn read(v:Outcome)->str{match v{Outcome::None{return "";}Outcome::Text(t){return t;}Outcome::Count(n){return i64_text(n);}}}
+fn main()->i64{
+ let v:vec<Outcome>=value(make(4097));
+ let alias:vec<Outcome>=value(wrap(v));if !same_vec(v,alias){return 1;}
+ let kept:result<Outcome>=try_get(alias,0);
+ var i:i64=0;
+ while i<4097{arena{set(v,i,Outcome::Text(concat("changed:",i64_text(i))));}i=i+1;}
+ if !eq(read(value(kept)),"item:0"){return 2;}
+ if !eq(read(value(try_pop(alias))),"changed:4096"){return 3;}
+ if length(v)!=4096{return 4;}
+ print(read(value(kept)));return 0;
+}

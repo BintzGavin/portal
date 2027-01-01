@@ -1,0 +1,38 @@
+record Info {id:str; delay:i64;}
+enum Outcome {Queued(Info); Retry(i64); Complete; Failed(str);}
+fn import_jobs(input:str)->result<vec<Outcome>> {
+ arena {
+  let v:vec<Outcome>=vec_new<Outcome>();
+  var pos:i64=0;
+  while pos<len(input){
+   let end:i64=find_byte(input,pos,len(input),10);
+   let line:str=slice(input,pos,end);
+   let sep:i64=find_byte(line,0,len(line),9);
+   if sep==len(line){return err<vec<Outcome>>(concat("bad row:",line));}
+   let kind:str=slice(line,0,sep);
+   let rest:str=slice(line,sep+1,len(line));
+   if eq(kind,"Q"){
+    let split:i64=find_byte(rest,0,len(rest),9);
+    if split==len(rest){return err<vec<Outcome>>(concat("bad queue:",line));}
+    let delay:result<i64>=parse_i64(slice(rest,split+1,len(rest)));
+    if !is_ok(delay){return err<vec<Outcome>>(concat("bad delay:",line));}
+    push(v,Outcome::Queued(Info(slice(rest,0,split),value(delay))));
+   }else if eq(kind,"R"){let n:result<i64>=parse_i64(rest);if !is_ok(n){return err<vec<Outcome>>(concat("bad retry:",line));}push(v,Outcome::Retry(value(n)));}
+   else if eq(kind,"D"){push(v,Outcome::Complete);}
+   else if eq(kind,"F"){push(v,Outcome::Failed(concat("failed:",rest)));}
+   else{return err<vec<Outcome>>(concat("bad kind:",line));}
+   pos=end+1;
+  }
+  return ok<vec<Outcome>>(v);
+ }
+}
+fn show(x:Outcome)->str {match x {Outcome::Queued(info){return concat(info.id,i64_text(info.delay));} Outcome::Retry(n){return i64_text(n);} Outcome::Complete{return "done";} Outcome::Failed(s){return s;}}}
+fn main()->i64 {
+ let jobs:vec<Outcome>=value(import_jobs("Q\tjob\t3\nR\t8\nD\t\nF\tx"));
+ var i:i64=0;while i<length(jobs){print(show(get(jobs,i)));i=i+1;}
+ let out:result<Outcome>=try_pop(jobs);if !is_ok(out)||length(jobs)!=3{return 1;}
+ print(show(value(out)));
+ let bad:result<vec<Outcome>>=import_jobs("Q\tjob\t3\nQ\ty\toops");if is_ok(bad){return 2;}print(error(bad));
+ let empty:vec<Outcome>=value(import_jobs(""));if is_ok(try_pop(empty)){return 3;}
+ return 0;
+}

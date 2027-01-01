@@ -1,0 +1,23 @@
+record Tag {name:str;}
+record Accepted {id:Tag; count:u64;}
+enum Audit {Skip; Good(Accepted); Bad(str);}
+fn describe(e:Audit)->str {
+ match e {Audit::Skip{return "-";} Audit::Good(row){return row.id.name;} Audit::Bad(reason){return reason;}}
+}
+fn main()->i64 {
+ let q:vec<Audit>=vec_new<Audit>();
+ let alias:vec<Audit>=q;
+ push(q,Audit::Skip);
+ arena {push(alias,Audit::Good(Accepted(Tag(concat("s","ku")),99u64)));push(q,Audit::Bad(concat("bad","-row")));}
+ let saved:result<Audit>=try_get(q,1);
+ if !is_ok(saved)||!same_vec(alias,q){return 1;}
+ arena {set(alias,1,Audit::Bad(concat("re","placed")));}
+ print(describe(value(saved))); print(describe(get(q,1)));
+ if is_ok(try_get(q,-1))||is_ok(try_get(q,9223372036854775807)){return 2;}
+ let top:result<Audit>=try_pop(alias);
+ if !is_ok(top)||length(q)!=2{return 3;}
+ print(describe(value(top)));
+ print(describe(value(try_pop(q))));print(describe(value(try_pop(q))));
+ if is_ok(try_pop(q)){return 4;}
+ return 0;
+}

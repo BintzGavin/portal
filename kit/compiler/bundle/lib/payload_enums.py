@@ -28,7 +28,9 @@ def contains(t,decls):
         return any(contains(x,decls) for x in t[t.index('<')+1:-1].split(','))
     return False
 def check_type(em,t,Error):
-    if t not in em.payload_enums and contains(t,em.payload_enums):
+    if not em.payload_enums:return
+    allowed={form for n in em.payload_enums for form in (n,'vec<'+n+'>','result<'+n+'>','result<vec<'+n+'>>')}
+    if t not in allowed and contains(t,em.payload_enums):
         raise Error('payload enum wrapper/container is not supported')
 def worker_uses(em,n):
     args,r=em.sig[n]
@@ -37,6 +39,7 @@ def worker_uses(em,n):
         if not isinstance(x,(tuple,list)):return False
         if isinstance(x,tuple) and x:
             if x[0]=='def' and contains(x[3],em.payload_enums):return True
+            if x[0]=='gcall' and contains(x[2],em.payload_enums):return True
             if x[0] in ('name','call') and isinstance(x[1],str) and x[1].rsplit('::',1)[0] in em.payload_enums:return True
             if x[0]=='match' and any(a in em.payload_enums for a,_,_ in x[2]):return True
         return any(walk(y) for y in x)
