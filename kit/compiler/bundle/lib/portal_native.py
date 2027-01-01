@@ -42,7 +42,7 @@ def artifact(root,rec,suffix,limit):
     if digest(data)!=rec['sha256']:raise ValueError('native artifact drift: '+rec['path'])
     return data
 class NativeBundle:
-    def __init__(self,root,manifest,lock,*,expected=None):
+    def __init__(self,root,manifest,lock,*,expected=None,shared_limit=32,shared_prepared=False):
         self.root=root.resolve();self.used=set()
         manifest=pathlib.Path(manifest)
         if not manifest.is_absolute():manifest=pathlib.Path.cwd()/manifest
@@ -57,7 +57,7 @@ class NativeBundle:
         if meta['format']==5 and len(meta['bindings'])!=1:raise ValueError('retained callback pilot requires one binding')
         if meta['format']==3:
             from portal_shared import SharedSet
-            self.shared=SharedSet()
+            self.shared=SharedSet(max_items=shared_limit,prepared=shared_prepared)
         for e in meta['bindings']:
             keys={'scope','package_sha256','header','object','symbols'}
             if meta['format'] in (2,3,4,5):keys.add('resources')

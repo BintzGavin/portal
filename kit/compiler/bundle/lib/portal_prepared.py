@@ -7,7 +7,7 @@ from portal_local_closure import LocalEmit
 class PreparedEmit(LocalEmit):
     prepared=True
 
-def inspect(root,rel):
+def inspect(root,rel,*,allow_shared=True):
     # Keep the ordinary prepare helper's file bounds, origins and path checks.
     path=prep.project_path(root,rel,'.json')
     receipt=prep.verified_receipt(root,path)
@@ -20,8 +20,12 @@ def inspect(root,rel):
         raise ValueError('native receipt names a different lock location')
     manifest=prep.project_path(root,lock['path'],'.json')
     meta=prep.json_file(manifest)
-    if type(meta['format']) is not int or meta['format'] not in (1,2):
-        raise ValueError('graph native requires prepared static format 1 or 2')
+    if type(meta['format']) is not int or meta['format'] not in (1,2,3):
+        raise ValueError('graph native requires a prepared format 1, 2 or 3')
+    if not allow_shared and meta['format']==3:raise ValueError('prepared shared cannot retain an executable')
+    linkage=spec.get('linkage','static')
+    if linkage not in ('static','shared') or (meta['format']==3)!=(linkage=='shared'):
+        raise ValueError('native preparation linkage mismatch')
     inputs=receipt['inputs']
     if len(inputs)!=7 or inputs[0]!=prep.snap(root,source) or any(x['scope']!='system' for x in inputs[1:]):
         raise ValueError('incomplete preparation inputs')
@@ -37,6 +41,12 @@ def inspect(root,rel):
         files=record['input_files']
         project={x['path']:x['sha256'] for x in files if x['scope']=='project'}
         system={x['path'] for x in files if x['scope']=='system'}
+        if linkage=='shared':
+            if (not src['pkg_config'] or src.get('static_libraries') or record['static_archives']!=[]
+                or record['shared']!=binding['shared']
+                or not {x['path'] for x in binding['shared']}<=system
+                or not {'/usr/bin/readelf','/usr/sbin/ldconfig'}<=system):
+                raise ValueError('missing or inconsistent shared native input pin')
         required={src['source'],src['header'],*src['objects']}
         if src['scope']!='project':required.add(layout_names.lock(root))
         if (not required<=project.keys() or project[src['header']]!=binding['header']['sha256']
@@ -51,13 +61,14 @@ class Prepared(NativeBundle):
         try:
             self.original=inspect(prep.root_path(root),rel)
             manifest,digest,_=self.original
-            super().__init__(root,manifest,lock,expected=digest)
+            super().__init__(root,manifest,lock,expected=digest,shared_limit=64,shared_prepared=True)
         except (TypeError,KeyError,IndexError,AttributeError,RecursionError) as exc:
             raise ValueError('malformed native preparation receipt') from exc
     def recheck(self):
         try:
             if inspect(self.root,self.rel)!=self.original:
                 raise ValueError('native preparation changed during build')
+            if self.shared is not None:self.shared.recheck()
         except (TypeError,KeyError,IndexError,AttributeError,RecursionError) as exc:
             raise ValueError('malformed native preparation receipt') from exc
     def target(self,target):

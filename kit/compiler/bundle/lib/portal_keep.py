@@ -59,7 +59,7 @@ class Candidate:
             from portal_prepared import inspect
             try:
                 native = (receipt_id(self.root, self.receipt),
-                          inspect(root_path(self.root), self.receipt))
+                          inspect(root_path(self.root), self.receipt, allow_shared=False))
             except (TypeError, KeyError, IndexError, AttributeError, RecursionError) as exc:
                 raise ValueError('malformed native preparation receipt') from exc
         fixtures = None

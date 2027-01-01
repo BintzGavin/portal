@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.26
+# Portal source kit · 1.22.0-rc.27
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -136,3 +136,6 @@ For compact finite floating-point measurements and native four-byte vectors, see
 
 
 For concatenating byte strings, see [nested immutable concatenation](FIELDS.md#nested-concatenation). Nested builtin calls with audited leaves can avoid intermediate copies; use a buffer for repeated incremental assembly.
+
+
+For trusted installed libraries in a monolithic graph-v1 program, see [optional prepared shared libraries](WORKFLOWS.md#optional-prepared-shared-libraries). This route requires installed GCC; static preparation remains the default, and general Clang support does not extend to shared preparation.

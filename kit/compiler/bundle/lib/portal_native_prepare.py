@@ -96,9 +96,14 @@ def parse_flags(s):
  except ValueError as e:fail('ambiguous pkg-config flags: '+str(e))
 
 def cfg_cflags(tokens):
- out=[]
- for t in tokens:
-  if t.startswith('-I') and len(t)>2:out.append('-I'+str(system_path(t[2:],'dir')))
+ out=[];i=0
+ while i<len(tokens):
+  t=tokens[i];i+=1
+  if t in ('-I','-isystem'):
+   if i==len(tokens):fail('missing pkg-config include directory')
+   out.append(t+str(system_path(tokens[i],'dir')));i+=1
+  elif t.startswith('-isystem') and len(t)>8:out.append('-isystem'+str(system_path(t[8:],'dir')))
+  elif t.startswith('-I') and len(t)>2:out.append('-I'+str(system_path(t[2:],'dir')))
   elif t.startswith('-D') and DEFINE.fullmatch(t[2:]):out.append(t)
   elif t=='-pthread':out.append(t)
   else:fail('unsupported pkg-config compile option: '+t)
@@ -145,6 +150,58 @@ def static_archives(tokens,search,gcc,root,env):
    p=system_path(P(actual).resolve())
   resolve(p)
  return ordered,obs
+
+def discover_shared(tokens,search,gcc,root,env):
+ import portal_shared as sh
+ sh.clean_env()
+ libs=[];dirs=list(search)
+ for t in tokens:
+  if t.startswith('-L') and len(t)>2:dirs.append(system_path(t[2:],'dir'))
+  elif t.startswith('-l') and PACKAGE.fullmatch(t[2:]) and not t[2:].startswith('-'):libs.append(t[2:])
+  else:fail('unsupported shared pkg-config link option: '+t)
+ if not libs:fail('shared binding requires a direct library')
+ resolutions=sh.host_resolution(); direct=[];rows={};obs=[]
+ def add(p):
+  p=system_path(p);blob=sh.data_at(str(p));name,needed=sh.metadata(blob)
+  if resolutions.get(name)!={str(p)}:fail('shared loader resolution differs or ambiguous: '+name)
+  if name in rows:
+   if rows[name]['path']!=str(p):fail('conflicting installed SONAME: '+name)
+   return name
+  if len(rows)>=64:fail('shared dependency graph exceeds bound')
+  if sum(sizes.values())+len(blob)>64*1024*1024:fail('shared aggregate exceeds bound')
+  sizes[name]=len(blob);rows[name]={'path':str(p),'sha256':sha(blob),'soname':name,'needed':needed,'link':False};obs.append(p)
+  return name
+ sizes={}
+ for lib in dict.fromkeys(libs):
+  filename='lib'+lib+'.so';candidates=[]
+  for d in dirs:
+   p=d/filename
+   if p.is_file():
+    p=system_path(p)
+    if p not in [x[1] for x in candidates]:candidates.append((d/filename,p))
+  if len(candidates)>1:fail('ambiguous shared library '+filename)
+  if candidates:lexical,p=candidates[0]
+  else:
+   actual=run([gcc,'-print-file-name='+filename],root,env).strip()
+   if not P(actual).is_absolute():fail('shared library missing: '+filename)
+   lexical=P(os.path.abspath(actual));p=system_path(lexical)
+  obs.append(lexical);name=add(p)
+  if name not in direct:direct.append(name)
+ pending=list(direct)
+ while pending:
+  name=pending.pop()
+  for dep in rows[name]['needed']:
+   if dep in rows:continue
+   paths=resolutions.get(dep,set())
+   if len(paths)!=1:fail('shared loader resolution missing/ambiguous: '+dep)
+   resolved=add(P(next(iter(paths))))
+   if resolved!=dep:fail('shared dependency SONAME mismatch '+dep)
+   pending.append(dep)
+ for name in direct:rows[name]['link']=True
+ desc=[rows[n] for n in direct+sorted(set(rows)-set(direct))]
+ sh.SharedSet(max_items=64,prepared=True).add_binding(desc)
+ obs.extend(P(q) for q in ('/usr/bin/readelf','/usr/sbin/ldconfig'))
+ return desc,list(dict.fromkeys(obs))
 
 def observed_headers(gcc,root,env,source,flags,header):
  # GCC reports the full preprocessor header graph. No dependency code executed.
@@ -218,7 +275,10 @@ def package_pin(root,scope,expected):
  return snap(root,p)
 
 def prepare(a):
- root=root_path(a.project);spec_path=project_path(root,a.spec,'.json');spec=json_file(spec_path);keys(spec,{'format','bindings'})
+ root=root_path(a.project);spec_path=project_path(root,a.spec,'.json');spec=json_file(spec_path);keys(spec,{'format','bindings'},{'linkage'})
+ linkage=spec.get('linkage','static')
+ if linkage not in ('static','shared'):fail('invalid native linkage')
+ shared_mode=linkage=='shared'
  if type(spec['format']) is not int or spec['format']!=1:fail('invalid prepare spec format')
  bindings=as_list(spec['bindings'],'bindings',16)
  if not bindings:fail('at least one binding required')
@@ -256,11 +316,12 @@ def prepare(a):
     if actual!=version:fail('pkg-config version drift: '+name)
     pcdir=system_path(run([pkg,'--variable=pcfiledir',name],root,env).strip(),'dir');pc=system_path(pcdir/(name+'.pc'));obs.append(pc)
     libdir=system_path(run([pkg,'--variable=libdir',name],root,env).strip(),'dir');search.append(libdir);names.append(name);pkgs.append({'name':name,'version':actual})
-   link_tokens=[]
+   link_tokens=[];shared_desc=[]
+   if shared_mode and (not names or b.get('static_libraries')):fail('shared preparation requires pkg-config only')
    if names:
     obs.extend(transitive_pc(pkg,names,root,env))
-    flags=cfg_cflags(parse_flags(run([pkg,'--cflags','--static',*names],root,env)))
-    link_tokens=parse_flags(run([pkg,'--libs','--static',*names],root,env))
+    flags=cfg_cflags(parse_flags(run([pkg,'--cflags',*([] if shared_mode else ['--static']),*names],root,env)))
+    link_tokens=parse_flags(run([pkg,'--libs',*([] if shared_mode else ['--static']),*names],root,env))
    for lib in as_list(b.get('static_libraries',[]),'static_libraries',16):
     if not isinstance(lib,str) or not PACKAGE.fullmatch(lib) or lib.startswith('-') or '-l'+lib in link_tokens:fail('invalid/duplicate explicit static library: '+str(lib))
     link_tokens.append('-l'+lib)
@@ -272,7 +333,8 @@ def prepare(a):
     if '-pthread' not in flags:flags.append('-pthread')
     link_tokens=[t for t in link_tokens if t!='-pthread'];link_flags=['-pthread'];obs.append(system_path('/usr/bin/getconf'))
     receipt['toolchain']['pthread_final_link']=libc+'; pthread symbols supplied by libc; final SDK link unchanged'
-   if link_tokens:libs,found=static_archives(link_tokens,search,gcc,root,env);obs.extend(found)
+   if shared_mode:shared_desc,found=discover_shared(link_tokens,search,gcc,root,env);obs.extend(found)
+   elif link_tokens:libs,found=static_archives(link_tokens,search,gcc,root,env);obs.extend(found)
    for define in as_list(b['defines'],'defines',32):
     if not isinstance(define,str) or not DEFINE.fullmatch(define):fail('unsupported define: '+str(define))
     flags.append('-D'+define)
@@ -293,13 +355,21 @@ def prepare(a):
    if not elf_relocatable(data):fail('compiler returned non-relocatable ELF object')
    assert_snaps(root,snap_records);header_bytes=read(header,256*1024);header_bytes.decode('utf-8');header_out.write_bytes(header_bytes)
    def artifact(p):return {'path':(out.relative_to(root)/'artifacts'/p.name).as_posix(),'sha256':sha(read(p))}
-   entry={'scope':scope,'package_sha256':b['package_sha256'],'header':artifact(header_out),'object':artifact(linked),'symbols':b['symbols'],'resources':b.get('resources',{})};entries.append(entry)
+   entry={'scope':scope,'package_sha256':b['package_sha256'],'header':artifact(header_out),'object':artifact(linked),'symbols':b['symbols'],'resources':b.get('resources',{})}
+   if shared_mode:entry['shared']=shared_desc
+   entries.append(entry)
    receipt['bindings'].append({'scope':scope,'pkg_config':pkgs,'compile_flags':flags,'link_flags':link_flags,'static_archives':[str(p) for p in libs],'input_files':snap_records,'header':entry['header'],'object':entry['object']})
-  if not format2:
+   if shared_mode:receipt['bindings'][-1]['shared']=shared_desc
+  if not format2 and not shared_mode:
    for e in entries:e.pop('resources')
-  native=json_bytes({'format':2 if format2 else 1,'bindings':entries});(tmp/'native-lock.json').write_bytes(native);receipt['native_lock']={'path':(out.relative_to(root)/'native-lock.json').as_posix(),'sha256':sha(native)}
+  native=json_bytes({'format':3 if shared_mode else (2 if format2 else 1),'bindings':entries});(tmp/'native-lock.json').write_bytes(native);receipt['native_lock']={'path':(out.relative_to(root)/'native-lock.json').as_posix(),'sha256':sha(native)}
   assert_snaps(root,receipt['inputs'])
-  for rec in receipt['bindings']:assert_snaps(root,rec['input_files'])
+  if shared_mode:
+   from portal_shared import SharedSet
+   verified_shared=SharedSet(max_items=64,prepared=True)
+  for rec in receipt['bindings']:
+   assert_snaps(root,rec['input_files'])
+   if shared_mode:verified_shared.add_binding(rec['shared'])
   (tmp/'receipt.json').write_bytes(json_bytes(receipt))
   # Drop intermediate bridge object(s), then atomically publish a new directory. Never overwrite.
   for i in range(len(bindings)):(tmp/('binding-'+str(i)+'-bridge.o')).unlink()
@@ -321,6 +391,14 @@ def verified_receipt(root,rp):
 def verify(a):
  root=root_path(a.project);rp=project_path(root,a.receipt,'.json')
  r=verified_receipt(root,rp)
+ meta=json_file(project_path(root,r['native_lock']['path'],'.json'))
+ if meta['format']==3:
+  from portal_shared import SharedSet
+  shared=SharedSet(max_items=64,prepared=True)
+  if len(meta['bindings'])!=len(r['bindings']):fail('shared binding count differs from receipt')
+  for binding,record in zip(meta['bindings'],r['bindings']):
+   if binding['shared']!=record['shared']:fail('shared descriptor differs from receipt')
+   shared.add_binding(binding['shared'])
  print(json.dumps({'verified':True,'bindings':len(r['bindings'])}))
 
 def main(argv=None):

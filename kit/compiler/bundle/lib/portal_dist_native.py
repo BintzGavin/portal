@@ -56,6 +56,7 @@ class SourceBindings:
         self.root,self.rel = root,rel
         self.lock = PackageContext().verify(root)
         self.prepared = Prepared(root,rel,self.lock)
+        require(self.prepared.shared is None,"shared preparations cannot be exported as static source")
         receipt = prep.verified_receipt(root,prep.project_path(root,rel,'.json'))
         require(prep.sha(prep.json_bytes(receipt))==self.prepared.original[2],'receipt changed')
         spec = prep.json_file(prep.project_path(root,receipt['project_spec'],'.json'))

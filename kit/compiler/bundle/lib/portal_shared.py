@@ -54,10 +54,13 @@ def host_resolution():
     return rows
 
 class SharedSet:
-    def __init__(self):self.records={};self.direct=set();self.total=0
-    def add_binding(self,items):
+    def __init__(self,*,max_items=32,prepared=False):
+        if type(max_items)is not int or not 1<=max_items<=64:die('invalid shared item bound')
+        self.records={};self.direct=set();self.direct_order=[];self.total=0;self.max_items=max_items;self.prepared=prepared
+    def add_binding(self,items,*,runtime=False):
         clean_env()
-        if not isinstance(items,list) or not 1<=len(items)<=32:die('invalid shared dependency list')
+        if runtime and not self.prepared:die('runtime pins require prepared shared mode')
+        if not isinstance(items,list) or not 1<=len(items)<=self.max_items:die('invalid shared dependency list')
         local={};direct=set();resolutions=host_resolution()
         for item in items:
             if not isinstance(item,dict) or set(item)!={'path','sha256','soname','needed','link'}:die('invalid shared dependency descriptor')
@@ -71,12 +74,14 @@ class SharedSet:
                 old,old_blob=self.records[name]
                 if {k:v for k,v in old.items() if k!='link'}!={k:v for k,v in item.items() if k!='link'} or old_blob!=blob:die('conflicting shared dependency '+name)
             else:
+                if self.prepared and len(self.records)>=self.max_items:die('shared aggregate item count exceeds bound')
                 self.total+=len(blob)
                 if self.total>64*1024*1024:die('shared aggregate exceeds bound')
                 self.records[name]=(dict(item),blob)
             if item['link']:
-                if not name.startswith('lib') or name=='libc.so.6':die('host loader/libc must be declared as implicit dependencies, not direct links')
+                if not name.startswith('lib') or (name=='libc.so.6' and not runtime):die('host loader/libc must be declared as implicit dependencies, not direct links')
                 direct.add(name)
+                if name not in self.direct_order:self.direct_order.append(name)
             local[name]=need
         if not direct:die('shared binding requires direct link')
         reached=set();stack=list(direct)
@@ -87,6 +92,30 @@ class SharedSet:
             reached.add(n);stack.extend(local[n])
         if reached!=set(local):die('unreachable shared dependency declaration')
         self.direct.update(direct)
+    def add_runtime(self,flags):
+        """Snapshot compiler-owned dependencies selected by system_links.
+        The flag list is internal, not a source/user linker option. Resolve
+        exact canonical SONAMEs and their complete actual ELF closures, then
+        stage all explicit libraries below. GCC supplies implicit libc.
+        """
+        clean_env()
+        known={'-lm':'libm.so.6','-lz':'libz.so.1',
+               '-l:libsqlite3.so.0':'libsqlite3.so.0','-ldl':'libdl.so.2'}
+        if not self.prepared or any(flag not in known for flag in flags):
+            die('unsupported compiler runtime link for prepared shared build')
+        roots=list(dict.fromkeys([known[f] for f in flags]+['libc.so.6']))
+        resolutions=host_resolution();rows={};pending=list(roots)
+        while pending:
+            name=pending.pop(0)
+            if name in rows:continue
+            if len(rows)>=self.max_items:die('runtime shared dependency graph exceeds bound')
+            paths=resolutions.get(name,set())
+            if len(paths)!=1:die('runtime shared loader resolution missing/ambiguous: '+name)
+            path=next(iter(paths));blob=data_at(path);soname,needed=metadata(blob)
+            if soname!=name:die('runtime shared SONAME mismatch: '+name)
+            rows[name]=dict(path=path,sha256=hash_bytes(blob),soname=name,needed=needed,link=name in roots)
+            pending.extend(needed)
+        self.add_binding([rows[n] for n in roots+sorted(set(rows)-set(roots))],runtime=True)
     def recheck(self):
         clean_env();resolutions=host_resolution()
         for name,(rec,blob) in self.records.items():
@@ -95,9 +124,10 @@ class SharedSet:
         data=tool(['/usr/bin/readelf','-d',str(path)])
         if re.search(r'\((?:RPATH|RUNPATH|FILTER|AUXILIARY|AUDIT|DEPAUDIT)\)',data):die('generated executable contains unexpected runtime lookup tags')
         needed=set(re.findall(r'\(NEEDED\).*?\[([^\]]+)\]',data))
-        if not self.direct<=needed or not needed<=set(self.records):die('generated executable dependency set differs from declaration')
+        if (not self.prepared and not self.direct<=needed) or not needed<=set(self.records):die('generated executable dependency set differs from declaration')
     def stage(self,directory):
         self.recheck();staged=[]
-        for name in sorted(self.direct):
+        for name in (self.direct_order if self.prepared else sorted(self.direct)):
+            if self.prepared and name=='libc.so.6':continue
             path=directory/name;path.write_bytes(self.records[name][1]);staged.append(str(path))
         return staged

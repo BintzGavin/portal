@@ -60,3 +60,17 @@ Compile the C implementation and use `portal compiler build main.portal --local-
 This is the checked direct local bridge, not an expansion of native bindgen, prepared manifests, retained compiler paths, generated callbacks, arbitrary pointer access, or cross-target support. Those paths need separate qualification. See [fixed-width integers](NUMBERS.md#fixed-width-integers).
 
 Native [f32](FLOAT32.md) maps to exact C `float` in the trusted direct bridge, including plain scalar and record results. Nonfinite returned float values are rejected before they enter Portal. Keep the qualified default floating-point rounding environment and startup C locale unchanged in trusted native code; prepared native signatures and callback paths are not widened by this direct ABI capability.
+
+
+## Optional prepared shared libraries
+
+Static native preparation remains the default. A trusted project's existing format-1 native preparation spec can explicitly set top-level `"linkage": "shared"` and declare one or more exact installed pkg-config package versions per binding. This opts into prepared shared libraries, not arbitrary dynamic loading or a new native ABI.
+
+    portal native prepare --project "$PWD" --spec native-spec.json --out prepared
+    portal native verify --project "$PWD" --receipt prepared/receipt.json
+    portal compiler --edition graph-v1 build main.portal --source-root "$PWD" \
+      --cc /usr/bin/gcc --native-receipt prepared/receipt.json -o app
+
+The qualified route is installed GCC on Linux x86-64 GNU, monolithic graph-v1 check/build only. Prepared shared builds reject Clang, incremental, retained/test-keep, policy and source distribution routes. Unchanged static preparation and ordinary direct native paths retain their respective support. Installed GNU readelf and ldconfig inspect and resolve canonical ELF shared objects, exact SONAMEs and the complete dependency closure; native preparation never installs or downloads libraries. Version pins and exact system file hashes are checked before and after linking. Compiler-selected runtime libraries and implicit libc are included in the checked build-time dependency closure. Unused libraries may be omitted by GNU as-needed, but output DT_NEEDED entries outside the verified closure are rejected. Loader/compiler override environments are rejected.
+
+The resulting executable uses the ordinary system loader at execution time. Build-time receipt checks provide no runtime integrity guarantee, isolation, or sandbox. Use trusted code and stable installed libraries. No new record/callback/foreign ABI is claimed. Real libcurl, OpenSSL SSL/crypto, mixed SQLite, static zlib and a loopback opaque-resource HTTPS control exercise this scope. General Clang qualification tests the explicit shared-route refusal, not Clang shared-library linkage.

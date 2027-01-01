@@ -43,6 +43,40 @@ The [native file inspection example](examples/manifest-checksums) runs a trusted
 
 The [read-only inventory report](examples/inventory-report) queries an existing SQLite database with bound parameters. Explicit [SQLite access modes](kit/compiler/bundle/docs/SQLITE.md) distinguish read-only, read-write-existing and create, without changing the legacy open behavior. Read-only governs the main database, not permissions to write other files (for example, trusted SQL can issue VACUUM INTO).
 
+## Optional prepared shared libraries (Linux x86-64 GNU)
+
+By default, `portal native prepare` pins and stages local static archives as
+before. A trusted project can set top-level `"linkage": "shared"` in its
+existing format-1 preparation spec to use installed pkg-config libraries
+instead. Shared preparation requires one or more version-pinned pkg-config
+packages per binding, no explicit static libraries, canonical host shared
+objects and an unambiguous, complete ELF SONAME/NEEDED closure. Only
+restricted installed include/link flags are accepted. Preparation and
+verification inspect bytes and metadata; they do not execute library code
+or fetch dependencies.
+
+```sh
+"$P" native prepare --project "$PWD" --spec native-spec.json --out prepared
+"$P" native verify --project "$PWD" --receipt prepared/receipt.json
+"$P" compiler --edition graph-v1 build main.portal --source-root "$PWD" \
+  --native-receipt prepared/receipt.json -o app
+```
+
+The opt-in route supports monolithic graph check/build with installed GNU
+GCC. It stages pinned direct libraries in pkg-config link order. GNU as-needed
+may omit unused libraries; every actual DT_NEEDED entry must remain within
+the verified closure. Compiler-selected SQLite, math, zlib and dynamic-loader
+runtime dependencies (and implicit libc) are independently snapshotted and
+closure-verified at build time; explicit libraries are staged by exact
+SONAME rather than unpinned search flags. Output ELF metadata and observed
+dependencies are rechecked before publication. It does not
+support incremental, retained/test-keep, distribution or policy builds.
+No runtime isolation or runtime integrity guarantee: the executable uses
+the normal system dynamic loader and installed libraries. Use only trusted
+local native code and installed dependencies. No compiler ABI enlargement
+or new package installation is implied. The native QA demonstrates actual
+installed libcurl version and exact unchanged static zlib artifacts.
+
 ## Release qualification
 
 The [release test matrix](qa/release-qualification.py) installs both source and locally precompiled frontends into temporary directories, tests the actual resulting executables with each supplied C driver, and verifies the installed inventory again. Run with installed toolchains, for example:

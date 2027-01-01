@@ -1537,6 +1537,10 @@ def main(load_program=None, *, check_dependencies=None, native_bundle=None, emit
         if a.local_library and (target.os,target.libc)!=('linux','gnu'):raise Error('curl host linkage candidate requires Linux GNU')
         if emitter.sqlite_used and not ((target.os=='linux' and target.libc=='gnu') or target.os=='darwin'):raise Error('SQLite requires Linux GNU or macOS target')
         if (emitter.policy_used or emitter.policy_module) and (target.os!='linux' or target.libc!='gnu'):raise Error('live policy requires Linux GNU target')
+        runtime_links=system_links(emitter,foreign,target.os=='darwin')
+        if shared is not None and prepared:
+            shared.add_runtime(runtime_links)
+            runtime_links=[]
         with tempfile.TemporaryDirectory(prefix='ltb-') as d:
             c=pathlib.Path(d)/'program.c';c.write_text(text)
             staged=[]
@@ -1558,10 +1562,11 @@ def main(load_program=None, *, check_dependencies=None, native_bundle=None, emit
                 return
             if not a.o:raise Error("build requires -o OUTPUT")
             flags=['-O0','-g','-fno-omit-frame-pointer','-fno-inline','-no-pie','-DLT_DEBUG_SOURCE=1'] if a.debug else ['-'+a.opt,*target.link_flags]
-            linkargs=([str(local_files[1])] if local_files else staged)+(['-lcurl'] if a.local_library else [])+system_links(emitter,foreign,target.os=='darwin')
+            linkargs=([str(local_files[1])] if local_files else staged)+(['-lcurl'] if a.local_library else [])+runtime_links
             if prepared:
                 with tempfile.TemporaryDirectory(prefix='.portal-native-link-',dir=a.o.absolute().parent) as td:
                     out=pathlib.Path(td)/'program';subprocess.run(base+flags+['-o',str(out)]+linkargs,check=True)
+                    if shared is not None:shared.validate_output(out);shared.recheck()
                     native_bundle.recheck();os.replace(out,a.o)
             elif shared is None:
                 if full_driver is None:

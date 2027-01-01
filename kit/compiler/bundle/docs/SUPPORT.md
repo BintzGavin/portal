@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.26 · source release scope
+# Portal 1.22.0-rc.27 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -29,6 +29,10 @@ On the qualified Linux x86-64 host, whole-file reads can commit their privately 
 ## Nested immutable concatenation
 
 Closed trees of native builtin concatenation with audited non-mutating leaves may allocate only the final string. Existing byte strings, checked evaluation order, lifetime, effects, failure handling and conservative fallback remain in force. This excludes loop-carried or cross-statement fusion, user/effectful leaf calls and unqualified host or frontend modes. See [nested concatenation](FIELDS.md#nested-concatenation).
+
+## Prepared shared libraries
+
+Optional prepared shared libraries are a GNU GCC-only monolithic graph-v1 feature on the qualified Linux x86-64 GNU host. Build-time closure verification and the normal dynamic loader are separate trust boundaries. Ordinary and other supported Clang build paths remain separately qualified; prepared shared via Clang is explicitly refused. See [native shared preparation](WORKFLOWS.md#optional-prepared-shared-libraries).
 
 ## Parallel batches
 

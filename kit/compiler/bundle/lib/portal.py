@@ -96,6 +96,8 @@ def cli(argv=None, *, read_source=None, check_dependencies=None, session_receipt
                 raise canonical.Error('prepared graph native requires check, build or effects')
             from portal_prepared import Prepared,PreparedEmit
             bundle=Prepared(project_root,a.native_receipt,lock)
+            if bundle.shared is not None and (a.command not in ('build','check') or a.incremental_dir is not None or read_source is not None):
+                raise ValueError("prepared shared supports monolithic graph build/check only")
         if a.native_manifest is not None:
             if read_source is not None:raise canonical.Error('native manifest check does not accept local-only source snapshots')
             from portal_native import NativeBundle
