@@ -674,13 +674,13 @@ class Emit:
         if int_map_codegen.integer(t):
             if self.policy_module:raise Error('native integer-key maps unavailable in live policy modules')
             e=int_map_codegen.value(t)
-            if not self.immutable_value(e):raise Error('map value must be plain scalar/string/record')
+            if e not in self.payload_enums and not self.immutable_value(e):raise Error('map value must be plain scalar/string/record')
             if not hasattr(self,'intmaps'):self.intmaps=set();self.erased_intmaps=set()
             self.intmaps.add(e);TYPES[t]='GIntMap_'+e+' *'
             self.typecheck('vec<i64>',False)
         if t.startswith('map<') and t.endswith('>'):
             e=t[4:-1]
-            if not self.immutable_value(e):raise Error("map value must be plain scalar/string/record")
+            if e not in self.payload_enums and not self.immutable_value(e):raise Error("map value must be plain scalar/string/record")
             self.maps.add(e);TYPES[t]='GMap_'+e+' *'
             self.typecheck('vec<str>',False)
         if t.startswith('result<') and t.endswith('>'):
@@ -945,6 +945,7 @@ class Emit:
                     return 'bool',f'{stem}erase_{e}({m},{k})',pre
                 et,x,xp=self.materialize(self.expr(a[2]));self.need(et,e);pre+=xp
                 if n=='map_accumulate':
+                    if e in self.payload_enums:raise Error('payload enum map accumulator unavailable')
                     dt,d,dp=self.materialize(self.expr(a[3]));pre+=dp
                     if not self.immutable_value(dt) or a[4][0]!='name' or self.sig.get(a[4][1])!=([e,dt],e) or a[4][1] not in self.function_bodies:
                         raise Error('map_accumulate expects named fn(T,Delta)->T with plain value Delta')
@@ -1361,6 +1362,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
         c.extend(parts_codegen.generate(self))
         c.extend(position_codegen.generate(self))
         def mapcopies(t,z):
+            if t in self.payload_enums:return payload_enums.escape(self,t,z,'m->owner',enum_symbol)
             if t=='str':
                 self.share_values=True
                 return [f'{z}=lt_value_in(m->owner,{z});']

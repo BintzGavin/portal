@@ -217,3 +217,5 @@ Return `result<vec<Record>>` from an ordinary local helper when a decoder or imp
     }
 
 The caller checks the result, then uses the mutable vector's usual operations. Returning a vector already owned by an ancestor preserves identity. Returning across a closing arena copies its live entries and nested immutable string storage into the destination region, including reusable vector storage when present. Failure returns an owned error, not a partially successful batch. No new native foreign, worker or callable signature is granted for width-bearing records. Native resource vectors and width-bearing record results with optional/frozen wrapper fields remain unsupported here; existing typed legacy record behavior and scalar vector return paths stay unchanged.
+
+Direct nominal payload enum values use the same owning map operations and signed key ordering. See [keyed outcomes](PAYLOAD-ENUMS.md#keyed-outcomes). A record containing an outcome is not a supported map value, and outcome accumulation is not added.

@@ -12,8 +12,8 @@ def run(p,args,ok=True):
 cases={
  'reuse':'let x:vec<E>=vec_reuse<E>();',
  'fill':'let x:result<vec<E>>=vec_filled<E>(1,E::A);',
- 'map':'let x:map<E>=map_new<E>();',
- 'integer-map':'let x:map<i64,E>=map_new<i64,E>();',
+ 'nested-map':'let x:map<vec<E>>=map_new<vec<E>>();',
+ 'nested-integer-map':'let x:map<i64,result<E>>=map_new<i64,result<E>>();',
  'optional':'let x:E?=present<E>(E::A);',
  'array':'let x:vec<E>=vec_new<E>();let y:E[]=freeze<E>(x);',
  'nested':'let x:vec<vec<E>>=vec_new<vec<E>>();',

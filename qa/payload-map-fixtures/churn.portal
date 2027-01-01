@@ -1,0 +1,37 @@
+record Pair{left:str;right:str;n:i64;}
+enum Event{None;Text(str);Row(Pair);Count(i64);}
+fn describe(e:Event)->str{
+ match e{Event::None{return "none";}Event::Text(s){return s;}Event::Row(r){return concat(r.left,r.right);}Event::Count(n){return i64_text(n);}}
+}
+fn main()->i64{
+ let names:map<Event>=map_new<Event>();let alias:map<Event>=names;
+ let ids:map<i64,Event>=map_new<i64,Event>();
+ arena{
+  map_store(names,"n",Event::Text(concat("old","-name")));
+  map_store(ids,-1,Event::Row(Pair(concat("old","-"),concat("id","!"),3)));
+  map_store(ids,-9223372036854775808,Event::None);
+  map_store(ids,9223372036854775807,Event::Count(9));
+ }
+ let saved:result<Event>=map_find(alias,"n");let old:result<Event>=map_find(ids,-1);
+ if !is_ok(saved)||!is_ok(old){return 1;}
+ if map_add(alias,"n",Event::None){return 2;}
+ arena{map_store(alias,"n",Event::Count(8));let gone:bool=map_erase(ids,-1);if !gone{return 3;}}
+ if is_ok(map_find(ids,-1)){return 4;}
+ let n:i64=value(parse_i64(arg(1)));
+ for i in range(0,n){arena{
+  let a:Event=Event::Row(Pair(concat("left-",i64_text(i)),concat("right-",i64_text(i)),i));
+  map_store(alias,"n",a);map_store(ids,0,a);
+  let observed:result<Event>=map_find(alias,"n");
+  if !is_ok(observed){return 5;}
+  map_store(alias,"n",Event::Text(concat("next-",i64_text(i))));
+  map_store(ids,0,Event::None);
+  match value(observed){Event::None{return 6;}Event::Text(s){return 7;}Event::Row(r){if r.n!=i{return 8;}}Event::Count(k){return 9;}}
+  let dead:bool=map_erase(ids,0);if !dead{return 10;}
+ }}
+ if !eq(describe(value(saved)),"old-name")||!eq(describe(value(old)),"old-id!"){return 11;}
+ let all:vec<i64>=map_keys(ids);
+ let bounded:vec<i64>=map_range_keys(ids,-9223372036854775808,9223372036854775807);
+ if length(all)!=2||get(all,0)!=-9223372036854775808||get(all,1)!=9223372036854775807||length(bounded)!=1{return 12;}
+ let range:vec<str>=map_range_keys(alias,"a","z");if length(range)!=1||!eq(get(range,0),"n"){return 13;}
+ print("ok");return 0;
+}

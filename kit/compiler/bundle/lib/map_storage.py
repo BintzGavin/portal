@@ -3,6 +3,15 @@ import reuse_codegen
 
 
 def fields(em, element):
+    # Only the active union member can be inspected. Scalar/unit variants
+    # need no cell; switching into one still retires a prior string cell.
+    if element in em.payload_enums:
+        groups=[]
+        for variant,t in em.payload_enums[element].items():
+            if t is None:continue
+            paths=reuse_codegen.leaves(em.records,t,'x.data.v_'+variant)
+            if paths:groups.append(('E_'+str(len(element))+'_'+element+'_'+variant,paths))
+        return groups
     # Captured environments and frozen native objects have independent
     # lifetime protocols. Do not handle even a mixed record as a cell.
     def eligible(t):
@@ -14,6 +23,21 @@ def fields(em, element):
 def emit_policy(paths, erasable, copy):
     if not paths:
         return '',copy,'',''
+    if isinstance(paths[0],tuple):
+        # Pack all unstable leaves of the active variant before retiring
+        # old storage. Readers may still retain that old cell, including
+        # an aliased RHS read from this same entry.
+        code=[' LTCell *next=NULL;']
+        for tag,leaves in paths:
+            code.append(f'if(x.tag=={tag}){{size_t bytes=0;')
+            for i,path in enumerate(leaves):
+                code.append(f'bool keep{i}=lt_map_stable(m->owner,{path});if(!keep{i})lt_cell_count(&bytes,{path});')
+            code.append('unsigned char *dst=bytes?lt_cell_storage(m->owner,&next,bytes):NULL;')
+            for i,path in enumerate(leaves):
+                code.append(f'if(!keep{i}){path}=lt_cell_write(&dst,{path});')
+            code.append('}')
+        code.append('lt_map_drop(p->storage);p->storage=next;')
+        return 'LTCell *storage;', ''.join(code), 'if(m->p[i].storage)lt_cell_observe(m->p[i].storage);', 'lt_map_drop(m->p[h].storage);'
     # Store every unstable field together in one allocation. Do not mutate
     # old bytes until all RHS values (including accumulator slices) are read.
     count,write=[],[]

@@ -98,7 +98,7 @@ def contains(t,decls):
     return False
 def check_type(em,t,Error):
     if not em.payload_enums:return
-    allowed={form for n in em.payload_enums for form in (n,'vec<'+n+'>','result<'+n+'>','result<vec<'+n+'>>')}
+    allowed={form for n in em.payload_enums for form in (n,'vec<'+n+'>','result<'+n+'>','result<vec<'+n+'>>','map<'+n+'>','__g_imap<'+n+'>')}
     products=getattr(em,'payload_record_types',set())
     if t in products or t.startswith('result<') and t[7:-1] in products:return
     if t not in allowed and contains(t,set(em.payload_enums)|products):

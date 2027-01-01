@@ -27,7 +27,7 @@ public module imports, with owned strings and records returned from an arena.
 
 Payload enums use a local tagged union layout; enums with only unit variants
 retain their prior scalar layout. Payload enum equality is not defined: use
-`match`. Payload enums cannot be nested inside another payload, map, optional,
+`match`. Payload enums cannot be nested inside another payload, optional,
 frozen array, generic type argument, JSON codec, named worker, callable
 signature/capture or native FFI signature. Resources and recursive payloads are
 not supported. These boundaries apply to ordinary, typed-callable and graph-v1
@@ -107,3 +107,37 @@ share identity. This does not enable a record containing a payload enum as a
 vector/map/array/optional/generic argument, named-worker or callable payload,
 JSON codec or C/foreign ABI. Existing direct `vec<Event>` and checked
 `result<vec<Event>>` operations remain unchanged.
+
+## Keyed outcomes
+
+Use a direct payload enum as the value of `map<Event>` (string keys) or
+`map<i64,Event>` (signed integer keys). The shorthand and explicit key
+constructors use the existing map key, range and membership semantics.
+
+```portal
+enum Event { Ready; Failed(str); }
+fn main()->i64 {
+  let jobs:map<i64,Event>=map_new<i64,Event>();
+  arena { map_store(jobs,7,Event::Failed(concat("bad"," row"))); }
+  let held:result<Event>=map_find(jobs,7);
+  map_store(jobs,7,Event::Ready);
+  if !is_ok(held) { return 1; }
+  match value(held) {
+    Event::Ready { return 1; }
+    Event::Failed(reason) { print(reason); return 0; }
+  }
+}
+```
+
+`map_store`, `map_add`, `map_find`, `map_erase`, `map_length`,
+`map_keys` and `map_range_keys` accept these maps. Checked finds return
+`result<Event>`; absent keys return errors. The active tag's string leaves
+are owned by the map's existing cell policy. Replacement and erasure retire
+old storage only after the new active payload is packed; a saved successful
+read stays valid in its observing arena. Scalar/unit variants require no text
+cell. Use lexical arenas for short-lived observations. No concurrent map,
+borrowed pointer, new map return escape, `map_accumulate` on outcome maps,
+map whose value is a record containing a payload enum, generic argument,
+worker/callable/JSON/foreign ABI extension is added. Ordinary, typed frontend
+and graph-v1 use this local value capability. No universal performance or
+memory-reclamation guarantee for retained observations is implied.
