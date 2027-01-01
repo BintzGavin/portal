@@ -7,6 +7,7 @@ because typed slots, maps and legacy vectors already own their payloads.
 import vector_edits
 import vector_origins
 import reader_paths
+import int_map_codegen
 
 _SCALARS = {'i64','f64','bool','void'}
 _PLAIN = _SCALARS | {'str','vec_str','vec_i64','map_str_i64'}
@@ -37,8 +38,8 @@ def plan(emitter, loop, checked_outer=None):
     plain = getattr(emitter, 'plain_owned_record', emitter.immutable_value)
 
     def supported(t):
-        while t.startswith(('vec<','map<','result<')) and t.endswith('>'):
-            t=t[t.index('<')+1:-1]
+        while (t.startswith(('vec<','map<','result<')) and t.endswith('>')) or int_map_codegen.integer(t):
+            t=int_map_codegen.value(t) if int_map_codegen.integer(t) else t[t.index('<')+1:-1]
         return t in _PLAIN or plain(t)
 
     reusable = {'vec<'+t+'>' for t in emitter.reuse}
@@ -83,7 +84,7 @@ def plan(emitter, loop, checked_outer=None):
         elif tag in ('bin','un'):
             children = node[2:]
         elif tag == 'gcall':
-            if node[1] not in ('ok','err','vec_new','vec_reuse','vec_filled','map_new') or not supported(node[2]):
+            if node[1] not in ('ok','err','vec_new','vec_reuse','vec_filled','map_new',int_map_codegen.NAME) or not supported(node[2]):
                 return False
             children = node[3]
         elif tag == 'call':

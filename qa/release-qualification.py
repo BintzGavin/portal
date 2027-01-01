@@ -168,6 +168,8 @@ def qualify(python, drivers, report):
                 row["checks"]["generic_ordered_map_range"] = "pass"
                 run([python, "-B", ROOT / "qa/integer-map-native.py", portal, "--cc", cc])
                 row["checks"]["generic_native_integer_keys"] = "pass"
+                run([python, "-B", ROOT / "qa/integer-reader-lifetime-native.py", portal, "--cc", cc])
+                row["checks"]["native_integer_reader_lifetime"] = "pass"
                 run([python, "-B", ROOT / "qa/f32-native.py", "--portal", portal, "--cc", cc, "--rows", "103"])
                 row["checks"]["binary32_numeric_and_signal"] = "pass"
                 run([python, "-B", ROOT / "qa/environment.py", portal])

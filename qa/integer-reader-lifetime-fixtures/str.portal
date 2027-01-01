@@ -1,0 +1,11 @@
+record Item {label:str;count:i64;}
+fn main()->i64 {
+ let m:map<Item>=map_new<Item>();let seed:str=arg(1);
+ map_store(m,"10",Item(concat(seed,"initial"),0));var i:i64=0;var total:i64=0;
+ while i<2000{
+  let old:Item=value(map_find(m,"10"));map_store(m,"10",Item(concat(seed,i64_text(i)),i+1));
+  total=total+len(old.label)+old.count;i=i+1;
+ }
+ let last:Item=value(map_find(m,"10"));let removed:bool=map_erase(m,"10");
+ print_i64(total);print(" ");print_i64(last.count);return 0;
+}

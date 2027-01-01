@@ -422,5 +422,21 @@
     },
     "reviewed_patch_sha256": "f3dd1a9e6b41e78ab694d929c2351e6cb8d39b39468eb2a92d597db8e6b9ca4b",
     "scope": "Concrete signed i64 generic map keys; same mutable collection API and explicit str shorthand equivalence. No arbitrary comparator, concurrent map, or general speed claim. Historical overlay provenance retained."
+  },
+  "rc32_integer_reader_lifetime_overlay": {
+    "base_commit": "30683de7b82e4dc74afa1d65b7f01fff756025e3",
+    "base_sdk_manifest_sha256": "b61be7afe2d3bd6b3357b776280096487233fa5b3270d967b418e3e0eb4d930f",
+    "guarded_sources": {
+      "lib/reader_paths.py": {
+        "before": "99a4de541729c3418431ab82e4654032420445956c80188afbd0bddc804f5e02",
+        "after": "404d7162434a4b381ad0ee6d34ec14ada02f49fb5b93cbd7f3b27dd133333c89"
+      },
+      "lib/iteration_scope.py": {
+        "before": "838fcfb9479530cee4b62d757e1c75cbd75c9fc80dca188b012a9697e58e3cd1",
+        "after": "fbe15d75a1433d1fb1a9d3fe4f9609ec241a99e23ceebdcf6896bfa4f8f35e76"
+      }
+    },
+    "reviewed_patch_sha256": "5684c5b83d85a4ce0d943324816368697535e8f24b59a904068fb6ae263c40c5",
+    "scope": "Recognize native integer-map ownership in the existing conservative read/replace lifetime proof. No new borrowed views, runtime layout or broad speed claim."
   }
 }

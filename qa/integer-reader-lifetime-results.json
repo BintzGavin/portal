@@ -1,0 +1,718 @@
+{
+  "schema": "portal.integer-reader-lifetime-evidence/1",
+  "base_commit": "30683de7b82e4dc74afa1d65b7f01fff756025e3",
+  "source_overlay_sha256": "5684c5b83d85a4ce0d943324816368697535e8f24b59a904068fb6ae263c40c5",
+  "scope": "2,000 actual signed-key owning record read/replace iterations with old record consumed after replacement; tracked native GCC14.2 binaries, each independent child. No broad speed claim.",
+  "tracked_measurement": {
+    "actual_posix_spawn_wait4": {
+      "base-int": [
+        {
+          "rss_kib": 32768,
+          "elapsed_ms": 22.25,
+          "track": "tracked blocks=0 readers=0 peak_blocks=4006 allocation_calls=4006"
+        },
+        {
+          "rss_kib": 32768,
+          "elapsed_ms": 22.112,
+          "track": "tracked blocks=0 readers=0 peak_blocks=4006 allocation_calls=4006"
+        },
+        {
+          "rss_kib": 32768,
+          "elapsed_ms": 20.963,
+          "track": "tracked blocks=0 readers=0 peak_blocks=4006 allocation_calls=4006"
+        },
+        {
+          "rss_kib": 32768,
+          "elapsed_ms": 28.374,
+          "track": "tracked blocks=0 readers=0 peak_blocks=4006 allocation_calls=4006"
+        },
+        {
+          "rss_kib": 32768,
+          "elapsed_ms": 29.239,
+          "track": "tracked blocks=0 readers=0 peak_blocks=4006 allocation_calls=4006"
+        }
+      ],
+      "candidate-int": [
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.911,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.624,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 1.92,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 1.97,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 3.734,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        }
+      ],
+      "base-str": [
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.833,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 1.878,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.051,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.492,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 4.125,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        }
+      ],
+      "base-explicit": [
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.204,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.002,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 1.595,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.593,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.839,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        }
+      ],
+      "candidate-str": [
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.953,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.033,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 1.785,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 1.823,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.542,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        }
+      ],
+      "candidate-explicit": [
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.31,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 1.605,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.648,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 1.727,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        },
+        {
+          "rss_kib": 10880,
+          "elapsed_ms": 2.112,
+          "track": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=6005"
+        }
+      ]
+    },
+    "medians": {
+      "base-int": {
+        "rss_kib": 32768,
+        "elapsed_ms": 22.25
+      },
+      "candidate-int": {
+        "rss_kib": 10880,
+        "elapsed_ms": 2.624
+      },
+      "base-str": {
+        "rss_kib": 10880,
+        "elapsed_ms": 2.492
+      },
+      "base-explicit": {
+        "rss_kib": 10880,
+        "elapsed_ms": 2.204
+      },
+      "candidate-str": {
+        "rss_kib": 10880,
+        "elapsed_ms": 2.033
+      },
+      "candidate-explicit": {
+        "rss_kib": 10880,
+        "elapsed_ms": 2.112
+      }
+    }
+  },
+  "portable_gcc": {
+    "native_cases": 36,
+    "escape_modes": 3,
+    "peak": 8,
+    "details": [
+      {
+        "mode": "ordinary",
+        "app": "int",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "int",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "int",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "int",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "str",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "str",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "str",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "str",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "explicit",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "explicit",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "explicit",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "explicit",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "int",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "int",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "int",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "int",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "str",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "str",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "str",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "str",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "explicit",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "explicit",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "explicit",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "explicit",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "int",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "int",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "int",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "int",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "str",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "str",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "str",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "str",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "explicit",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "explicit",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "explicit",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "explicit",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      }
+    ]
+  },
+  "portable_clang": {
+    "native_cases": 36,
+    "escape_modes": 3,
+    "peak": 8,
+    "details": [
+      {
+        "mode": "ordinary",
+        "app": "int",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "int",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "int",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "int",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "str",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "str",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "str",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "str",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "explicit",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "explicit",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "explicit",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "ordinary",
+        "app": "explicit",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "int",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "int",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "int",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "int",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "str",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "str",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "str",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "str",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "explicit",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "explicit",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "explicit",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "graph",
+        "app": "explicit",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "int",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "int",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "int",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "int",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "str",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "str",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "str",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "str",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "explicit",
+        "seed_bytes": 0,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "explicit",
+        "seed_bytes": 1,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "explicit",
+        "seed_bytes": 5,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      },
+      {
+        "mode": "typed",
+        "app": "explicit",
+        "seed_bytes": 8192,
+        "peak_blocks": 8,
+        "allocation_calls": 6005
+      }
+    ]
+  },
+  "independent": "GO: 12 source shapes across two emitters and 32 actual held-out binary runs; conservative escape/return unchanged; branch unwinding confirmed.",
+  "sanitizer": "Actual ASan/UBSan default/copy/tracked no errors; tracked final blocks/readers zero; LeakSanitizer unavailable."
+}

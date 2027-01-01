@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.31 · source release scope
+# Portal 1.22.0-rc.32 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -49,6 +49,10 @@ The optional [map key range](ORDERING.md#query-a-range-of-map-keys) returns an o
 ## Native integer-key generic maps
 
 `map<i64,V>` supports concrete signed integer keys and admissible owning scalar, string or record values. The explicit `map<str,V>` is equivalent to the existing string shorthand. Ordinary, typed and graph-v1 native builds and ordinary/graph incremental builds are qualified; existing legacy scalar maps remain unchanged. The generic operations preserve existing lexical arena restrictions. Integer keys sort by signed order. String map ranges remain string-only; arbitrary key types, workers and native C ABI use are not supported by this addition. See [numeric map guide](NUMBERS.md).
+
+## Native integer map reader lifetimes
+
+The conservative reader-path lifetime pass recognizes owning integer-map payloads as well as existing reusable string maps. It shortens only proven nonescaping read/replace blocks and retains previous lowering when the proof is uncertain. The same lexical cleanup is used on break, continue and scalar return; no new borrowing, ownership or concurrency guarantee. Ordinary, typed and graph-v1 builds qualify this pass. Scoped actual tracked allocation and RSS measurements appear in the release evidence.
 
 ## Parallel batches
 

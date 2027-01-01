@@ -6,6 +6,7 @@ Reads still go through the usual observer, including through named calls.
 """
 from collections import defaultdict
 import map_storage
+import int_map_codegen
 import vector_edits
 
 
@@ -89,6 +90,7 @@ def select(em,loop,previous,proof):
     types={k:v[0] for frame in em.scope for k,v in frame.items()}
     roots={k:k for k,t in types.items()
            if (t.startswith('map<') and map_storage.fields(em,t[4:-1]))
+           or (int_map_codegen.integer(t) and map_storage.fields(em,int_map_codegen.value(t)))
            or (t.startswith('vec<') and t[4:-1] in em.reuse)}
     if not roots:return ()
     paths=_Paths(em)
