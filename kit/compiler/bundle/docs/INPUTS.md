@@ -33,6 +33,10 @@ Use trusted stable files and directories. open_input rejects zero bytes in the p
 
 Tested on the [private GNU/Linux host](SUPPORT.md). Rebuild programs and C exports with a single matching kit. For rollback use 1.17.0-private.1 and sources that use the older APIs.
 
+## Whole-file immutable storage
+
+`read_file` and `try_read_file` retain their existing whole-file byte snapshot and errors. On the qualified Linux x86-64 host, successful whole-file reads can occupy an immutable region slab directly. The existing ownership proof may then reuse the exact bytes when splitting them or storing them in an ordinary string collection, instead of making another whole-file copy. Complete isolated slabs may move to a proven active ancestor; subspans that cannot share safely are copied. Failed open, read or close operations publish no partial value. The reader APIs, explicit borrowing, native span rules, file effects and stable-input expectations are unchanged. Copy-only mode and other host paths retain the previous storage implementation.
+
 ## Fixed-width wire values
 
 The existing `read_u8`, `read_u16_le/be`, `read_u32_le/be` and `read_i64_le/be` helpers retain their i64 results, including the signed two's-complement interpretation of the eight-byte i64 helpers. Convert the unsigned narrow values explicitly with `try_u16` etc. The existing `buffer_write_int(buffer,i64,width,big_endian,is_signed)` keeps its signed/unsigned range validation.

@@ -1,0 +1,8 @@
+extern "local" fn span_sum(data:str)->result<i64>;
+fn main()->i64{
+ let v:vec<str>=vec_new<str>();
+ arena{push(v,read_file(arg(1)));}
+ let data:str=get(v,0);
+ print_i64(value(span_sum(data)));print(" ");
+ print_i64(value(span_sum(slice(data,1,len(data)-1))));return 0;
+}

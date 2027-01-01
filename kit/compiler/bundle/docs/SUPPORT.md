@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.24 · source release scope
+# Portal 1.22.0-rc.25 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -21,6 +21,10 @@ The first indexed access may scan the whole container. Key probes compare decode
 ## Reader composition
 
 See [combining regular files](INPUTS.md) for independent regular inputs and owned positional reads. Both retain file_read effects. The original single-reader and borrowing limits are unchanged.
+
+## Immutable whole-file input
+
+On the qualified Linux x86-64 host, whole-file reads can commit their privately read bytes directly as an immutable region slab, allowing existing safe reuse and ancestor ownership transfer. Exact byte and lifetime semantics, explicit copy fallback, trusted synchronous C byte spans and file errors are unchanged. This is not memory mapping, live-file observation, an extension of borrowing or a new native dependency. See [whole-file immutable storage](INPUTS.md#whole-file-immutable-storage).
 
 ## Parallel batches
 

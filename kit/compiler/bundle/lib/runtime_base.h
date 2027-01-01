@@ -314,11 +314,38 @@ static bool lt_try_read_file(S path,S *out,S *err){
  if(memchr(path.p,0,path.n)){*err=lt_s("NUL in path",11);return false;}
  char *name=lt_alloc(path.n+1);memcpy(name,path.p,path.n);name[path.n]=0;
  FILE *f=fopen(name,"rb");lt_release(name);if(!f){*err=lt_s("cannot open input",17);return false;}
+#if defined(__linux__) && defined(__x86_64__) && defined(UINTPTR_MAX) && !defined(PORTAL_COPY_VALUES)
+ /* File bytes become immutable on successful close. Build an unlinked
+    string slab, never a borrowed FILE buffer or a region-visible partial
+    value. The existing lt_value_in ownership proof can then reuse/move the
+    exact slab instead of copying a whole input for split or collection use. */
+ size_t n=0,c=65536;
+ StringChunk *chunk=malloc(sizeof(*chunk)+c);if(!chunk)lt_panic("out of memory");LT_BLOCK_ADD();
+ for(;;){
+  if(n==c){
+   if(c>SIZE_MAX/2){free(chunk);LT_BLOCK_DROP();fclose(f);*err=lt_s("file too large",14);return false;}
+   c*=2;
+   if(c>SIZE_MAX-sizeof(*chunk))lt_panic("allocation overflow");
+   StringChunk *grown=realloc(chunk,sizeof(*chunk)+c);if(!grown)lt_panic("out of memory");chunk=grown;
+  }
+  size_t z=fread(chunk->bytes+n,1,c-n,f);n+=z;
+  if(!z){if(ferror(f)){free(chunk);LT_BLOCK_DROP();fclose(f);*err=lt_s("read failed",11);return false;}break;}
+ }
+ if(fclose(f)){free(chunk);LT_BLOCK_DROP();*err=lt_s("close failed",12);return false;}
+ if(!n){free(chunk);LT_BLOCK_DROP();*out=lt_s("",0);return true;}
+ /* A shrink is optional; no pointer has been published. Seal the logical
+    capacity at n even if realloc cannot shrink. Exact sole-value slabs
+    can be rehomed into an active ancestor by the existing proof. */
+ if(c!=n){StringChunk *small=realloc(chunk,sizeof(*chunk)+n);if(small)chunk=small;}
+ *chunk=(StringChunk){.next=lt_region->strings,.used=n,.cap=n};
+ lt_region->strings=chunk;*out=(S){chunk->bytes,n};return true;
+#else
  size_t n=0,c=65536;unsigned char *p=lt_alloc(c);
  for(;;){if(n==c){if(c>SIZE_MAX/2){lt_release(p);fclose(f);*err=lt_s("file too large",14);return false;}c*=2;p=lt_resize(p,c,1);}
  size_t z=fread(p+n,1,c-n,f);n+=z;if(!z){if(ferror(f)){lt_release(p);fclose(f);*err=lt_s("read failed",11);return false;}break;}}
  if(fclose(f)){lt_release(p);*err=lt_s("close failed",12);return false;}
  *out=(S){p,n};return true;
+#endif
 }
 static S lt_read_file(S path){S out={0},err={0};if(!lt_try_read_file(path,&out,&err))lt_fail(err);return out;}
 #ifdef LT_INPUTS

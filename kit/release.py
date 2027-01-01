@@ -1,9 +1,9 @@
 """Rebuild unsigned Portal source artifacts offline from one verified source kit."""
 import argparse,gzip,hashlib,io,json,os,tarfile,tempfile
 from pathlib import Path
-VERSION='1.22.0-rc.24'
+VERSION='1.22.0-rc.25'
 NAME='Portal-Developer-Kit-'+VERSION
-CREATED='2027-01-01T10:12:00Z' # Fixed release metadata epoch, not observed rebuild time.
+CREATED='2027-01-01T10:53:00Z' # Fixed release metadata epoch, not observed rebuild time.
 PREFIX='compiler/bundle/'
 def sha(data):return hashlib.sha256(data).hexdigest()
 def inventory(root):
