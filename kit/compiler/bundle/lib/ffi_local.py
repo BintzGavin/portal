@@ -2,6 +2,8 @@
 No raw pointers in Portal. Input strings borrow bytes during synchronous
 calls. POD records copy to/from separately declared native structs."""
 SCALARS={'i64':'int64_t','f64':'double','bool':'bool'}
+from fixed_widths import CTYPES
+SCALARS.update(CTYPES)
 def signature(key):return list(key[2]),key[3]
 def wrapper(key,records,types,Error,binding=None):
     _,name,args,r=key[:4]

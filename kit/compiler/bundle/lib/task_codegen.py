@@ -18,6 +18,8 @@ def shared(em,args,Error):
     if not plain(context):raise Error('task context must be plain immutable data')
     if not plain(item):raise Error('task input must be plain immutable data')
     result=rt[7:-1]
+    import fixed_widths as fw
+    if any(fw.has_width(t,em.records) for t in (item,context,result)):raise Error("prototype excludes fixed-width named-worker payloads")
     if not plain(result):raise Error('task output must be plain immutable data')
     output='vec<'+result+'>'
     em.typecheck(output,False);em.typecheck('result<i64>',False)

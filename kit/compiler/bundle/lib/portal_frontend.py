@@ -184,6 +184,8 @@ class Lower:
                 if n not in env:raise portal_compiler.Error('unknown lambda capture '+n)
                 t,mutable=env[n]
                 if mutable:raise portal_compiler.Error('mutable capture forbidden: use an immutable value snapshot '+n)
+                import fixed_widths as fw
+                if fw.has_width(t,{n:dict(fields) for n,fields in self.aggregate_fields.items()}):raise portal_compiler.Error('prototype excludes fixed-width callable captures')
                 if not self.is_data(t) and t!='vec<i64>':raise portal_compiler.Error('owned/reference capture forbidden '+n+': '+t)
                 caps.append((n,t))
             helper=P+'body_'+str(self.next_id)
@@ -311,6 +313,8 @@ class Lower:
                 return True
             return False
         for s,(args,r) in self.sig.items():
+            import fixed_widths as fw
+            if any(fw.has_width(t,{n:dict(fields) for n,fields in self.aggregate_fields.items()}) for t in [*args,r]):raise portal_compiler.Error("prototype excludes fixed-width callable signatures")
             if native_bound and any(t in borrowed_vectors for t in args):
                 raise portal_compiler.Error('mutable callable vector arguments unavailable with native binding manifest')
             if not boundary(r) or any(not boundary(t) and t not in borrowed_vectors for t in args):

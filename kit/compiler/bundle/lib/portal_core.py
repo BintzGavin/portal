@@ -25,6 +25,7 @@ from text_lowering import text_argument, append_snapshot
 from native_check import run_check
 import source_locations as hints
 from integer_literals import TOKEN as INT_TOKEN, normalize as normalize_integer
+import fixed_widths as fw
 import vector_edits
 import order_codegen
 import numeric_codegen
@@ -57,6 +58,7 @@ FOREIGN_ABI={
     **ffi_native.C_ABI,
 }
 TYPES={'i64':'I','f64':'F','bool':'bool','str':'S','vec_i64':'VI *','vec_str':'VS *','map_str_i64':'M *','map_i64_i64':'IM *','void':'void','reader':'Reader *','stdin_reader':'LTStdinReader *','writer':'Writer *','staged_writer':'LTStage *','policy':'Policy *','database':'LTDB *','statement':'LTST *','http_server':'HttpServer *','http_request':'HttpRequest *','http_response':'HttpResponse *','buffer':'LB *','file_txn':'LT *','TxnData':'TD','CsvRow':'LTCsvRow','DirectoryListing':'LTDirectoryListing','FileMetadata':'LTFileMetadata','ProcessResult':'LTProcessResult','json_doc':'JDoc *'}
+TYPES.update(fw.CTYPES)
 BUILTINS={
 'process_run':(['str','vec_str','i64','i64'],'result<ProcessResult>'),
 '__g_time_wall':([], 'result<i64>'),'__g_time_tick':([], 'result<i64>'),'__g_time_wait':(['i64'],'result<i64>'),
@@ -119,6 +121,7 @@ def scan(src,filename=None):
         if '\n' in v:line_start=i+v.rfind('\n')+1
         line+=v.count('\n'); i=m.end()
     out.append(Token('eof','<eof>',line,i-line_start+1)); return out
+BUILTINS.update(fw.SIGNATURES)
 class Parser:
     def __init__(self,source,filename=None):self.t=scan(source,filename);self.i=0;self.exports=set();self.foreign={};self.filename=filename
     def tok(self):return self.t[self.i]
@@ -293,10 +296,14 @@ class Parser:
         return t.value
     def expr(self,minprec=0):
         t=self.take()
-        if t.value in ('!','-','~'):l=('un',t.value,self.expr(11))
+        if t.value=='-' and self.tok().kind=='num' and fw.suffix(self.tok().value):
+            literal=self.take()
+            try:l=fw.literal(literal.value,True,Error)
+            except Error as exc:raise hints.syntax(Error(f"line {t.line}: {exc}"),"syntax.integer",self.filename,t) from exc
+        elif t.value in ('!','-','~'):l=('un',t.value,self.expr(11))
         elif t.value=='(':l=self.expr();self.take(')')
         elif t.kind=='num':
-            try:l=('num',normalize_integer(t.value,Error))
+            try:l=fw.literal(t.value,False,Error) if fw.suffix(t.value) else ('num',normalize_integer(t.value,Error))
             except Error as exc:raise hints.syntax(Error(f'line {t.line}: {exc}'),'syntax.integer',self.filename,t) from exc
         elif t.kind=='float':l=('float',t.value)
         elif t.kind=='str':l=('str',json.loads(t.value))
@@ -575,7 +582,7 @@ class Emit:
                 continue
             if len({x for x,_ in m})!=len(m):raise Error("duplicate record field")
             for _,t in m:
-                if t in self.native_records or t not in TYPES or t not in ('i64','f64','bool','str','__pc_env') and not (self.portal_frozen and t=='frozen_i64') and t not in self.records and t not in self.enums:raise Error("record field must be a scalar or earlier record/enum")
+                if t in self.native_records or t not in TYPES or t not in ('u8','u16','u32','u64','i8','i16','i32','i64','f64','bool','str','__pc_env') and not (self.portal_frozen and t=='frozen_i64') and t not in self.records and t not in self.enums:raise Error("record field must be a scalar or earlier record/enum")
             self.records[n]=dict(m);TYPES[n]='R_'+n
             self.sig[n]=([t for _,t in m],n)
         self.local_foreign={n:k for n,k in foreign.items() if k[0]=='local'}
@@ -613,6 +620,7 @@ class Emit:
             for name in self.function_bodies:self.check_worker(name)
         elif self.sig.get('main')!=([],'i64'):raise Error("expected fn main() -> i64")
     def typecheck(self,t,void=True):
+        if fw.has_width(t,self.records):self.width_type_used=True
         if t in ('staged_writer','result<staged_writer>'):self.stage_used=True
         if t in ('ProcessResult','result<ProcessResult>'):self.process_used=True
         if t in ('stdin_reader','result<stdin_reader>'):self.stdin_used=True
@@ -623,7 +631,7 @@ class Emit:
         if t in ('database','statement','result<database>','result<statement>'):self.sqlite_used=True
         if t.startswith('vec<') and t.endswith('>'):
             e=t[4:-1]
-            if e in self.native_records or e not in ('i64','f64','bool','str') and not (self.portal_frozen and e=='frozen_i64') and e not in self.records and e not in self.enums:raise Error("vector element type is not currently supported")
+            if e in self.native_records or e not in ('u8','u16','u32','u64','i8','i16','i32','i64','f64','bool','str') and not (self.portal_frozen and e=='frozen_i64') and e not in self.records and e not in self.enums:raise Error("vector element type is not currently supported")
             self.vecs.add(e);TYPES[t]='GVec_'+e+' *'
         if t.startswith('map<') and t.endswith('>'):
             e=t[4:-1]
@@ -632,6 +640,7 @@ class Emit:
             self.typecheck('vec<str>',False)
         if t.startswith('result<') and t.endswith('>'):
             e=t[7:-1]
+            if e.startswith('vec<') and fw.has_width(e,self.records):raise Error('prototype excludes fixed-width vector ownership results')
             if e in ('vec<i64>','vec<f64>','vec<bool>','vec<str>'):
                 self.typecheck(e,False);self.results.add(e);TYPES[t]='LTPrimitiveVectorResult_'+e[4:-1];return t
             if self.portal_frozen and e.startswith('vec<') and e.endswith('>'):
@@ -641,24 +650,24 @@ class Emit:
                 self.typecheck(e,False)
                 self.results.add(e);TYPES[t]='Result___pc_vec_'+item
                 return t
-            if e not in ('i64','f64','bool','str','reader','stdin_reader','writer','staged_writer','policy','database','statement','http_server','http_request','http_response','json_doc') and not (self.portal_frozen and e=='frozen_i64') and e not in self.records and e not in self.enums and e not in self.opaque_resources:raise Error("result payload type is not currently supported")
+            if e not in ('u8','u16','u32','u64','i8','i16','i32','i64','f64','bool','str','reader','stdin_reader','writer','staged_writer','policy','database','statement','http_server','http_request','http_response','json_doc') and not (self.portal_frozen and e=='frozen_i64') and e not in self.records and e not in self.enums and e not in self.opaque_resources:raise Error("result payload type is not currently supported")
             self.results.add(e);TYPES[t]='Result_'+e
         if t not in TYPES or (not void and t=='void'):raise Error(f"unknown/invalid type {t}")
         return t
     def reference(self,t):
-        if t in ('i64','f64','bool','void') or t in self.enums:return False
+        if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f64','bool','void') or t in self.enums:return False
         if t in self.records:return any(self.reference(x) for x in self.records[t].values())
         if t.startswith('result<'):return True
         return True
     def immutable_value(self,t):
-        return t in ('i64','f64','bool','str','__pc_env') or (self.portal_frozen and t=='frozen_i64') or t in self.enums or (t in self.records and t not in self.native_records and all(self.immutable_value(x) for x in self.records[t].values()))
+        return t in ('u8','u16','u32','u64','i8','i16','i32','i64','f64','bool','str','__pc_env') or (self.portal_frozen and t=='frozen_i64') or t in self.enums or (t in self.records and t not in self.native_records and all(self.immutable_value(x) for x in self.records[t].values()))
     def plain_owned_record(self,t):
-        if t in ('i64','f64','bool','str') or t in self.enums:return True
+        if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f64','bool','str') or t in self.enums:return True
         return t in self.records and t not in self.native_records and all(self.plain_owned_record(x) for x in self.records[t].values())
     def check_worker(self,name,read=False,scoped=False):
         # No callbacks, globals, or first-class function values exist. All reachable
         # native calls are constrained to this audited local-only primitive set.
-        safe={'__g_fault_number','__g_fault_tag',*unicode_codegen.BUILTINS,'read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','len','byte','slice','eq','cmp','find_byte','concat','vec_i64','vec_str','push_i64','push_str','get_i64','get_str','set_i64','len_i64','len_str','sort_str','map_str_i64','map_put','map_get','buffer_new','buffer_append','buffer_clear','buffer_integer','buffer_write_int','buffer_value','buffer_take','buffer_byte','valid_utf8','parse_i64','i64_text','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div','f64_text','f64_signbit','is_ok','value','error','push','get','set','length','same_vec','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','csv_encode','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize'}
+        safe={*fw.SIGNATURES,'__g_fault_number','__g_fault_tag',*unicode_codegen.BUILTINS,'read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','len','byte','slice','eq','cmp','find_byte','concat','vec_i64','vec_str','push_i64','push_str','get_i64','get_str','set_i64','len_i64','len_str','sort_str','map_str_i64','map_put','map_get','buffer_new','buffer_append','buffer_clear','buffer_integer','buffer_write_int','buffer_value','buffer_take','buffer_byte','valid_utf8','parse_i64','i64_text','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div','f64_text','f64_signbit','is_ok','value','error','push','get','set','length','same_vec','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','csv_encode','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize'}
         if read:safe.update(('open_input','read_at','__m_intrinsic_open_input','__m_intrinsic_read_at','__g_fault_load','try_open_regular','read_chunk','reader_close','csv_read'))
         if scoped:safe.add('task_cancelled')
         seen=set()
@@ -747,7 +756,7 @@ class Emit:
                     raise Error('vec_reuse requires str or plain records with string fields')
                 return t,f'lt_vec_reuse_{e}()',[]
             if n=='vec_filled':
-                if e not in ('i64','f64','bool','str'):raise Error('vec_filled<T> requires primitive element type')
+                if e not in ('i64','f64','bool','str'):raise Error('prototype vec_filled<T> requires legacy primitive element type')
                 if len(a)!=2:raise Error('vec_filled<T>(count,value) takes two arguments')
                 t='result<vec<'+e+'>>';self.typecheck(t,False);self.vec_fills.add(e)
                 nt,nc,np=self.materialize(self.expr(a[0]));self.need(nt,'i64')
@@ -764,6 +773,9 @@ class Emit:
             return t,f'(({TYPES[t]}){{.ok={str(n=="ok").lower()},.{field}={ac}}})',pre
         if k=='call':
             n,a=e[1:]
+            if n in fw.SIGNATURES:
+                self.width_used=True
+                return fw.lower_call(self,n,a,TYPES,Error)
             if n in ('policy_open','policy_reload','policy_eval','policy_generation'):self.policy_used=True
             if n=='task_cancelled':self.task_used=True
             if n=='freeze_i64' and n in BUILTINS:
@@ -776,9 +788,11 @@ class Emit:
                 vt,vc,pre=self.materialize(self.expr(a[0]))
                 if not vt.startswith('vec<'):raise Error('parallel_try_map input must be typed vector')
                 e=vt[4:-1];cb=a[1][1]
+                if fw.has_width(e,self.records):raise Error('prototype excludes fixed-width named-worker payloads')
                 if not self.immutable_value(e):raise Error('task input must be immutable value')
                 if cb not in self.function_bodies or self.sig[cb][0]!=[e] or not self.sig[cb][1].startswith('result<'):raise Error('task callback must return typed result')
                 rt=self.sig[cb][1];r=rt[7:-1]
+                if fw.has_width(r,self.records):raise Error('prototype excludes fixed-width named-worker results')
                 if self.reference(r) and not (self.plain_owned_record(r) and self.plain_owned_record(e)):
                     raise Error('task result payload must be non-reference scalar/POD or immutable text data')
                 self.typecheck('vec<'+r+'>',False);self.typecheck('result<i64>',False)
@@ -796,10 +810,12 @@ class Emit:
                 e=vt[4:-1];cb=a[1][1]
                 if read and e!='str':raise Error('parallel_read_map input must be vec<str> (immutable local paths)')
                 if n=='parallel_map' and not self.plain_owned_record(e):raise Error('typed parallel_map input must be plain immutable scalar/text/record')
+                if fw.has_width(e,self.records):raise Error('prototype excludes fixed-width named-worker payloads')
                 if not self.immutable_value(e):raise Error(n+' input must be immutable value')
                 if cb not in self.function_bodies or self.sig[cb][0]!=[e]:raise Error(n+' callback must be fn(Input) -> '+('i64 or bool' if read else 'i64, f64 or bool')+' or non-reference POD')
                 r=self.sig[cb][1]
-                scalar=r in (('i64','bool') if read else ('i64','f64','bool'))
+                if fw.has_width(r,self.records):raise Error('prototype excludes fixed-width named-worker results')
+                scalar=r in (('i64','bool') if read else ('u8','u16','u32','u64','i8','i16','i32','i64','f64','bool'))
                 pod=(r in self.enums or (r in self.records and r not in self.native_records and not self.reference(r)))
                 owned_text=(n=='parallel_map' and self.reference(r) and self.plain_owned_record(r))
                 if not (scalar or pod or owned_text):raise Error(n+' callback must be fn(Input) -> '+('i64 or bool' if read else 'i64, f64 or bool')+' or non-reference POD'+(' or immutable owned text record' if n=='parallel_map' else ''))
@@ -945,6 +961,11 @@ class Emit:
         if k=='un':
             if e[1]=='-' and e[2][0]=='num' and int(e[2][1])==2**63:return 'i64','INT64_MIN',[]
             t,c,pre=self.materialize(self.expr(e[2]));op=e[1]
+            if t in fw.WIDTHS:
+                self.width_used=True
+                if op=='~':return t,f'lt_width_{t}_not({c})',pre
+                if op=='-' and t[0]=='i':return t,f'lt_width_{t}_neg({c})',pre
+                raise Error('invalid unary operation on fixed-width integer')
             if op=='-' and t=='f64':return t,'(-'+c+')',pre
             if op=='~':
                 self.need(t,'i64');return t,f'lt_bit_not({c})',pre
@@ -958,6 +979,12 @@ class Emit:
                 # it on the non-short-circuited path.
                 return 'bool',a,p+[f'if ({"!" if op=="||" else ""}{a}) {{']+q+[f'{a} = {b};','}']
             p+=q
+            if t in fw.WIDTHS or u in fw.WIDTHS:
+                self.width_used=True
+                self.need(t,u)
+                if op in ('+','-','*','/','%','&','|','^','<<','>>'):
+                    return t,'lt_width_'+t+'_'+{'+':'add','-':'sub','*':'mul','/':'div','%':'mod','&':'and','|':'or','^':'xor','<<':'shl','>>':'shr'}[op]+f'({a},{b})',p
+                return 'bool',f'({a} {op} {b})',p
             if op in ('&','|','^','<<','>>'):
                 self.need(t,'i64');self.need(u,'i64')
                 return 'i64','lt_bit_'+{'&':'and','|':'or','^':'xor','<<':'shl','>>':'shr'}[op]+f'({a},{b})',p
@@ -972,7 +999,7 @@ class Emit:
                 return 'i64','lt_'+{'+':'add','-':'sub','*':'mul','/':'div','%':'mod'}[op]+f'({a},{b})',p
             if op in ('==','!='):
                 self.need(t,u)
-                if t not in ('bool','i64','f64') and t not in self.enums:raise Error("use eq() for strings")
+                if t not in ('u8','u16','u32','u64','i8','i16','i32','bool','i64','f64') and t not in self.enums:raise Error("use eq() for strings")
             elif t==u=='str':
                 detail=f'use cmp(a,b) {op} 0 for bytewise string ordering'
                 if isinstance(op,hints.Name):
@@ -985,7 +1012,7 @@ class Emit:
     def scope_return_copy(self,t,v,dest):
         # Only plain data may cross lexical cleanup. Copy all recursive strings
         # (including live borrowed slices and typed error text) into caller arena.
-        if t in ('i64','f64','bool') or t in self.enums:return []
+        if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f64','bool') or t in self.enums:return []
         if t=='__pc_env':return [f'{v}=lt___pc_promote({dest},{v});']
         if self.portal_frozen and t=='frozen_i64':return [f'{v}=pc_frozen_promote({dest},{v});']
         if t=='str':
@@ -1182,6 +1209,9 @@ class Emit:
                 if n in self.generic_labels:raise Error(f'{self.generic_labels[n]}: {detail}') from exc
                 if detail!=str(exc):raise Error(detail) from exc
                 raise
+        if partition and (getattr(self,'width_used',False) or getattr(self,'width_type_used',False) or any(fw.has_width(n,self.records) for n in self.records)):
+            raise Error('fixed-width integers require monolithic build in this revision')
+        if getattr(self,'width_used',False):c.insert(1,'#include "fixed_widths.h"')
         if self.process_used:
             if partition:raise Error('process_run requires ordinary monolithic build')
             c.insert(1,SOURCE_CORE.joinpath('process_io.h' if getattr(self,'process_input',False) else 'process_runtime.h').read_text())

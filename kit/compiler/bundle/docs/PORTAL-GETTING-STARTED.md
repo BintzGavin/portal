@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.18
+# Portal source kit · 1.22.0-rc.19
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -11,6 +11,26 @@ Use a trusted source copy on the [supported host](SUPPORT.md). The examples use 
     ./gap 91 107
 
 Expect 16. The two arguments are nonnegative decimal readings. Invalid readings exit 1.
+
+## Work with fixed-width integers
+
+Unsuffixed integer constants remain i64. Use explicit suffixes for binary protocol fields and compact numeric records: `255u8`, `-128i8`, `0xFFFFu16`, or a full-width `18446744073709551615u64`. For example, create `widths.portal` in the workspace:
+
+    fn main()->i64{
+        let packet:result<u64>=parse_u64(arg(1));
+        if !is_ok(packet){return 1;}
+        let seq:u64=value(packet);
+        let low:result<u8>=try_u8_from_u64(seq);
+        print(u64_text(seq));print("\n");
+        if is_ok(low){print(u8_text(value(low)));print("\n");}
+        return 0;
+    }
+
+    "$P" compiler build widths.portal -o widths
+    ./widths 18446744073709551615
+    ./widths 255
+
+The first run prints the full unsigned maximum, the second prints 255 twice. The conversion cannot silently narrow a larger number. Use [the fixed-width reference](NUMBERS.md#fixed-width-integers) for checked/wrapping operators, text conversion, exact types, and current limitations.
 
 ## Track maintenance from JSON
 
@@ -73,8 +93,11 @@ Discover fixed compiler builtins without creating a project or importing a packa
     "$P" api --builtin db_open_mode --format text
     "$P" api --builtin --contains sqlite --format compact
     "$P" api --builtin --callables freeze_i64
+    "$P" api --builtin parse_u64 --format text
+    "$P" api --builtin try_u8_from_u64 --format text
+    "$P" api --builtin wrap_add_u16 --format text
 
-The builtin inventory reports positional parameter types, return types, compiler source hashes and direct capability categories. It includes documented argument values where supplied. It intentionally omits generic and overloaded operations, generated helpers, literal-dependent syntax and package exports. An absent name does not establish that an operation is unavailable. An empty effect category is not proof of purity. For project declarations and package exports, retain the existing `api --project` and `api --stdlib` commands.
+The builtin inventory reports positional parameter types, return types, compiler source hashes and direct capability categories. It includes documented argument values where supplied. It intentionally omits generic and overloaded operations, generated helpers, literal-dependent syntax and package exports. Fixed-width parsers, text functions, conversions and wrapping functions are discoverable by their exact names. Literal suffixes and width-specific operators are language syntax and are not builtin inventory rows. An absent name does not establish that an operation is unavailable. An empty effect category is not proof of purity. For project declarations and package exports, retain the existing `api --project` and `api --stdlib` commands.
 
 Run `"$P" stdlib-versions` for the local catalog and `"$P" api --stdlib text --format text` for package signatures. See the short references for [text](TEXT.md), [Unicode](UNICODE.md), [numbers](NUMBERS.md), [math](MATH.md), [grouping](GROUPS.md), [sorting integers, floating point readings and text](ORDERING.md), [fields](FIELDS.md), [independent regular files](INPUTS.md), [shared task context](TASK-CONTEXT.md) and [child processes](COMMUNICATE.md).
 

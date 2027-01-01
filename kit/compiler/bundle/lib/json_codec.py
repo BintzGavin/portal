@@ -37,6 +37,8 @@ def schema(em,t,Error):
         pending.extend((child,depth+1) for child in em.records[item].values())
 
 def lower(em,op,t,args,Error):
+    import fixed_widths as fw
+    if fw.has_width(t,em.records):raise Error("prototype excludes fixed-width JSON schemas; convert explicitly")
     schema(em,t,Error)
     params,out=signature(op,t)
     if len(params)!=len(args):raise Error(op+' expects '+str(len(params))+' argument(s)')

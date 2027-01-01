@@ -1,0 +1,9 @@
+extern "local" fn transform(in:Reading,flags:u8)->result<Reading>;
+extern "local" fn record_size(dummy:u8)->result<u64>;
+record Reading {node:u16;temp:i16;flags:u8;seq:u32;stamp:u64;}
+fn main()->i64{
+ let x:Reading=Reading(65535u16,-32768i16,85u8,4294967295u32,18446744073709551615u64);
+ let y:Reading=value(transform(x,255u8));
+ if y.flags!=170u8||y.stamp!=x.stamp||y.temp!=x.temp{return 3;}
+ print(u64_text(value(record_size(0u8))));return 0;
+}

@@ -41,3 +41,7 @@ Actual source tests checked separate-process native hits, same-size source edits
 | Directory inventory | 114.77 ms | 9.79 ms |
 
 Nine alternating exact-hit runs on Linux x86-64, GCC 14.2, CPython 3.12.16 and OpenSSL 3.5.10; actual executable output was verified each time. The helper is 22,360 bytes on this host and dynamically links libcrypto, which is separate from the generated application's own dependencies. The native path cuts receipt-check latency by about 91%; Blood's warm direct cache remains faster at about 5 ms in the earlier comparison.
+
+## Fixed-width integer control
+
+The current native-width candidate has a two-module graph-v1 full-build control that exercises these integer types and verifies their application output on first build, exact reuse, a source-edit miss and subsequent hit. Modifying the width runtime header without updating the installed SDK manifest is refused and leaves the last successful executable intact. This is a bounded control, not qualification of incremental partitions or the optional native launcher for new width configurations. Continue using a verified installed SDK rather than editing it in place.

@@ -144,6 +144,10 @@ def qualify(python, drivers, report):
                 row["checks"]["builtin_discovery"] = "pass"
                 run([python, "-B", ROOT / "qa/call-diagnostics.py", home / "current"])
                 row["checks"]["resolved_call_diagnostics"] = "pass"
+                run([python, "-B", ROOT / "examples/sensor-width/verify.py", portal, "--cc", cc])
+                row["checks"]["fixed_width_sensor_application"] = "pass"
+                run([python, "-B", ROOT / "qa/fixed-width-boundaries.py", portal])
+                row["checks"]["fixed_width_boundary_refusals"] = "pass"
                 run([python, "-B", ROOT / "kit/install.py", home, "--verify"])
                 row["checks"]["installed_inventory_after_use"] = "pass"
                 row["seconds"] = round(time.monotonic() - start, 3)

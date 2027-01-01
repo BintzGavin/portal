@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.18 · source release scope
+# Portal 1.22.0-rc.19 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -25,3 +25,7 @@ See [combining regular files](INPUTS.md) for independent regular inputs and owne
 ## Parallel batches
 
 See [shared task context](TASK-CONTEXT.md) for the six-argument parallel_try_map overload with a count or vector and immutable context. No new runtime dependencies are required. Existing worker and ownership restrictions remain in force.
+
+## Fixed-width integer release boundary
+
+See [fixed-width integer types](NUMBERS.md#fixed-width-integers) for the current numeric contract and explicit exclusions. Evidence covers ordinary and graph-v1 monolithic native builds, ordinary functions in the typed frontend, and the direct trusted local C ABI path. A graph-v1 two-module width program additionally passes one-shot full retained testing and cached full builds, including a header drift refusal with previous output preserved. Incremental partitions explicitly refuse width programs; use a monolithic build. Native prepare rejects width signatures. This does not extend the host support matrix or qualify additional prepared-native, persistent-session, retained-incremental, C dist, callable capture, shared-worker or typed JSON behavior. Existing i64 programs and old support obligations remain unchanged. Check the release qualification record before relying on any additional build configuration.

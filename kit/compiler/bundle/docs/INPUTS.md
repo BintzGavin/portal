@@ -32,3 +32,23 @@ Closed, borrowed and nonregular inputs are rejected. Files opened with try_open_
 Use trusted stable files and directories. open_input rejects zero bytes in the path, a final symlink and nonregular files. Parent path components can follow links. This is no sandbox or snapshot. Avoid concurrent changes, shared handles across threads and virtual files. Both operations have file_read effects. A parallel_read_map worker can open and read its own inputs and return its existing permitted value types. Pure parallel_map workers cannot do file I/O. Borrowed views remain excluded from workers. Allow for the OS file descriptor limit across threads. No extra native dependency is needed.
 
 Tested on the [private GNU/Linux host](SUPPORT.md). Rebuild programs and C exports with a single matching kit. For rollback use 1.17.0-private.1 and sources that use the older APIs.
+
+## Fixed-width wire values
+
+The existing `read_u8`, `read_u16_le/be`, `read_u32_le/be` and `read_i64_le/be` helpers retain their i64 results. Convert them explicitly to a width type with `try_u16` etc. The existing `buffer_write_int` accepts i64, not a new width type. In particular, a full-range u64 is not representable as i64; never force it through that API or reinterpret a padded native C record as a wire representation.
+
+There is not yet a direct `read_u64_le/be` or full-range u64 buffer-write helper. Use a length-checked byte span and explicit conversion, shift and OR operations when reading a full unsigned value. This example consumes exactly eight little-endian bytes:
+
+    fn read_word(data:str)->result<u64>{
+        if len(data)!=8{return err<u64>("need eight bytes");}
+        var word:u64=0u64;
+        var i:i64=0;
+        while i<8{
+            let part:u64=value(try_u64(byte(data,i)));
+            word=word | (part << value(try_u64(i*8)));
+            i=i+1;
+        }
+        return ok<u64>(word);
+    }
+
+Here the byte and shift conversions are safe after the length and loop checks. For output, use explicit shifts/masks and convert each at-most-eight-bit field before writing a byte; check the ordering and length. Native scalar widths and natural C record alignment do not define a portable file or network format. See [fixed-width integers](NUMBERS.md#fixed-width-integers).

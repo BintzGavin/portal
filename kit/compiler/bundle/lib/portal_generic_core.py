@@ -44,7 +44,7 @@ def specialize(program, native_types, builtins, Error, *, signatures, intern, re
     active = []
     pending = []
     labels = {}
-    scalars = {'i64','bool','str'} | ({'f64'} if 'f64' in native_types else set()) | concrete_records
+    scalars = {'i8','i16','i32','u8','u16','u32','u64','i64','bool','str'} | ({'f64'} if 'f64' in native_types else set()) | concrete_records
 
     def typearg(t):
         if t.startswith('__g_array_'):return typearg(t[len('__g_array_'):])

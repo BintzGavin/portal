@@ -3,7 +3,7 @@ import re
 
 # Read malformed prefixed literals as one token, so diagnostics can identify
 # the entire literal instead of treating a bad digit as an unrelated name.
-TOKEN=r'(?:0[xXbBoO][A-Za-z0-9_]*|[0-9][0-9_]*)'
+TOKEN=r'(?:0[xXbBoO][A-Za-z0-9_]*|[0-9][0-9_]*(?:u8|u16|u32|u64|i8|i16|i32)?)'
 _RADIX={'x':(16,'[0-9a-fA-F]',16),'b':(2,'[01]',64),'o':(8,'[0-7]',22)}
 def normalize(text,error):
     radix,digits,width=10,'[0-9]',19

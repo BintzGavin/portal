@@ -1,0 +1,27 @@
+record Reading {node:u16;temp:i16;flags:u8;seq:u32;stamp:u64;}
+fn get_reading(data:str,off:i64)->Reading{
+ let node:u16=value(try_u16(value(read_u16_le(data,off))));
+ let raw:i64=value(read_u16_le(data,off+2));
+ var signed:i64=raw;if raw>=32768{signed=raw-65536;}
+ let temp:i16=value(try_i16(signed));
+ let flags:u8=value(try_u8(byte(data,off+4)));
+ let seq:u32=value(try_u32(value(read_u32_le(data,off+5))));
+ var stamp:u64=0u64;var i:i64=0;
+ while i<8{
+  let part:u64=value(try_u64(byte(data,off+9+i)));
+  stamp=stamp|(part<<value(try_u64(i*8)));
+  i=i+1;
+ }
+ return Reading(node,temp,flags,seq,stamp);
+}
+fn main()->i64{
+ let r:result<str>=try_read_file(arg(1));if !is_ok(r){return 2;}
+ let data:str=value(r);if len(data)%17!=0{return 3;}
+ let v:vec<Reading>=vec_new<Reading>();
+ var i:i64=0;while i<len(data){push(v,get_reading(data,i));i=i+17;}
+ var j:i64=0;while j<length(v){
+  let x:Reading=get(v,j);
+  print(u16_text(x.node));print(" ");print(i16_text(x.temp));print(" ");print(u8_text(x.flags));print(" ");print(u32_text(x.seq));print(" ");print(u64_text(x.stamp));print("\n");j=j+1;
+ }
+ return 0;
+}

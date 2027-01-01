@@ -32,3 +32,29 @@ For a real transfer, authenticate the archive digest separately before extractin
 Use a fresh directory per toolchain. The C recipient uses GNU Make, Bash or a compatible shell, GNU coreutils, the C toolchain, libc development files and any required host libraries. Make runs the exported manifest tests. Entry cases from cases.json must be checked separately. Generated source includes runtime material. Follow [the notice procedure](NOTICES.md) for this executable and its C archive. Do not assume permission to redistribute either.
 
 For a preview use `"$P" build --preview` from a Portal project. Inspect .portal/preview/NAME after success. For a tested executable use [retained builds](KEEP.md). Ordinary build and run may replace the regular executable.
+
+## Fixed-width local C handoff
+
+For trusted direct monolithic native builds, Portal matches `i8`, `i16`, `i32`, `u8`, `u16`, `u32`, and `u64` to the exact C types from `<stdint.h>`. Example Portal declaration (a C function writes its output through the final pointer and returns zero on success):
+
+    extern "local" fn advance(n:u64, step:u8)->result<u64>;
+    fn main()->i64{
+        let r:result<u64>=advance(18446744073709551614u64,1u8);
+        if !is_ok(r){return 1;}
+        print(u64_text(value(r)));return 0;
+    }
+
+The trusted C header and implementation must agree exactly:
+
+    #include <stdint.h>
+    int advance(uint64_t n, uint8_t step, uint64_t *out);
+
+    int advance(uint64_t n, uint8_t step, uint64_t *out) {
+        if (UINT64_MAX-n < step) return 1;
+        *out = n + step;
+        return 0;
+    }
+
+Compile the C implementation and use `portal compiler build main.portal --local-header advance.h --local-object advance.o -o app` (use absolute paths when needed). Matching exact native scalar signatures and plain record fields are checked at C compile time, including record size, alignment, offsets, and exact field types. A signed/unsigned mismatch cannot be accepted merely because the two types occupy the same number of bytes. Native record fields use C alignment; this is not a packed wire format or a stable binary ABI across versions. Keep the C source, header and object together and rebuild against the matching kit. The trusted C implementation owns its overflow and side-effect behavior.
+
+This is the checked direct local bridge, not an expansion of native bindgen, prepared manifests, retained compiler paths, generated callbacks, arbitrary pointer access, or cross-target support. Those paths need separate qualification. See [fixed-width integers](NUMBERS.md#fixed-width-integers).

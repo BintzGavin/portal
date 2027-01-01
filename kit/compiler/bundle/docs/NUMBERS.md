@@ -9,15 +9,15 @@ This prints `item 0007 | -12.35`. Production callers should check is_ok, match t
 * parse_fixed(text, places) returns result<i64>. It parses a signed decimal into scaled integer units with one rounding step. The input has an optional ASCII plus or minus sign, one or more digits and an optional dot followed by at least one digit. Leading zeros are accepted. No exponent, whitespace, separator or locale conversion. Extra digits round to nearest, ties away from zero. All bytes must belong to the grammar. Negative zero becomes zero. Scales 0 through 18 are supported. A malformed value, invalid scale or a rounded result outside signed i64 returns an error.
 * fixed_text(units, places) returns result<str> with the same scale range and exactly that many fractional digits. Zero places omits the dot. No floating-point conversion is involved. Units are ordinary signed integers. Callers track scale and currency and choose a rounding policy appropriate to their domain.
 * round(f64) returns a signed integer nearest to the represented binary64 value. Ties go away from zero. A result outside i64 traps. Use try_round(f64) for result<i64> instead. Parsing and multiplying a binary float can change a decimal tie. For example 0.5005 times 1000 rounds to 500 in binary64 here. parse_fixed("0.5005",3) produces 501.
-* format requires a literal template. Use {} for str, i64, bool or f64 with its existing f64_text behavior. Use {:02} and similar for sign-aware i64 zero padding to a minimum width of 1 through 1024. Double braces produce literal braces. Up to 64 fields. Invalid templates, field counts and types are compile errors. Values are evaluated once in source order. String bytes, including embedded NUL, pass through unchanged. The result uses ordinary immutable region storage. Use a short arena in streaming loops.
+* format requires a literal template. Use {} for str, i64, bool or f64 with its existing f64_text behavior. Direct fixed-width integer fields are not accepted in this revision; convert explicitly with e.g. `u64_text(value)` and format the resulting str. Zero padding still requires i64. Use {:02} and similar for sign-aware i64 zero padding to a minimum width of 1 through 1024. Double braces produce literal braces. Up to 64 fields. Invalid templates, field counts and types are compile errors. Values are evaluated once in source order. String bytes, including embedded NUL, pass through unchanged. The result uses ordinary immutable region storage. Use a short arena in streaming loops.
 
 Available in the ordinary, typed and graph-v1 compilers. Local declarations retain their names. No new worker permissions, automatic locale handling, printf directives, decimal arithmetic type or dynamic template interpreter. Compiler changes leave existing resource and incremental restrictions in place. Use a full build for stdin streams.
 
 ## Bitwise integer operators
 
-Use `&` (AND), `|` (OR), `^` (XOR), and unary `~` (NOT) on signed 64-bit integer bit patterns. All operands and results are `i64`. There is no implicit conversion from bool or f64. Operations evaluate operands left to right, once.
+Use `&` (AND), `|` (OR), `^` (XOR), and unary `~` (NOT) on integer bit patterns. Operands of a binary operation must have the same integer type; the result has that type. There is no implicit conversion between integer types or from bool or f64. Operations evaluate operands left to right, once.
 
-`a << n` shifts the 64-bit pattern left, discards bits beyond bit 63, and fills the low bits with zero. It intentionally wraps the bit pattern; ordinary arithmetic remains checked. `a >> n` is arithmetic right shift, copying the sign bit. Both shift counts must be between 0 and 63 inclusive; invalid counts trap instead of masking or invoking undefined native behavior. For example, `1 << 63` is the minimum signed integer, and `-1 >> 63` is -1.
+`a << n` shifts the width-specific bit pattern left, discards high bits, and fills the low bits with zero. It intentionally wraps the bit pattern; ordinary arithmetic remains checked. `a >> n` copies the sign bit for signed types and fills with zero for unsigned types. Both operands must be the same integer type and both shift counts must be between 0 and width minus 1 inclusive; invalid counts trap. For example, `1 << 63` is the minimum i64, `-1 >> 63` is -1, and `128u8 << 1u8` is 0u8.
 
 Binding, strongest first: unary operators; multiplication/division/modulo; addition/subtraction; shifts; AND; XOR; OR; ordered comparisons; equality; logical AND; logical OR. Binary operators at the same level associate left to right. Unlike C, `flags & mask != 0` means `(flags & mask) != 0`. Shift characters must be adjacent. Nested type arguments such as `result<vec<i64>>` still work.
 
@@ -28,12 +28,63 @@ These operations are available in ordinary, graph-v1 and typed compilation. Nati
 
 ## Integer literals
 
-Integer literals are signed i64 values with decimal, hexadecimal (`0x`), binary (`0b`) or octal (`0o`) spelling. Radix prefixes also accept uppercase letters. Single underscores may separate two valid radix digits, such as `0xFF_FF`, `0b1100_0010`, `0o755` or `1_000_000`. They cannot lead, trail or repeat. Numeric separators are not supported in floating-point literals.
+Unsuffixed integer literals are signed i64 values with decimal, hexadecimal (`0x`), binary (`0b`) or octal (`0o`) spelling. Radix prefixes also accept uppercase letters. Single underscores may separate two valid radix digits, such as `0xFF_FF`, `0b1100_0010`, `0o755` or `1_000_000`. They cannot lead, trail or repeat. Numeric separators are not supported in floating-point literals.
 
-All integer spelling forms share the same signed range; `0x7FFF_FFFF_FFFF_FFFF` is the largest i64 value, and `-0x8000_0000_0000_0000` is the smallest. A positive literal larger than that maximum is a compile error, not a reinterpretation of an unsigned bit pattern. For an all-ones bit pattern, use `~0`. No radix form changes the behavior of checked arithmetic.
+Unsuffixed integer spelling forms share the same signed range; `0x7FFF_FFFF_FFFF_FFFF` is the largest i64 value, and `-0x8000_0000_0000_0000` is the smallest. A positive literal larger than that maximum is a compile error, not a reinterpretation of an unsigned bit pattern. For an unsuffixed all-ones bit pattern, use `~0`. No radix form changes the behavior of checked arithmetic.
 
-The compiler normalizes integer tokens to their mathematical value before native lowering. The [PNG header example](https://github.com/BintzGavin/portal/tree/main/examples/png-header) uses hex constants and masks to inspect binary format headers and validate the IHDR checksum.
+The seven additional integer types use explicit suffixes and the same radix and separator grammar; see [fixed-width integers](#fixed-width-integers). An unsuffixed spelling is never silently inferred as another width. The compiler normalizes integer tokens to their mathematical value before native lowering. The [PNG header example](https://github.com/BintzGavin/portal/tree/main/examples/png-header) uses hex constants and masks to inspect binary format headers and validate the IHDR checksum.
 
+
+## Fixed-width integers
+
+For binary protocols, compact counters and numeric interoperability, use the following seven native integer types. Existing `i64` and binary64 `f64` are unchanged. No f32 or implicit numeric promotion is introduced.
+
+| Type | Range |
+| --- | --- |
+| `i8` | -128 through 127 |
+| `i16` | -32,768 through 32,767 |
+| `i32` | -2,147,483,648 through 2,147,483,647 |
+| `u8` | 0 through 255 |
+| `u16` | 0 through 65,535 |
+| `u32` | 0 through 4,294,967,295 |
+| `u64` | 0 through 18,446,744,073,709,551,615 |
+
+Use an explicit suffix, such as `255u8`, `-128i8`, `0xFF_FFu16`, or `18446744073709551615u64`. An out-of-range suffixed literal is a compile error. Signed minimum literals use a leading minus; `-128i8` is valid but positive `128i8` is not. Unsuffixed constants remain i64, including in typed initializers. `let x:u8=1;` is rejected; write `let x:u8=1u8;`. Width suffixes do not include i64, and an i64 literal remains unsuffixed.
+
+    fn main()->i64 {
+        let flags:u8=0b1010_0101u8;
+        let next:u8=flags | 0x10u8;
+        let serial:u64=18446744073709551615u64;
+        let reading:result<i16>=parse_i16("-120");
+        if !is_ok(reading){return 1;}
+        print(u8_text(next));print(" ");
+        print(i16_text(value(reading)));print(" ");
+        print(u64_text(serial));print("\n");
+        return 0;
+    }
+
+This prints `181 -120 18446744073709551615`.
+
+### Arithmetic and comparisons
+
+Same-width operands are required for arithmetic, ordered and equality comparison, and bitwise operations. Comparisons return bool; arithmetic and bitwise operations return that width. The operators `+`, `-`, and `*` trap on overflow, including unsigned underflow. Division truncates toward zero and remainder follows the numerator's sign for signed values. Division and remainder trap on zero; signed minimum divided or reduced modulo -1 also traps. Unary minus accepts signed widths and traps at the minimum; unsigned unary minus is not supported. For shifts and precedence see [bitwise integer operators](#bitwise-integer-operators).
+
+Deliberate modulo-width arithmetic uses `wrap_add_T(a,b)`, `wrap_sub_T(a,b)` and `wrap_mul_T(a,b)`, where T is the literal type name (e.g. `wrap_add_u8(255u8,1u8)` returns 0u8; `wrap_add_i8(127i8,1i8)` returns -128i8). These are separate from ordinary checked operators. No implicit wrapping conversions, global wrapping mode, wrapping division, or new recoverable arithmetic operators for these widths are supplied. The existing `try_i64_*` operations remain i64-only.
+
+### Explicit conversion, parsing and text
+
+* `try_DEST_from_SRC(value)` returns `result<DEST>`, where DEST and SRC are one of the seven fixed-width integer types or i64 (except i64 to itself). It succeeds only when the mathematical value is representable in DEST; a failed conversion does not wrap, saturate, or reinterpret bits. Example: `try_u8_from_u64(256u64)` fails, and `try_i32_from_i8(-128i8)` succeeds.
+* `try_T(value)` is a shorthand for checked conversion from i64 to T; `try_T_i64(value)` is checked conversion from T to i64. For example, `try_u64_i64(18446744073709551615u64)` fails. No float or bool conversions are added.
+* `parse_T(text)` returns `result<T>` from decimal text. The seven parsers accept ASCII digits only, with an optional leading plus or minus for signed widths; unsigned widths accept digits without either sign. They accept leading zeros but not whitespace, separators, exponents, radix prefixes or empty text. Out-of-range and malformed inputs return an error. `parse_u64("18446744073709551615")` is valid.
+* `T_text(value)` returns an owned decimal `str` without floating-point conversion. Print with `print(u64_text(value))`, or use the resulting str in `format("{}",u64_text(value))`. Do not pass a width value directly to `format`, `print_i64`, or `buffer_write_int`; those operations retain their previous supported argument types.
+
+Use `is_ok`, `?` in a compatible result-returning function, or the existing checked result handling before extracting any successful value. Conversion and parser errors use `integer range or format`.
+
+### Native storage and scope
+
+Ordinary native scalar variables, record fields, vectors, string-key maps, plain scalar or record results, and ordinary generic functions may use the seven types. The native C lowering uses matching int8_t through int32_t and uint8_t through uint64_t types. Native record layout follows C alignment/padding; a native record is not a packed on-disk protocol. [Regular file and binary input](INPUTS.md#fixed-width-wire-values) describes explicit wire encoding. The trusted synchronous [local C ABI](WORKFLOWS.md#fixed-width-local-c-handoff) admits matching exact native types in the qualified direct compiler path.
+
+Current limits: use ordinary or graph-v1 monolithic compilation for this feature. The graph incremental partition compiler explicitly refuses fixed-width programs and directs you to a full build. One-shot full `test --keep-build` and `cached-build` are separately exercised on a two-module fixed-width program. Typed compilation can compile ordinary functions/records/vectors with these types, but callable values with width-containing signatures or captures are rejected. Named worker inputs, results and shared contexts containing these types (including nested records), typed JSON schemas containing them, and width-containing `result<vec<T>>` ownership across an arena are excluded in this revision. Existing `sort`, `vec_filled`, binary and formatting APIs retain their prior element/argument sets. Do not assume new frozen-array/optional encodings, prepared native binding or callback support, incremental or persistent-session compiler configurations, C distribution, or additional cache/retention configurations without a separate qualification of that path.
 
 ## Recoverable signed integer arithmetic
 
@@ -45,7 +96,7 @@ Ordinary signed `i64` arithmetic traps on overflow or invalid division. For an i
 
 Addition, subtraction, multiplication and negation reject any mathematical result outside the signed range. Division truncates toward zero; the remainder follows the numerator's sign. Both reject a zero divisor and the minimum integer divided by -1, matching the existing trapping operators. Error text is `i64 overflow`, `i64 division by zero` or `i64 modulo by zero`. Use `is_ok`, result matching, or propagation rather than extracting a failed result. No heap allocation or floating-point conversion is needed by these primitives.
 
-Available in ordinary, graph-v1 and typed compilation. This does not replace trapping operators or introduce wrapping arithmetic.
+Available in ordinary, graph-v1 and typed compilation. These existing i64 operations do not replace trapping operators. Explicit wrapping for the seven fixed widths is described above.
 
 ## Native integer-key maps
 
