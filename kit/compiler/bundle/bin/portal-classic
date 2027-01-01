@@ -8,7 +8,7 @@ sys.dont_write_bytecode=True
 sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"lib"))
-VERSION='1.22.0-rc.41'
+VERSION='1.22.0-rc.42'
 def run(args):
     command=[sys.executable,str(ROOT/"lib"/"portal_workspace.py"),*args]
     if args and args[0]=="new":

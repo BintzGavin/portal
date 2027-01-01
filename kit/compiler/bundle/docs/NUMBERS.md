@@ -86,7 +86,7 @@ Use `is_ok`, `?` in a compatible result-returning function, or the existing chec
 
 Ordinary native scalar variables, record fields, vectors, string-key maps, plain scalar or record results, and ordinary generic functions may use the seven types. The native C lowering uses matching int8_t through int32_t and uint8_t through uint64_t types. Native record layout follows C alignment/padding; a native record is not a packed on-disk protocol. [Regular file and binary input](INPUTS.md#fixed-width-wire-values) describes explicit wire encoding. The trusted synchronous [local C ABI](WORKFLOWS.md#fixed-width-local-c-handoff) admits matching exact native types in the qualified direct compiler path.
 
-Ordinary and graph-v1 full and incremental partitions support these types. The shared width helper header participates in the native object cache fingerprint; installed SDK drift is still rejected by exact cached-build and resident-session guards. One-shot full `test --keep-build` and `cached-build` are separately exercised on a two-module fixed-width program. Typed compilation can compile ordinary functions/records/vectors with these types, but callable values with width-containing signatures or captures are rejected. Named worker inputs, results and shared contexts containing these types (including nested records), typed JSON schemas containing them, and width-containing `result<vec<T>>` ownership across an arena are excluded in this revision. Existing `sort`, `vec_filled` and legacy binary APIs retain their prior element/argument sets; `format` now accepts the seven fixed-width integer types, while `print_i64` and `buffer_write_int` retain their existing argument types. Do not assume new frozen-array/optional encodings, prepared native binding or callback support, C distribution, or additional cache/retention configurations beyond the individually exercised paths without a separate qualification of that path.
+Ordinary and graph-v1 full and incremental partitions support these types. The shared width helper header participates in the native object cache fingerprint; installed SDK drift is still rejected by exact cached-build and resident-session guards. One-shot full `test --keep-build` and `cached-build` are separately exercised on a two-module fixed-width program. Typed compilation can compile ordinary functions/records/vectors with these types, but callable values with width-containing signatures or captures are rejected. Named worker inputs, results and shared contexts containing these types (including nested records), and typed JSON schemas containing them remain excluded. Scalar fixed-width `result<vec<T>>` now supports local ownership across an arena, including `vec_filled<T>(count, value)`; negative count or allocation-size overflow is an error. The same vector-result ownership and filling support extends to nominal enum elements and f32. Width-containing record-vector result ownership remains excluded. Existing `sort` and legacy binary APIs retain their prior element/argument sets; `format` now accepts the seven fixed-width integer types, while `print_i64` and `buffer_write_int` retain their existing argument types. Do not assume new frozen-array/optional encodings, prepared native binding or callback support, C distribution, or additional cache/retention configurations beyond the individually exercised paths without a separate qualification of that path.
 
 ## Recoverable signed integer arithmetic
 
@@ -137,3 +137,22 @@ The native integer-key map uses the existing deterministic integer hash and boun
 
 
 For four-byte floating-point measurements, native storage, conversion, finite arithmetic and precision rules, see [native binary32 floating-point values](FLOAT32.md).
+
+### Local scalar vector results
+
+A binary reader may allocate its typed vector in an arena and return it to the caller without manual copying. The caller may check `is_ok`, read or mutate the returned vector and retain its ordinary alias identity. The result remains an ordinary Portal value, not a C wire layout or callback/worker ABI. For example:
+
+```portal
+fn samples(n:i64)->result<vec<u16>> {
+    arena {
+        let values:vec<u16>=vec_filled<u16>(n, 0u16)?;
+        return ok<vec<u16>>(values);
+    }
+}
+fn main()->i64 {
+    let values:vec<u16>=value(samples(3));
+    set(values, 1, 65535u16);
+    print(u16_text(get(values, 1)));
+    return 0;
+}
+```

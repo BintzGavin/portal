@@ -1,0 +1,1 @@
+pub enum State{Waiting;Ready;Failed;} pub fn plan(n:i64)->result<vec<State>>{arena{let v:vec<State>=vec_filled<State>(n,State::Waiting)?;var i:i64=0;while i<n{if i%2==0{set(v,i,State::Ready);}i=i+1;}return ok<vec<State>>(v);}}

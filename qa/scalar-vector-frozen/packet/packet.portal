@@ -1,0 +1,1 @@
+pub fn decode(data:str)->result<vec<u16>>{arena{if len(data)%2!=0{return err<vec<u16>>("truncated packet");}let v:vec<u16>=vec_new<u16>();var i:i64=0;while i<len(data){push(v,try_u16(read_u16_le(data,i)?)?);i=i+2;}return ok<vec<u16>>(v);}}

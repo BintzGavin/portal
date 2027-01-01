@@ -668,6 +668,8 @@ class Emit:
             if self.foreign or 'main' in self.function_bodies or self.sig.get('policy')!=(['i64','i64','i64'],'i64') or 'policy' not in self.function_bodies:raise Error('policy module requires fn policy(i64,i64,i64)->i64 (no main or native bindings)')
             for name in self.function_bodies:self.check_worker(name)
         elif self.sig.get('main')!=([],'i64'):raise Error("expected fn main() -> i64")
+    def scalar_vector_result(self,t):
+        return t.startswith('vec<') and t.endswith('>') and (t[4:-1] in ('i64','f64','bool','str','f32',*fw.WIDTHS) or t[4:-1] in self.enums)
     def typecheck(self,t,void=True):
         if fp32.contains(t,self.records):self.f32_used=True
         if t in ('staged_writer','result<staged_writer>'):self.stage_used=True
@@ -697,8 +699,8 @@ class Emit:
             self.typecheck('vec<str>',False)
         if t.startswith('result<') and t.endswith('>'):
             e=t[7:-1]
-            if e.startswith('vec<') and fw.has_width(e,self.records):raise Error('prototype excludes fixed-width vector ownership results')
-            if e in ('vec<i64>','vec<f64>','vec<bool>','vec<str>'):
+            if e.startswith('vec<') and fw.has_width(e,self.records) and not self.scalar_vector_result(e):raise Error('prototype excludes fixed-width vector ownership results')
+            if self.scalar_vector_result(e):
                 self.typecheck(e,False);self.results.add(e);TYPES[t]='LTPrimitiveVectorResult_'+e[4:-1];return t
             if self.portal_frozen and e.startswith('vec<') and e.endswith('>'):
                 item=e[4:-1]
@@ -816,7 +818,7 @@ class Emit:
                     raise Error('vec_reuse requires str or plain records with string fields')
                 return t,f'lt_vec_reuse_{e}()',[]
             if n=='vec_filled':
-                if e not in ('i64','f64','bool','str'):raise Error('prototype vec_filled<T> requires legacy primitive element type')
+                if not self.scalar_vector_result('vec<'+e+'>'):raise Error('vec_filled<T> requires a scalar or nominal enum element type')
                 if len(a)!=2:raise Error('vec_filled<T>(count,value) takes two arguments')
                 t='result<vec<'+e+'>>';self.typecheck(t,False);self.vec_fills.add(e)
                 nt,nc,np=self.materialize(self.expr(a[0]));self.need(nt,'i64')
@@ -1127,7 +1129,7 @@ class Emit:
             return [f'{v}=lt_value_in({dest},{v});']
         if t.startswith('result<'):
             payload=t[7:-1]
-            if payload in ('vec<i64>','vec<f64>','vec<bool>','vec<str>'):
+            if self.scalar_vector_result(payload):
                 copy=[f'{v}.value=lt_result_vec_return_{payload[4:-1]}({dest},{v}.value);']
             elif self.portal_frozen and payload.startswith('vec<'):
                 item=payload[4:-1]
@@ -1358,7 +1360,7 @@ class Emit:
         if self.reuse or cell_maps:reuse_codegen.header(c)
         if self.erased_maps:c.append(map_storage.KEY)
         if cell_maps:c.append(map_storage.POLICY)
-        owned_vecs={e[4:-1] for e in self.results if e in ('vec<i64>','vec<f64>','vec<bool>','vec<str>')}
+        owned_vecs={e[4:-1] for e in self.results if self.scalar_vector_result(e)}
         # Forward declare only used result vector structs; unrelated C output is unchanged.
         for e in sorted(owned_vecs):c.append(f'typedef struct GVec_{e} GVec_{e};')
         if owned_vecs:c.append(r'''static bool lt_result_vec_ancestor(Region *ancestor,Region *child){for(;child;child=child->parent)if(child==ancestor)return true;return false;}

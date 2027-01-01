@@ -1,0 +1,1 @@
+use "jobs.portal" as j; fn main()->i64{let v:vec<j::State>=value(j::plan(5));if length(v)!=5||get(v,0)!=j::State::Ready||get(v,1)!=j::State::Waiting||get(v,4)!=j::State::Ready{return 1;}if is_ok(j::plan(-1)){return 2;}let e:vec<j::State>=value(j::plan(0));if length(e)!=0{return 3;}set(v,1,j::State::Ready);if get(v,1)!=j::State::Ready{return 4;}print("ready");return 0;}

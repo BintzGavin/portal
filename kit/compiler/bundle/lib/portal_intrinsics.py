@@ -46,7 +46,7 @@ def rows(compiler, origin):
     vecs='Supported vector elements include integer types, f32/f64, bool, str, enums and admissible user records; not arbitrary nested containers.'
     entry('vec_new',form('vec_new<T>() -> vec<T>',0,'vec_new<i64>()'),['Explicit <T> syntax.',vecs])
     entry('vec_filled',form('vec_filled<T>(count: i64, value: T) -> result<vec<T>>',2,'vec_filled<i64>(4,0)'),[
-        'Explicit <T>; only i64, f64, bool, str. Negative count or allocation-size overflow is an error.'
+        'Explicit <T>; scalar elements i64, f64, bool, str, f32, seven fixed-width integer types, or an exact nominal enum. Negative count or allocation-size overflow is an error.'
     ],effects=['mutable_collection'])
     entry('vec_reuse',form('vec_reuse<T>() -> vec<T>',0,'vec_reuse<str>()'),[
         'Explicit <T>; str or admissible plain records containing string fields.'
