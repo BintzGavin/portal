@@ -1,0 +1,1 @@
+use "policy.portal" as p; fn main()->i64{let r:p::Rule=p::Rule(p::Status::Review,20);let approve:fn(i64)->p::Decision=p::make(r);let a:p::Decision=approve(10);let b:p::Decision=approve(30);if a.status!=p::Status::Allow{return 1;}if b.status!=p::Status::Review{return 2;}print(b.reason);return 0;}

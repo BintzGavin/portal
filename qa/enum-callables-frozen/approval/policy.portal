@@ -1,0 +1,1 @@
+pub enum Status{Review;Allow;} pub record Rule{fallback:Status;limit:i64;} pub record Decision{status:Status;reason:str;} pub fn make(r:Rule)->fn(i64)->Decision{return lambda(r)(amount:i64)->Decision{if amount<=r.limit{return Decision(Status::Allow,"within");}return Decision(r.fallback,"manual");};}

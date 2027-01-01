@@ -1,0 +1,89 @@
+{
+  "scope": "Prior isolated compile-local memo source candidate, compared with RC40; full native builds, three alternating runs per app. Not the combined installed RC41 timing matrix.",
+  "base": "713956248002ea78fd430fb91a4428503c830d00",
+  "isolated_memo_source_sha256": {
+    "portal.py": "bac656ac0f906aed320bdb69d6281c93712270bca3b6cd90d2d5d9f071f91c13",
+    "portal_frontend.py": "8792d9c25ce4ec8afe230f3e1d039cc860d6cfa9ef42ea31621b725d33f8c8f4"
+  },
+  "compiler": "GCC14.2.0",
+  "apps": [
+    {
+      "app": "routing",
+      "cBytes": 53823,
+      "cSHA": "6ad8c59f4c5e182d74ae0a9705939d0ba6619b79086fe1271728257dbe8ee05e",
+      "binaryBytes": 26880,
+      "binarySHA": "246e2ec9d0b81dd6fcbebdb99db0b78e50961c17f006bbd09d69360a42ac57a5",
+      "medianBuildMs": [
+        1998.0638490001184,
+        1247.6782439998715
+      ],
+      "maxRSSKiB": [
+        41284,
+        41324
+      ]
+    },
+    {
+      "app": "time-window",
+      "cBytes": 54712,
+      "cSHA": "b3c25e337afb089ac0f9eb05c1220eedb981f156435b68fc00dd9e46a932a939",
+      "binaryBytes": 30968,
+      "binarySHA": "3a5135c4e19cce25f9b9ed01636559b7b90a348e3742fb7a9acc7fad6a3a5977",
+      "medianBuildMs": [
+        1941.4270159998068,
+        1986.5832020000198
+      ],
+      "maxRSSKiB": [
+        44920,
+        44924
+      ]
+    },
+    {
+      "app": "reachability",
+      "cBytes": 43396,
+      "cSHA": "6c5cbdc0f6477516492af991803534fffe7ee4a8c875c325e93431c5fab28c54",
+      "binaryBytes": 22784,
+      "binarySHA": "dc4b4b058e2aa9e5e57aa4dc28422e81369ef76efc375f0bea34b5e91f19d32f",
+      "medianBuildMs": [
+        1242.8962129999945,
+        1247.4288409998735
+      ],
+      "maxRSSKiB": [
+        40096,
+        40132
+      ]
+    },
+    {
+      "app": "inventory-report",
+      "cBytes": 6415,
+      "cSHA": "f6ae90b4ef885873c2c0c530c13ab690d2f2576168e7180fede053270d693dbe",
+      "binaryBytes": 14664,
+      "binarySHA": "61074f4aae126bdb6582d6dcdcd17eaafbbfc3365cdcf261497d2fa162b8b1e3",
+      "medianBuildMs": [
+        502.36406299995906,
+        495.0881859999754
+      ],
+      "maxRSSKiB": [
+        29440,
+        29440
+      ]
+    },
+    {
+      "app": "wavinfo",
+      "cBytes": 32695,
+      "cSHA": "e14070b8e6f300310cc10cb4208c2c8423fab4317756e8c71be791e9bc8a48bb",
+      "binaryBytes": 18712,
+      "binarySHA": "718307abb4e6f1b5e0e5dd4bf6a2e46ed2a5c493388cc330e059a2d1e60b5daa",
+      "medianBuildMs": [
+        658.6584480000965,
+        1051.8812069999512
+      ],
+      "maxRSSKiB": [
+        32580,
+        32620
+      ]
+    }
+  ],
+  "generated_c_and_binary_exact": true,
+  "independent_output_oracles": "pass",
+  "performance_scope": "Full build timings mixed; no universal speed claim."
+}

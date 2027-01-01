@@ -143,6 +143,7 @@ class Lower:
         self.sig=parser.signatures
         self.functions={n:(p,r) for n,p,r,b in self.fs}
         self.aggregate_fields={n:m for n,m in self.user_records if not portal_compiler.enum_decl(m)}
+        self.enum_variants={n:tuple(v for v,_ in m) for n,m in self.user_records if portal_compiler.enum_decl(m)}
         self.groups=collections.defaultdict(list)
         self.generated=[]
         self.named={}
@@ -150,7 +151,7 @@ class Lower:
         self.origins={}
         self.fn_origins={f[0]:f for f in self.fs}
     def is_data(self,t,stack=()):
-        if t in SCALARS or t in self.sig or t=="frozen_i64":return True
+        if t in SCALARS or t in self.enum_variants or t in self.sig or t=="frozen_i64":return True
         if t in stack:return False
         return t in self.aggregate_fields and all(self.is_data(x,stack+(t,)) for _,x in self.aggregate_fields[t])
     def is_callable_value(self,t):
@@ -158,7 +159,7 @@ class Lower:
         return t.startswith('result<') and t.endswith('>') and self.is_data(t[7:-1])
     def capture_slots(self,t):
         if t in self.sig:return 2
-        if t in SCALARS or t in ('vec<i64>','frozen_i64'):return 1
+        if t in SCALARS or t in self.enum_variants or t in ('vec<i64>','frozen_i64'):return 1
         return sum(self.capture_slots(x) for _,x in self.aggregate_fields[t])
     def variant(self,sig,caps,target,origin):
         n=self.next_id;self.next_id+=1
@@ -280,6 +281,20 @@ class Lower:
         for f in self.fs:
             n,p,r,b=f
             user.append(carry(f,(n,p,r,self.block(b,{k:(t,False) for k,t in p},set()))))
+        if native_bound:
+            def contains_enum(t,seen=()):
+                if t in self.enum_variants:return True
+                if t in seen:return False
+                seen=seen+(t,)
+                if t in self.sig:
+                    args,r=self.sig[t]
+                    return any(contains_enum(x,seen) for x in [*args,r])
+                if t in self.aggregate_fields:return any(contains_enum(x,seen) for _,x in self.aggregate_fields[t])
+                _,args=split_type_app(t)
+                return any(contains_enum(x,seen) for x in args)
+            if any(contains_enum(t) for args,r in self.sig.values() for t in [*args,r]) or any(
+                    contains_enum(t) for variants in self.groups.values() for _,caps,_ in variants for _,t in caps):
+                raise portal_compiler.Error('enum callable ABI is local Portal only; native binding boundary unavailable')
         if retained:
             # Pilot9 distinguishes frozen vectors as PC_V; raw vector snapshots use PC_E.
             # Until a separately qualified retained vector representation exists,
@@ -326,10 +341,27 @@ class Lower:
         num=lambda x:('num',str(x))
         fld=lambda x,f:('field',nm(x),P+f)
         call=lambda n,*a:('call',n,list(a))
+        enum_codecs={}
+        def enum_codec(t):
+            if t in enum_codecs:return enum_codecs[t]
+            stamp=hashlib.sha256(t.encode()).hexdigest()
+            pack=P+'enum_pack_'+stamp
+            unpack=P+'enum_unpack_'+stamp
+            enum_codecs[t]=(pack,unpack)
+            variants=self.enum_variants[t]
+            helpers.append(carry(self.fs[0],(pack,[('value',t)],'i64',[
+                ('match',nm('value'),[[t,v,[('return',num(i))]] for i,v in enumerate(variants)])])))
+            body=[('if',('bin','==',nm('ordinal'),num(i)),[('return',nm(t+'::'+v))],[])
+                  for i,v in enumerate(variants)]
+            body.extend([('expr',call('fail',('str','invalid captured enum ordinal'))),
+                         ('return',nm(t+'::'+variants[0]))])
+            helpers.append(carry(self.fs[0],(unpack,[('ordinal','i64')],t,body)))
+            return pack,unpack
         def encode(t,e,buf):
             if t in self.sig:
                 return [('expr',call(P+'put_i64',nm(buf),('field',e,P+'tag'))),
                         ('expr',call(P+'put_env',nm(buf),('field',e,P+'env')))]
+            if t in self.enum_variants:return [('expr',call(P+'put_i64',nm(buf),call(enum_codec(t)[0],e)))]
             if t in SCALARS or t=='frozen_i64':return [('expr',call(P+'put_'+t,nm(buf),e))]
             if t=='vec<i64>':return [('expr',call(P+'put_env',nm(buf),call(P+'snapshot_vec_i64',e)))]
             return [stmt for field,ft in self.aggregate_fields[t] for stmt in encode(ft,('field',e,field),buf)]
@@ -337,6 +369,7 @@ class Lower:
             if t in self.sig:
                 return call(t,call(P+'get_i64',fld(fp,'env'),num(i)),
                               call(P+'get_env',fld(fp,'env'),num(i+1))),i+2
+            if t in self.enum_variants:return call(enum_codec(t)[1],call(P+'get_i64',fld(fp,'env'),num(i))),i+1
             if t in SCALARS or t=='frozen_i64':return call(P+'get_'+t,fld(fp,'env'),num(i)),i+1
             if t=='vec<i64>':return call(P+'restore_vec_i64',call(P+'get_env',fld(fp,'env'),num(i))),i+1
             fields=[]
@@ -346,6 +379,7 @@ class Lower:
         def zero(t):
             scalars={'i64':('num','0'),'f64':('float','0.0'),'bool':('bool','false'),'str':('str','')}
             if t in scalars:return scalars[t]
+            if t in self.enum_variants:return nm(t+'::'+self.enum_variants[t][0])
             if t=='frozen_i64':return call('frozen_i64_empty')
             if t in self.sig:return call(t,num(0),call(P+'empty'))
             if t.startswith('result<'):return ('gcall','err',t[7:-1],[('str','invalid callable tag')])
@@ -408,6 +442,20 @@ class PackageContext:
         return portal_packages.named_import(root,importer,spec,lock,self.parse)
     def change(self,root,path,alias=None,update=False):
         return portal_packages.change(root,path,alias,update,self.parse)
+
+
+class CompilationPackageContext(PackageContext):
+    """One invocation, successful exact-source imports only; verify always re-reads and hashes."""
+    def __init__(self):
+        self.parsed={}
+        self.characters=0
+    def parse(self,text,rel):
+        if text in self.parsed:return list(self.parsed[text])
+        imports=super().parse(text,rel)
+        if len(self.parsed)<128 and len(text)<=1048576-self.characters:
+            self.parsed[text]=tuple(imports)
+            self.characters+=len(text)
+        return imports
 
 def lower_callable_source(source,path):
     return lower_callable_project(path,path.parent,lambda _:source)

@@ -1,0 +1,1 @@
+use "jobs.portal" as j; fn main()->i64{let stop:j::State=j::State::Done;let decide:fn(j::State)->result<j::State>=j::rule(stop);let first:j::State=value(decide(j::State::Queued));let next:j::State=value(decide(first));match next{j::State::Queued{return 1;}j::State::Retry{return 2;}j::State::Done{print("done");return 0;}}}

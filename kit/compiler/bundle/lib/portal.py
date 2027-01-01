@@ -80,8 +80,8 @@ def cli(argv=None, *, read_source=None, check_dependencies=None, session_receipt
         if not source.is_relative_to(project_root):raise canonical.Error('entry must be inside source root')
         ctx=None;lock=None
         if (project_root/layout_names.lock(project_root)).exists() or (project_root/layout_names.vendor(project_root)).exists():
-            from portal_frontend import PackageContext
-            ctx=PackageContext()
+            from portal_frontend import PackageContext, CompilationPackageContext
+            ctx=CompilationPackageContext() if graph and a.native_receipt is None and a.native_manifest is None else PackageContext()
             try:
                 lock=ctx.verify(project_root)
                 ctx.verify_imports(project_root,lock,[source])

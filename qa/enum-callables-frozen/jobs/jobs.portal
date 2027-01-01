@@ -1,0 +1,1 @@
+pub enum State{Queued;Retry;Done;} pub fn rule(stop:State)->fn(State)->result<State>{return lambda(stop)(s:State)->result<State>{match s{State::Queued{return ok<State>(State::Retry);}State::Retry{return ok<State>(stop);}State::Done{return err<State>("terminal");}}};}

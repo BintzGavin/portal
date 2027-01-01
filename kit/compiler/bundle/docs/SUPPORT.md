@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.40 · source release scope
+# Portal 1.22.0-rc.41 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -11,6 +11,10 @@ Use graph-v1 source, lock format 1 and source transport format 1. All inputs and
 Build only trusted code. Tests and native tools can execute programs with your privileges. Changes between checks can escape detection. Restart sessions when changing SDKs or toolchains. The SDK and output files are unsigned. The scope excludes concurrent writers and network filesystem guarantees.
 
 The source provenance record preserves historical filenames. This revision uses Portal names. Rebuild policy modules together with their hosts. The binary ABI remains rebuild-required.
+
+## Local enum callables and exact package parse reuse
+
+Local typed and graph-v1 Portal callables accept statically checked nominal enums, including eligible owned record/result values and immutable captures. Enum-bearing callable signatures or captures remain excluded with native bindings. See [module enums and package parsing](PACKAGE.md#export-an-enum-from-a-module). Qualified package import parses may be reused only within one graph compiler invocation on exact source text; both original file/pin verification passes still occur, with no new cross-invocation cache or native binding support.
 
 ## JSON document storage
 
