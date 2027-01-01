@@ -37,6 +37,8 @@ For a native application beyond the starter, see the [weighted route planner](ex
 
 The [reachability example](examples/reachability) uses the pinned generic [FIFO package](kit/compiler/bundle/docs/FIFO.md) for a real breadth-first traversal.
 
+The [time-window example](examples/time-window) uses the pinned generic [sorted collection search](kit/compiler/bundle/docs/SEARCH.md) for projected-key binary bounds on sensor records.
+
 ## Release qualification
 
 The [release test matrix](qa/release-qualification.py) installs both source and locally precompiled frontends into temporary directories, tests the actual resulting executables with each supplied C driver, and verifies the installed inventory again. Run with installed toolchains, for example:

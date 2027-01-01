@@ -1,0 +1,32 @@
+use "pkg:search" as search;
+use "pkg:collections" as collections;
+record Reading { timestamp:i64; sensor:str; }
+record Window { from:i64; until:i64; }
+record Request { readings:Reading[]; windows:Window[]; }
+fn stamp(r:Reading)->i64{return r.timestamp;}
+fn before(a:i64,b:i64)->bool{return a<b;}
+fn reading_before(a:Reading,b:Reading)->bool{return a.timestamp<b.timestamp;}
+fn counts(request:Request)->result<i64[]>{
+ let rows:vec<Reading>=vec_new<Reading>();
+ for i in range(0,count_of<Reading>(request.readings)){
+  push(rows,item_at<Reading>(request.readings,i)?);
+ }
+ let sorted:vec<Reading>=collections::stable_sorted::<Reading>(rows,reading_before);
+ let answer:vec<i64>=vec_new<i64>();
+ for i in range(0,count_of<Window>(request.windows)){
+  let window:Window=item_at<Window>(request.windows,i)?;
+  if window.until<window.from{return err<i64[]>("reversed time window");}
+  let begin:i64=search::lower_bound::<Reading,i64>(sorted,window.from,stamp,before);
+  let end:i64=search::lower_bound::<Reading,i64>(sorted,window.until,stamp,before);
+  push(answer,end-begin);
+ }
+ return freeze<i64>(answer);
+}
+fn main()->i64{
+ if argc()!=2{return 1;}
+ let input:result<str>=try_read_file(arg(1));if !is_ok(input){return 2;}
+ let request:result<Request>=json_decode<Request>(value(input));if !is_ok(request){return 2;}
+ let result:result<i64[]>=counts(value(request));if !is_ok(result){return 3;}
+ let output:result<str>=json_encode<i64[]>(value(result));if !is_ok(output){return 3;}
+ print(value(output));print("\n");return 0;
+}

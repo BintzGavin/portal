@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "packages": {
+    "collections": {
+      "files_sha256": {
+        "lib/api.portal": "e9d98236424e2be7828fd5931958881ffbe6c68dbd06c5b71ca51b672700cd7c"
+      },
+      "manifest": {
+        "entry": "lib/api.portal",
+        "files": [
+          "lib/api.portal"
+        ],
+        "name": "collections",
+        "version": "0.2.0"
+      },
+      "sha256": "b4b9a22984e23a501caf0ba49168cf021e254931a50b2d425a9cd55245fc0d5f"
+    },
+    "search": {
+      "files_sha256": {
+        "lib/api.portal": "e124492369e23040123e455c3be758288a509f41cb681c6f445c930979ba07ee"
+      },
+      "manifest": {
+        "entry": "lib/api.portal",
+        "files": [
+          "lib/api.portal"
+        ],
+        "name": "search",
+        "version": "0.1.0"
+      },
+      "sha256": "a711460421ff944833c23fe455b7305c000ad5c721f176d6a6a662360d60528c"
+    }
+  }
+}

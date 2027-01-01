@@ -1,0 +1,21 @@
+// Binary partition of a sorted vector by a projected key.
+pub record Span { begin:i64; end:i64; }
+pub fn lower_bound<T,K>(rows:vec<T>,key:K,project:fn(T)->K,less:fn(K,K)->bool)->i64{
+ var lo:i64=0;var hi:i64=length(rows);
+ while lo<hi{
+  let mid:i64=lo+(hi-lo)/2;
+  if less(project(get(rows,mid)),key){lo=mid+1;}else{hi=mid;}
+ }
+ return lo;
+}
+pub fn upper_bound<T,K>(rows:vec<T>,key:K,project:fn(T)->K,less:fn(K,K)->bool)->i64{
+ var lo:i64=0;var hi:i64=length(rows);
+ while lo<hi{
+  let mid:i64=lo+(hi-lo)/2;
+  if less(key,project(get(rows,mid))){hi=mid;}else{lo=mid+1;}
+ }
+ return lo;
+}
+pub fn equal_range<T,K>(rows:vec<T>,key:K,project:fn(T)->K,less:fn(K,K)->bool)->Span{
+ return Span(lower_bound::<T,K>(rows,key,project,less),upper_bound::<T,K>(rows,key,project,less));
+}
