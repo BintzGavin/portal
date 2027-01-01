@@ -1,0 +1,306 @@
+{
+  "portalVersion": "{\"compiler\":\"1.22.0-rc.12\",\"image_present\":false,\"installation_sha256\":\"79905affd9c804c59bc255477170a4782e23bde5b3519e97faf232a645f37579\",\"interfaces\":{\"binary_abi\":\"rebuild-required\",\"c_adapter\":\"local-c11-source-v1\",\"cli\":1,\"edition\":\"graph-v1\",\"package_lock\":1,\"project_check\":1,\"source_bundle\":1},\"kit\":\"1.22.0-rc.12\",\"schema\":\"portal-version-1\",\"source_sha256\":\"79905affd9c804c59bc255477170a4782e23bde5b3519e97faf232a645f37579\"}",
+  "bloodVersion": "blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)",
+  "clang": "Debian clang version 19.1.7 (3+b1)",
+  "queueOrder": [
+    "Portal string keys",
+    "Portal integer keys",
+    "Blood integer keys"
+  ],
+  "counterOrder": [
+    "Portal string keys",
+    "Portal integer keys"
+  ],
+  "strippedQueueBytes": [
+    26944,
+    26936,
+    188992
+  ],
+  "strippedCounterBytes": [
+    18696,
+    18696
+  ],
+  "queue": [
+    {
+      "rows": 100,
+      "distinctKeys": 100,
+      "inputBytes": 2736,
+      "samplesMs": [
+        [
+          0.972,
+          0.842,
+          0.976,
+          0.805,
+          0.755,
+          0.783,
+          0.767
+        ],
+        [
+          1.111,
+          0.781,
+          1.259,
+          0.75,
+          1.238,
+          0.817,
+          0.685
+        ],
+        [
+          2.435,
+          0.957,
+          0.835,
+          0.978,
+          1.221,
+          0.78,
+          1.153
+        ]
+      ],
+      "medianMs": [
+        0.805,
+        0.817,
+        0.978
+      ]
+    },
+    {
+      "rows": 1000,
+      "distinctKeys": 1000,
+      "inputBytes": 28260,
+      "samplesMs": [
+        [
+          0.929,
+          0.865,
+          1.804,
+          1.336,
+          1.465,
+          0.969,
+          0.864
+        ],
+        [
+          1.051,
+          0.895,
+          0.851,
+          1.244,
+          1.22,
+          0.839,
+          1.248
+        ],
+        [
+          0.901,
+          1.146,
+          1.435,
+          1.064,
+          1.138,
+          1.125,
+          1.239
+        ]
+      ],
+      "medianMs": [
+        0.969,
+        1.051,
+        1.138
+      ]
+    },
+    {
+      "rows": 10000,
+      "distinctKeys": 10000,
+      "inputBytes": 292753,
+      "samplesMs": [
+        [
+          7.514,
+          3.068,
+          2.791,
+          2.896,
+          2.779,
+          7.939,
+          3.099
+        ],
+        [
+          3.05,
+          2.321,
+          2.15,
+          2.27,
+          2.686,
+          3.147,
+          3.024
+        ],
+        [
+          2.492,
+          2.338,
+          2.308,
+          3.06,
+          2.13,
+          3.122,
+          3.275
+        ]
+      ],
+      "medianMs": [
+        3.068,
+        2.686,
+        2.492
+      ]
+    },
+    {
+      "rows": 50000,
+      "distinctKeys": 50000,
+      "inputBytes": 1507737,
+      "samplesMs": [
+        [
+          19.359,
+          16.125,
+          12.895,
+          14.28,
+          13.689,
+          16.748,
+          13.117
+        ],
+        [
+          15.389,
+          23.037,
+          9.839,
+          9.735,
+          9.766,
+          10.399,
+          9.233
+        ],
+        [
+          11.539,
+          7.379,
+          7.785,
+          7.89,
+          11.563,
+          8.469,
+          9.304
+        ]
+      ],
+      "medianMs": [
+        14.28,
+        9.839,
+        8.469
+      ]
+    }
+  ],
+  "counters": [
+    {
+      "rows": 1000,
+      "distinctKeys": 100,
+      "inputBytes": 25647,
+      "samplesMs": [
+        [
+          1.266,
+          1.049,
+          0.889,
+          0.94,
+          1.182,
+          1.115,
+          0.904
+        ],
+        [
+          0.922,
+          0.889,
+          0.875,
+          0.807,
+          0.848,
+          0.815,
+          0.798
+        ]
+      ],
+      "medianMs": [
+        1.049,
+        0.848
+      ]
+    },
+    {
+      "rows": 50000,
+      "distinctKeys": 5000,
+      "inputBytes": 1288123,
+      "samplesMs": [
+        [
+          11.896,
+          13.395,
+          12.054,
+          12.18,
+          20.39,
+          15.246,
+          13.071
+        ],
+        [
+          7.816,
+          7.547,
+          7.601,
+          10.691,
+          6.974,
+          8.164,
+          15.437
+        ]
+      ],
+      "medianMs": [
+        13.071,
+        7.816
+      ]
+    },
+    {
+      "rows": 50000,
+      "distinctKeys": 31623,
+      "inputBytes": 1287971,
+      "samplesMs": [
+        [
+          34.306,
+          41.908,
+          24.77,
+          24.44,
+          24.339,
+          22.726,
+          25.613
+        ],
+        [
+          33.004,
+          20.786,
+          20.735,
+          17.71,
+          15.005,
+          15.216,
+          16.281
+        ]
+      ],
+      "medianMs": [
+        24.77,
+        17.71
+      ]
+    },
+    {
+      "rows": 200000,
+      "distinctKeys": 20000,
+      "inputBytes": 5151422,
+      "samplesMs": [
+        [
+          56.448,
+          47.623,
+          45.243,
+          53.398,
+          62.428,
+          61.152,
+          46.689
+        ],
+        [
+          36.615,
+          26.358,
+          30.564,
+          25.085,
+          26.103,
+          26.918,
+          27.005
+        ]
+      ],
+      "medianMs": [
+        53.398,
+        26.918
+      ]
+    }
+  ],
+  "crossClientOperations": 91,
+  "oraclePerQueue": {
+    "modelRetry": 190,
+    "concurrentProcesses": 160,
+    "corruptHistories": 11
+  },
+  "scope": "Warm OS cache, actual process startup, full file parse/map/output. Counter outputs verified against independent Python, queue unchanged bytes and exact counts. No compiler tuning or power-loss injection. Counter legacy map keeps a vector of accepted keys, both sort signed output. No total peak memory measurement."
+}

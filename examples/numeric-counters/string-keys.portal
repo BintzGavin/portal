@@ -1,0 +1,33 @@
+// Aggregate signed measurement deltas by numeric sensor ID.
+// A failed addition rejects only that reading, not the complete run.
+fn main()->i64{
+ if argc()!=2{return 1;}
+ let input:result<str>=try_read_file(arg(1));if !is_ok(input){return 2;}
+ let tokens:vec<str>=split_whitespace(value(input));
+ if length(tokens)%2!=0{return 3;}
+ let totals:map<i64>=map_new<i64>();
+ let keys:vec_i64=vec_i64();
+ var rejected:i64=0;var i:i64=0;
+ while i<length(tokens){
+  arena{
+   let key:result<i64>=parse_i64(get(tokens,i));
+   let delta:result<i64>=parse_i64(get(tokens,i+1));
+   i=i+2;
+   if !is_ok(key) || !is_ok(delta){rejected=rejected+1;continue;}
+   let k:i64=value(key);
+   let token:str=i64_text(k);
+   let previous:result<i64>=map_find(totals,token);
+   var acc:i64=0;if is_ok(previous){acc=value(previous);}
+   let next:result<i64>=try_i64_add(acc,value(delta));
+   if !is_ok(next){rejected=rejected+1;continue;}
+   if !is_ok(previous){push_i64(keys,k);}
+   map_store(totals,token,value(next));
+  }
+ }
+ sort(keys);
+ for j in range(0,length(keys)){
+  let key:i64=get(keys,j);
+  print_i64(key);print(" ");print_i64(value(map_find(totals,i64_text(key))));print("\n");
+ }
+ print("rejected ");print_i64(rejected);print("\n");return 0;
+}
