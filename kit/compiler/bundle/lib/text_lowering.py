@@ -4,6 +4,9 @@ Only use this after symbol resolution, arity checks and callable lowering.
 No view may reach user code, an FFI, a setter, a return, or a slice.
 """
 import source_locations as hints
+from fixed_widths import WIDTHS
+
+_WIDTH_DECIMAL = {w + "_text": w for w in WIDTHS}
 
 # These operations synchronously finish reading their inputs. Their result
 # (including all errors) cannot reference those bytes. No callbacks.
@@ -49,6 +52,23 @@ def text_argument(emitter, consumer, args, index):
     node = args[index]
     if node[0] == 'call' and len(node[2]) == 1:
         producer = node[1]
+        width = _WIDTH_DECIMAL.get(producer)
+        if width is not None and (consumer in _READERS or consumer == 'buffer_append'):
+            # Same non-retaining boundary as i64_text. Fixed-width signed
+            # values fit i64; unsigned magnitudes use their native formatter.
+            t, val, pre = emitter.materialize(emitter.expr(node[2][0]))
+            if t != width:
+                # Preserve the ordinary producer's type/location diagnostic.
+                return emitter.expr(node)
+            emitter.width_used = True
+            scratch = emitter.fresh()
+            pre.append(f'char {scratch}[20];')
+            if width[0] == 'u':
+                emitter.needs_render_unsigned = True
+                helper = 'lt_unsigned_decimal_span'
+            else:
+                helper = 'lt_decimal_span'
+            return 'str', f'{helper}({scratch},{val})', pre
         # Private scratch cannot alias buffer_append's destination. A buffer
         # view can, even if the source used two different variable names.
         decimal = producer == 'i64_text' and (

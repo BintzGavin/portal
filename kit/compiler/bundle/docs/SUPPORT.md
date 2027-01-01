@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.23 · source release scope
+# Portal 1.22.0-rc.24 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -30,6 +30,10 @@ See [shared task context](TASK-CONTEXT.md) for the six-argument parallel_try_map
 
 See [fixed-width integer types](NUMBERS.md#fixed-width-integers) for the current numeric contract and explicit exclusions. Evidence covers ordinary and graph-v1 monolithic native builds, ordinary functions in the typed frontend, and the direct trusted local C ABI path. A graph-v1 two-module width program additionally passes one-shot full retained testing and cached full builds, including a header drift refusal with previous output preserved. Ordinary and graph-v1 incremental partitions stage width helper bytes in the common header and bind them to module object and resident dependency fingerprints. Independent tests cover exact reuse, one-module source edits, same-size/same-mtime helper drift, record-layout invalidation, rollback on failures, resident executable and dependency reuse, one-shot and resident retained entry cases, and the existing session SDK drift guard. Native prepare rejects width signatures. This does not extend the host support matrix or qualify additional prepared-native, C dist, callable capture, shared-worker or typed JSON behavior. Existing i64 programs and old support obligations remain unchanged. Check the release qualification record before relying on any additional build configuration.
 
+
+## Fixed-width transient decimal text
+
+All seven native integer widths use the existing non-retaining text-consumer lowering when a matching decimal producer is directly nested at an audited synchronous built-in. Owning strings, retained values, user/native arguments and other consumers retain their previous semantics. This is a scoped compiler optimization, not a new runtime dependency or an expansion of the numeric ABI. See the fixed-width text section in [NUMBERS.md](NUMBERS.md).
 
 ## Full-range unsigned wire values
 
