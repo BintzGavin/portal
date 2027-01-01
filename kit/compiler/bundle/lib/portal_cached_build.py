@@ -62,6 +62,7 @@ def hit(receipt,ctx,sdk,root,out):
 def main(sdk,argv):
     p=argparse.ArgumentParser(prog='portal cached-build',description=__doc__)
     p.add_argument('--project',type=pathlib.Path,default=pathlib.Path.cwd())
+    p.add_argument('--native-guard',action='store_true',help=argparse.SUPPRESS)
     p.add_argument('--cc',default='gcc');p.add_argument('--opt',choices=('O0','O1','O2','O3','Os'),default='O2')
     a=p.parse_args(argv)
     if not sys.platform.startswith('linux'):raise ValueError('cached build requires Linux')
@@ -82,6 +83,9 @@ def main(sdk,argv):
     ctx=context(sdk,root,cc,a.opt)
     previous=read_receipt(file)
     if hit(previous,ctx,sdk,root,out):
+        if a.native_guard and cache(root)=='.portal':
+            from portal_native_cache import guard
+            guard(sdk,root,out,file,previous,ctx)
         print('Reused '+str(out.relative_to(root)))
         return 0
     # A miss uses the same traced full build and publication as the resident
@@ -97,9 +101,13 @@ def main(sdk,argv):
     if result is not None and context(sdk,root,cc,a.opt)==ctx:
         try:
             _,mode=json.loads(result.inputs)
-            save(file,dict(context=ctx,sdk_paths=session.sdk_files,
-                           source=result.source.hex(),native=json.loads(result.native),
-                           mode=mode,output=result.output))
+            receipt=dict(context=ctx,sdk_paths=session.sdk_files,
+                         source=result.source.hex(),native=json.loads(result.native),
+                         mode=mode,output=result.output)
+            save(file,receipt)
+            if a.native_guard and cache(root)=='.portal' and read_receipt(file)==receipt:
+                from portal_native_cache import guard
+                guard(sdk,root,out,file,receipt,ctx)
         except (OSError,ValueError):
             # Build succeeded; cache storage is an optional convenience.
             pass

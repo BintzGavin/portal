@@ -20,3 +20,24 @@ With RC7 on the observed Linux x86-64, GCC 14.2 and CPython 3.12.16 host, eight 
 | Native directory inventory | 390 ms | 102 ms |
 
 This reduces repeated CLI work by roughly 72–74% for these apps without keeping a worker alive. It remains slower than the optional resident session and Blood's measured warm persistent cache; Python startup dominates a short hit. See [resident full builds](FULL-SESSION.md) if your editor can keep one session open. These are not broad performance or production claims.
+
+## Optional native launcher
+
+RC8 adds a locally compiled cache launcher that avoids starting Python on an exact hit. On the supported Linux GNU host, with GCC and the existing OpenSSL development headers/library installed, create a new executable outside the SDK and the project:
+
+    portal native-cache --out /absolute/path/to/portal-cache
+    /absolute/path/to/portal-cache /absolute/path/to/current/bin/portal /absolute/path/to/project
+    /absolute/path/to/portal-cache /absolute/path/to/current/bin/portal /absolute/path/to/project
+
+An initial miss executes the real cached-build command and writes its ordinary receipt plus a private native guard. A valid hit prints Reused with the native receipt qualifier. The optional fourth and fifth arguments select the compiler and optimization (for example, gcc O2); both default to gcc O2. Use stable absolute paths and environment. The native path is qualified for the modern portal.json graph layout.
+
+The guard includes all checked source/header/output/receipt hashes and identities of traversed directories, SDK files, compiler and native dependencies. Directory additions/removals force conservative misses. The launcher checks the exact environment, boot, interpreter and compiler resolution, and its own source version. A truncated or altered guard fails its payload digest. This is accidental-change detection for trusted single-writer use, not authentication or a general security boundary. A miss always calls the regular Python SDK, which validates the current project and build. Recompile the optional helper when its source changes. OpenSSL is a host-provided dependency and is not bundled; neither is a precompiled helper.
+
+Actual source tests checked separate-process native hits, same-size source edits with original mtime, newly introduced and removed files, profile and environment changes, corrupt or mode-changed output, damaged guards and receipts, failed source compile, symlinks and a modified SDK. The existing cached-build command remains available without the helper.
+
+| Application | RC7 Python receipt hit | RC8 native receipt hit |
+| --- | ---: | ---: |
+| Signed range scan | 106.36 ms | 9.15 ms |
+| Directory inventory | 114.77 ms | 9.79 ms |
+
+Nine alternating exact-hit runs on Linux x86-64, GCC 14.2, CPython 3.12.16 and OpenSSL 3.5.10; actual executable output was verified each time. The helper is 22,360 bytes on this host and dynamically links libcrypto, which is separate from the generated application's own dependencies. The native path cuts receipt-check latency by about 91%; Blood's warm direct cache remains faster at about 5 ms in the earlier comparison.

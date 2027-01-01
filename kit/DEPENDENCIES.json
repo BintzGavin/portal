@@ -51,6 +51,14 @@
         "PCRE2 or other libraries only when required by user projects"
       ],
       "required_for": "optional native preparation or user FFI"
+    },
+    {
+      "components": [
+        "GCC",
+        "OpenSSL development headers and libcrypto (EVP SHA-256)",
+        "glibc"
+      ],
+      "required_for": "optional locally compiled native cache launcher"
     }
   ],
   "included": [
@@ -72,7 +80,7 @@
       "version": "15.1.0"
     }
   ],
-  "kit": "1.22.0-rc.7",
+  "kit": "1.22.0-rc.8",
   "packages": [
     {
       "manifest_sha256": "2789a3edcfbaabc201df1e110b3dd92d973b4ac918b25fa5fbd73d3326a9ff8a",
