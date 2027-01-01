@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.6
+# Portal source kit · 1.22.0-rc.7
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -60,7 +60,7 @@ The result is 8. Break and continue target the innermost loop and release exited
 
 ## Next steps
 
-[Export a library](PACKAGE.md) · [Source transport and C handoff](WORKFLOWS.md) · [Build options](BUILD.md) · [Toolchain limits](SUPPORT.md)
+[Export a library](PACKAGE.md) · [Source transport and C handoff](WORKFLOWS.md) · [Build options](BUILD.md) · [Cached full builds](CACHED-BUILD.md) · [Toolchain limits](SUPPORT.md)
 
 Run `"$P" stdlib-versions` for the local catalog and `"$P" api --stdlib text --format text` for package signatures. See the short references for [text](TEXT.md), [Unicode](UNICODE.md), [numbers](NUMBERS.md), [math](MATH.md), [grouping](GROUPS.md), [sorting integers, floating point readings and text](ORDERING.md), [fields](FIELDS.md), [independent regular files](INPUTS.md), [shared task context](TASK-CONTEXT.md) and [child processes](COMMUNICATE.md).
 

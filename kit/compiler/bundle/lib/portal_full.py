@@ -76,12 +76,7 @@ class Guard:
             return False
 
 
-def sha(path):
-    with open(path, 'rb') as f:
-        if os.fstat(f.fileno()).st_size <= 131072:
-            return hashlib.sha256(f.read()).hexdigest()
-        return hashlib.file_digest(f, 'sha256').hexdigest()
-
+from portal_receipts import sha
 
 class FullSession(GraphSession):
     monolithic = True

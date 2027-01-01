@@ -4,14 +4,7 @@ import argparse, hashlib, json, os, pathlib, subprocess, sys, tempfile, threadin
 from types import SimpleNamespace
 P=pathlib.Path
 
-def parse_inventory(sdk,content):
-  files={}
-  for row in content.decode('utf8').splitlines():
-   digest,rel=row.split('  ',1); r=P(rel); p=sdk/r
-   if len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest) or r.is_absolute() or '..' in r.parts or r.as_posix()!=rel or p in files or rel=='SHA256SUMS':
-    raise ValueError('malformed SDK manifest')
-   files[p]=digest
-  return files
+from portal_receipts import parse_inventory
 
 def manifest_files(sdk):
   files=parse_inventory(sdk,(sdk/'SHA256SUMS').read_bytes())

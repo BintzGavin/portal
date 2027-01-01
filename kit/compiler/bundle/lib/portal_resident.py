@@ -6,13 +6,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 
 
-def encode(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
-
-
-def source_id(tree):
-    return hashlib.sha256(encode(tree)).digest()
-
+from portal_receipts import encode, source_id
 
 @dataclass(frozen=True)
 class Result:
