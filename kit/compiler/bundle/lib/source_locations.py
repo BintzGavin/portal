@@ -55,6 +55,50 @@ class Name(str):
         return obj
 
 
+def resolved_call(authored, resolved):
+    """Retain the actual source token through module symbol resolution.
+    
+    The compiler still compares and hashes the resolved symbol as a string.
+    In unannotated checking, preserve the original resolver result verbatim.
+    """
+    if enabled and isinstance(authored, Name) and not isinstance(resolved, Name):
+        return Name(resolved, authored.path, authored.first, authored.last)
+    return resolved
+
+
+def argument_need(emitter, got, want, name, index, params, result):
+    """Decorate a real argument type check, without changing its semantics."""
+    if not enabled or got == want or not isinstance(name, Name):
+        emitter.need(got, want)
+        return
+    # The existing type checker owns validity (including aggregate constraints).
+    # We only add evidence to its own error, never invent a signature.
+    try:
+        emitter.need(got, want)
+    except Exception as error:
+        existing = getattr(error, 'assist', None)
+        if existing is None or existing[0] != 'type.mismatch':
+            raise
+        call = call_signature(name, params, result)
+        call['argument'] = index+1
+        note(error, 'type.mismatch', name.path, name.last, expected=want, actual=got, call=call)
+        raise
+
+
+def call_signature(name, params, result):
+    token = name.last
+    callee = name.first.value if name.first is token else name.first.value+'::'+token.value
+    return {'name':callee, 'parameterTypes':list(params), 'returnType':result}
+
+
+def call_arity(error, name, params, result, actual):
+    metadata = {}
+    if enabled and isinstance(name, Name):
+        metadata['call'] = call_signature(name, params, result)
+    return note(error, 'call.arity', getattr(name,'path',None), getattr(name,'last',None),
+                expected=len(params), actual=actual, **metadata)
+
+
 def note(error, code, path=None, token=None, **data):
     if enabled:
         error.assist = (code, path, token, data)

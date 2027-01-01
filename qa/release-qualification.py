@@ -142,6 +142,8 @@ def qualify(python, drivers, report):
                 row["checks"]["revision_bound_entry_cases"] = "pass"
                 run([python, "-B", ROOT / "qa/builtin-discovery.py", home / "current"])
                 row["checks"]["builtin_discovery"] = "pass"
+                run([python, "-B", ROOT / "qa/call-diagnostics.py", home / "current"])
+                row["checks"]["resolved_call_diagnostics"] = "pass"
                 run([python, "-B", ROOT / "kit/install.py", home, "--verify"])
                 row["checks"]["installed_inventory_after_use"] = "pass"
                 row["seconds"] = round(time.monotonic() - start, 3)

@@ -3,6 +3,8 @@
 Only use this after symbol resolution, arity checks and callable lowering.
 No view may reach user code, an FFI, a setter, a return, or a slice.
 """
+import source_locations as hints
+
 # These operations synchronously finish reading their inputs. Their result
 # (including all errors) cannot reference those bytes. No callbacks.
 _READERS = frozenset({
@@ -55,7 +57,8 @@ def text_argument(emitter, consumer, args, index):
                 and all(_inert(x) for x in args[index + 1:]))
         if decimal or view:
             t, val, pre = emitter.materialize(emitter.expr(node[2][0]))
-            emitter.need(t, 'i64' if decimal else 'buffer')
+            want = 'i64' if decimal else 'buffer'
+            hints.argument_need(emitter,t,want,producer,0,[want],'str')
             if decimal:
                 scratch = emitter.fresh()
                 pre.append(f'char {scratch}[20];')
@@ -64,15 +67,15 @@ def text_argument(emitter, consumer, args, index):
     return emitter.expr(node)
 
 
-def append_snapshot(emitter, args):
+def append_snapshot(emitter, args, source_name=None):
     """Handle direct snapshot append. User calls and saved strings stay owned."""
     source = args[1]
     if source[:2] != ('call', 'buffer_value') or len(source[2]) != 1:
         return None
     t, dst, pre = emitter.materialize(emitter.expr(args[0]))
-    emitter.need(t, 'buffer')
+    hints.argument_need(emitter,t,'buffer',source_name,0,['buffer','str'],'void')
     t, src, tail = emitter.materialize(emitter.expr(source[2][0]))
-    emitter.need(t, 'buffer')
+    hints.argument_need(emitter,t,'buffer',source[1],0,['buffer'],'str')
     return 'void', f'lt_buffer_extend({dst},{src})', pre + tail
 
 

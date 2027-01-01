@@ -22,7 +22,7 @@ def compact(result, root, originals, overrides):
         return dict(ok=True)
     if not result['repair']:
         issue = result['diagnostics'][0]
-        error = {k:issue[k] for k in ('code','expected','actual') if k in issue}
+        error = {k:issue[k] for k in ('code','expected','actual','call') if k in issue}
         if 'path' in issue:
             error.update(file=str(Path(issue['path']).relative_to(root)),
                          span=[issue['startByte'],issue['endByte']])

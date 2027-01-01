@@ -56,7 +56,7 @@ def describe(exc, message, files):
     if token is None and anchor is not None:
         token, path = anchor, anchor.source
     diag = dict(code=code, message=message)
-    diag.update((k, data[k]) for k in ('actual', 'expected') if k in data)
+    diag.update((k, data[k]) for k in ('actual', 'expected', 'call') if k in data)
     if path is None or str(path) not in files:
         return diag, None
     raw = files[str(path)]

@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.17
+# Portal source kit · 1.22.0-rc.18
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -57,6 +57,12 @@ Use `for i in range(start, end) { ... }` for an ascending, half-open integer ran
     }
 
 The result is 8. Break and continue target the innermost loop and release exited arenas. The compiler lowers the construct into checked control flow with a private cursor; continue cannot skip its increment. `for` is now a reserved keyword; rename any older identifier with this spelling. The words in and range remain contextual in this form.
+
+## Diagnose a call without scanning source
+
+    "$P" assist --compact main.portal
+
+For direct calls with a fixed checked signature, a type-mismatch or arity diagnostic can include a `call` object with the authored callee name, resolved parameter types and return type. For an argument mismatch, `argument` is the one-based position of the rejected argument. The byte span identifies the callee's final identifier token (not an argument expression); for example, in `text::trim_ascii(12)` the span identifies `trim_ascii`. Use this evidence to inspect or correct the call, rather than guessing from the surrounding statement. This metadata comes from a real compiler check and is not a proposed edit. Other expressions, generic/lowering-specific operations, and indirect calls may still produce only the existing general diagnostic. Resolved nominal types can contain compiler identities.
 
 ## Next steps
 

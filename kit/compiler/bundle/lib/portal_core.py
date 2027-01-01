@@ -487,7 +487,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 n,a=e[1:]
                 target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or resolve(n,bound)
                 if observer is not None and n not in bound:observer.site(p,function,n,target)
-                return (k,target,[expr(x,bound) for x in a])
+                return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
             if k=='tcall':
                 target=resolve(e[1])
                 if observer is not None:observer.site(p,function,e[1],target)
@@ -830,11 +830,11 @@ class Emit:
                 if n=='try_open_regular':self.regular_read_used=True
                 if n in ('read_record','stdin_read_record'):self.record_read_used=True
                 if n in ('read_line_view','read_chunk_view') and not self.region:raise Error(n+' requires a lexical arena')
-                if len(a)!=len(p):raise hints.note(Error(f"{n}: wrong argument count"),"call.arity",getattr(n,"path",None),getattr(n,"last",None),expected=len(p),actual=len(a))
+                if len(a)!=len(p):raise hints.call_arity(Error(f"{n}: wrong argument count"),n,p,rt,len(a))
                 vals=[];pre=[]
                 for index,(x,t) in enumerate(zip(a,p)):
                     arg=text_argument(self,n,a,index) if t=="str" and n in BUILTINS else self.expr(x)
-                    at,ac,ap=self.materialize(arg);self.need(at,t);vals.append(ac);pre+=ap
+                    at,ac,ap=self.materialize(arg);hints.argument_need(self,at,t,n,index,p,rt);vals.append(ac);pre+=ap
                 self.typecheck(rt,False);v=self.fresh()
                 api='try_'+n if n.startswith('txn_') else n
                 args=','.join(vals)
@@ -922,17 +922,17 @@ class Emit:
             sig=self.sig.get(n)
             if sig is None:raise hints.unresolved(Error(f"unknown function {n}"),"name.function",n,self.sig)
             p,r=sig
-            if len(a)!=len(p):raise hints.note(Error(f"{n}: wrong argument count"),"call.arity",getattr(n,"path",None),getattr(n,"last",None),expected=len(p),actual=len(a))
+            if len(a)!=len(p):raise hints.call_arity(Error(f"{n}: wrong argument count"),n,p,r,len(a))
             if hasattr(self,"local_constructor"):
                 special=self.local_constructor(n,a)
                 if special is not None:return special
             if n=='buffer_append' and n in BUILTINS:
-                direct=append_snapshot(self,a)
+                direct=append_snapshot(self,a,n)
                 if direct is not None:return direct
             vals=[];pre=[]
             for index,(x,t) in enumerate(zip(a,p)):
                 arg=text_argument(self,n,a,index) if t=="str" and n in BUILTINS else self.expr(x)
-                at,ac,ap=self.materialize(arg);self.need(at,t);vals.append(ac);pre+=ap
+                at,ac,ap=self.materialize(arg);hints.argument_need(self,at,t,n,index,p,r);vals.append(ac);pre+=ap
             if n in self.foreign:
                 self.typecheck(r,False);v=self.fresh();lib,symbol=self.foreign[n][:2]
                 if lib=='local':symbol=n
