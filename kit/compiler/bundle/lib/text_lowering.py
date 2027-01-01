@@ -116,3 +116,60 @@ def inline_view(emitter, consumer, args, index):
         return emitter.expr(args[index])
     finally:
         emitter.transient_get=previous
+
+# Fuse only resolved builtin concatenation trees whose leaves cannot mutate
+# another leaf's bytes. Keep each original inner length check in postorder:
+# no later checked expression may execute before an earlier size failure.
+# The final result is the same region-owned immutable S as lt_concat.
+_CONCAT_PURE = frozenset({
+    'i64_text', *_WIDTH_DECIMAL, 'slice', 'get', 'get_str', 'get_i64',
+    'len', 'byte', 'find_byte', 'eq', 'cmp',
+})
+
+def concat_tree(emitter, args):
+    if len(args) != 2:
+        return None
+    if ('concat' in emitter.function_bodies or 'concat' in emitter.foreign
+            or emitter.sig.get('concat') != (['str','str'], 'str')):
+        return None
+    root=('call','concat',args)
+    leaves=[]
+    def pure(e,depth=0):
+        if depth>32:return False
+        k=e[0]
+        if k in ('name','str','num','bool','float'):
+            return True
+        if k=='field':
+            return pure(e[1],depth+1)
+        if k=='call' and e[1] in _CONCAT_PURE:
+            if e[1] in emitter.function_bodies or e[1] in emitter.foreign:
+                return False
+            return all(pure(x,depth+1) for x in e[2])
+        return False
+    def shape(e,depth=0):
+        if depth>32:
+            return False
+        if e[:2]==('call','concat'):
+            return len(e[2])==2 and all(shape(x,depth+1) for x in e[2])
+        if not pure(e) or len(leaves)>=64:
+            return False
+        leaves.append(e)
+        return True
+    if not shape(root) or len(leaves)<3:
+        return None
+    pre=[];values=[]
+    def emit(e,index):
+        if e[:2]==('call','concat'):
+            left=emit(e[2][0],0)
+            right=emit(e[2][1],1)
+            size=emitter.fresh()
+            pre.append(f'size_t {size} = lt_concat_size({left},{right});')
+            return size
+        t,v,p=emitter.materialize(emitter.expr(e))
+        hints.argument_need(emitter,t,'str','concat',index,['str','str'],'str')
+        pre.extend(p); values.append(v)
+        return v+'.n'
+    total=emit(root,0)
+    spans=emitter.fresh()
+    pre.append(f'S {spans}[{len(values)}] = {{'+','.join(values)+'};')
+    return 'str',f'lt_concat_many({spans},{len(values)},{total})',pre

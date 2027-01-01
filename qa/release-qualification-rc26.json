@@ -1,0 +1,718 @@
+{
+  "schema": 1,
+  "source_manifest_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16",
+  "cohorts": [
+    {
+      "python": "3.12.16",
+      "frontend": "source",
+      "identity": {
+        "compiler": "1.22.0-rc.26",
+        "image_present": false,
+        "installation_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.26",
+        "schema": "portal-version-1",
+        "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "package_meter": "pass",
+        "unicode_labels": "pass",
+        "routing": "pass",
+        "wavinfo": "pass",
+        "range-scan": "pass",
+        "readings": "pass",
+        "reachability": "pass",
+        "time-window": "pass",
+        "checked-total": "pass",
+        "numeric-counters": "pass",
+        "crc32": "pass",
+        "durable_queue": "pass",
+        "manifest_checksums": "pass",
+        "sqlite_inventory_report": "pass",
+        "revision_bound_entry_cases": "pass",
+        "builtin_discovery": "pass",
+        "resolved_call_diagnostics": "pass",
+        "fixed_width_sensor_application": "pass",
+        "fixed_width_boundary_refusals": "pass",
+        "width_wire_incremental": "pass",
+        "fixed_width_formatting": "pass",
+        "fixed_width_transient_text": "pass",
+        "immutable_file_slab_lifecycle": "pass",
+        "safe_native_concat_fusion": "pass",
+        "binary32_numeric_and_signal": "pass",
+        "runtime_environment_lookup": "pass",
+        "native_condition_lowering": "pass",
+        "batch_intrinsic_discovery": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "gcc",
+          "target": "x86_64-linux-gnu",
+          "version": "14.2.0"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.12.16",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.26",
+          "image_present": false,
+          "installation_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.26",
+          "schema": "portal-version-1",
+          "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+        }
+      },
+      "seconds": 161.286
+    },
+    {
+      "python": "3.12.16",
+      "frontend": "image",
+      "identity": {
+        "compiler": "1.22.0-rc.26",
+        "image_present": true,
+        "installation_sha256": "958ce8857c8fcd5fb4f7b8b631bb2e7db88c0560b8b7d838a679e9c81823c8ce",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.26",
+        "schema": "portal-version-1",
+        "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "package_meter": "pass",
+        "unicode_labels": "pass",
+        "routing": "pass",
+        "wavinfo": "pass",
+        "range-scan": "pass",
+        "readings": "pass",
+        "reachability": "pass",
+        "time-window": "pass",
+        "checked-total": "pass",
+        "numeric-counters": "pass",
+        "crc32": "pass",
+        "durable_queue": "pass",
+        "manifest_checksums": "pass",
+        "sqlite_inventory_report": "pass",
+        "revision_bound_entry_cases": "pass",
+        "builtin_discovery": "pass",
+        "resolved_call_diagnostics": "pass",
+        "fixed_width_sensor_application": "pass",
+        "fixed_width_boundary_refusals": "pass",
+        "width_wire_incremental": "pass",
+        "fixed_width_formatting": "pass",
+        "fixed_width_transient_text": "pass",
+        "immutable_file_slab_lifecycle": "pass",
+        "safe_native_concat_fusion": "pass",
+        "binary32_numeric_and_signal": "pass",
+        "runtime_environment_lookup": "pass",
+        "native_condition_lowering": "pass",
+        "batch_intrinsic_discovery": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "gcc",
+          "target": "x86_64-linux-gnu",
+          "version": "14.2.0"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.12.16",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.26",
+          "image_present": true,
+          "installation_sha256": "958ce8857c8fcd5fb4f7b8b631bb2e7db88c0560b8b7d838a679e9c81823c8ce",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.26",
+          "schema": "portal-version-1",
+          "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+        }
+      },
+      "seconds": 155.928
+    },
+    {
+      "python": "3.12.16",
+      "frontend": "source",
+      "identity": {
+        "compiler": "1.22.0-rc.26",
+        "image_present": false,
+        "installation_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.26",
+        "schema": "portal-version-1",
+        "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "package_meter": "pass",
+        "unicode_labels": "pass",
+        "routing": "pass",
+        "wavinfo": "pass",
+        "range-scan": "pass",
+        "readings": "pass",
+        "reachability": "pass",
+        "time-window": "pass",
+        "checked-total": "pass",
+        "numeric-counters": "pass",
+        "crc32": "pass",
+        "durable_queue": "pass",
+        "manifest_checksums": "pass",
+        "sqlite_inventory_report": "pass",
+        "revision_bound_entry_cases": "pass",
+        "builtin_discovery": "pass",
+        "resolved_call_diagnostics": "pass",
+        "fixed_width_sensor_application": "pass",
+        "fixed_width_boundary_refusals": "pass",
+        "width_wire_incremental": "pass",
+        "fixed_width_formatting": "pass",
+        "fixed_width_transient_text": "pass",
+        "immutable_file_slab_lifecycle": "pass",
+        "safe_native_concat_fusion": "pass",
+        "binary32_numeric_and_signal": "pass",
+        "runtime_environment_lookup": "pass",
+        "native_condition_lowering": "pass",
+        "batch_intrinsic_discovery": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "clang",
+          "target": "x86_64-pc-linux-gnu",
+          "version": "19.1.7"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.12.16",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.26",
+          "image_present": false,
+          "installation_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.26",
+          "schema": "portal-version-1",
+          "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+        }
+      },
+      "seconds": 157.745
+    },
+    {
+      "python": "3.12.16",
+      "frontend": "image",
+      "identity": {
+        "compiler": "1.22.0-rc.26",
+        "image_present": true,
+        "installation_sha256": "958ce8857c8fcd5fb4f7b8b631bb2e7db88c0560b8b7d838a679e9c81823c8ce",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.26",
+        "schema": "portal-version-1",
+        "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "package_meter": "pass",
+        "unicode_labels": "pass",
+        "routing": "pass",
+        "wavinfo": "pass",
+        "range-scan": "pass",
+        "readings": "pass",
+        "reachability": "pass",
+        "time-window": "pass",
+        "checked-total": "pass",
+        "numeric-counters": "pass",
+        "crc32": "pass",
+        "durable_queue": "pass",
+        "manifest_checksums": "pass",
+        "sqlite_inventory_report": "pass",
+        "revision_bound_entry_cases": "pass",
+        "builtin_discovery": "pass",
+        "resolved_call_diagnostics": "pass",
+        "fixed_width_sensor_application": "pass",
+        "fixed_width_boundary_refusals": "pass",
+        "width_wire_incremental": "pass",
+        "fixed_width_formatting": "pass",
+        "fixed_width_transient_text": "pass",
+        "immutable_file_slab_lifecycle": "pass",
+        "safe_native_concat_fusion": "pass",
+        "binary32_numeric_and_signal": "pass",
+        "runtime_environment_lookup": "pass",
+        "native_condition_lowering": "pass",
+        "batch_intrinsic_discovery": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "clang",
+          "target": "x86_64-pc-linux-gnu",
+          "version": "19.1.7"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.12.16",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.26",
+          "image_present": true,
+          "installation_sha256": "958ce8857c8fcd5fb4f7b8b631bb2e7db88c0560b8b7d838a679e9c81823c8ce",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.26",
+          "schema": "portal-version-1",
+          "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+        }
+      },
+      "seconds": 180.02
+    },
+    {
+      "python": "3.13.5",
+      "frontend": "source",
+      "identity": {
+        "compiler": "1.22.0-rc.26",
+        "image_present": false,
+        "installation_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.26",
+        "schema": "portal-version-1",
+        "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "package_meter": "pass",
+        "unicode_labels": "pass",
+        "routing": "pass",
+        "wavinfo": "pass",
+        "range-scan": "pass",
+        "readings": "pass",
+        "reachability": "pass",
+        "time-window": "pass",
+        "checked-total": "pass",
+        "numeric-counters": "pass",
+        "crc32": "pass",
+        "durable_queue": "pass",
+        "manifest_checksums": "pass",
+        "sqlite_inventory_report": "pass",
+        "revision_bound_entry_cases": "pass",
+        "builtin_discovery": "pass",
+        "resolved_call_diagnostics": "pass",
+        "fixed_width_sensor_application": "pass",
+        "fixed_width_boundary_refusals": "pass",
+        "width_wire_incremental": "pass",
+        "fixed_width_formatting": "pass",
+        "fixed_width_transient_text": "pass",
+        "immutable_file_slab_lifecycle": "pass",
+        "safe_native_concat_fusion": "pass",
+        "binary32_numeric_and_signal": "pass",
+        "runtime_environment_lookup": "pass",
+        "native_condition_lowering": "pass",
+        "batch_intrinsic_discovery": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "gcc",
+          "target": "x86_64-linux-gnu",
+          "version": "14.2.0"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.13.5",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.26",
+          "image_present": false,
+          "installation_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.26",
+          "schema": "portal-version-1",
+          "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+        }
+      },
+      "seconds": 197.146
+    },
+    {
+      "python": "3.13.5",
+      "frontend": "image",
+      "identity": {
+        "compiler": "1.22.0-rc.26",
+        "image_present": true,
+        "installation_sha256": "7837e1cf18c95bf52a63b1e2ee8de632509c571ed3d66a8abdcdde006f38339f",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.26",
+        "schema": "portal-version-1",
+        "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "package_meter": "pass",
+        "unicode_labels": "pass",
+        "routing": "pass",
+        "wavinfo": "pass",
+        "range-scan": "pass",
+        "readings": "pass",
+        "reachability": "pass",
+        "time-window": "pass",
+        "checked-total": "pass",
+        "numeric-counters": "pass",
+        "crc32": "pass",
+        "durable_queue": "pass",
+        "manifest_checksums": "pass",
+        "sqlite_inventory_report": "pass",
+        "revision_bound_entry_cases": "pass",
+        "builtin_discovery": "pass",
+        "resolved_call_diagnostics": "pass",
+        "fixed_width_sensor_application": "pass",
+        "fixed_width_boundary_refusals": "pass",
+        "width_wire_incremental": "pass",
+        "fixed_width_formatting": "pass",
+        "fixed_width_transient_text": "pass",
+        "immutable_file_slab_lifecycle": "pass",
+        "safe_native_concat_fusion": "pass",
+        "binary32_numeric_and_signal": "pass",
+        "runtime_environment_lookup": "pass",
+        "native_condition_lowering": "pass",
+        "batch_intrinsic_discovery": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "gcc",
+          "target": "x86_64-linux-gnu",
+          "version": "14.2.0"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.13.5",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.26",
+          "image_present": true,
+          "installation_sha256": "7837e1cf18c95bf52a63b1e2ee8de632509c571ed3d66a8abdcdde006f38339f",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.26",
+          "schema": "portal-version-1",
+          "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+        }
+      },
+      "seconds": 148.085
+    },
+    {
+      "python": "3.13.5",
+      "frontend": "source",
+      "identity": {
+        "compiler": "1.22.0-rc.26",
+        "image_present": false,
+        "installation_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.26",
+        "schema": "portal-version-1",
+        "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "package_meter": "pass",
+        "unicode_labels": "pass",
+        "routing": "pass",
+        "wavinfo": "pass",
+        "range-scan": "pass",
+        "readings": "pass",
+        "reachability": "pass",
+        "time-window": "pass",
+        "checked-total": "pass",
+        "numeric-counters": "pass",
+        "crc32": "pass",
+        "durable_queue": "pass",
+        "manifest_checksums": "pass",
+        "sqlite_inventory_report": "pass",
+        "revision_bound_entry_cases": "pass",
+        "builtin_discovery": "pass",
+        "resolved_call_diagnostics": "pass",
+        "fixed_width_sensor_application": "pass",
+        "fixed_width_boundary_refusals": "pass",
+        "width_wire_incremental": "pass",
+        "fixed_width_formatting": "pass",
+        "fixed_width_transient_text": "pass",
+        "immutable_file_slab_lifecycle": "pass",
+        "safe_native_concat_fusion": "pass",
+        "binary32_numeric_and_signal": "pass",
+        "runtime_environment_lookup": "pass",
+        "native_condition_lowering": "pass",
+        "batch_intrinsic_discovery": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "clang",
+          "target": "x86_64-pc-linux-gnu",
+          "version": "19.1.7"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.13.5",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.26",
+          "image_present": false,
+          "installation_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.26",
+          "schema": "portal-version-1",
+          "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+        }
+      },
+      "seconds": 166.813
+    },
+    {
+      "python": "3.13.5",
+      "frontend": "image",
+      "identity": {
+        "compiler": "1.22.0-rc.26",
+        "image_present": true,
+        "installation_sha256": "7837e1cf18c95bf52a63b1e2ee8de632509c571ed3d66a8abdcdde006f38339f",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.26",
+        "schema": "portal-version-1",
+        "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "package_meter": "pass",
+        "unicode_labels": "pass",
+        "routing": "pass",
+        "wavinfo": "pass",
+        "range-scan": "pass",
+        "readings": "pass",
+        "reachability": "pass",
+        "time-window": "pass",
+        "checked-total": "pass",
+        "numeric-counters": "pass",
+        "crc32": "pass",
+        "durable_queue": "pass",
+        "manifest_checksums": "pass",
+        "sqlite_inventory_report": "pass",
+        "revision_bound_entry_cases": "pass",
+        "builtin_discovery": "pass",
+        "resolved_call_diagnostics": "pass",
+        "fixed_width_sensor_application": "pass",
+        "fixed_width_boundary_refusals": "pass",
+        "width_wire_incremental": "pass",
+        "fixed_width_formatting": "pass",
+        "fixed_width_transient_text": "pass",
+        "immutable_file_slab_lifecycle": "pass",
+        "safe_native_concat_fusion": "pass",
+        "binary32_numeric_and_signal": "pass",
+        "runtime_environment_lookup": "pass",
+        "native_condition_lowering": "pass",
+        "batch_intrinsic_discovery": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "clang",
+          "target": "x86_64-pc-linux-gnu",
+          "version": "19.1.7"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.13.5",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.26",
+          "image_present": true,
+          "installation_sha256": "7837e1cf18c95bf52a63b1e2ee8de632509c571ed3d66a8abdcdde006f38339f",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.26",
+          "schema": "portal-version-1",
+          "source_sha256": "f330fda3a463d57750f571daa225d97729db45e2bcddd807e9c86a6fec602d16"
+        }
+      },
+      "seconds": 167.782
+    }
+  ]
+}

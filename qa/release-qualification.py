@@ -156,6 +156,8 @@ def qualify(python, drivers, report):
                 row["checks"]["fixed_width_transient_text"] = "pass"
                 run([python, "-B", ROOT / "qa/file-slab-native.py", portal, "--cc", cc])
                 row["checks"]["immutable_file_slab_lifecycle"] = "pass"
+                run([python, "-B", ROOT / "qa/concat-fusion-native.py", portal, "--cc", cc])
+                row["checks"]["safe_native_concat_fusion"] = "pass"
                 run([python, "-B", ROOT / "qa/f32-native.py", "--portal", portal, "--cc", cc, "--rows", "103"])
                 row["checks"]["binary32_numeric_and_signal"] = "pass"
                 run([python, "-B", ROOT / "qa/environment.py", portal])

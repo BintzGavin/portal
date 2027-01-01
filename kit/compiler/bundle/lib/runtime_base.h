@@ -841,5 +841,14 @@ typedef struct LT LT;
 typedef struct { bool m_missing; S m_data; LT *m_handle; } TD;
 #endif
 
-static S lt_concat(S a,S b){if(a.n>SIZE_MAX-b.n)lt_panic("concat overflow");unsigned char*p=lt_alloc(a.n+b.n);memcpy(p,a.p,a.n);memcpy(p+a.n,b.p,b.n);return(S){p,a.n+b.n};}
+static size_t lt_concat_size(size_t a,size_t b){if(a>SIZE_MAX-b)lt_panic("concat overflow");size_t n=a+b;if(n>SIZE_MAX-sizeof(Block))lt_panic("allocation overflow");return n;}
+static S lt_concat(S a,S b){size_t n=lt_concat_size(a.n,b.n);unsigned char*p=lt_alloc(n);memcpy(p,a.p,a.n);memcpy(p+a.n,b.p,b.n);return(S){p,n};}
+/* All spans are materialized in source order; their original tree's size
+   checks have already run. Retain the ordinary Block ownership and ABI
+   (also on copy-only and non-slab platforms). */
+static S lt_concat_many(const S *parts,size_t count,size_t n){
+ unsigned char *p=lt_alloc(n),*dst=p;
+ for(size_t i=0;i<count;i++){if(parts[i].n){memcpy(dst,parts[i].p,parts[i].n);dst+=parts[i].n;}}
+ return(S){p,n};
+}
 static void lt_flush(void){if(fflush(stdout))lt_panic("flush failed");}

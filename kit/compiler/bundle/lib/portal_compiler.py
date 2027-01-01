@@ -18,7 +18,7 @@ import map_codegen
 import map_storage
 from native_ranges import Facts, ANY
 import local_storage
-from text_lowering import text_argument, append_snapshot
+from text_lowering import text_argument, append_snapshot, concat_tree
 from native_check import run_check
 import source_locations as hints
 from integer_literals import TOKEN as INT_TOKEN, normalize as normalize_integer
@@ -891,6 +891,9 @@ class Emit:
             if sig is None:raise hints.unresolved(Error(f"unknown function {n}"),"name.function",n,self.sig)
             p,r=sig
             if len(a)!=len(p):raise hints.call_arity(Error(f"{n}: wrong argument count"),n,p,r,len(a))
+            if n=='concat' and n in BUILTINS:
+                fused=concat_tree(self,a)
+                if fused is not None:return fused
             if n=='buffer_append' and n in BUILTINS:
                 direct=append_snapshot(self,a,n)
                 if direct is not None:return direct

@@ -1,0 +1,19 @@
+record Piece { text:str; count:i64; }
+fn assemble(p:Piece,tail:str)->str{
+ arena{
+  let V:vec<str>=vec_new<str>();
+  push(V,p.text);
+  return concat(concat(get(V,0),":"),concat(i64_text(p.count),concat("/",tail)));
+ }
+}
+fn marked(s:str)->str{eprint(s);return s;}
+fn main()->i64{
+ let p:Piece=Piece("alpha",42);
+ let out:str=assemble(p,"omega");
+ if !eq(out,"alpha:42/omega"){return 1;}
+ let bytes:str=concat(concat("",slice(out,0,5)),concat("","é"));
+ print(bytes);print("\n");
+ let e:str=concat(concat(marked("A"),marked("B")),marked("C"));
+ print(e);print("\n");
+ return 0;
+}

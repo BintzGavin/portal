@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.25
+# Portal source kit · 1.22.0-rc.26
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -133,3 +133,6 @@ For ordered work queues and breadth-first traversal, see [first-in, first-out qu
 For logarithmic lookup by projected record keys, see [sorted collection search](SEARCH.md).
 
 For compact finite floating-point measurements and native four-byte vectors, see [native binary32 floating-point values](FLOAT32.md). Discover `parse_f32`, `try_f32_mul` or `round_f64_to_f32` using `"$P" api --builtin NAME --format text`.
+
+
+For concatenating byte strings, see [nested immutable concatenation](FIELDS.md#nested-concatenation). Nested builtin calls with audited leaves can avoid intermediate copies; use a buffer for repeated incremental assembly.
