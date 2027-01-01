@@ -1,0 +1,19 @@
+record Row {sku:str; quantity:i64;}
+enum Entry {Blank; Invalid(str); Item(Row);}
+fn decode(s:str)->Entry {
+ arena {
+  if len(s)==0{return Entry::Blank;}
+  let p:i64=find_byte(s,0,len(s),9);
+  if p==len(s){return Entry::Invalid(concat("bad:",s));}
+  let n:result<i64>=parse_i64(slice(s,p+1,len(s)));
+  if !is_ok(n){return Entry::Invalid("quantity");}
+  return Entry::Item(Row(slice(s,0,p),value(n)));
+ }
+}
+fn main()->i64 {
+ let e:Entry=decode("bolt\t12");
+ match e {Entry::Blank{return 1;} Entry::Invalid(reason){print(reason);return 2;} Entry::Item(row){print(row.sku);print(":");print(i64_text(row.quantity));}}
+ let bad:Entry=decode("bad");
+ match bad {Entry::Blank{return 3;} Entry::Invalid(why){print(why);} Entry::Item(row){return 4;}}
+ return 0;
+}

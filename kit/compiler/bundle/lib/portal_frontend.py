@@ -1,5 +1,6 @@
 """Typed Portal extension frontend: parser, record materialization and callable lowering."""
 import int_map_codegen
+import payload_enums
 import portal_layout as layout_names
 import hashlib,collections,pathlib
 from contextlib import contextmanager
@@ -143,7 +144,8 @@ class Lower:
         self.sig=parser.signatures
         self.functions={n:(p,r) for n,p,r,b in self.fs}
         self.aggregate_fields={n:m for n,m in self.user_records if not portal_compiler.enum_decl(m)}
-        self.enum_variants={n:tuple(v for v,_ in m) for n,m in self.user_records if portal_compiler.enum_decl(m)}
+        self.payload_enums={n:dict(m) for n,m in self.user_records if any(payload_enums.is_payload(t) for _,t in m)}
+        self.enum_variants={n:tuple(v for v,_ in m) for n,m in self.user_records if portal_compiler.enum_decl(m) and n not in self.payload_enums}
         self.groups=collections.defaultdict(list)
         self.generated=[]
         self.named={}
@@ -267,7 +269,7 @@ class Lower:
                 elif k=='if':q=(k,self.expr(s[1],env,blocked),self.block(s[2],env,blocked),self.block(s[3],env,blocked))
                 elif k=='while':q=(k,self.expr(s[1],env,blocked),self.block(s[2],env,blocked))
                 elif k=='arena':q=(k,self.block(s[1],env,blocked))
-                elif k=='match':q=(k,self.expr(s[1],env,blocked),[[a,b,self.block(c,env,blocked)] for a,b,c in s[2]])
+                elif k=='match':q=(k,self.expr(s[1],env,blocked),[[a,b,self.block(c,payload_enums.arm_env(self.payload_enums,a,b,env),blocked)] for a,b,c in s[2]])
                 else:q=s
             except portal_compiler.Error as exc:
                 where=diagnostic_label(s)

@@ -62,6 +62,7 @@ class LocalEmit(portal_core.Emit):
         # callable (directly or nested in a record) would require re-encoding
         # the native invoke pointer, not the checked IR's integer tag. Keep
         # those and owned/borrowed collection/native forms outside this pilot.
+        if t in self.payload_enums:return False
         if t in SCALARS or t in self.enums:return True
         if t.startswith(P+'sig_') or t in self.native_records or t in stack:return False
         return t in self.records and all(self.local_plain_value(ft,stack+(t,)) for ft in self.records[t].values())

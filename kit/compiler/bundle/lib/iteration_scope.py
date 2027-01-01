@@ -70,11 +70,11 @@ def plan(emitter, loop, checked_outer=None):
             if scope is outer and node[1] in outer:
                 # A same-named local may conservatively forgo this optimization.
                 # Do not infer ownership from an unevaluated record field path.
-                if outer[node[1]] not in _SCALARS and outer[node[1]] not in emitter.enums:
+                if outer[node[1]] in emitter.payload_enums or (outer[node[1]] not in _SCALARS and outer[node[1]] not in emitter.enums):
                     return False
             children = (node[-1],)
         elif tag == 'return':
-            if scope is outer and emitter.ret not in _SCALARS and emitter.ret not in emitter.enums:
+            if scope is outer and (emitter.ret in emitter.payload_enums or (emitter.ret not in _SCALARS and emitter.ret not in emitter.enums)):
                 return False
             children = () if node[1] is None else (node[1],)
         elif tag in ('while','if','arena','expr'):

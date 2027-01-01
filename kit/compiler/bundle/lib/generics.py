@@ -5,6 +5,7 @@ boxing, dispatch, casts or type tags. Existing compiler checks run for every
 reachable instantiation, including lexical arena and transitive worker effects.
 """
 import int_map_codegen
+import payload_enums
 import hashlib
 from source_locations import carry
 
@@ -23,6 +24,7 @@ def specialize(program, native_types, builtins, Error):
     names = set(builtins) | {name for name, _ in records}
     reserved = {'main','vec','result','map','vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'}
     concrete_records = {name for name, _ in records}
+    payload_types={n for n,m in records if any(payload_enums.is_payload(t) for _,t in m)}
     for function in functions:
         name, params = split_template(function[0])
         if not params:
@@ -45,9 +47,10 @@ def specialize(program, native_types, builtins, Error):
     active = []
     pending = []
     labels = {}
-    scalars = {'i8','i16','i32','u8','u16','u32','u64','i64','bool','str'} | ({'f64'} if 'f64' in native_types else set()) | ({'f32'} if 'f32' in native_types else set()) | concrete_records
+    scalars = {'i8','i16','i32','u8','u16','u32','u64','i64','bool','str'} | ({'f64'} if 'f64' in native_types else set()) | ({'f32'} if 'f32' in native_types else set()) | (concrete_records-payload_types)
 
     def typearg(t):
+        if t in payload_types:return False
         if t.startswith('__g_array_'):return typearg(t[len('__g_array_'):])
         if t.startswith('__g_presence_'):return typearg(t[len('__g_presence_'):])
         if t in scalars:

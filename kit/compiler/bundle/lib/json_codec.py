@@ -31,6 +31,7 @@ def schema(em,t,Error):
             pending.append((e,depth+1));continue
         if presence.optional(item):
             pending.append((presence.inner(item),depth));continue
+        if item in getattr(em,'payload_enums',{}):raise Error('payload enum JSON codec is not supported')
         if item in BASE or item=='f32' or item in fw.WIDTHS or item in em.enums:continue
         if item not in em.records or item in em.native_records or item.startswith('__pc_sig_'):
             raise Error('JSON requires integer scalar, f32, f64, bool, str, enum or plain record, got '+item)

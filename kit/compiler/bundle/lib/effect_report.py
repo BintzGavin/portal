@@ -76,7 +76,7 @@ def report(emitter,root):
      if target in ('parallel_map','parallel_read_map','parallel_try_map'):
       cb=node[2][1][1];calls[owner].add(cb)
       direct[owner].add('mutable_collection');sites[owner].append(('mutable_collection',target,line))
-    elif target not in PLAIN and target not in emitter.records:
+    elif target not in PLAIN and target not in emitter.records and target not in emitter.payload_constructors:
      direct[owner].add('unknown');sites[owner].append(('unknown',target,line))
   for child in node:walk(owner,child,line)
  for n,b in bodies.items():walk(n,b)

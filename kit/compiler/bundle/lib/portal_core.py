@@ -54,7 +54,8 @@ from target_profile import detect as detect_target, features as target_features,
 class Error(Exception): pass
 # Internal declaration marker cannot be spelled as a source type.
 ENUM_VARIANT='__m_enum_variant'
-def enum_decl(m):return bool(m) and all(t==ENUM_VARIANT for _,t in m)
+def enum_decl(m):return bool(m) and all(t==ENUM_VARIANT or payload_enums.is_payload(t) for _,t in m)
+import payload_enums
 def enum_symbol(n,v):return 'E_'+str(len(n))+'_'+n+'_'+v
 # Audited local native adapters: declaration names, parameter and result
 # types are fixed. Source never supplies a C symbol, linker flag, or library path.
@@ -216,7 +217,10 @@ class Parser:
             if self.at('enum'):
                 self.take();name=self.ident();self.take('{');variants=[]
                 while not self.at('}'):
-                    variants.append((self.ident(),ENUM_VARIANT));self.take(';')
+                    v=self.ident();t=ENUM_VARIANT
+                    if self.at('('):
+                        self.take('(');t=payload_enums.mark(self.ty());self.take(')')
+                    variants.append((v,t));self.take(';')
                 self.take('}')
                 if not variants:raise Error('enum requires at least one variant')
                 records.append((name,variants))
@@ -275,6 +279,8 @@ class Parser:
             while not self.at('}'):
                 en=self.ident();self.take('::');v=self.ident()
                 if self.at('::'):self.take();en+='::'+v;v=self.ident()
+                if self.at('('):
+                    self.take('(');v=[v,self.ident()];self.take(')')
                 arms.append([en,v,self.block()])
             self.take('}')
             if not arms:raise Error('match requires at least one arm')
@@ -473,7 +479,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 declarations=records
             variants=next((m for n,m in declarations if n==name and enum_decl(m)),None)
             if target is None or variants is None:raise Error('not an enum '+owner)
-            if (variant,ENUM_VARIANT) not in variants:raise Error('unknown enum variant '+owner+'::'+variant)
+            if payload_enums.variant(variant) not in dict(variants):raise Error('unknown enum variant '+owner+'::'+variant)
             return target
         def enum_reference(n):
             owner,variant=n.rsplit('::',1)
@@ -534,6 +540,8 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 return carry(e,(k,captures,[(n,ty(t)) for n,t in params],ty(r),ty(sig),block(body,names)))
             if k=='call':
                 n,a=e[1:]
+                enum=enum_reference(n) if '::' in n else None
+                if enum is not None:return (k,enum,[expr(x,bound) for x in a])
                 target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
                 if observer is not None and n not in bound:observer.site(p,function,n,target)
                 return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
@@ -564,7 +572,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                     elif k=='set_field':q=(k,s[1],s[2],expr(s[3],bound))
                     elif k=='arena':q=(k,block(s[1],bound))
                     elif k=='if':q=(k,expr(s[1],bound),block(s[2],bound),block(s[3],bound))
-                    elif k=='match':q=(k,expr(s[1],bound),[[enum_part(en,v),v,block(b,bound)] for en,v,b in s[2]])
+                    elif k=='match':q=(k,expr(s[1],bound),[[enum_part(en,v),v,block(b,bound|payload_enums.bindings(v))] for en,v,b in s[2]])
                     elif k=='while':q=(k,expr(s[1],bound),block(s[2],bound))
                     elif k in ('return','expr'):q=(k,expr(s[1],bound))
                     else:q=s
@@ -576,7 +584,15 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                     raise
             return out
         for n,m in records:
-            if enum_decl(m):combined_records.append((local[n],m));continue
+            if enum_decl(m):
+                fields=[]
+                for v,t in m:
+                    if payload_enums.is_payload(t):
+                        t=payload_enums.unmark(t)
+                        if n in exports:public_type(t)
+                        t=payload_enums.mark(ty(t))
+                    fields.append((v,t))
+                combined_records.append((local[n],fields));continue
             n,type_params=split_template(n)
             if any(t in local or t in aliases or t in TYPES or t in ('vec','result','map') for t in type_params):raise Error('record type parameter shadows module symbol')
             if n in exports:
@@ -618,7 +634,7 @@ class Emit:
         self.fs=fs;self.sig=dict(BUILTINS);self.scope=[];self.loop=0;self.loop_regions=[];self.arenas=[];self.counter=0;self.region=0;self.records={'TxnData':{'missing':'bool','data':'str','handle':'file_txn'},'CsvRow':{'done':'bool','fields':'vec_str'},'DirectoryListing':{'names':'vec_str','kinds':'vec_i64','sizes':'vec_i64'},'FileMetadata':{'kind':'i64','size':'i64'},'ProcessResult':{'exit_code':'i64','signal':'i64','timed_out':'bool','output_limited':'bool','stdout':'str','stderr':'str'}};self.native_records={'TxnData','CsvRow','DirectoryListing','FileMetadata','ProcessResult'};self.process_used=False;self.directory_used=False;self.stdin_used=False;self.csv_used=False;self.jdoc_used=False;self.service_used=False;self.vecs=set();self.vec_fills=set();self.maps=set();self.results=set();self.parallel={};self.scoped={};self.task_used=False;self.regular_read_used=False;self.record_read_used=False;self.binary_write_used=False;self.unicode_used=set();self.json_ops=set();self.function_bodies={n:b for n,p,r,b in fs}
         namespace_codegen.activate_patch_type(self,records,fs,foreign,TYPES,Error)
         self.foreign=foreign
-        self.enums={};self.enum_values={}
+        self.enums={};self.enum_values={};self.payload_enums={};self.payload_constructors={}
         for n,key in self.foreign.items():
             if n in self.sig or n in TYPES:raise Error('foreign declaration collides with an existing symbol '+n)
             self.sig[n]=ffi_local.signature(key) if key[0]=='local' else FOREIGN_ABI[key]
@@ -627,13 +643,21 @@ class Emit:
             if enum_decl(m):
                 if len(m)>4096 or len({x for x,_ in m})!=len(m):raise Error('duplicate enum variant or too many variants')
                 self.enums[n]=tuple(v for v,_ in m);TYPES[n]='Enum_'+n
-                for v in self.enums[n]:self.enum_values[n+'::'+v]=(n,enum_symbol(n,v))
+                if any(payload_enums.is_payload(t) for _,t in m):
+                    self.payload_enums[n]={v:payload_enums.unmark(t) if payload_enums.is_payload(t) else None for v,t in m}
+                    for v,t in self.payload_enums[n].items():
+                        if t is not None:self.payload_constructors[n+'::'+v]=(n,v,t)
+                        else:self.enum_values[n+'::'+v]=(n,enum_symbol(n,v))
+                else:
+                    for v in self.enums[n]:self.enum_values[n+'::'+v]=(n,enum_symbol(n,v))
                 continue
             if len({x for x,_ in m})!=len(m):raise Error("duplicate record field")
             for _,t in m:
+                if t in self.payload_enums:raise Error('payload enum record fields are not supported')
                 if t in self.native_records or t not in TYPES or t not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','__pc_env') and not (self.portal_frozen and t=='frozen_i64') and t not in self.records and t not in self.enums:raise Error("record field must be a scalar or earlier record/enum")
             self.records[n]=dict(m);TYPES[n]='R_'+n
             self.sig[n]=([t for _,t in m],n)
+        payload_enums.validate(self,Error)
         self.local_foreign={n:k for n,k in foreign.items() if k[0]=='local'}
         for n,k in self.local_foreign.items():
             args,r=self.sig[n]
@@ -670,14 +694,16 @@ class Emit:
             for name in self.function_bodies:self.check_worker(name)
         elif self.sig.get('main')!=([],'i64'):raise Error("expected fn main() -> i64")
     def scalar_vector_result(self,t):
-        return t.startswith('vec<') and t.endswith('>') and (t[4:-1] in ('i64','f64','bool','str','f32',*fw.WIDTHS) or t[4:-1] in self.enums)
+        return t.startswith('vec<') and t.endswith('>') and (t[4:-1] in ('i64','f64','bool','str','f32',*fw.WIDTHS) or (t[4:-1] in self.enums and t[4:-1] not in self.payload_enums))
     def batch_plain(self,t):
+        if t in self.payload_enums:return False
         if presence.optional(t) or arrays.is_array(t):return False
         if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str') or t in self.enums:return True
         return t in self.records and t not in self.native_records and all(self.batch_plain(x) for x in self.records[t].values())
     def batch_result(self,t):
         return t.startswith('vec<') and t.endswith('>') and t[4:-1] in self.records and self.batch_plain(t[4:-1])
     def typecheck(self,t,void=True):
+        payload_enums.check_type(self,t,Error)
         if fp32.contains(t,self.records):self.f32_used=True
         if t in ('staged_writer','result<staged_writer>'):self.stage_used=True
         if t in ('ProcessResult','result<ProcessResult>'):self.process_used=True
@@ -721,13 +747,16 @@ class Emit:
         if t not in TYPES or (not void and t=='void'):raise Error(f"unknown/invalid type {t}")
         return t
     def reference(self,t):
+        if t in self.payload_enums:return any(self.reference(x) for x in self.payload_enums[t].values() if x is not None)
         if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','void') or t in self.enums:return False
         if t in self.records:return any(self.reference(x) for x in self.records[t].values())
         if t.startswith('result<'):return True
         return True
     def immutable_value(self,t):
+        if t in self.payload_enums:return False
         return t in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','__pc_env') or (self.portal_frozen and t=='frozen_i64') or t in self.enums or (t in self.records and t not in self.native_records and all(self.immutable_value(x) for x in self.records[t].values()))
     def plain_owned_record(self,t):
+        if t in self.payload_enums:return False
         if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str') or t in self.enums:return True
         return t in self.records and t not in self.native_records and all(self.plain_owned_record(x) for x in self.records[t].values())
     def check_worker(self,name,read=False,scoped=False):
@@ -740,6 +769,7 @@ class Emit:
         def visit_fn(n):
             if n in seen:return
             seen.add(n)
+            if payload_enums.worker_uses(self,n):raise Error('payload enum unavailable in named worker')
             def walk(node):
                 if not isinstance(node,(tuple,list)):return
                 if isinstance(node,tuple) and node and node[:2]==('gcall',int_map_codegen.NAME):raise Error(f'parallel worker {name}: forbidden effect map_new<i64,V>')
@@ -790,7 +820,9 @@ class Emit:
         if k=='bool':return 'bool',e[1],[]
         if k=='name':
             if e[1] in self.enum_values:
-                t,v=self.enum_values[e[1]];return t,v,[]
+                t,v=self.enum_values[e[1]]
+                if t in self.payload_enums:return t,f'(({TYPES[t]}){{.tag={v}}})',[]
+                return t,v,[]
             if '::' in e[1]:raise Error('unknown enum variant '+e[1])
             t,_,v,_=self.lookup(e[1]);return t,v,[]
         if k=='field':
@@ -846,6 +878,7 @@ class Emit:
             return t,f'(({TYPES[t]}){{.ok={str(n=="ok").lower()},.{field}={ac}}})',pre
         if k=='call':
             n,a=e[1:]
+            if n in self.payload_constructors:return payload_enums.construct(self,n,a,TYPES,Error,enum_symbol)
             if n in float_wire_codegen.QUALIFIED or (n in float_wire_codegen.SIGNATURES and n not in self.sig):return float_wire_codegen.lower(self,n,a,TYPES,Error)
             if n in fp32.SIGNATURES:
                 self.f32_used=True
@@ -1121,6 +1154,7 @@ class Emit:
                 return 'i64','lt_'+{'+':'add','-':'sub','*':'mul','/':'div','%':'mod'}[op]+f'({a},{b})',p
             if op in ('==','!='):
                 self.need(t,u)
+                if t in self.payload_enums:raise Error('payload enum equality is not supported; use match')
                 if t not in ('u8','u16','u32','u64','i8','i16','i32','bool','i64','f32','f64') and t not in self.enums:raise Error("use eq() for strings")
             elif t==u=='str':
                 detail=f'use cmp(a,b) {op} 0 for bytewise string ordering'
@@ -1132,6 +1166,7 @@ class Emit:
             return 'bool',f'({a} {op} {b})',p
         raise Error("unsupported expression")
     def scope_return_copy(self,t,v,dest):
+        if t in self.payload_enums:return payload_enums.escape(self,t,v,dest,enum_symbol)
         # Only plain data may cross lexical cleanup. Copy all recursive strings
         # (including live borrowed slices and typed error text) into caller arena.
         if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool') or t in self.enums:return []
@@ -1202,21 +1237,25 @@ class Emit:
                 elif k=='match':
                     t,v,pre=self.materialize(self.expr(s[1]))
                     if t not in self.enums:raise Error('match scrutinee must be an enum')
-                    arms=s[2];seen=set()
-                    for en,variant,body in arms:
-                        self.need(en,t)
-                        if variant not in self.enums[t]:raise Error('unknown enum variant '+en+'::'+variant)
-                        if variant in seen:raise Error('duplicate match arm '+variant)
-                        seen.add(variant)
-                    missing=set(self.enums[t])-seen
-                    if missing:raise Error('non-exhaustive match, missing '+', '.join(sorted(missing)))
-                    c+=pre
-                    for i,(en,variant,body) in enumerate(arms):
-                        # final arm covers every remaining legal value; source
-                        # never constructs raw integers as enum values.
-                        if len(arms)==1:c.append(self.block(body))
-                        elif i==len(arms)-1:c.append('else '+self.block(body))
-                        else:c.append(('if ' if i==0 else 'else if ')+f'({v} == {enum_symbol(en,variant)}) '+self.block(body))
+                    if t in self.payload_enums:
+                        c+=pre+payload_enums.match(self,t,v,s[2],TYPES,Error,enum_symbol)
+                    else:
+                        arms=s[2];seen=set()
+                        for en,variant,body in arms:
+                            self.need(en,t)
+                            if not isinstance(variant,str):raise Error('unit enum arm cannot bind payload')
+                            if variant not in self.enums[t]:raise Error('unknown enum variant '+en+'::'+variant)
+                            if variant in seen:raise Error('duplicate match arm '+variant)
+                            seen.add(variant)
+                        missing=set(self.enums[t])-seen
+                        if missing:raise Error('non-exhaustive match, missing '+', '.join(sorted(missing)))
+                        c+=pre
+                        for i,(en,variant,body) in enumerate(arms):
+                            # final arm covers every remaining legal value; source
+                            # never constructs raw integers as enum values.
+                            if len(arms)==1:c.append(self.block(body))
+                            elif i==len(arms)-1:c.append('else '+self.block(body))
+                            else:c.append(('if ' if i==0 else 'else if ')+f'({v} == {enum_symbol(en,variant)}) '+self.block(body))
                 elif k=='while':
                     c+=iteration_scope.emit_loop(self,ss,pos)
                 elif k in ('break','continue'):
@@ -1292,7 +1331,7 @@ class Emit:
                 if key in ffi_native.SCALARS:c.append(ffi_native.wrapper(key))
         if self.debug:c.append('#line 1 "<portal-generated>"')
         for n,variants in self.enums.items():
-            c.append('typedef enum {'+','.join(enum_symbol(n,v) for v in variants)+'} '+TYPES[n]+';')
+            if n not in self.payload_enums:c.append('typedef enum {'+','.join(enum_symbol(n,v) for v in variants)+'} '+TYPES[n]+';')
         # An invoke pointer may mention an incomplete tagged struct. Its
         # complete, ordinary Result layout follows the payload declarations.
         # This also runs for the common incremental header, before any thunk.
@@ -1305,6 +1344,7 @@ class Emit:
             if n in self.native_records:continue
             special=self.local_record_decl(n) if hasattr(self,'local_record_decl') else None
             c.append(special or 'typedef struct {'+''.join(f'{TYPES[t]} m_{f};' for f,t in m.items())+'} '+TYPES[n]+';')
+        c+=payload_enums.declarations(self,TYPES,enum_symbol)
         for n,k in self.local_foreign.items():
             wrapper=self.native_wrapper(k,n)
             if bridge:
@@ -1343,7 +1383,7 @@ class Emit:
         if getattr(self,'entropy_used',False):c.insert(1,entropy_codegen.runtime())
         if getattr(self,'buffer_patch_used',False):c.insert(1,buffer_patch_codegen.runtime())
         if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False),getattr(self,'namespace_patch_used',False)))
-        if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records):
+        if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records) or any(x=='f32' for m in self.payload_enums.values() for x in m.values()):
             c.insert(1,'#include "float32_runtime.h"')
         if self.process_used:
             if partition:raise Error('process_run requires ordinary monolithic build')

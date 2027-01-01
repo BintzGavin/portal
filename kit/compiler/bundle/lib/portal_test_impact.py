@@ -78,7 +78,7 @@ class Index:
     self.expression(rel,s[1],loc,dep);self.block(rel,s[2],loc,dep)
    elif k=='match':
     self.expression(rel,s[1],loc,dep)
-    for _,_,b in s[2]:self.block(rel,b,loc,dep)
+    for _,v,b in s[2]:self.block(rel,b,loc|({v[1]} if isinstance(v,list) else set()),dep)
    elif k=='arena':self.block(rel,s[1],loc,dep)
    elif k in ('break','continue'):pass
    else:raise Uncertain('unsupported statement: '+str(k))

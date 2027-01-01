@@ -1,5 +1,6 @@
 """Finite nominal record materialization; no runtime boxing or source rewriting."""
 import hashlib
+import payload_enums
 import portal_core as portal_compiler
 import presence
 import frozen_arrays as arrays
@@ -60,7 +61,9 @@ def materialize_records(recs,fs,templates,signatures):
         if n in active:raise portal_compiler.Error('recursive inline record '+n)
         active.append(n)
         try:
-            if portal_compiler.enum_decl(ordinary[n]):ordered.append((n,ordinary[n]))
+            if portal_compiler.enum_decl(ordinary[n]):
+                fields=[(v,payload_enums.mark(rewrite(payload_enums.unmark(t),True)) if payload_enums.is_payload(t) else t) for v,t in ordinary[n]]
+                ordered.append((n,fields))
             else:ordered.append((n,[(f,rewrite(t,True)) for f,t in ordinary[n]]))
             done.add(n)
         finally:active.pop()

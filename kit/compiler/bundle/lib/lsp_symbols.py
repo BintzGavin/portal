@@ -27,7 +27,7 @@ def declarations(path,read,public=False):
     out={}
     for n,fields in records:
         if not public or n in parser.exports:
-            if portal_compiler.enum_decl(fields):out[n]=(13,'enum '+n+' {'+'; '.join(v for v,_ in fields)+';}',None)
+            if portal_compiler.enum_decl(fields):out[n]=(13,'enum '+n+' {'+'; '.join(v+'('+portal_compiler.payload_enums.unmark(t)+')' if portal_compiler.payload_enums.is_payload(t) else v for v,t in fields)+';}',None)
             else:out[n]=(22,'record '+n+' {'+'; '.join(f'{f}: {t}' for f,t in fields)+';}',fields)
     for n,params,r,_ in fs:
         base,_=split_template(n)

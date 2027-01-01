@@ -132,7 +132,7 @@ def validate(program,foreign,resources,signatures,Error):
    elif k=='while':expression(s[1],bound,depth);block(s[2],bound,depth)
    elif k=='match':
     expression(s[1],bound,depth)
-    for _,_,ss2 in s[2]:block(ss2,bound,depth)
+    for _,v,ss2 in s[2]:block(ss2,{**bound,**({v[1]:None} if isinstance(v,list) else {})},depth)
    elif k in ('set','set_field'):
     if bound.get(s[1]):raise Error('opaque owner cannot be assigned')
     expression(s[-1],bound,depth)

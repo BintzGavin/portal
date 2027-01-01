@@ -1,0 +1,4 @@
+pub record Label {text:str;}
+pub record Row {label:Label; amount:u64;}
+pub enum Event {Ready; Failed(str); Parsed(Row);}
+pub fn build(n:u64)->Event {arena {arena {return Event::Parsed(Row(Label(concat("item","-7")),n));}}}

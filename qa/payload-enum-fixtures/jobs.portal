@@ -1,0 +1,14 @@
+enum Outcome {Idle; Retry(i64); Failed(str);}
+fn dispatch(n:i64)->Outcome {
+ if n==0{return Outcome::Idle;}
+ if n<0{return Outcome::Failed(concat("job",i64_text(n)));}
+ return Outcome::Retry(n+1);
+}
+fn render(v:Outcome)->str {
+ match v {
+  Outcome::Idle {return "idle";}
+  Outcome::Retry(n) {let next:Outcome=dispatch(-n);match next {Outcome::Idle{return "never";} Outcome::Retry(k){return i64_text(k);} Outcome::Failed(reason){return reason;}}}
+  Outcome::Failed(reason){return reason;}
+ }
+}
+fn main()->i64 {print(render(dispatch(7)));print(render(dispatch(0)));return 0;}

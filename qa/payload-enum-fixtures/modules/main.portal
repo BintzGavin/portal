@@ -1,0 +1,9 @@
+use "data.portal" as a;
+use "data.portal" as b;
+fn main()->i64 {
+ let val:a::Event=b::build(18446744073709551615u64);
+ let row:str="outside";
+ match val {b::Event::Ready{return 1;} a::Event::Failed(msg){print(msg);return 2;} b::Event::Parsed(row){if row.amount!=18446744073709551615u64{return 3;}print(row.label.text);}}
+ print(row);
+ return 0;
+}
