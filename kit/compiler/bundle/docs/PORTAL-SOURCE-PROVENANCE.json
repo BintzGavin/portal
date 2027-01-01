@@ -470,5 +470,21 @@
     },
     "candidate_patch_sha256": "ff7fb4f96224022fc9b7c8faf475eee242fabe63b1d08d41e334e0ef78ad2c27",
     "scope": "Four native byte codecs, strict RFC 4648 standard base64 and hex, immutable output, unchanged legacy calls. No crypto, streaming, new host support, or general speed claim."
+  },
+  "rc34_optional_sha256_overlay": {
+    "base_commit": "4d7f1a6285b681253462899f4b90b331e1319871",
+    "base_sdk_manifest_sha256": "18f4a449c5671910fe1919a6d2e2c9bb9691c87139ab1793d35e632032f9aad8",
+    "guarded_sources": {
+      "lib/ffi_native.py": {
+        "before": "df16fb0b5645b802ee57c618ef490757700ea191050929a0e89223ad261005fe",
+        "after": "e60d98d22db1b99164b373a6fde64bff6ec27aba3f940b0e3144ce18132fb723"
+      },
+      "lib/ffi_crypto.h": {
+        "before": null,
+        "after": "54c9d706862500532edeb5b0cc9eb5485ed3aea5432cdc90ddafa2d59079b039"
+      }
+    },
+    "reviewed_patch_sha256": "62477bae414c540d0c24d29b1491267f20c275d08b0385ed9850a48194a8661a",
+    "scope": "Explicit optional trusted OpenSSL host SHA-256 adapter for ordinary and typed monolithic builds, raw bytes and bounded 64 MiB input. No streaming, direct graph native API, mandatory dependency or additional host support."
   }
 }

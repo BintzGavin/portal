@@ -74,3 +74,37 @@ Static native preparation remains the default. A trusted project's existing form
 The qualified route is installed GCC on Linux x86-64 GNU, monolithic graph-v1 check/build only. Prepared shared builds reject Clang, incremental, retained/test-keep, policy and source distribution routes. Unchanged static preparation and ordinary direct native paths retain their respective support. Installed GNU readelf and ldconfig inspect and resolve canonical ELF shared objects, exact SONAMEs and the complete dependency closure; native preparation never installs or downloads libraries. Version pins and exact system file hashes are checked before and after linking. Compiler-selected runtime libraries and implicit libc are included in the checked build-time dependency closure. Unused libraries may be omitted by GNU as-needed, but output DT_NEEDED entries outside the verified closure are rejected. Loader/compiler override environments are rejected.
 
 The resulting executable uses the ordinary system loader at execution time. Build-time receipt checks provide no runtime integrity guarantee, isolation, or sandbox. Use trusted code and stable installed libraries. No new record/callback/foreign ABI is claimed. Real libcurl, OpenSSL SSL/crypto, mixed SQLite, static zlib and a loopback opaque-resource HTTPS control exercise this scope. General Clang qualification tests the explicit shared-route refusal, not Clang shared-library linkage.
+
+## Optional curated SHA-256 adapter
+
+For a standalone ordinary or typed-callable monolithic native program on the
+recorded GNU/Linux host, explicitly declare the audited host adapter:
+
+    extern "crypto" fn sha256(data:str)->result<str>;
+    fn main()->i64{
+      let digest:result<str>=sha256("abc");
+      if !is_ok(digest){eprint(error(digest));return 2;}
+      print(hex_encode(value(digest)));return 0;
+    }
+
+The return is exactly 32 raw SHA-256 digest bytes, not hex text. It accepts
+arbitrary bytes, including empty input and NUL, up to 64 MiB inclusive.
+Larger input returns `sha256 input limit`. A cryptographic provider failure
+returns `sha256 digest failed`; no partial digest is returned. The existing
+region ownership and allocation-failure rules apply. Use the existing bounded
+file read for a small trusted file. This one-shot adapter does not stream,
+authenticate data, encrypt, or hash secrets for password storage. Comparing
+checksums is only useful when the expected checksum is trusted independently.
+
+It invokes host OpenSSL EVP and requires installed OpenSSL development headers
+and libcrypto. Only programs with the explicit native declaration add
+`-lcrypto`; unrelated programs retain their existing links. Curated foreign
+calls are classified `curated_native`, are unavailable in named workers and
+live policy modules, and do not support ordinary incremental builds. The
+existing graph-v1 direct-curated-native guard remains: graph projects must use
+an explicitly prepared local C bridge through the existing native preparation
+mechanism, not this declaration. A graph bridge that wraps EVP is possible
+already, using a version-pinned libcrypto pkg-config specification and the
+documented 64 KiB bounded output ABI; the prepared shared path stays GNU
+GCC-only. This does not make Portal a portable static cryptographic provider
+or change the graph preparation trust boundary.

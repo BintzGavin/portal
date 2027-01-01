@@ -82,8 +82,10 @@ installed libcurl version and exact unchanged static zlib artifacts.
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.33.** [Install qualification](qa/release-qualification-rc33.json) passed 296 native application/control groups across 8 combinations of CPython 3.12.16, 3.13.5, CLANG 19.1.7, GCC 14.2.0, and source/locally precompiled frontends on Linux x86-64 (glibc). Every recorded support probe and post-use inventory check passed. Source bundle manifest SHA-256: `18f4a449c5671910fe1919a6d2e2c9bb9691c87139ab1793d35e632032f9aad8`. This is recorded local evidence, not a general production or additional-platform guarantee.
+**Current recorded release: 1.22.0-rc.34.** [Install qualification](qa/release-qualification-rc34.json) passed 12 native application/control groups across 4 combinations of CPython 3.12.16, CLANG 19.1.7, GCC 14.2.0, and source/locally precompiled frontends on Linux x86-64 (glibc). Every recorded support probe and post-use inventory check passed. Source bundle manifest SHA-256: `b1fdeed5d2ab0ea7329f60f894d828b6e23d25a803b724c4fde34162ee0030d7`. This is recorded local evidence, not a general production or additional-platform guarantee.
 <!-- END CURRENT RELEASE PROOF -->
+
+RC34 is a focused optional SHA-256 source qualification. The last full 296-group integrated matrix is [RC33](qa/release-qualification-rc33.json). RC34 adds no new full matrix or platform/registry guarantee.
 
 After recording the current release matrix, refresh this proof with `python3 -B qa/readme-proof.py` and verify it with `python3 -B qa/readme-proof.py --check` before assembling the public source release. Historical results below remain unchanged.
 
