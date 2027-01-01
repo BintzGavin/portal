@@ -133,6 +133,8 @@ def build(args, emitted, modules, compiler_root, *, native_bundle=None, native_u
     # both session input and module-object fingerprints without tmp-path keys.
     if '#include "fixed_widths.h"' in lines:
         header=replace_once(header,'#include "fixed_widths.h"',(compiler_root/'fixed_widths.h').read_text())
+    if '#include "float32_runtime.h"' in lines:
+        header=replace_once(header,'#include "float32_runtime.h"',(compiler_root/'float32_runtime.h').read_text())
     globals_c='''int lt_argc_; char **lt_argv_;
 #ifdef LT_PARALLEL
 _Thread_local Region lt_root;

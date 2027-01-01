@@ -27,6 +27,8 @@ GROUPS={
 PLAIN=set('__g_fault_number __g_fault_tag parse_i64 i64_text concat parse_f64 i64_to_f64 f64_to_i64 try_i64_add try_i64_sub try_i64_mul try_i64_div try_i64_mod try_i64_neg try_f64_add try_f64_sub try_f64_mul try_f64_div f64_text f64_signbit len find_byte valid_utf8 __g_uc151_nfc __g_uc151_nfd __g_uc151_nfkc __g_uc151_nfkd __g_uc151_fold __g_uc151_key __g_uc151_cluster read_u8 read_u16_le read_u16_be read_u32_le read_u32_be read_i64_le read_i64_be read_u64_le read_u64_be byte slice eq cmp is_ok value error ok err'.split())
 from fixed_widths import SIGNATURES as WIDTH_SIGNATURES
 PLAIN.update(WIDTH_SIGNATURES)
+from float32_codegen import SIGNATURES as F32_SIGNATURES
+PLAIN.update(F32_SIGNATURES)
 PLAIN.update(numeric_codegen.OPS)
 PLAIN.update(numeric_codegen.QUALIFIED)
 GROUPS['mutable_collection']+=' '+' '.join(parts_codegen.COLLECTION)

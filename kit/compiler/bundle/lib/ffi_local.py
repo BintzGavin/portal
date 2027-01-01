@@ -1,7 +1,7 @@
 """Generate checked C ABI bridges for explicit trusted local POD functions.
 No raw pointers in Portal. Input strings borrow bytes during synchronous
 calls. POD records copy to/from separately declared native structs."""
-SCALARS={'i64':'int64_t','f64':'double','bool':'bool'}
+SCALARS={'i64':'int64_t','f64':'double','f32':'float','bool':'bool'}
 from fixed_widths import CTYPES
 SCALARS.update(CTYPES)
 def signature(key):return list(key[2]),key[3]
@@ -69,18 +69,18 @@ def wrapper(key,records,types,Error,binding=None):
                'if(status){free(buf);*err=lt_s("local C call failed",19);return false;}',
                'if(written>cap){free(buf);*err=lt_s("local C result exceeds capacity",31);return false;}']
         for f,t in out_fields.items():
-            if t=='f64':body.append(f'if(!isfinite(v.{f})){{free(buf);*err=lt_s("nonfinite local C result",24);return false;}}')
+            if t in ('f32','f64'):body.append(f'if(!isfinite(v.{f})){{free(buf);*err=lt_s("nonfinite local C result",24);return false;}}')
         body.append('S owned=lt_copy_in(lt_region,(S){buf,written});free(buf);')
         body.append('*out=('+types[out]+'){'+','.join(f'.m_{f}='+('owned' if t=='str' else f'v.{f}') for f,t in out_fields.items())+'};return true;')
         return '\n'.join(checked+[f'static bool lt_ffi_local_{binding}('+','.join(params)+'){'+''.join(body)+'}'])
     ct=ctype(out);native.append(ct+' *');params += [types[out]+' *out','S *err']
     checked.append(f'_Static_assert(_Generic(&{name},int (*)('+','.join(native)+'):1,default:0),"local C signature mismatch: '+name+'");')
     body += [ct+' v={0};',f'if ({name}('+','.join(call+['&v'])+')) {{ *err=lt_s("local C call failed",19);return false; }}']
-    if out=='f64':body.append('return lt_f64_checked(v,out,err);')
+    if out in ('f32','f64'):body.append('return lt_'+out+'_checked(v,out,err);')
     elif out in SCALARS:body.append('*out=v;return true;')
     else:
         fields=pod(out)
         for f,t in fields.items():
-            if t=='f64':body.append(f'if(!isfinite(v.{f})){{*err=lt_s("nonfinite local C result",24);return false;}}')
+            if t in ('f32','f64'):body.append(f'if(!isfinite(v.{f})){{*err=lt_s("nonfinite local C result",24);return false;}}')
         body.append('*out=('+types[out]+'){'+','.join(f'.m_{f}=v.{f}' for f in fields)+'};return true;')
     return '\n'.join(checked+[f'static bool lt_ffi_local_{binding}('+','.join(params)+'){'+''.join(body)+'}'])

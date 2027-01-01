@@ -17,21 +17,22 @@ for d in ALL:
         if d!=s or d!='i64':SIGNATURES['try_'+d+'_from_'+s]=([s],'result<'+d+'>')
 def limits(t):
     b=int(t[1:]);return (-(1<<(b-1)),(1<<(b-1))-1) if t[0]=='i' else (0,(1<<b)-1)
-def has_width(t,records,seen=()):
-    # Traverse nominal record fields and generic applications, not substrings
-    # of generated identifiers. Bound revisits on each path; front-end records
-    # are acyclic, but defensive tracking keeps guard behavior well defined.
-    if t in WIDTHS:return True
+def contains_numeric(t,records,targets,seen=()):
+    # Shared traversal for bounded native scalar types; inspect nominal field
+    # trees and generic applications, not substrings of generated identifiers.
+    if t in targets:return True
     if t in seen:return False
     visited=(*seen,t)
-    if t in records:return any(has_width(x,records,visited) for x in records[t].values())
+    if t in records:return any(contains_numeric(x,records,targets,visited) for x in records[t].values())
     for prefix in ('__g_array_','__g_presence_'):
-        if t.startswith(prefix):return has_width(t[len(prefix):],records,visited)
+        if t.startswith(prefix):return contains_numeric(t[len(prefix):],records,targets,visited)
     if '<' in t:
         from portal_types import split_type_app
         base,args=split_type_app(t)
-        return any(has_width(x,records,visited) for x in (base,*args))
+        return any(contains_numeric(x,records,targets,visited) for x in (base,*args))
     return False
+def has_width(t,records,seen=()):
+    return contains_numeric(t,records,(*WIDTHS,'f32'),seen)
 def suffix(raw):return re.search(r'(u8|u16|u32|u64|i8|i16|i32)$',raw)
 def literal(raw,negative,error):
     m=suffix(raw);t=m.group();digits=raw[:m.start()];radix=10

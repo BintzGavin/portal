@@ -37,7 +37,7 @@ The seven additional integer types use explicit suffixes and the same radix and 
 
 ## Fixed-width integers
 
-For binary protocols, compact counters and numeric interoperability, use the following seven native integer types. Existing `i64` and binary64 `f64` are unchanged. No f32 or implicit numeric promotion is introduced.
+For binary protocols, compact counters and numeric interoperability, use the following seven native integer types. Existing `i64` and binary64 `f64` are unchanged. Native binary32 is documented in [FLOAT32.md](FLOAT32.md); no implicit numeric promotion is introduced.
 
 | Type | Range |
 | --- | --- |
@@ -114,3 +114,5 @@ Use `map_i64_i64()` for a region-owned dictionary whose keys and values are sign
 Operations evaluate inputs once in source order. The table grows at a bounded load factor and uses a separate occupancy byte per slot; deletion preserves linear-probe reachability. Values and keys need no individually allocated string storage. Region cleanup releases the table and its storage, and mutations in a nested arena retain entries in the map owner's region. As with other mutable collections, do not let an inner-arena map escape to an outer binding. This is a scalar integer-key dictionary, not a new generic arbitrary-key map type or a concurrent hash table. The existing string-key maps are unchanged.
 
 Available in ordinary, graph-v1 and typed compilation. See the repository's numeric-counters example for file-backed aggregation.
+
+For four-byte floating-point measurements, native storage, conversion, finite arithmetic and precision rules, see [native binary32 floating-point values](FLOAT32.md).

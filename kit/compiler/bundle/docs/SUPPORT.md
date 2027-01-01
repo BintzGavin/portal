@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.21 · source release scope
+# Portal 1.22.0-rc.22 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -34,3 +34,7 @@ See [fixed-width integer types](NUMBERS.md#fixed-width-integers) for the current
 ## Full-range unsigned wire values
 
 The compiler exposes `read_u64_le/be` and `buffer_write_u64` for [explicit unsigned wire encoding](INPUTS.md#fixed-width-wire-values). The legacy signed-i64 interpretation is preserved. The new helpers do not silently reinterpret signed values or mutate a buffer after an argument-domain failure. They are qualified with the native full and incremental compiler paths described above; existing task, callable, prepared-native and ownership boundaries remain. No new dependency is required.
+
+## Native binary32 boundary
+
+See [native binary32 floating-point values](FLOAT32.md) for explicit f32 literals, exact and deliberate rounded conversions, finite arithmetic and unsupported boundaries. Evidence covers ordinary and graph-v1 monolithic native builds, ordinary functions in the typed frontend, direct trusted local C float ABI, graph incremental two-module reuse and header invalidation, and full cached builds with header drift refusal. This extends no host support matrix or unqualified callback, worker, typed JSON, prepared native, C distribution or persistent-session capability.

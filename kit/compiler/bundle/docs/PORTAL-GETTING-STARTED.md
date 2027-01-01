@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.21
+# Portal source kit · 1.22.0-rc.22
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -121,3 +121,5 @@ Integer constants may be decimal, hexadecimal, binary or octal; see [integer lit
 For ordered work queues and breadth-first traversal, see [first-in, first-out queues](FIFO.md).
 
 For logarithmic lookup by projected record keys, see [sorted collection search](SEARCH.md).
+
+For compact finite floating-point measurements and native four-byte vectors, see [native binary32 floating-point values](FLOAT32.md). Discover `parse_f32`, `try_f32_mul` or `round_f64_to_f32` using `"$P" api --builtin NAME --format text`.
