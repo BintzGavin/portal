@@ -1,0 +1,94 @@
+fn bad_inputs(host:str,port:i64,data:str)->result<i64>{
+ arena{
+  let c:NativeTcp=tcp_connect(host,port,2000)?;
+  if is_ok(tcp_read(c,0,100)) || tcp_last_errno(c)?!=22{return err<i64>("zero read");}
+  if is_ok(tcp_read(c,65537,100)) || tcp_last_errno(c)?!=22{return err<i64>("large read");}
+  if is_ok(tcp_read(c,1,0)) || tcp_last_errno(c)?!=22{return err<i64>("zero timeout");}
+  if is_ok(tcp_write(c,data,10)) || tcp_last_errno(c)?!=22{return err<i64>("large write");}
+  if tcp_write(c,"",10)?!=0 || tcp_last_errno(c)?!=0{return err<i64>("empty write");}
+  print_i64(len(tcp_read(c,32,2000)?));print("\n");flush();
+  if is_ok(tcp_read(c,32,80)) || tcp_last_errno(c)?!=110{return err<i64>("expected read timeout");}
+  print("timeout\n");flush();
+  let closed:bool=tcp_close(c)?;
+  let again:bool=tcp_close(c)?;
+  if is_ok(tcp_read(c,1,100)) || tcp_last_errno(c)?!=9{return err<i64>("closed read");}
+  if is_ok(tcp_write(c,"x",100)) || tcp_last_errno(c)?!=9{return err<i64>("closed write");}
+ }
+ return ok<i64>(0);
+}
+fn listener_checks(host:str)->result<i64>{
+ arena{
+  let l:NativeTcp=tcp_listen(host,0,2)?;
+  print_i64(tcp_port(l)?);print("\n");flush();
+  if is_ok(tcp_accept(l,80)) || tcp_last_errno(l)?!=110{return err<i64>("expected accept timeout");}
+  print("timeout\n");flush();
+  let accepted:bool=tcp_accept(l,2000)?;
+  if is_ok(tcp_accept(l,2000)) || tcp_last_errno(l)?!=16{return err<i64>("busy listener");}
+  if len(tcp_read(l,3,2000)?)!=0{return err<i64>("expected EOF");}
+  let closed:bool=tcp_close_peer(l)?;
+  let again:bool=tcp_close_peer(l)?;
+  print("peer closed\n");flush();
+  let next:bool=tcp_accept(l,2000)?;
+  if !eq(tcp_read(l,1,2000)?,"Z"){return err<i64>("second peer data");}
+ }
+ print("arena ended\n");flush();
+ return ok<i64>(0);
+}
+fn drops(host:str,port:i64)->result<i64>{
+ let acknowledgments:stdin_reader=stdin_open()?;
+ var i:i64=0;
+ while i<8{
+  arena{
+   let c:NativeTcp=tcp_connect(host,port,2000)?;
+   if tcp_write(c,"X",1000)?!=1{return err<i64>("drop write");}
+  }
+  if len(stdin_read_line(acknowledgments,16)?)==0{return err<i64>("missing external acknowledgment");}
+  i=i+1;
+ }
+ let closed:i64=stdin_close(acknowledgments)?;
+ return ok<i64>(0);
+}
+fn backpressure(host:str,port:i64,data:str)->result<i64>{
+ arena{
+  let c:NativeTcp=tcp_connect(host,port,2000)?;
+  var count:i64=0;var partial:i64=0;var stopped:bool=false;
+  while count<16777216 && !stopped{
+   let r:result<i64>=tcp_write(c,data,80);
+   if is_ok(r){
+    let n:i64=value(r);count=count+n;
+    if n<len(data){partial=partial+1;}
+   }else{
+    if tcp_last_errno(c)?!=110{return err<i64>("unexpected pressure error");}
+    stopped=true;
+   }
+  }
+  print_i64(count);print(" ");print_i64(partial);print(" ");if stopped{print("timeout");}print("\n");
+  let closed:bool=tcp_close(c)?;
+ }
+ return ok<i64>(0);
+}
+fn invalid(host:str,port:i64,timeout:i64)->result<i64>{
+ arena{
+  let c:NativeTcp=tcp_connect(host,port,timeout)?;
+ }
+ return ok<i64>(0);
+}
+fn invalid_listen(host:str,port:i64,backlog:i64)->result<i64>{
+ arena{
+  let c:NativeTcp=tcp_listen(host,port,backlog)?;
+ }
+ return ok<i64>(0);
+}
+fn main()->i64{
+ var r:result<i64>=err<i64>("unknown");
+ if eq(arg(1),"listener"){r=listener_checks(arg(2));}
+ else{
+  let port:i64=value(parse_i64(arg(3)));
+  if eq(arg(1),"bad"){r=bad_inputs(arg(2),port,value(try_read_file(arg(4))));}
+  if eq(arg(1),"drop"){r=drops(arg(2),port);}
+  if eq(arg(1),"pressure"){r=backpressure(arg(2),port,value(try_read_file(arg(4))));}
+  if eq(arg(1),"invalid"){r=invalid(arg(2),port,value(parse_i64(arg(4))));}
+  if eq(arg(1),"invalid-listen"){r=invalid_listen(arg(2),port,value(parse_i64(arg(4))));}
+ }
+ if !is_ok(r){print(error(r));print("\n");return 1;}return value(r);
+}

@@ -1,0 +1,60 @@
+fn client(host:str,port:i64,payload:str)->result<i64>{
+ arena{
+  let c:NativeTcp=tcp_connect(host,port,2000)?;
+  var sent:i64=0;
+  while sent<len(payload){
+   arena{
+    var end:i64=sent+65536;
+    if end>len(payload){end=len(payload);}
+    let count:i64=tcp_write(c,slice(payload,sent,end),2000)?;
+    var remaining:i64=count;
+    while remaining>0{
+     arena{
+      var cap:i64=8192;if cap>remaining{cap=remaining;}
+      let chunk:str=tcp_read(c,cap,2000)?;
+      if len(chunk)==0{return err<i64>("peer ended before complete echo");}
+      print(chunk);remaining=remaining-len(chunk);
+     }
+    }
+    sent=sent+count;
+   }
+  }
+  let closed_write:bool=tcp_shutdown_write(c)?;
+  if len(tcp_read(c,1,2000)?)!=0{return err<i64>("unexpected additional response");}
+  let closed:bool=tcp_close(c)?;
+ }
+ return ok<i64>(0);
+}
+fn server(host:str,port:i64,sessions:i64)->result<i64>{
+ arena{
+  let listener:NativeTcp=tcp_listen(host,port,16)?;
+  print_i64(tcp_port(listener)?);print("\n");flush();
+  var i:i64=0;
+  while i<sessions{
+   let accepted:bool=tcp_accept(listener,5000)?;
+   var done:bool=false;
+   while !done{
+    arena{
+     let chunk:str=tcp_read(listener,4096,2000)?;
+     if len(chunk)==0{done=true;}else{
+      var sent:i64=0;
+      while sent<len(chunk){sent=sent+tcp_write(listener,slice(chunk,sent,len(chunk)),2000)?;}
+     }
+    }
+   }
+   let closed:bool=tcp_close_peer(listener)?;
+   i=i+1;
+  }
+  let closed:bool=tcp_close(listener)?;
+ }
+ return ok<i64>(0);
+}
+fn main()->i64{
+ let port:result<i64>=parse_i64(arg(3));
+ if !is_ok(port){return 2;}
+ var result:result<i64>=err<i64>("unknown command");
+ if eq(arg(1),"client"){let bytes:result<str>=try_read_file(arg(4));if !is_ok(bytes){return 2;}result=client(arg(2),value(port),value(bytes));}
+ if eq(arg(1),"server"){let n:result<i64>=parse_i64(arg(4));if !is_ok(n){return 2;}result=server(arg(2),value(port),value(n));}
+ if !is_ok(result){eprint(error(result));eprint("\n");return 1;}
+ return value(result);
+}

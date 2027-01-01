@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "bindings": [
+    {
+      "scope": "project",
+      "package_sha256": null,
+      "header": "tcp.h",
+      "resources": {
+        "NativeTcp": {
+          "tag": "portal_tcp",
+          "drop": "tcp_drop"
+        }
+      },
+      "symbols": {
+        "tcp_connect": {
+          "parameters": [
+            "str",
+            "i64",
+            "i64"
+          ],
+          "result": "result<NativeTcp>"
+        },
+        "tcp_listen": {
+          "parameters": [
+            "str",
+            "i64",
+            "i64"
+          ],
+          "result": "result<NativeTcp>"
+        },
+        "tcp_port": {
+          "parameters": [
+            "NativeTcp"
+          ],
+          "result": "result<i64>"
+        },
+        "tcp_accept": {
+          "parameters": [
+            "NativeTcp",
+            "i64"
+          ],
+          "result": "result<bool>"
+        },
+        "tcp_read": {
+          "parameters": [
+            "NativeTcp",
+            "i64",
+            "i64"
+          ],
+          "result": "result<str>"
+        },
+        "tcp_write": {
+          "parameters": [
+            "NativeTcp",
+            "str",
+            "i64"
+          ],
+          "result": "result<i64>"
+        },
+        "tcp_shutdown_write": {
+          "parameters": [
+            "NativeTcp"
+          ],
+          "result": "result<bool>"
+        },
+        "tcp_close_peer": {
+          "parameters": [
+            "NativeTcp"
+          ],
+          "result": "result<bool>"
+        },
+        "tcp_close": {
+          "parameters": [
+            "NativeTcp"
+          ],
+          "result": "result<bool>"
+        },
+        "tcp_last_errno": {
+          "parameters": [
+            "NativeTcp"
+          ],
+          "result": "result<i64>"
+        }
+      },
+      "source": "tcp.c",
+      "pkg_config": [],
+      "objects": [],
+      "defines": []
+    }
+  ]
+}
