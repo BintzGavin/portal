@@ -10,7 +10,7 @@ import source_locations as hints
 _READERS = frozenset({
     'len', 'byte', 'find_byte', 'eq', 'cmp', 'print', 'eprint', 'valid_utf8',
     'parse_i64', 'parse_f64', 'read_u8', 'read_u16_le', 'read_u16_be',
-    'read_u32_le', 'read_u32_be', 'read_i64_le', 'read_i64_be',
+    'read_u32_le', 'read_u32_be', 'read_i64_le', 'read_i64_be', 'read_u64_le', 'read_u64_be',
 })
 
 

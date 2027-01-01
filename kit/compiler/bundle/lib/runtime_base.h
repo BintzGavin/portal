@@ -213,7 +213,7 @@ static I lt_byte(S s,I i){if(i<0||(uint64_t)i>=s.n)lt_panic("byte index");return
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((always_inline))
 #endif
-static inline bool lt_read_bits(S s,I pos,unsigned width,bool be,I *out,S *err){
+static inline bool lt_read_unsigned_bits(S s,I pos,unsigned width,bool be,uint64_t *out,S *err){
  if(pos<0 || width>s.n || (uint64_t)pos>s.n-width){*err=lt_s("binary read bounds",18);return false;}
  const unsigned char *p=s.p+(size_t)pos;
  uint64_t x=0;
@@ -230,8 +230,17 @@ static inline bool lt_read_bits(S s,I pos,unsigned width,bool be,I *out,S *err){
 #else
  for(unsigned i=0;i<width;i++)x=(x<<8)|p[be?i:width-1-i];
 #endif
- /* Widths 1/2/4 return unsigned values fitting i64. Width 8 returns signed
-    two's-complement bits, avoiding implementation-defined uint64->int64 cast. */
+ *out=x;
+ return true;
+}
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((always_inline))
+#endif
+static inline bool lt_read_bits(S s,I pos,unsigned width,bool be,I *out,S *err){
+ uint64_t x;
+ if(!lt_read_unsigned_bits(s,pos,width,be,&x,err))return false;
+ /* Preserve legacy unsigned i64 results for widths 1/2/4 and the signed
+    two's-complement interpretation for width 8, without a narrowing cast. */
  *out=x<=INT64_MAX?(I)x:-INT64_C(1)-(I)(UINT64_MAX-x);
  return true;
 }
@@ -263,6 +272,14 @@ static inline bool lt_read_i64_le(S s,I pos,I *out,S *err){return lt_read_bits(s
 __attribute__((always_inline))
 #endif
 static inline bool lt_read_i64_be(S s,I pos,I *out,S *err){return lt_read_bits(s,pos,8,true,out,err);}
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((always_inline))
+#endif
+static inline bool lt_read_u64_le(S s,I pos,uint64_t *out,S *err){return lt_read_unsigned_bits(s,pos,8,false,out,err);}
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((always_inline))
+#endif
+static inline bool lt_read_u64_be(S s,I pos,uint64_t *out,S *err){return lt_read_unsigned_bits(s,pos,8,true,out,err);}
 static S lt_slice(S s,I a,I b){if(a<0||b<a||(uint64_t)b>s.n)lt_panic("slice index");return (S){s.p+a,(size_t)(b-a)};}
 /* Bounded byte search: returns the exclusive stop if the byte is absent. */
 static I lt_find_byte(S s,I start,I stop,I byte){

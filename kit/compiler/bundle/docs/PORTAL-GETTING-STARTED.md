@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.19
+# Portal source kit · 1.22.0-rc.20
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -96,6 +96,8 @@ Discover fixed compiler builtins without creating a project or importing a packa
     "$P" api --builtin parse_u64 --format text
     "$P" api --builtin try_u8_from_u64 --format text
     "$P" api --builtin wrap_add_u16 --format text
+    "$P" api --builtin read_u64_le --format text
+    "$P" api --builtin buffer_write_u64 --format text
 
 The builtin inventory reports positional parameter types, return types, compiler source hashes and direct capability categories. It includes documented argument values where supplied. It intentionally omits generic and overloaded operations, generated helpers, literal-dependent syntax and package exports. Fixed-width parsers, text functions, conversions and wrapping functions are discoverable by their exact names. Literal suffixes and width-specific operators are language syntax and are not builtin inventory rows. An absent name does not establish that an operation is unavailable. An empty effect category is not proof of purity. For project declarations and package exports, retain the existing `api --project` and `api --stdlib` commands.
 
@@ -113,7 +115,7 @@ Expect 42. The project file is `portal.json`, with `src/main.portal` and `tests/
 
 Older project descriptors select their original lock, vendor and build paths automatically. Both source suffixes are accepted. Keep the existing filenames and import paths together. Do not mix old and new project layouts in one directory. Use a new checkout when migrating. Rebuild binary plugins with this SDK.
 
-For binary protocols, flag masks and checksum code, see [bitwise integer operators](NUMBERS.md#bitwise-integer-operators).
+For binary protocols, flag masks and checksum code, see [bitwise integer operators](NUMBERS.md#bitwise-integer-operators) and [full-range unsigned binary readers and writers](INPUTS.md#fixed-width-wire-values).
 Integer constants may be decimal, hexadecimal, binary or octal; see [integer literals](NUMBERS.md#integer-literals).
 
 For ordered work queues and breadth-first traversal, see [first-in, first-out queues](FIFO.md).

@@ -127,6 +127,12 @@ def build(args, emitted, modules, compiler_root, *, native_bundle=None, native_u
         slot='_Thread_local LTTaskScope *lt_task_scope;'
         task=replace_once((compiler_root/'runtime_task.h').read_text(),'static '+slot,'extern '+slot)
         header=replace_once(header,'#include "runtime_task.h"',task)
+    # Fixed-width helpers are stateless static-inline routines. Snapshot
+    # their exact source in the shared program header, just as for runtime_task.
+    # This stages one deterministic copy in every unit and binds its bytes to
+    # both session input and module-object fingerprints without tmp-path keys.
+    if '#include "fixed_widths.h"' in lines:
+        header=replace_once(header,'#include "fixed_widths.h"',(compiler_root/'fixed_widths.h').read_text())
     globals_c='''int lt_argc_; char **lt_argv_;
 #ifdef LT_PARALLEL
 _Thread_local Region lt_root;

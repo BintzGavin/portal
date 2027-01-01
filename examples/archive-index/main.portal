@@ -1,0 +1,22 @@
+// Independent wire archive index: 24-byte records. The source stores a
+// big-endian epoch, little-endian byte offset, and two unsigned 32-bit fields.
+// Re-encode every field with reversed endian conventions without numeric loss.
+fn main()->i64{
+ let f:result<str>=try_read_file(arg(1));if !is_ok(f){return 1;}
+ let data:str=value(f);if len(data)%24!=0{return 2;}
+ let out:buffer=buffer_new();
+ var p:i64=0;
+ while p<len(data){
+  let epoch:result<u64>=read_u64_be(data,p);
+  let offset:result<u64>=read_u64_le(data,p+8);
+  let count:result<i64>=read_u32_be(data,p+16);
+  let checksum:result<i64>=read_u32_le(data,p+20);
+  if !is_ok(epoch)||!is_ok(offset)||!is_ok(count)||!is_ok(checksum){return 3;}
+  if !is_ok(buffer_write_u64(out,value(epoch),8,false)){return 4;}
+  if !is_ok(buffer_write_u64(out,value(offset),8,true)){return 4;}
+  if !is_ok(buffer_write_u64(out,value(try_u64(value(count))),4,false)){return 4;}
+  if !is_ok(buffer_write_u64(out,value(try_u64(value(checksum))),4,true)){return 4;}
+  p=p+24;
+ }
+ print(buffer_value(out));return 0;
+}

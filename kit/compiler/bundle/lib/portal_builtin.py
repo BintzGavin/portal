@@ -89,6 +89,13 @@ def rows(typed):
     for name in ('read_line_view','read_chunk_view'):
         found[name]['constraints'] = ['Requires a lexical arena; borrowed view lifetime is tied to arena.']
 
+    for name in ('read_u64_le','read_u64_be'):
+        found[name]['constraints'] = ['Read exactly eight bytes at a nonnegative in-span byte offset; result contains the full unsigned 64-bit range.']
+    found['buffer_write_u64']['constraints'] = [
+        'Third argument is a byte width: 1, 2, 4 or 8. Fourth argument: true for big-endian, false for little-endian.',
+        'Rejects values not fitting the width without changing the existing buffer.'
+    ]
+
     # This is an explicit, documented value contract, not a type signature or
     # inferred capability restriction. Keep its provenance separate.
     if 'db_open_mode' in found:

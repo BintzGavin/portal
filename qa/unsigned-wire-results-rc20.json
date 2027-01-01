@@ -1,0 +1,63 @@
+{
+  "source_bundle_sha256": "76cf6b4f608201361caab9002c34dd3ea86541d26ac854afdf885a34131dce5f",
+  "gcc14.2": [
+    {
+      "mode": "ordinary",
+      "control_cases": 716,
+      "wire_rows": 40010,
+      "wire_bytes": 960240,
+      "output_sha256": "5b7aa407e5dab0826ead5841c79aa1acf229d8a1e5084390fdadc8d078f03a1e"
+    },
+    {
+      "mode": "graph",
+      "control_cases": 716,
+      "wire_rows": 40010,
+      "wire_bytes": 960240,
+      "output_sha256": "5b7aa407e5dab0826ead5841c79aa1acf229d8a1e5084390fdadc8d078f03a1e"
+    },
+    {
+      "mode": "typed",
+      "control_cases": 716,
+      "wire_rows": 40010,
+      "wire_bytes": 960240,
+      "output_sha256": "5b7aa407e5dab0826ead5841c79aa1acf229d8a1e5084390fdadc8d078f03a1e"
+    },
+    {
+      "mode": "ubsan-native",
+      "control_cases": 716,
+      "wire_rows": 40010,
+      "wire_bytes": 960240,
+      "output_sha256": "5b7aa407e5dab0826ead5841c79aa1acf229d8a1e5084390fdadc8d078f03a1e"
+    },
+    {
+      "mode": "ubsan-portable",
+      "control_cases": 716,
+      "wire_rows": 40010,
+      "wire_bytes": 960240,
+      "output_sha256": "5b7aa407e5dab0826ead5841c79aa1acf229d8a1e5084390fdadc8d078f03a1e"
+    }
+  ],
+  "clang19.1.7": [
+    {
+      "mode": "ordinary",
+      "control_cases": 716,
+      "wire_rows": 40010,
+      "wire_bytes": 960240,
+      "output_sha256": "5b7aa407e5dab0826ead5841c79aa1acf229d8a1e5084390fdadc8d078f03a1e"
+    },
+    {
+      "mode": "graph",
+      "control_cases": 716,
+      "wire_rows": 40010,
+      "wire_bytes": 960240,
+      "output_sha256": "5b7aa407e5dab0826ead5841c79aa1acf229d8a1e5084390fdadc8d078f03a1e"
+    },
+    {
+      "mode": "typed",
+      "control_cases": 716,
+      "wire_rows": 40010,
+      "wire_bytes": 960240,
+      "output_sha256": "5b7aa407e5dab0826ead5841c79aa1acf229d8a1e5084390fdadc8d078f03a1e"
+    }
+  ]
+}

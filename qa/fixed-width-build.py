@@ -32,11 +32,16 @@ with tempfile.TemporaryDirectory(prefix='portal-width-build-path-') as tmp:
   print('cached exact hit, module edit/miss, second hit, width-header drift rejected with last good output intact')
   # Restore test SDK byte-for-byte before testing other paths.
   header.write_bytes((bundle/'lib/fixed_widths.h').read_bytes())
- # Incremental compile genuine two-file root. Do not imply broad qualification.
+ # Incremental full width build and exact warm reuse.
+ r=run([p,'build','--incremental'],cwd=root)
+ assert r.returncode==0,(r.stdout,r.stderr);check_out('42')
  prior=out.read_bytes()
  r=run([p,'build','--incremental'],cwd=root)
- assert r.returncode!=0 and 'fixed-width integers require monolithic build in this revision' in r.stderr and out.read_bytes()==prior,(r.stdout,r.stderr)
- check_out('42');print('incremental two-module width build explicitly rejected; prior executable unchanged and still produces 42')
+ assert r.returncode==0 and out.read_bytes()==prior,(r.stdout,r.stderr);check_out('42')
+ sub.write_text('pub fn answer()->u64{return wrap_add_u64(18446744073709551615u64,43u16);}')
+ r=run([p,'build','--incremental'],cwd=root)
+ assert r.returncode!=0 and out.read_bytes()==prior,(r.stdout,r.stderr)
+ check_out('42');print('incremental width build and exact warm reuse passed; invalid edit preserves executable')
  # Confirm the existing i64-only incremental route still runs.
  src.write_text('use "calc.portal" as calc; fn main()->i64{print_i64(calc::answer());return 0;}');sub.write_text('pub fn answer()->i64{return 44;}')
  r=run([p,'build','--incremental'],cwd=root);assert r.returncode==0,(r.stdout,r.stderr);check_out('44');print('legacy i64 two-module incremental path remains functional')

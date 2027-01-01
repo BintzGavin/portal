@@ -148,6 +148,8 @@ def qualify(python, drivers, report):
                 row["checks"]["fixed_width_sensor_application"] = "pass"
                 run([python, "-B", ROOT / "qa/fixed-width-boundaries.py", portal])
                 row["checks"]["fixed_width_boundary_refusals"] = "pass"
+                run([python, "-B", ROOT / "qa/width-wire-incremental.py", portal, "--cc", cc])
+                row["checks"]["width_wire_incremental"] = "pass"
                 run([python, "-B", ROOT / "kit/install.py", home, "--verify"])
                 row["checks"]["installed_inventory_after_use"] = "pass"
                 row["seconds"] = round(time.monotonic() - start, 3)

@@ -35,20 +35,23 @@ Tested on the [private GNU/Linux host](SUPPORT.md). Rebuild programs and C expor
 
 ## Fixed-width wire values
 
-The existing `read_u8`, `read_u16_le/be`, `read_u32_le/be` and `read_i64_le/be` helpers retain their i64 results. Convert them explicitly to a width type with `try_u16` etc. The existing `buffer_write_int` accepts i64, not a new width type. In particular, a full-range u64 is not representable as i64; never force it through that API or reinterpret a padded native C record as a wire representation.
+The existing `read_u8`, `read_u16_le/be`, `read_u32_le/be` and `read_i64_le/be` helpers retain their i64 results, including the signed two's-complement interpretation of the eight-byte i64 helpers. Convert the unsigned narrow values explicitly with `try_u16` etc. The existing `buffer_write_int(buffer,i64,width,big_endian,is_signed)` keeps its signed/unsigned range validation.
 
-There is not yet a direct `read_u64_le/be` or full-range u64 buffer-write helper. Use a length-checked byte span and explicit conversion, shift and OR operations when reading a full unsigned value. This example consumes exactly eight little-endian bytes:
+Use `read_u64_le(data:str, offset:i64)->result<u64>` or `read_u64_be(data:str, offset:i64)->result<u64>` to read eight unsigned bytes at an arbitrary byte offset. Both accept any u64 from zero through 18,446,744,073,709,551,615, including values above the maximum signed i64. Little-endian places the least significant byte first; big-endian places the most significant byte first. The operations inspect a byte span (no UTF-8 interpretation, alignment requirement, cursor, or file access). Negative offsets, truncated input, and out-of-bounds offsets return `binary read bounds` instead of reading outside the span.
 
-    fn read_word(data:str)->result<u64>{
-        if len(data)!=8{return err<u64>("need eight bytes");}
-        var word:u64=0u64;
-        var i:i64=0;
-        while i<8{
-            let part:u64=value(try_u64(byte(data,i)));
-            word=word | (part << value(try_u64(i*8)));
-            i=i+1;
-        }
-        return ok<u64>(word);
+Use `buffer_write_u64(out:buffer,value:u64,width:i64,big_endian:bool)->result<i64>` to append an unsigned integer in the selected byte order. Width is **1, 2, 4, or 8 bytes**, never bits. The fourth argument is true for big-endian, false for little-endian. All unsigned values fitting the requested width are valid; width 8 accepts the entire u64 range. The returned i64 is the number of appended bytes. An unsupported width returns `invalid integer width`; a value too large for a narrower width returns `integer out of range`. All argument-domain checks finish before mutation, so the existing buffer remains byte-identical after either error. As with the older writer, allocation failures follow the runtime's existing fatal policy, not a recoverable out-of-memory promise.
+
+    fn main()->i64{
+        let b:buffer=buffer_new();
+        let max:u64=18446744073709551615u64;
+        let written:result<i64>=buffer_write_u64(b,max,8,false);
+        if !is_ok(written)||value(written)!=8{return 1;}
+        let result:result<u64>=read_u64_le(buffer_value(b),0);
+        if !is_ok(result){return 2;}
+        print(u64_text(value(result)));print("\n");
+        return 0;
     }
 
-Here the byte and shift conversions are safe after the length and loop checks. For output, use explicit shifts/masks and convert each at-most-eight-bit field before writing a byte; check the ordering and length. Native scalar widths and natural C record alignment do not define a portable file or network format. See [fixed-width integers](NUMBERS.md#fixed-width-integers).
+This writes eight FF bytes little-endian and prints the full unsigned maximum from the decoded result. Use the matching endian argument/reader for the intended wire protocol; byte order actually matters for values whose bytes differ, such as `0x0102_0304_0506_0708u64`. A narrower value is checked explicitly before append rather than wrapping. The buffer is mutable and owned according to the existing buffer rules; these functions do not add thread-sharing permissions.
+
+The new readers and writer use the fixed-width u64 type, so they inherit the current [fixed-width integer scope](NUMBERS.md#fixed-width-integers), including full and ordinary/graph incremental compilation, and existing task/callable/native binding boundaries. Native scalar widths and natural C record alignment do not define a portable file or network format: use explicit byte order and offsets. Keep using the existing signed helpers for signed wire fields. Do not force a full-range u64 through i64.

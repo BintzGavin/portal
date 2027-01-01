@@ -16,4 +16,4 @@ This is a local build convenience. It does not isolate test code, revert side ef
 
 ## Fixed-width integer entry cases
 
-A two-module graph-v1 application using the seven [fixed-width integer types](NUMBERS.md#fixed-width-integers) has passed a full retained entry case with the expected native output and executable hash. Use full retention, without `--incremental`, for these programs. Incremental partition compilation is explicitly refused; an older kept binary is not the newly requested build. Prepared width bindings and persistent retained sessions are outside this qualification.
+A two-module graph-v1 application using [fixed-width integer types](NUMBERS.md#fixed-width-integers) has passed full and incremental builds, with matching application output, and one-shot and resident incremental retained entry cases. Incremental retention uses the same exact shared-header fingerprints and publication checks as other incremental builds. An older kept binary is not the newly requested build. Prepared width bindings remain outside this qualification.

@@ -92,10 +92,10 @@ BUILTINS={
  'try_i64_add':(['i64', 'i64'],'result<i64>'),'try_i64_sub':(['i64', 'i64'],'result<i64>'),'try_i64_mul':(['i64', 'i64'],'result<i64>'),'try_i64_div':(['i64', 'i64'],'result<i64>'),'try_i64_mod':(['i64', 'i64'],'result<i64>'),'try_i64_neg':(['i64'],'result<i64>'),
  'try_f64_add':(['f64','f64'],'result<f64>'),'try_f64_sub':(['f64','f64'],'result<f64>'),'try_f64_mul':(['f64','f64'],'result<f64>'),'try_f64_div':(['f64','f64'],'result<f64>'),'f64_text':(['f64'],'str'),'f64_signbit':(['f64'],'bool'),
 'buffer_new':([],'buffer'),'buffer_append':(['buffer','str'],'void'),'buffer_clear':(['buffer'],'void'),'buffer_byte':(['buffer','i64'],'void'),'eprint':(['str'],'void'),
-'buffer_integer':(['buffer','i64'],'void'),'buffer_write_int':(['buffer','i64','i64','bool','bool'],'result<i64>'),'buffer_value':(['buffer'],'str'),'buffer_take':(['buffer'],'str'),
+'buffer_integer':(['buffer','i64'],'void'),'buffer_write_int':(['buffer','i64','i64','bool','bool'],'result<i64>'),'buffer_write_u64':(['buffer','u64','i64','bool'],'result<i64>'),'buffer_value':(['buffer'],'str'),'buffer_take':(['buffer'],'str'),
 'argc':([], 'i64'),'arg':(['i64'],'str'),'read_file':(['str'],'str'),'try_read_file':(['str'],'result<str>'),'try_open':(['str'],'result<reader>'),'try_open_regular':(['str'],'result<reader>'),'read_line':(['reader'],'result<str>'),'read_record':(['reader','i64','i64'],'result<str>'),'read_line_view':(['reader'],'result<str>'),'read_chunk':(['reader','i64'],'result<str>'),'read_chunk_view':(['reader','i64'],'result<str>'),'reader_regular':(['reader'],'bool'),'reader_close':(['reader'],'result<i64>'),'stage_begin':(['str'],'result<staged_writer>'),'stage_write':(['staged_writer','str'],'result<i64>'),'stage_abort':(['staged_writer'],'result<i64>'),'stage_commit':(['staged_writer'],'result<bool>'),'writer_create':(['str'],'result<writer>'),'writer_write':(['writer','str'],'result<i64>'),'writer_flush':(['writer'],'result<i64>'),'writer_close':(['writer'],'result<i64>'),'len':(['str'],'i64'),
 'find_byte':(['str','i64','i64','i64'],'i64'),'valid_utf8':(['str'],'bool'),**unicode_codegen.BUILTINS,
-'read_u8':(['str','i64'],'result<i64>'),'read_u16_le':(['str','i64'],'result<i64>'),'read_u16_be':(['str','i64'],'result<i64>'),'read_u32_le':(['str','i64'],'result<i64>'),'read_u32_be':(['str','i64'],'result<i64>'),'read_i64_le':(['str','i64'],'result<i64>'),'read_i64_be':(['str','i64'],'result<i64>'),
+'read_u8':(['str','i64'],'result<i64>'),'read_u16_le':(['str','i64'],'result<i64>'),'read_u16_be':(['str','i64'],'result<i64>'),'read_u32_le':(['str','i64'],'result<i64>'),'read_u32_be':(['str','i64'],'result<i64>'),'read_i64_le':(['str','i64'],'result<i64>'),'read_i64_be':(['str','i64'],'result<i64>'),'read_u64_le':(['str','i64'],'result<u64>'),'read_u64_be':(['str','i64'],'result<u64>'),
 'byte':(['str','i64'],'i64'),'slice':(['str','i64','i64'],'str'),'eq':(['str','str'],'bool'),
 'cmp':(['str','str'],'i64'),'print':(['str'],'void'),'print_i64':(['i64'],'void'),'fail':(['str'],'void'),
 'vec_i64':([], 'vec_i64'),'vec_str':([], 'vec_str'),'push_i64':(['vec_i64','i64'],'void'),
@@ -620,7 +620,6 @@ class Emit:
             for name in self.function_bodies:self.check_worker(name)
         elif self.sig.get('main')!=([],'i64'):raise Error("expected fn main() -> i64")
     def typecheck(self,t,void=True):
-        if fw.has_width(t,self.records):self.width_type_used=True
         if t in ('staged_writer','result<staged_writer>'):self.stage_used=True
         if t in ('ProcessResult','result<ProcessResult>'):self.process_used=True
         if t in ('stdin_reader','result<stdin_reader>'):self.stdin_used=True
@@ -667,7 +666,7 @@ class Emit:
     def check_worker(self,name,read=False,scoped=False):
         # No callbacks, globals, or first-class function values exist. All reachable
         # native calls are constrained to this audited local-only primitive set.
-        safe={*fw.SIGNATURES,'__g_fault_number','__g_fault_tag',*unicode_codegen.BUILTINS,'read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','len','byte','slice','eq','cmp','find_byte','concat','vec_i64','vec_str','push_i64','push_str','get_i64','get_str','set_i64','len_i64','len_str','sort_str','map_str_i64','map_put','map_get','buffer_new','buffer_append','buffer_clear','buffer_integer','buffer_write_int','buffer_value','buffer_take','buffer_byte','valid_utf8','parse_i64','i64_text','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div','f64_text','f64_signbit','is_ok','value','error','push','get','set','length','same_vec','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','csv_encode','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize'}
+        safe={*fw.SIGNATURES,'__g_fault_number','__g_fault_tag',*unicode_codegen.BUILTINS,'read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','read_u64_le','read_u64_be','len','byte','slice','eq','cmp','find_byte','concat','vec_i64','vec_str','push_i64','push_str','get_i64','get_str','set_i64','len_i64','len_str','sort_str','map_str_i64','map_put','map_get','buffer_new','buffer_append','buffer_clear','buffer_integer','buffer_write_int','buffer_write_u64','buffer_value','buffer_take','buffer_byte','valid_utf8','parse_i64','i64_text','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div','f64_text','f64_signbit','is_ok','value','error','push','get','set','length','same_vec','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','csv_encode','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize'}
         if read:safe.update(('open_input','read_at','__m_intrinsic_open_input','__m_intrinsic_read_at','__g_fault_load','try_open_regular','read_chunk','reader_close','csv_read'))
         if scoped:safe.add('task_cancelled')
         seen=set()
@@ -837,12 +836,14 @@ class Emit:
             if n in ('parse_i64','i64_text','http_listen_on'):self.service_used=True
             if n in ('csv_read','csv_encode'):self.csv_used=True
             if n.startswith('jdoc_') and n in BUILTINS:self.jdoc_used=True
-            if n in unicode_codegen.BUILTINS or n in ('__g_time_wall','__g_time_tick','__g_time_wait','__g_gzip_open','buffer_write_int','process_run','stdin_open','stdin_read_chunk','stdin_read_line','stdin_read_record','stdin_close','list_directory','stat_entry','http_call','parse_i64','http_listen_on','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize','csv_read','csv_encode','db_open','db_open_mode','db_close','db_exec','db_prepare','stmt_param_count','stmt_bind_i64','stmt_bind_f64','stmt_bind_text','stmt_bind_blob','stmt_bind_null','stmt_blob','stmt_blob_size','stmt_is_null','stmt_step','stmt_i64','stmt_f64','stmt_text','stmt_reset','stmt_close','policy_open','policy_reload','read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','try_read_file','try_open','try_open_regular','read_line','read_record','read_line_view','read_chunk','read_chunk_view','reader_close','writer_create','writer_write','writer_flush','writer_close','stage_begin','stage_write','stage_abort','stage_commit','txn_open','txn_write','txn_close','http_listen','http_next','http_pool_next','http_pool_done','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','imap_find','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div'):
+            if n in unicode_codegen.BUILTINS or n in ('__g_time_wall','__g_time_tick','__g_time_wait','__g_gzip_open','buffer_write_int','buffer_write_u64','process_run','stdin_open','stdin_read_chunk','stdin_read_line','stdin_read_record','stdin_close','list_directory','stat_entry','http_call','parse_i64','http_listen_on','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize','csv_read','csv_encode','db_open','db_open_mode','db_close','db_exec','db_prepare','stmt_param_count','stmt_bind_i64','stmt_bind_f64','stmt_bind_text','stmt_bind_blob','stmt_bind_null','stmt_blob','stmt_blob_size','stmt_is_null','stmt_step','stmt_i64','stmt_f64','stmt_text','stmt_reset','stmt_close','policy_open','policy_reload','read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','read_u64_le','read_u64_be','try_read_file','try_open','try_open_regular','read_line','read_record','read_line_view','read_chunk','read_chunk_view','reader_close','writer_create','writer_write','writer_flush','writer_close','stage_begin','stage_write','stage_abort','stage_commit','txn_open','txn_write','txn_close','http_listen','http_next','http_pool_next','http_pool_done','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','imap_find','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div'):
                 p,rt=BUILTINS[n]
                 if n in unicode_codegen.BUILTINS:self.unicode_used.add(n)
                 if n in ('__g_time_wall','__g_time_tick','__g_time_wait'):self.time_used=True
                 if n=='__g_gzip_open':self.gzip_used=True
-                if n=='buffer_write_int':self.binary_write_used=True
+                if n in ('buffer_write_int','buffer_write_u64'):
+                    self.binary_write_used=True
+                    if n=='buffer_write_u64':self.width_type_used=True
                 if n=='try_open_regular':self.regular_read_used=True
                 if n in ('read_record','stdin_read_record'):self.record_read_used=True
                 if n in ('read_line_view','read_chunk_view') and not self.region:raise Error(n+' requires a lexical arena')
@@ -1209,8 +1210,6 @@ class Emit:
                 if n in self.generic_labels:raise Error(f'{self.generic_labels[n]}: {detail}') from exc
                 if detail!=str(exc):raise Error(detail) from exc
                 raise
-        if partition and (getattr(self,'width_used',False) or getattr(self,'width_type_used',False) or any(fw.has_width(n,self.records) for n in self.records)):
-            raise Error('fixed-width integers require monolithic build in this revision')
         if getattr(self,'width_used',False):c.insert(1,'#include "fixed_widths.h"')
         if self.process_used:
             if partition:raise Error('process_run requires ordinary monolithic build')
