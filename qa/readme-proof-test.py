@@ -1,4 +1,4 @@
-"""Test README proof presentation; no compiler or package build required."""
+"""Test release qualification proof presentation; no compiler or package build required."""
 import copy
 import importlib.util
 import json
@@ -19,7 +19,7 @@ class ProofTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.version = proof.read_json(SOURCE / 'kit/DEPENDENCIES.json')['kit']
         self.receipt = 'qa/release-qualification-rc' + self.version.rsplit('.', 1)[1] + '.json'
-        for name in ('README.md', 'kit/DEPENDENCIES.json', 'kit/compiler/bundle/SHA256SUMS', self.receipt):
+        for name in ('README.md', 'RELEASE-QUALIFICATION.md', 'kit/DEPENDENCIES.json', 'kit/compiler/bundle/SHA256SUMS', self.receipt):
             dest = self.root / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes((SOURCE / name).read_bytes())
@@ -28,13 +28,21 @@ class ProofTests(unittest.TestCase):
 
     def test_real_receipt_and_idempotence(self):
         proof.update(self.root, True)
-        before = (self.root / 'README.md').read_bytes()
+        before = (self.root / 'RELEASE-QUALIFICATION.md').read_bytes()
         proof.update(self.root, False)
-        self.assertEqual(before, (self.root / 'README.md').read_bytes())
+        self.assertEqual(before, (self.root / 'RELEASE-QUALIFICATION.md').read_bytes())
         self.assertIn(f']({self.receipt})', proof.section(self.root))
 
-    def test_stale_link_and_historical_preservation(self):
+    def test_product_readme_is_not_modified(self):
         path = self.root / 'README.md'
+        before = path.read_bytes()
+        self.assertNotIn(proof.START.encode(), before)
+        proof.update(self.root, False)
+        proof.update(self.root, True)
+        self.assertEqual(before, path.read_bytes())
+
+    def test_stale_link_and_historical_preservation(self):
+        path = self.root / 'RELEASE-QUALIFICATION.md'
         before = path.read_text()
         stale = before.replace(f']({self.receipt})', '](qa/release-qualification-rc1.json)', 1)
         path.write_text(stale)
@@ -75,13 +83,13 @@ class ProofTests(unittest.TestCase):
             (modify(['cohorts'], self.original['cohorts'] + self.original['cohorts'][:1]), 'duplicate'),
             (modify(['cohorts', 0, 'checks'], {'native_doctor':'pass', 'installed_inventory_after_use':'pass'}), 'inconsistent'),
         ]
-        before = (self.root / 'README.md').read_bytes()
+        before = (self.root / 'RELEASE-QUALIFICATION.md').read_bytes()
         for receipt, error in fixtures:
             with self.subTest(error=error):
                 self.path.write_text(json.dumps(receipt))
                 with self.assertRaisesRegex(ValueError, error):
                     proof.update(self.root, False)
-                self.assertEqual(before, (self.root / 'README.md').read_bytes())
+                self.assertEqual(before, (self.root / 'RELEASE-QUALIFICATION.md').read_bytes())
 
     def test_duplicate_json(self):
         self.path.write_text('{"schema":1,"schema":1}')
@@ -89,7 +97,7 @@ class ProofTests(unittest.TestCase):
             proof.update(self.root, True)
 
     def test_duplicate_marker(self):
-        path = self.root / 'README.md'
+        path = self.root / 'RELEASE-QUALIFICATION.md'
         path.write_text(path.read_text() + proof.START)
         with self.assertRaisesRegex(ValueError, 'exactly one'):
             proof.update(self.root, False)

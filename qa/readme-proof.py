@@ -1,4 +1,4 @@
-"""Refresh or check the root README against the current recorded install matrix.
+"""Refresh or check the release qualification document against the current recorded install matrix.
 
 Run only after the release qualification JSON is recorded. This checks receipt
 identity and presentation, not the underlying native runs or source inventory.
@@ -98,7 +98,7 @@ def section(root):
 
 
 def update(root, check):
-    path = root / 'README.md'
+    path = root / 'RELEASE-QUALIFICATION.md'
     before = path.read_text(encoding='utf-8')
     need(before.count(START) == before.count(END) == 1, 'expected exactly one proof block')
     first = before.index(START)
@@ -106,14 +106,14 @@ def update(root, check):
     need(first < last - len(END), 'misordered proof markers')
     expected = before[:first] + section(root) + before[last:]
     if check:
-        need(before == expected, 'README proof is stale; run python3 -B qa/readme-proof.py')
+        need(before == expected, 'release qualification proof is stale; run python3 -B qa/readme-proof.py')
     elif before != expected:
         path.write_text(expected, encoding='utf-8')
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--check', action='store_true', help='fail if README differs; never edit')
+    ap.add_argument('--check', action='store_true', help='fail if the release qualification document differs; never edit')
     args = ap.parse_args()
     try:
         update(Path(__file__).resolve().parents[1], args.check)
