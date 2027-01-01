@@ -21,6 +21,7 @@ import local_storage
 from text_lowering import text_argument, append_snapshot
 from native_check import run_check
 import source_locations as hints
+from integer_literals import TOKEN as INT_TOKEN, normalize as normalize_integer
 import vector_edits
 import order_codegen
 import numeric_codegen
@@ -99,7 +100,7 @@ BUILTINS={
 }
 # Program-lifetime ownership: allocations are reclaimed at process exit.
 # No deallocation surface until checked ownership and safe borrowing are implemented.
-PAT=re.compile(r'(?P<ws>\s+)|(?P<com>//[^\n]*)|(?P<str>"(?:[^"\\\n]|\\.)*")|(?P<float>(?:0|[1-9][0-9]*)(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+))|(?P<num>[0-9]+)|(?P<id>[A-Za-z_][A-Za-z0-9_]*)|(?P<op>::|->|==|!=|<=|>=|&&|\|\||[(){}:;,.=+*/%<>!?&|^~\[\]\-])')
+PAT=re.compile(r'(?P<ws>\s+)|(?P<com>//[^\n]*)|(?P<str>"(?:[^"\\\n]|\\.)*")|(?P<float>(?:0|[1-9][0-9]*)(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+))|(?P<num>'+INT_TOKEN+r')|(?P<id>[A-Za-z_][A-Za-z0-9_]*)|(?P<op>::|->|==|!=|<=|>=|&&|\|\||[(){}:;,.=+*/%<>!?&|^~\[\]\-])')
 @dataclasses.dataclass
 class Token:
     kind:str; value:str; line:int; column:int|None=None
@@ -285,7 +286,9 @@ class Parser:
         t=self.take()
         if t.value in ('!','-','~'):l=('un',t.value,self.expr(11))
         elif t.value=='(':l=self.expr();self.take(')')
-        elif t.kind=='num':l=('num',t.value)
+        elif t.kind=='num':
+            try:l=('num',normalize_integer(t.value,Error))
+            except Error as exc:raise hints.syntax(Error(f'line {t.line}: {exc}'),'syntax.integer',self.filename,t) from exc
         elif t.kind=='float':l=('float',t.value)
         elif t.kind=='str':l=('str',json.loads(t.value))
         elif t.value in ('true','false'):l=('bool',t.value)

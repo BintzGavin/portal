@@ -25,3 +25,11 @@ Binding, strongest first: unary operators; multiplication/division/modulo; addit
     let active:bool=mask & (1 << 7) != 0;
 
 These operations are available in ordinary, graph-v1 and typed compilation. Native lowering has explicit signed-pattern conversion and unsigned shifts rather than relying on implementation-defined signed C behavior. The repository's independent CRC32 example and native oracle tests cover binary file processing, signed extremes, precedence, short circuiting and invalid shift counts.
+
+## Integer literals
+
+Integer literals are signed i64 values with decimal, hexadecimal (`0x`), binary (`0b`) or octal (`0o`) spelling. Radix prefixes also accept uppercase letters. Single underscores may separate two valid radix digits, such as `0xFF_FF`, `0b1100_0010`, `0o755` or `1_000_000`. They cannot lead, trail or repeat. Numeric separators are not supported in floating-point literals.
+
+All integer spelling forms share the same signed range; `0x7FFF_FFFF_FFFF_FFFF` is the largest i64 value, and `-0x8000_0000_0000_0000` is the smallest. A positive literal larger than that maximum is a compile error, not a reinterpretation of an unsigned bit pattern. For an all-ones bit pattern, use `~0`. No radix form changes the behavior of checked arithmetic.
+
+The compiler normalizes integer tokens to their mathematical value before native lowering. The [PNG header example](https://github.com/BintzGavin/portal/tree/main/examples/png-header) uses hex constants and masks to inspect binary format headers and validate the IHDR checksum.

@@ -1,0 +1,37 @@
+// Inspect a PNG signature and IHDR only, not the image payload.
+record Header { width:i64; height:i64; depth:i64; color:i64; interlace:i64; }
+fn checksum(s:str)->i64{
+ var crc:i64=0xFFFF_FFFF;
+ for i in range(0,len(s)){
+  crc=crc ^ byte(s,i);
+  for j in range(0,8){
+   if crc & 0b1 != 0{crc=(crc >> 1)^0xEDB8_8320;}
+   else{crc=crc>>1;}
+  }
+ }
+ return crc ^ 0xFFFF_FFFF;
+}
+fn valid_depth(color:i64,depth:i64)->bool{
+ if color==0{return depth==1||depth==2||depth==4||depth==8||depth==16;}
+ if color==3{return depth==1||depth==2||depth==4||depth==8;}
+ return (color==2||color==4||color==6)&&(depth==8||depth==16);
+}
+fn inspect(r:reader)->result<Header>{
+ let h:str=read_at(r,0,33)?;
+ if len(h)!=33||byte(h,0)!=0x89||!eq(slice(h,1,8),"PNG\r\n\u001a\n"){return err<Header>("invalid PNG signature or short header");}
+ if read_u32_be(h,8)?!=13||!eq(slice(h,12,16),"IHDR"){return err<Header>("invalid IHDR");}
+ if checksum(slice(h,12,29))!=read_u32_be(h,29)?{return err<Header>("IHDR checksum mismatch");}
+ let w:i64=read_u32_be(h,16)?;let hgt:i64=read_u32_be(h,20)?;
+ let depth:i64=byte(h,24);let color:i64=byte(h,25);let interlace:i64=byte(h,28);
+ if w<1||w>0x7FFF_FFFF||hgt<1||hgt>0x7FFF_FFFF||!valid_depth(color,depth)||byte(h,26)!=0||byte(h,27)!=0||interlace>1{return err<Header>("unsupported or invalid PNG header");}
+ return ok<Header>(Header(w,hgt,depth,color,interlace));
+}
+fn main()->i64{
+ if argc()!=2{eprint("usage: png-header FILE\n");return 1;}
+ let opened:result<reader>=open_input(arg(1));if !is_ok(opened){return 2;}
+ let info:result<Header>=inspect(value(opened));let closed:result<i64>=reader_close(value(opened));
+ if !is_ok(closed){return 2;}
+ if !is_ok(info){eprint(error(info));eprint("\n");return 2;}
+ let output:result<str>=json_encode<Header>(value(info));if !is_ok(output){return 2;}
+ print(value(output));print("\n");return 0;
+}

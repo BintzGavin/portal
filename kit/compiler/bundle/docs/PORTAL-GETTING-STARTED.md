@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.9
+# Portal source kit · 1.22.0-rc.10
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -77,3 +77,4 @@ Expect 42. The project file is `portal.json`, with `src/main.portal` and `tests/
 Older project descriptors select their original lock, vendor and build paths automatically. Both source suffixes are accepted. Keep the existing filenames and import paths together. Do not mix old and new project layouts in one directory. Use a new checkout when migrating. Rebuild binary plugins with this SDK.
 
 For binary protocols, flag masks and checksum code, see [bitwise integer operators](NUMBERS.md#bitwise-integer-operators).
+Integer constants may be decimal, hexadecimal, binary or octal; see [integer literals](NUMBERS.md#integer-literals).

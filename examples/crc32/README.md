@@ -1,6 +1,6 @@
 # CRC-32/ISO-HDLC
 
-A complete file checksum program using the native signed i64 bitwise operators and bounded chunk reads. It uses the reflected polynomial 0xEDB88320, expressed in decimal, and the standard initial and final masks. This checksum detects common accidental data corruption; it is not a cryptographic hash.
+A complete file checksum program using the native signed i64 bitwise operators and bounded chunk reads. It uses the reflected polynomial 0xEDB88320, and the standard initial and final masks. This checksum detects common accidental data corruption; it is not a cryptographic hash.
 
 From the repository root:
 
