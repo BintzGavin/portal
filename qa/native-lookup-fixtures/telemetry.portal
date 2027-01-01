@@ -1,0 +1,9 @@
+fn main()->i64{
+ let readings:vec<f32>=vec_new<f32>();let data:str=read_file(arg(1));var i:i64=0;
+ while i<len(data){let r:result<f32>=read_f32_le(data,i);if !is_ok(r){return 1;}push(readings,value(r));i=i+4;}sort(readings);
+ let bands:str=read_file(arg(2));i=0;while i<len(bands){
+  let lo:f32=value(read_f32_le(bands,i));let hi:f32=value(read_f32_le(bands,i+4));
+  let start:i64=lower_bound(readings,lo);let end:i64=upper_bound(readings,hi);print_i64(start);print(":");print_i64(end);print("\n");i=i+8;
+ }
+ return 0;
+}

@@ -51,6 +51,37 @@ def lower(emitter, op, args, error):
     return 'void', f'lt_order_{kind}({v}->p,{v}->n{cells})', pre
 
 
+
+def bound_symbol(element,path):
+    return "lt_bound_"+hashlib.sha256((element+"\0"+path).encode()).hexdigest()
+
+def bound_lower(emitter,op,args,error):
+    if len(args)<2 or len(args)>4:
+        raise error(op+": wrong argument count")
+    vt,v,pre=emitter.materialize(emitter.expr(args[0]))
+    if vt in ('vec_i64','vec_str'):element=vt[4:]
+    elif vt.startswith('vec<') and vt.endswith('>'):element=vt[4:-1]
+    else:raise error(op+": expected vector")
+    path='';key=element;at=1
+    if element not in KEYS:
+        if not emitter.batch_result(vt):raise error(op+": expected ordered scalar or plain nominal record vector")
+        if len(args)<3 or args[1][0]!='str':raise error(op+": expected a literal field path")
+        path=args[1][1];at=2
+        for field in path.split('.'):
+            if field not in emitter.records.get(key,{}):raise error(op+": unknown record field path")
+            key=emitter.records[key][field]
+        if key not in KEYS:raise error(op+": field key must be ordered scalar or text")
+    if len(args) not in (at+1,at+2):raise error(op+": wrong argument count")
+    kt,k,kp=emitter.materialize(emitter.expr(args[at]));emitter.need(kt,key);pre+=kp
+    reverse='false'
+    if len(args)==at+2:
+        dt,reverse,dp=emitter.materialize(emitter.expr(args[at+1]));emitter.need(dt,'bool');pre+=dp
+    emitter.typecheck(vt,False)
+    if not hasattr(emitter,'bounds'):emitter.bounds=set()
+    emitter.bounds.add((element,path,key))
+    upper='true' if op=='upper_bound' else 'false'
+    return 'i64',f'{bound_symbol(element,path)}({v}->p,{v}->n,{k},{reverse},{upper})',pre
+
 def generate(emitter):
     for kind in sorted(getattr(emitter, 'ordering', ())):
         text = kind == 'str'
@@ -82,6 +113,22 @@ def generate(emitter):
         yield monotone_body(typ,less,tracked)
         yield body(typ,less,tracked,stable=True)
         yield '}'
+
+    for element,path,key in sorted(getattr(emitter,'bounds',())):
+        def ctype(t):
+            return 'S' if t=='str' else 'I' if t=='i64' else 'F' if t=='f64' else 'float' if t=='f32' else fw.CTYPES[t]
+        typ='R_'+element if path else ctype(element)
+        suffix=''.join('.m_'+part for part in path.split('.')) if path else ''
+        current='p[mid]'+suffix
+        def less(a,b):
+            if key=='str':return f'(reverse ? lt_cmp({a},{b})>0 : lt_cmp({a},{b})<0)'
+            return f'(reverse ? {a}>{b} : {a}<{b})'
+        yield f'static I {bound_symbol(element,path)}(const {typ} *p,size_t n,{ctype(key)} key,bool reverse,bool upper){{'
+        yield ' if(n>INT64_MAX)lt_panic("vector too large");'
+        if key in ('f32','f64'):yield ' if(!isfinite(key))lt_panic("nonfinite bound key");'
+        yield ' size_t lo=0,hi=n;while(lo<hi){size_t mid=lo+(hi-lo)/2;'
+        if key in ('f32','f64'):yield f' if(!isfinite({current}))lt_panic("nonfinite bound element");'
+        yield f' if(upper?!{less("key",current)}:{less(current,"key")})lo=mid+1;else hi=mid;}}return (I)lo;}}'
 
 def monotone_body(t,less,tracked):
     # Already ordered inputs need neither scratch nor reordering. A completely

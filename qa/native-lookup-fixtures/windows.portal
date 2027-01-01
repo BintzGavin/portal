@@ -1,0 +1,12 @@
+record Stamp{sequence:u64;channel:u16;}
+record Event{key:Stamp;label:str;}
+fn main()->i64{
+ let events:vec<Event>=vec_reuse<Event>();let r:result<i64>=json_append<Event>(read_file(arg(1)),events);if !is_ok(r){return 1;}
+ sort(events,"key.sequence");
+ let input:str=read_file(arg(2));var i:i64=0;
+ while i<len(input){let lo:u64=value(read_u64_le(input,i));let hi:u64=value(read_u64_le(input,i+8));
+  let begin:i64=lower_bound(events,"key.sequence",lo);let end:i64=lower_bound(events,"key.sequence",hi);
+  print_i64(begin);print(":");print_i64(end);print("\n");i=i+16;
+ }
+ return 0;
+}

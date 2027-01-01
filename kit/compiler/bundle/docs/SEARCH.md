@@ -1,5 +1,26 @@
 # Lookup in a sorted collection
 
+## Native bounds on sorted vectors
+
+Use `lower_bound(v,key[,descending])` and `upper_bound(v,key[,descending])` on already-sorted native numeric or text vectors (including legacy vec_i64 and vec_str). For a plain nominal record vector, use `lower_bound(v,"field.path",key[,descending])` or the matching upper bound. The literal path must name a supported ordered scalar or text field, and the search key must have the exact field type. Both return i64 indices from zero through length(v), not an element; an absent key can return length(v). The optional bool selects descending order.
+
+    record Reading{sequence:u64;value:f32;}
+    fn main()->i64{
+        let v:vec<Reading>=vec_new<Reading>();
+        push(v,Reading(7u64,1.25f32));
+        push(v,Reading(7u64,2.5f32));
+        push(v,Reading(12u64,3.0f32));
+        let first:i64=lower_bound(v,"sequence",7u64);
+        let last:i64=upper_bound(v,"sequence",7u64);
+        print_i64(last-first);return 0;
+    }
+
+This prints 2. Each bound makes logarithmically many native comparisons, does not allocate or mutate the vector, and evaluates the vector, key and optional direction once in source order. Two lower bounds select a half-open key interval; lower and upper for the same key select all occurrences. Use the same [native field sort](ORDERING.md#stable-record-field-order) or another consistent sort before lookup. The helper does not verify the entire sortedness invariant; invalid order gives no useful bound guarantee. A nonfinite floating query or any nonfinite element encountered during the search traps. Normal finite floating values include signed zeros, which compare equal. Unvisited elements are not scanned.
+
+Supported keys are i64, all seven fixed-width integers, f32, f64 and immutable strings with byte order. The record payload must be recursively plain nominal data; no wrapper/resource fields, enum/bool ordering, arbitrary callback or native ABI is introduced. User-defined names retain precedence and existing worker and package boundaries remain. Native ordinary, typed, graph-v1 and ordinary/graph incremental builds are exercised.
+
+## Custom comparator package
+
 Install the pinned source package with `portal add-stdlib search@0.1.0`. The package accepts a vector of records, a search key, a projection that extracts each row's key, and a strict ordering of keys. Use graph-v1 or explicit callable mode.
 
     use "pkg:search" as search;

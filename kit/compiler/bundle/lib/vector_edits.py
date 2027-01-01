@@ -1,6 +1,6 @@
 """Checked vector edits shared by canonical and callable native emitters."""
 
-NAMES = ('try_pop', 'vec_swap', 'sort')
+NAMES = ('try_pop', 'vec_swap', 'sort', 'lower_bound', 'upper_bound')
 # Qualify builtin calls in imported source. A same-named user function in
 # the entry file must never capture calls inside a library module.
 QUALIFIED = {'__m_intrinsic_' + n:n for n in NAMES}
@@ -16,6 +16,9 @@ def lower(emitter, name, args, types, error):
     if op == 'sort':
         from order_codegen import lower as order
         return order(emitter,op,args,error)
+    if op in ('lower_bound','upper_bound'):
+        from order_codegen import bound_lower
+        return bound_lower(emitter,op,args,error)
     count = 1 if op == 'try_pop' else 3
     if len(args) != count:
         raise error(op + ': wrong argument count')
