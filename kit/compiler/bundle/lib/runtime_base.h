@@ -107,16 +107,28 @@ static void lt_arena_begin(Region *r){r->head=NULL;r->parent=lt_region;r->borrow
 static void lt_arena_end(Region *r){if(r!=lt_region)lt_panic("arena order");if(r->borrowed_reader)r->borrowed_reader->borrowed_by=NULL;while(r->head)lt_release(r->head+1);while(r->strings){StringChunk *c=r->strings;r->strings=c->next;LT_BLOCK_DROP();free(c);}lt_region=r->parent;}
 /* Strings copied to a region are immutable and never individually released.
    A separate bump slab avoids one allocator call and block header per string. */
-static S lt_copy_in(Region *r,S s){
- if(!s.n)return lt_s("",0);
+static unsigned char *lt_string_space_in(Region *r,size_t n){
  StringChunk *c=r->strings;
- if(!c||s.n>c->cap-c->used){
-  size_t cap=s.n>16384?s.n:16384;
+ if(!c||n>c->cap-c->used){
+  size_t cap=n>16384?n:16384;
   if(cap>SIZE_MAX-sizeof(*c))lt_panic("allocation overflow");
   c=malloc(sizeof(*c)+cap);if(!c)lt_panic("out of memory");
   *c=(StringChunk){.next=r->strings,.cap=cap};r->strings=c;LT_BLOCK_ADD();
  }
- unsigned char *p=c->bytes+c->used;c->used+=s.n;memcpy(p,s.p,s.n);return (S){p,s.n};
+ unsigned char *p=c->bytes+c->used;c->used+=n;return p;
+}
+static S lt_copy_in(Region *r,S s){
+ if(!s.n)return lt_s("",0);
+ unsigned char *p=lt_string_space_in(r,s.n);memcpy(p,s.p,s.n);return (S){p,s.n};
+}
+/* Newly constructed immutable spans are never individually freed. Reuse
+   an existing region slab or pool a small span; large spans keep Block
+   ownership (and existing overflow checks). A nested arena with no slab
+   keeps the prior small allocation path instead of forcing a 16 KiB slab
+   for a potentially single short-lived string. */
+static unsigned char *lt_immutable_space(size_t n){
+ if(n>16384||!n||(!lt_region->strings&&lt_region!=&lt_root))return lt_alloc(n);
+ return lt_string_space_in(lt_region,n);
 }
 #include "runtime_i64.h"
 /* Recoverable checked arithmetic. Keep the existing trapping operators and
@@ -842,12 +854,11 @@ typedef struct { bool m_missing; S m_data; LT *m_handle; } TD;
 #endif
 
 static size_t lt_concat_size(size_t a,size_t b){if(a>SIZE_MAX-b)lt_panic("concat overflow");size_t n=a+b;if(n>SIZE_MAX-sizeof(Block))lt_panic("allocation overflow");return n;}
-static S lt_concat(S a,S b){size_t n=lt_concat_size(a.n,b.n);unsigned char*p=lt_alloc(n);memcpy(p,a.p,a.n);memcpy(p+a.n,b.p,b.n);return(S){p,n};}
+static S lt_concat(S a,S b){size_t n=lt_concat_size(a.n,b.n);unsigned char*p=lt_immutable_space(n);memcpy(p,a.p,a.n);memcpy(p+a.n,b.p,b.n);return(S){p,n};}
 /* All spans are materialized in source order; their original tree's size
-   checks have already run. Retain the ordinary Block ownership and ABI
-   (also on copy-only and non-slab platforms). */
+   checks have already run. The final span has ordinary region lifetime. */
 static S lt_concat_many(const S *parts,size_t count,size_t n){
- unsigned char *p=lt_alloc(n),*dst=p;
+ unsigned char *p=lt_immutable_space(n),*dst=p;
  for(size_t i=0;i<count;i++){if(parts[i].n){memcpy(dst,parts[i].p,parts[i].n);dst+=parts[i].n;}}
  return(S){p,n};
 }

@@ -486,5 +486,25 @@
     },
     "reviewed_patch_sha256": "62477bae414c540d0c24d29b1491267f20c275d08b0385ed9850a48194a8661a",
     "scope": "Explicit optional trusted OpenSSL host SHA-256 adapter for ordinary and typed monolithic builds, raw bytes and bounded 64 MiB input. No streaming, direct graph native API, mandatory dependency or additional host support."
+  },
+  "rc35_immutable_text_overlay": {
+    "base_commit": "bb698e5e0a8c4d6f8a88622ad719520770393113",
+    "base_sdk_manifest_sha256": "b1fdeed5d2ab0ea7329f60f894d828b6e23d25a803b724c4fde34162ee0030d7",
+    "guarded_sources": {
+      "lib/runtime_base.h": {
+        "before": "b60d86f8d8fb23f10347b1455a498fe114112ad42338091aeddc7fc36ddc6b21",
+        "after": "1bf706168a1ab3352392b97a2684f661f3f2bd6802eb153e24f2457255e2bc48"
+      },
+      "lib/join.h": {
+        "before": "a29904ad23d2b14e3b3334ac5bcd8c973fd4d1cdc2410efb103f71fa4aee69ba",
+        "after": "781afed18eeb5c89d744164a8cb8e3aa37547c441fbf6435e24facb93973b3b4"
+      },
+      "lib/replace_bytes.h": {
+        "before": "f0aa7c70bec9fe6fd77720105e5a65225ffbc1b48399e3a617117bc9c228b466",
+        "after": "67f932485e33d8ffb6a58458f46d2c2cab3117453d6f7ea49a8b66927566a2c1"
+      }
+    },
+    "reviewed_patch_sha256": "add0ee49295f48d17429abab1dca8d4e7c550d7d3d7c1442b96ac0fbb20de849",
+    "scope": "Small constructed immutable strings use existing region slab; large, empty and nested no-slab allocations retain prior Block path. No runtime ABI layout change, no new API or support platform."
   }
 }

@@ -1,0 +1,890 @@
+{
+  "schema": 1,
+  "scope": "Observed local native paired experiment, not an installed release qualification or a claim about general program speed. Frozen input generator and byte oracle hashes in qa/immutable-text-fixtures/frozen.sha256. All ordinary/heldout byte outputs matched both compilers. Alternating per-run order, elapsed process wall time using perf_counter_ns and child ru_maxrss via wait4. stdout routed to /dev/null only during timing; full output verified separately. Cold builds use fresh output paths without cached-build flags. RSS below parent fork floor is indistinguishable; log RSS remains at that floor. Build medians are noisy, no general compilation-speed conclusion.",
+  "baseline_commit": "bb698e5e0a8c4d6f8a88622ad719520770393113",
+  "reviewed_patch_sha256": "add0ee49295f48d17429abab1dca8d4e7c550d7d3d7c1442b96ac0fbb20de849",
+  "environment": {
+    "python": "3.12.16",
+    "cc": "GCC 14.2.0",
+    "host": "Linux x86-64 glibc 2.41",
+    "native_flags": "ordinary compiler build --cc gcc (default optimizer)",
+    "inputs": {
+      "base_rows": 160000,
+      "held_rows": 11983
+    }
+  },
+  "native_allocations": {
+    "shipment-labels": {
+      "base": "tracked blocks=0 readers=0 peak_blocks=427389 allocation_calls=427390",
+      "candidate": "tracked blocks=0 readers=0 peak_blocks=1106 allocation_calls=1107"
+    },
+    "log-export": {
+      "base": "tracked blocks=0 readers=0 peak_blocks=6 allocation_calls=832000",
+      "candidate": "tracked blocks=0 readers=0 peak_blocks=3 allocation_calls=351979"
+    }
+  },
+  "runtime": [
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 0,
+      "mode": "baseline",
+      "ms": 102.834984,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 0,
+      "mode": "candidate",
+      "ms": 61.192412,
+      "rss_kib": 32896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 1,
+      "mode": "candidate",
+      "ms": 56.308197,
+      "rss_kib": 32896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 1,
+      "mode": "baseline",
+      "ms": 90.972281,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 2,
+      "mode": "baseline",
+      "ms": 67.836089,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 2,
+      "mode": "candidate",
+      "ms": 41.910744,
+      "rss_kib": 32896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 3,
+      "mode": "candidate",
+      "ms": 51.109851,
+      "rss_kib": 32896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 3,
+      "mode": "baseline",
+      "ms": 114.299189,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 4,
+      "mode": "baseline",
+      "ms": 91.852027,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 4,
+      "mode": "candidate",
+      "ms": 52.680889,
+      "rss_kib": 32896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 5,
+      "mode": "candidate",
+      "ms": 45.556469,
+      "rss_kib": 32896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 5,
+      "mode": "baseline",
+      "ms": 63.436787,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 6,
+      "mode": "baseline",
+      "ms": 102.984236,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 6,
+      "mode": "candidate",
+      "ms": 57.733928,
+      "rss_kib": 32896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 7,
+      "mode": "candidate",
+      "ms": 80.322106,
+      "rss_kib": 32896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 7,
+      "mode": "baseline",
+      "ms": 75.048843,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 8,
+      "mode": "baseline",
+      "ms": 85.727382,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 8,
+      "mode": "candidate",
+      "ms": 215.505059,
+      "rss_kib": 32640,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 9,
+      "mode": "candidate",
+      "ms": 103.236347,
+      "rss_kib": 32896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "base",
+      "repeat": 9,
+      "mode": "baseline",
+      "ms": 96.43582,
+      "rss_kib": 53120,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 0,
+      "mode": "baseline",
+      "ms": 20.295872,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 0,
+      "mode": "candidate",
+      "ms": 10.748269,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 1,
+      "mode": "candidate",
+      "ms": 12.049177,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 1,
+      "mode": "baseline",
+      "ms": 8.339605,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 2,
+      "mode": "baseline",
+      "ms": 10.095952,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 2,
+      "mode": "candidate",
+      "ms": 15.56779,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 3,
+      "mode": "candidate",
+      "ms": 7.353023,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 3,
+      "mode": "baseline",
+      "ms": 8.859772,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 4,
+      "mode": "baseline",
+      "ms": 11.945119,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 4,
+      "mode": "candidate",
+      "ms": 11.970329,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 5,
+      "mode": "candidate",
+      "ms": 9.802158,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 5,
+      "mode": "baseline",
+      "ms": 10.727844,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 6,
+      "mode": "baseline",
+      "ms": 8.453887,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 6,
+      "mode": "candidate",
+      "ms": 7.208044,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 7,
+      "mode": "candidate",
+      "ms": 7.513501,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 7,
+      "mode": "baseline",
+      "ms": 9.619031,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 8,
+      "mode": "baseline",
+      "ms": 10.462913,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 8,
+      "mode": "candidate",
+      "ms": 12.369156,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 9,
+      "mode": "candidate",
+      "ms": 10.152924,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "cohort": "held",
+      "repeat": 9,
+      "mode": "baseline",
+      "ms": 15.031669,
+      "rss_kib": 11648,
+      "size": 18672
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 0,
+      "mode": "baseline",
+      "ms": 94.632929,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 0,
+      "mode": "candidate",
+      "ms": 60.137982,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 1,
+      "mode": "candidate",
+      "ms": 90.785047,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 1,
+      "mode": "baseline",
+      "ms": 126.985068,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 2,
+      "mode": "baseline",
+      "ms": 51.352357,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 2,
+      "mode": "candidate",
+      "ms": 109.721123,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 3,
+      "mode": "candidate",
+      "ms": 84.997683,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 3,
+      "mode": "baseline",
+      "ms": 97.04032,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 4,
+      "mode": "baseline",
+      "ms": 50.132781,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 4,
+      "mode": "candidate",
+      "ms": 50.13478,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 5,
+      "mode": "candidate",
+      "ms": 56.966084,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 5,
+      "mode": "baseline",
+      "ms": 53.667174,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 6,
+      "mode": "baseline",
+      "ms": 57.446255,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 6,
+      "mode": "candidate",
+      "ms": 51.147908,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 7,
+      "mode": "candidate",
+      "ms": 53.517807,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 7,
+      "mode": "baseline",
+      "ms": 65.453553,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 8,
+      "mode": "baseline",
+      "ms": 79.883411,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 8,
+      "mode": "candidate",
+      "ms": 46.83668,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 9,
+      "mode": "candidate",
+      "ms": 44.93874,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "base",
+      "repeat": 9,
+      "mode": "baseline",
+      "ms": 65.422977,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 0,
+      "mode": "baseline",
+      "ms": 8.295268,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 0,
+      "mode": "candidate",
+      "ms": 9.707725,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 1,
+      "mode": "candidate",
+      "ms": 8.193635,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 1,
+      "mode": "baseline",
+      "ms": 8.948206,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 2,
+      "mode": "baseline",
+      "ms": 9.629271,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 2,
+      "mode": "candidate",
+      "ms": 8.386156,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 3,
+      "mode": "candidate",
+      "ms": 6.268037,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 3,
+      "mode": "baseline",
+      "ms": 6.623629,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 4,
+      "mode": "baseline",
+      "ms": 10.581161,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 4,
+      "mode": "candidate",
+      "ms": 8.635083,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 5,
+      "mode": "candidate",
+      "ms": 4.879591,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 5,
+      "mode": "baseline",
+      "ms": 18.306724,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 6,
+      "mode": "baseline",
+      "ms": 41.195768,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 6,
+      "mode": "candidate",
+      "ms": 13.464367,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 7,
+      "mode": "candidate",
+      "ms": 8.611568,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 7,
+      "mode": "baseline",
+      "ms": 11.279162,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 8,
+      "mode": "baseline",
+      "ms": 8.031389,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 8,
+      "mode": "candidate",
+      "ms": 6.077724,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 9,
+      "mode": "candidate",
+      "ms": 7.802853,
+      "rss_kib": 11648,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "cohort": "held",
+      "repeat": 9,
+      "mode": "baseline",
+      "ms": 11.658257,
+      "rss_kib": 11648,
+      "size": 18680
+    }
+  ],
+  "build": [
+    {
+      "app": "shipment-labels",
+      "repeat": 0,
+      "mode": "baseline",
+      "ms": 828.996349,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "repeat": 0,
+      "mode": "candidate",
+      "ms": 623.205325,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "repeat": 1,
+      "mode": "candidate",
+      "ms": 1047.991896,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "repeat": 1,
+      "mode": "baseline",
+      "ms": 690.912237,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "repeat": 2,
+      "mode": "baseline",
+      "ms": 601.582952,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "repeat": 2,
+      "mode": "candidate",
+      "ms": 696.663078,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "repeat": 3,
+      "mode": "candidate",
+      "ms": 768.032458,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "repeat": 3,
+      "mode": "baseline",
+      "ms": 762.158787,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "repeat": 4,
+      "mode": "baseline",
+      "ms": 859.332215,
+      "size": 18672
+    },
+    {
+      "app": "shipment-labels",
+      "repeat": 4,
+      "mode": "candidate",
+      "ms": 605.965644,
+      "size": 18672
+    },
+    {
+      "app": "log-export",
+      "repeat": 0,
+      "mode": "baseline",
+      "ms": 703.386534,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "repeat": 0,
+      "mode": "candidate",
+      "ms": 974.689421,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "repeat": 1,
+      "mode": "candidate",
+      "ms": 591.750394,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "repeat": 1,
+      "mode": "baseline",
+      "ms": 720.067934,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "repeat": 2,
+      "mode": "baseline",
+      "ms": 889.055705,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "repeat": 2,
+      "mode": "candidate",
+      "ms": 1311.561305,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "repeat": 3,
+      "mode": "candidate",
+      "ms": 746.284243,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "repeat": 3,
+      "mode": "baseline",
+      "ms": 782.954347,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "repeat": 4,
+      "mode": "baseline",
+      "ms": 1141.147678,
+      "size": 18680
+    },
+    {
+      "app": "log-export",
+      "repeat": 4,
+      "mode": "candidate",
+      "ms": 732.657684,
+      "size": 18680
+    }
+  ]
+}

@@ -35,3 +35,12 @@ Splitting and joining are mutable_collection operations. Substitution returns pl
 `concat(a,b)` returns an immutable owned byte string. In ordinary native lowering, a nested tree of resolved builtin `concat` calls with at least three leaves may combine those byte spans in one result allocation. The compiler conservatively accepts only audited immutable expressions and preserves the original checked length operations and leaf evaluation order. It falls back to the prior binary concatenation for effectful or unresolved leaves, ordinary user calls, shadowed built-ins and out-of-scope tree shapes. Stored, returned and aggregate-inserted strings keep their ordinary lifetime and region rules. Empty strings, embedded NUL and non-UTF-8 bytes retain exact byte semantics.
 
 This does not fuse separate statements or loop-carried concatenation. Use an explicit buffer for repeatedly growing a value, especially in loops. The optimization does not change the public API, effects or host support boundary. It can reduce intermediate copies and peak storage for large nested strings; small or I/O-dominated programs need not become faster.
+
+Constructed immutable bytes from concat, fused concatenation, join and literal
+replacement can share the existing current-region string slab. Results still
+have their original region lifetime; mutable scratch remains separately owned.
+Large results retain separate allocations, and a nested arena without a
+string slab retains individual allocations rather than allocating a full slab
+for a possibly single small result. This can reduce allocator work and metadata
+for retained collections of constructed strings. It is not a guarantee of a
+runtime or memory win for streaming, I/O-dominated or tiny programs.

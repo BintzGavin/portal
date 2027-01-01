@@ -1,0 +1,16 @@
+// Transform pipe-delimited export into print queue, preserving input ordering.
+fn main()->i64{
+ let data:str=read_file(arg(1));let rows:vec<str>=split(data,"\n");
+ let labels:vec<str>=vec_new<str>();var i:i64=0;
+ while i<length(rows){
+  let row:str=get(rows,i);i=i+1;
+  if len(row)>0{
+   let f:vec<str>=split(row,"|");if length(f)!=4{return 2;}
+   let destination:str=replace_all(get(f,2)," ","_");
+   let route:str=concat(concat(get(f,0),"/"),get(f,1));
+   let label:str=concat(concat(route,"\t"),concat(destination,concat("\t",get(f,3))));
+   push(labels,label);
+  }
+ }
+ print(join(labels,"\n"));print("\n");return 0;
+}

@@ -1,0 +1,17 @@
+// Streaming event export with literal credential redaction and path normalization.
+fn main()->i64{
+ let file:result<reader>=try_open(arg(1));if !is_ok(file){return 1;}
+ let r:reader=value(file);
+ while true{
+  arena{
+   let line:result<str>=read_line(r);if !is_ok(line){return 2;}
+   let row:str=value(line);if len(row)==0{break;}
+   let parts:vec<str>=split(row,"|");if length(parts)!=4{return 3;}
+   let path:str=replace_all(get(parts,2),"//","/");
+   let message:str=replace_all(get(parts,3),"token=internal","token=[redacted]");
+   let prefix:str=concat(concat(get(parts,0)," "),get(parts,1));
+   print(concat(concat(prefix," "),concat(path,concat(" ",message))));
+  }
+ }
+ if !is_ok(reader_close(r)){return 4;}return 0;
+}

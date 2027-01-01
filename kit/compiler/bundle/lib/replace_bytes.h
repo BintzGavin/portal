@@ -18,7 +18,7 @@ static bool lt_parts_try_replace(S s,S old,S replacement,S *out,S *error){
   }
  }
  if(!total){lt_release(pat.prefix);*out=lt_s("",0);return true;}
- unsigned char *p=lt_alloc(total),*dest=p;
+ unsigned char *p=lt_immutable_space(total),*dest=p;
  size_t start=0;
  for(size_t i=first;i!=s.n;i=lt_parts_next(s,start,pat)){
   if(i>start){memcpy(dest,s.p+start,i-start);dest+=i-start;}
