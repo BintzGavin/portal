@@ -1,0 +1,5 @@
+fn main()->i64{
+ let b:result<str>=try_read_file(arg(3));if !is_ok(b){return 65;}
+ let p:FilePatchReceipt=entry_patch(arg(1),arg(2),0,value(b),false);
+ print(i64_text(p.status));print(" ");print(i64_text(p.written));print(" ");print(i64_text(p.size_before));print(" ");print(i64_text(p.size_after));print("\n");return p.status;
+}

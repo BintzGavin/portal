@@ -110,6 +110,8 @@ def rows(typed):
         add(name, params, namespace_codegen.RESULT, namespace_codegen, 'OPS / lower')
         found[name]['constraints'] = ['Explicit leaf name in descriptor-relative parent; no parent symlink traversal. Linux GNU only.', 'Create/remove empty directory or remove one entry; moves are same-filesystem, atomic no-replace. No recursive deletion.']
 
+    add(namespace_codegen.PATCH,namespace_codegen.PATCH_PARAMS,namespace_codegen.PATCH_RESULT,namespace_codegen,'PATCH_PARAMS / PATCH_RESULT / lower')
+    found[namespace_codegen.PATCH]['constraints']=['Checked fixed range existing regular file, no intentional growth; trusted stable/cooperating inode locks only.','Explicit status, observed bytes written, size and sync/close uncertainty; not atomic or rollback.']
     add(namespace_codegen.READ,namespace_codegen.READ_PARAMS,namespace_codegen.READ_RESULT,namespace_codegen,'READ_PARAMS / READ_RESULT / lower')
     found[namespace_codegen.READ]['constraints'] = ['Read owned exact bytes from one opened regular nofollow local entry, cap 0–64 MiB.', 'Reject growth above requested limit or close failure without partial result; use trusted parent directory.']
 

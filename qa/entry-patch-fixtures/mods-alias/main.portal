@@ -1,0 +1,2 @@
+use "lib.portal" as FilePatchReceipt;
+fn main()->i64{return FilePatchReceipt::old();}

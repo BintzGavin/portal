@@ -1,0 +1,7 @@
+use "legacy.portal" as legacy;
+fn main()->i64{
+ let old:legacy::FilePatchReceipt=legacy::old();
+ let p:FilePatchReceipt=entry_patch(arg(1),"data",0,"Z",true);
+ if old.value!=42||p.status!=0||p.written!=1{return 1;}
+ return 0;
+}

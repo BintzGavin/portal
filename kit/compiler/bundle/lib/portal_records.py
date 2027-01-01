@@ -79,7 +79,7 @@ def materialize_records(recs,fs,templates,signatures):
             return instantiate(n,args)
         if t in templates:raise portal_compiler.Error('generic record requires explicit type arguments '+t)
         if t in ordinary and inline:visit(t)
-        if t in SCALARS or t in ordinary or t in names or t in portal_compiler.TYPES:return t
+        if t in SCALARS or t in ordinary or t in names or t in portal_compiler.TYPES or t==portal_compiler.namespace_codegen.PATCH_RESULT:return t
         raise portal_compiler.Error('unknown concrete type '+t)
     def expr(e):
         if e is None:return None

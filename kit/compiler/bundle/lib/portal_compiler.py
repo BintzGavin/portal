@@ -396,6 +396,7 @@ def load(path,root,seen,stack,modules=None,foreign=None,read_source=None):
         modules.append((p.relative_to(root).as_posix(),[f[0] for f in fs]))
     stack.remove(p);return rec+records,out+fs
 def load_project(path,root,foreign=None,read_source=None):
+    namespace_codegen.clear_patch_type(TYPES)
     _,(uses,_,_)=parse_file(path,read_source)
     if not any(isinstance(u,tuple) for u in uses):return load(path,root,set(),set(),foreign=foreign,read_source=read_source)
     # Explicit module mode: each file has a separate internal symbol table.
@@ -446,7 +447,7 @@ def load_project(path,root,foreign=None,read_source=None):
                     raise hints.import_error(Error,n,aliases,modules,origin)
                 return modules[aliases[alias]][2][symbol]
             if n in local:return local[n]
-            if n in fault_codegen.OPS or n in BUILTINS or n in TYPES or n in ('vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'):return n
+            if n in fault_codegen.OPS or n in BUILTINS or n in TYPES or n==namespace_codegen.PATCH_RESULT or n in ('vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'):return n
             raise hints.unresolved(Error('unknown local module symbol '+n),'name.symbol',n,(*visible,*local,*BUILTINS))
         type_params=()
         def ty(t,origin=None):
@@ -531,6 +532,7 @@ class Emit:
         self.policy_module=policy_module;self.policy_used=False;self.sqlite_used=False
         self.debug=debug;self.diagnostics=diagnostics
         foreign=foreign or {}
+        namespace_codegen.clear_patch_type(TYPES)
         (records,fs),self.generic_labels=specialize(program,TYPES,{**BUILTINS,**{n:(ffi_local.signature(key) if key[0]=='local' else FOREIGN_ABI[key]) for n,key in foreign.items()}},Error)
         records=presence.materialize(records,fs,Error)
         self.array_ops=set()
@@ -540,6 +542,7 @@ class Emit:
         self.gzip_used=False
         self.stage_used=False
         self.fs=fs;self.sig=dict(BUILTINS);self.scope=[];self.loop=0;self.loop_regions=[];self.arenas=[];self.counter=0;self.region=0;self.records={'TxnData':{'missing':'bool','data':'str','handle':'file_txn'},'CsvRow':{'done':'bool','fields':'vec_str'},'DirectoryListing':{'names':'vec_str','kinds':'vec_i64','sizes':'vec_i64'},'FileMetadata':{'kind':'i64','size':'i64'},'ProcessResult':{'exit_code':'i64','signal':'i64','timed_out':'bool','output_limited':'bool','stdout':'str','stderr':'str'}};self.native_records={'TxnData','CsvRow','DirectoryListing','FileMetadata','ProcessResult'};self.process_used=False;self.directory_used=False;self.stdin_used=False;self.csv_used=False;self.jdoc_used=False;self.service_used=False;self.vecs=set();self.vec_fills=set();self.maps=set();self.results=set();self.parallel={};self.scoped={};self.task_used=False;self.regular_read_used=False;self.record_read_used=False;self.binary_write_used=False;self.unicode_used=set();self.json_ops=set();self.function_bodies={n:b for n,p,r,b in fs}
+        namespace_codegen.activate_patch_type(self,records,fs,foreign,TYPES,Error)
         self.foreign=foreign
         self.enums={};self.enum_values={}
         for n,key in self.foreign.items():
@@ -596,6 +599,7 @@ class Emit:
         if fp32.contains(t,self.records):self.f32_used=True
         if t in ('staged_writer','result<staged_writer>'):self.stage_used=True
         if t in ('ProcessResult','result<ProcessResult>'):self.process_used=True
+        if 'FilePatchReceipt' in self.native_records and t in ('FilePatchReceipt','result<FilePatchReceipt>'):self.namespace_used=True;self.namespace_patch_used=True
         if t in ('stdin_reader','result<stdin_reader>'):self.stdin_used=True
         if t in ('DirectoryListing','FileMetadata','result<DirectoryListing>','result<FileMetadata>'):self.directory_used=True
         if t in ('CsvRow','result<CsvRow>'):self.csv_used=True
@@ -876,7 +880,7 @@ class Emit:
                 return ('void' if n=='map_store' else 'bool'),f'{stem}{operation}_{e}({m},{k},{x})',pre
             if n in byte_codec_codegen.QUALIFIED or (n in byte_codec_codegen.OPS and n not in self.sig):
                 return byte_codec_codegen.lower(self,n,a,TYPES,Error)
-            if n in namespace_codegen.QUALIFIED or ((n in namespace_codegen.OPS or n==namespace_codegen.READ) and n not in self.sig):
+            if n in namespace_codegen.QUALIFIED or ((n in namespace_codegen.OPS or n in (namespace_codegen.READ,namespace_codegen.PATCH)) and n not in self.sig):
                 return namespace_codegen.lower(self,n,a,TYPES,Error)
             if n==environment_codegen.QUALIFIED or (n==environment_codegen.NAME and n not in self.sig):
                 return environment_codegen.lower(self,n,a,TYPES,Error)
@@ -1192,7 +1196,7 @@ class Emit:
         if getattr(self,'environment_used',False):c.insert(1,environment_codegen.runtime())
         if getattr(self,'entropy_used',False):c.insert(1,entropy_codegen.runtime())
         if getattr(self,'buffer_patch_used',False):c.insert(1,buffer_patch_codegen.runtime())
-        if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False)))
+        if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False),getattr(self,'namespace_patch_used',False)))
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records):
             c.insert(1,'#include "float32_runtime.h"')
         if self.process_used:

@@ -36,7 +36,10 @@ def declarations(path,read,public=False):
     return out
 
 def builtins():
-    return {n:(3,'fn '+n+'('+', '.join(args)+') -> '+r,None) for n,(args,r) in portal_compiler.BUILTINS.items()}
+    out={n:(3,'fn '+n+'('+', '.join(args)+') -> '+r,None) for n,(args,r) in portal_compiler.BUILTINS.items()}
+    from namespace_codegen import PATCH,PATCH_PARAMS,PATCH_RESULT
+    out[PATCH]=(3,'fn '+PATCH+'('+', '.join(PATCH_PARAMS)+') -> '+PATCH_RESULT,None)
+    return out
 
 def local_types(prefix):
     """Explicitly typed params and let/var in currently open lexical blocks.

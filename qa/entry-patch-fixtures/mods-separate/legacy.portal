@@ -1,0 +1,2 @@
+pub record FilePatchReceipt{value:i64;}
+pub fn old()->FilePatchReceipt{return FilePatchReceipt(42);}

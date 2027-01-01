@@ -1,0 +1,11 @@
+fn main()->i64{
+ if argc()!=6{return 64;}
+ let offset:result<i64>=parse_i64(arg(3));let bytes:result<str>=hex_decode(arg(4));
+ if !is_ok(offset)||!is_ok(bytes){return 65;}
+ let sync:bool=eq(arg(5),"sync");
+ if !sync&&!eq(arg(5),"nosync"){return 64;}
+ let p:FilePatchReceipt=entry_patch(arg(1),arg(2),value(offset),value(bytes),sync);
+ print(i64_text(p.status));print(" ");print(i64_text(p.written));print(" ");print(i64_text(p.os_error));print(" ");print(i64_text(p.size_before));print(" ");print(i64_text(p.size_after));print(" ");
+ if p.attempted{print("1");}else{print("0");}print(" ");if p.synced{print("1");}else{print("0");}print("\n");
+ return p.status;
+}

@@ -570,5 +570,63 @@
     },
     "reviewed_patch_sha256": "02d854127bea663dc00c39df8da7f2aa235dbb9233213356a5e43739bac26dbb",
     "scope": "Checked in-place overwrite of existing bytes only, no allocation or growth; exact byte snapshots, argument order and existing local mutation scope. No new host support, link dependency or general performance claim."
+  },
+  "rc38_positional_entry_patch_overlay": {
+    "base_commit": "bf699401ce7e98b69136fc6c16b19f06017f2b88",
+    "base_sdk_manifest_sha256": "9cd3775e15646958d3ec58f6691e9508d7182f643523920f765c42dad5635ea0",
+    "reviewed_patch_sha256": "4afbcd8c5388a9b4a79db51641fab087ffba8e9b159079da1a5bab3757bbee09",
+    "guarded_sources": {
+      "lib/portal_compiler.py": {
+        "before": "c2b962df285ab003faa6e1ad2aae79aa590ecca34260bdf1b07e0518df4d9ced",
+        "reviewed": "02b77ad4513fe1cdfa32fe4259113fb07fd8efd8888806b697b52cc3be8964af",
+        "after": "02b77ad4513fe1cdfa32fe4259113fb07fd8efd8888806b697b52cc3be8964af"
+      },
+      "lib/portal_core.py": {
+        "before": "fd879e40e5143deebc4dde259c39908569db0adb1429e4b76341a4d18d1c8e02",
+        "reviewed": "1a7ed36e486d3a2eeda94fcd1173f52e7b0056b3f4a0a37198ba1b5aa3f348b9",
+        "after": "1a7ed36e486d3a2eeda94fcd1173f52e7b0056b3f4a0a37198ba1b5aa3f348b9"
+      },
+      "lib/namespace_codegen.py": {
+        "before": "0a6f1539ccb9289362d3201a537c3b2a18a7ebd09066046a7419cf0d65ade9a4",
+        "reviewed": "79aef54e7b812629ab574dec225f2c7138bea0ecc2681e2d5d45c742f2d2ac75",
+        "after": "79aef54e7b812629ab574dec225f2c7138bea0ecc2681e2d5d45c742f2d2ac75"
+      },
+      "lib/entry_patch_runtime.h": {
+        "before": null,
+        "reviewed": "cde9c4441958ca5761429cb5d1b0176572fb201b9396cec17d5e945adae8f631",
+        "after": "cde9c4441958ca5761429cb5d1b0176572fb201b9396cec17d5e945adae8f631"
+      },
+      "lib/effect_report.py": {
+        "before": "555175f8bf02d04e404823a671f89e734618d337e3073efb7a2c05a562b75888",
+        "reviewed": "d93082d8f0b0f4c2021ee4389d396c6113680b1e0ba6274ef274ba70e11658b6",
+        "after": "d93082d8f0b0f4c2021ee4389d396c6113680b1e0ba6274ef274ba70e11658b6"
+      },
+      "lib/portal_builtin.py": {
+        "before": "2c86ad3be19f5d817b1de79a1fa58106404e88ee8b8008b22aa7742a44e535c7",
+        "reviewed": "c274a4f787b053433cfd077515051540203a14c3eecf56848f6e2827e12249d8",
+        "after": "c274a4f787b053433cfd077515051540203a14c3eecf56848f6e2827e12249d8"
+      },
+      "lib/lsp_symbols.py": {
+        "before": "04fb721e09f03d9c8a3a423a35928d9923d32a91d50a7e3bd029ccfeb53bdff2",
+        "reviewed": "1248a987ac0919d22d6fd7e1c4a8bc81b4cc62b1fd52c78d67cdac6ee605fe5d",
+        "after": "1248a987ac0919d22d6fd7e1c4a8bc81b4cc62b1fd52c78d67cdac6ee605fe5d"
+      },
+      "lib/portal_lsp.py": {
+        "before": "0f7fee256ef1f2e8bd5d7a20f2786e1f3c232fcebbb0d7e04e26fe254f05c60c",
+        "reviewed": "b5a095df913c123fba99711db7511a5bf760f1f8c572f92159381c2058b0e8be",
+        "after": "c222761316928fce90c1e725fc7c60dcc9c07f070165abf43f8f1cfaa828cd64"
+      },
+      "lib/portal_records.py": {
+        "before": "b3c9b6300a071e9fb314c97636c5a4a16ac09519079c530af7fa158ad62ec685",
+        "reviewed": "4c0685ca9df35c60c70fb756398de7d6ac75de6bfe4dcf8063ffb23525d90082",
+        "after": "4c0685ca9df35c60c70fb756398de7d6ac75de6bfe4dcf8063ffb23525d90082"
+      },
+      "docs/FILESYSTEM.md": {
+        "before": "723f7fafafd0eb49d2835721dbec3c4b3b8ba756bb823f9430919ee8da47193a",
+        "reviewed": "9e295dddb721d0f916b5772c55f45fb8c216e675d74a8333b941d76c60ad3ebb",
+        "after": "9e295dddb721d0f916b5772c55f45fb8c216e675d74a8333b941d76c60ad3ebb"
+      }
+    },
+    "scope": "Trusted local existing regular singly linked entries; cooperative inode flock, fixed-range preflight and acknowledged bytes; explicit partial/uncertain receipt, no atomic transaction or protection against noncooperating writers; contextual native receipt type preserves legacy user nominal records. No whole-program speed claim."
   }
 }

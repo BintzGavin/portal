@@ -57,3 +57,46 @@ The operation reports `file_read`; the initial scope is native Linux GNU
 ordinary, typed, graph-v1, and ordinary/graph incremental builds. Worker
 bodies and live policy modules do not admit it. Legacy file APIs keep their
 existing behavior.
+
+## Fixed-range positional patch (private candidate, not released)
+
+entry_patch(parent:str, name:str, offset:i64, bytes:str, sync:bool)
+returns FilePatchReceipt directly. This native receipt type is contextual:
+existing user records, enums, generic parameters or module aliases with that
+name retain their ordinary meaning when the intrinsic is not used. A user
+record of that name in a scope invoking the intrinsic is diagnosed explicitly;
+rename that declaration or avoid the intrinsic. Qualified unrelated module
+records remain distinct. It modifies an existing regular, singly
+linked file; opens its descriptor without following final symlinks, traverses
+the parent as above and takes a nonblocking exclusive cooperative inode lock.
+The operation never creates a file and rejects an invalid offset, payload over
+1 MiB, or range beyond the observed file size before issuing a write. Empty
+bytes at the exclusive end are valid. It does not request append or growth.
+
+Inspect the receipt status before treating the operation as complete.
+Fields are status, written, os_error, size_before, size_after (i64),
+attempted and synced (bool). Sizes are -1 when unavailable. written counts
+bytes returned by successful write syscalls, not a guarantee that no other
+side effects occurred after failure. attempted says a write syscall was issued.
+synced indicates a requested fdatasync succeeded and the clean completion
+status remained; it is false when sync was not requested or was uncertain.
+
+Status 0 is complete; 1 invalid argument, 2 open failed, 3 nonregular or
+multiply linked inode, 4 lock unavailable, 5 range rejected, 6 incomplete
+write (bytes may have been changed), 7 sync uncertain after full write,
+8 close uncertain after full write, 9 observed file size changed,
+10 stat failed. All outcomes are records, not results that can silently
+drop a partial-write receipt through propagation. os_error is the captured
+host errno where applicable, zero for domain rejections. Partial write,
+sync or close failure can leave already modified bytes visible.
+
+Use only trusted stable files or cooperating users of the same inode lock.
+This is not atomic publication, a transaction, a filesystem sandbox or a
+guarantee against noncooperating concurrent truncate, rename, hard-link or
+same-size mutation. No write-at-offset API can prevent a noncooperating
+truncate racing its preflight simply by checking file length. Do not combine
+with txn_open/txn_write on the same live file: those use a sidecar lock
+and whole-inode replacement. For atomic new-file publication use stage;
+for whole-file cooperative replacement use txn. This operation reports
+file_write, unavailable in worker bodies and live policies. Candidate
+qualification is source-only Linux GNU; no additional host claim.

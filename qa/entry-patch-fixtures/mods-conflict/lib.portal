@@ -1,0 +1,2 @@
+record FilePatchReceipt{value:i64;}
+pub fn go()->i64{let p:FilePatchReceipt=entry_patch(".","never",0,"x",false);return p.value;}

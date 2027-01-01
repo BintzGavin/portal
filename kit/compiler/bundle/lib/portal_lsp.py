@@ -140,6 +140,8 @@ class Server:
                                     parser=portal_compiler.Parser(prefix[ms[j].start():end]);_,rs,_=parser.program();records[ty]=(22,'',rs[0][1])
                                 break
                             j+=1
+                        if ty=='FilePatchReceipt' and ty not in records:
+                            records[ty]=(22,'',list(portal_compiler.namespace_codegen.PATCH_FIELDS.items()))
                 item=records.get(ty);choices={f:(5,t,None) for f,t in item[2]} if item and item[2] else {}
         else:
             m=re.search(r'[A-Za-z_][A-Za-z0-9_]*$',prefix);partial=m.group() if m else ''
@@ -200,7 +202,7 @@ class Server:
         m=msg.get('method');p=msg.get('params') or {};id=msg.get('id');hasid='id' in msg
         result=None;err=None
         try:
-            if m=='initialize':result={'capabilities':{'textDocumentSync':{'openClose':True,'change':1},'definitionProvider':True,'hoverProvider':True,'completionProvider':{'triggerCharacters':[':', '.']},'renameProvider':True,'positionEncoding':'utf-16'},'serverInfo':{'name':'Portal local','version':'1.22.0-rc.37'}}
+            if m=='initialize':result={'capabilities':{'textDocumentSync':{'openClose':True,'change':1},'definitionProvider':True,'hoverProvider':True,'completionProvider':{'triggerCharacters':[':', '.']},'renameProvider':True,'positionEncoding':'utf-16'},'serverInfo':{'name':'Portal local','version':'1.22.0-rc.38'}}
             elif m=='shutdown':self.shutdown=True
             elif m=='exit':return False
             elif self.shutdown:err={'code':-32600,'message':'server is shut down'}

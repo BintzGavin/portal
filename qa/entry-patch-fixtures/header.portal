@@ -1,0 +1,13 @@
+// Read an existing binary telemetry journal header without altering the file.
+fn main()->i64{
+ if argc()!=3{return 64;}
+ let revision:result<u64>=parse_u64(arg(2));if !is_ok(revision){return 65;}
+ let f:result<reader>=open_input(arg(1));if !is_ok(f){return 66;}
+ let input:result<str>=read_at(value(f),0,16);let close:result<i64>=reader_close(value(f));
+ if !is_ok(input)||!is_ok(close){return 67;}
+ if len(value(input))!=16{return 68;}
+ let b:buffer=buffer_new();buffer_append(b,value(input));
+ let enc:buffer=buffer_new();let n:result<i64>=buffer_write_u64(enc,value(revision),8,false);if !is_ok(n){return 69;}
+ let patched:result<i64>=buffer_patch(b,8,buffer_value(enc));if !is_ok(patched){return 69;}
+ print(hex_encode(buffer_value(b)));print("\n");return 0;
+}

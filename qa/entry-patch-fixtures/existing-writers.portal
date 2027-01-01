@@ -1,0 +1,11 @@
+// Negative control: existing file must not be silently replaced.
+fn main()->i64{
+ let mode:str=arg(1);
+ if eq(mode,"writer"){
+  let r:result<writer>=writer_create(arg(2));if !is_ok(r){eprint(error(r));return 2;}
+  let n:result<i64>=writer_write(value(r),"new");let c:result<i64>=writer_close(value(r));if !is_ok(n)||!is_ok(c){return 3;}return 0;
+ }
+ let s:result<staged_writer>=stage_begin(arg(2));if !is_ok(s){eprint(error(s));return 2;}
+ let n:result<i64>=stage_write(value(s),"new");if !is_ok(n){return 3;}
+ let c:result<bool>=stage_commit(value(s));if !is_ok(c){eprint(error(c));return 4;}return 0;
+}

@@ -1,0 +1,6 @@
+fn work(x:str)->i64{
+ let p:FilePatchReceipt=entry_patch(".",x,0,"x",false);return p.status;
+}
+fn main()->i64{
+ let xs:vec<str>=vec_new<str>();push(xs,"never");let out:vec<i64>=parallel_read_map(xs,work,2);return get(out,0);
+}
