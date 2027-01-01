@@ -27,3 +27,28 @@ This is an example of a durable local dequeue, **not** a distributed job executi
 ```sh
 python3 -BS ../../qa/durable-queue.py
 ```
+
+## Same actual workflow in Blood
+
+The source under `blood/` implements the same local FIFO replay and duplicate-request behavior using Blood 0.0.28's native map, file lock and durable atomic file APIs. Both applications produced byte-identical snapshots, and a 91-operation run alternated between the two compiled programs on the very same file. The existing independent Python model, 160 concurrent subprocess operations and 11 damaged-history checks were run against **each** executable before measurement.
+
+Reproduce the comparison using an explicit Portal executable, official Blood executable and the same Clang binary:
+
+```sh
+python3 -BS compare.py /path/to/portal /path/to/blood /path/to/clang
+```
+
+Observed on one x86-64 Linux cloud host, both Clang 19.1.7 O2, Blood 0.0.28 (#de7e0ab5), Portal 1.22.0-rc.11:
+
+| Measurement | Portal | Blood |
+|---|---:|---:|
+| Complete stripped executable | 26,944 B | 188,992 B |
+| Fresh local build median (3) | 900 ms | 2,171 ms |
+| Unchanged direct build median (3) | 803 ms | 6.36 ms |
+| 91 sequential queue calls median (3) | 86.9 ms | 104.1 ms |
+| Read/count 100 records median (7) | 0.86 ms | 1.07 ms |
+| Read/count 1,000 records median (7) | 1.11 ms | 1.29 ms |
+| Read/count 10,000 records median (7) | 8.05 ms | 4.45 ms |
+| Read/count 50,000 records median (7) | 19.60 ms | 15.25 ms |
+
+The raw samples and exact version outputs are in `results.json`. This is local process startup plus real filesystem operations, not CPU-only throughput or power-loss testing. Both use a sidecar lock, exclusive temporary file, sync, atomic rename and parent sync, with mode 0600 for new snapshots. Normal successful operations and invalid histories are compared; I/O failures are not fault-injected and the programs' error codes, diagnostics and final lock-close behavior differ. Both read the complete snapshot. Portal's current maps use string keys; Blood uses native integer keys, so the larger-history comparison includes representation and library costs as well as generated code. Neither compiler wins every category. The benchmark does not establish general language superiority.

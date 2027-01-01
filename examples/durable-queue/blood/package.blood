@@ -1,0 +1,5 @@
+Package {
+ name: "durable_queue"
+ entry: "durable_queue.main"
+ caps: [.Fs, .Env, .Stdio]
+}

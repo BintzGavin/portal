@@ -1,0 +1,173 @@
+{
+  "languages": [
+    "Portal",
+    "Blood"
+  ],
+  "compiler": [
+    "{\"compiler\":\"1.22.0-rc.11\",\"image_present\":false,\"installation_sha256\":\"ce3777a35d4b76facc9b259935586f81303089783d0bd1780013f9eee2641f9b\",\"interfaces\":{\"binary_abi\":\"rebuild-required\",\"c_adapter\":\"local-c11-source-v1\",\"cli\":1,\"edition\":\"graph-v1\",\"package_lock\":1,\"project_check\":1,\"source_bundle\":1},\"kit\":\"1.22.0-rc.11\",\"schema\":\"portal-version-1\",\"source_sha256\":\"ce3777a35d4b76facc9b259935586f81303089783d0bd1780013f9eee2641f9b\"}",
+    "blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)"
+  ],
+  "clang": "Debian clang version 19.1.7 (3+b1)",
+  "strippedBytes": [
+    26944,
+    188992
+  ],
+  "freshBuildMs": [
+    [
+      1168.576,
+      900.045,
+      797.091
+    ],
+    [
+      2170.687,
+      2125.554,
+      2354.957
+    ]
+  ],
+  "unchangedBuildMs": [
+    [
+      967.825,
+      741.744,
+      803.024
+    ],
+    [
+      6.357,
+      7.931,
+      5.056
+    ]
+  ],
+  "serial91OperationMs": [
+    [
+      86.626,
+      86.887,
+      92.855
+    ],
+    [
+      104.052,
+      97.08,
+      125.283
+    ]
+  ],
+  "count": [
+    {
+      "records": 100,
+      "size": 2742,
+      "samplesMs": [
+        [
+          1.173,
+          0.822,
+          0.776,
+          0.859,
+          0.959,
+          0.755,
+          0.857
+        ],
+        [
+          1.132,
+          0.944,
+          1.011,
+          1.086,
+          0.879,
+          1.087,
+          1.065
+        ]
+      ],
+      "medianMs": [
+        0.857,
+        1.065
+      ]
+    },
+    {
+      "records": 1000,
+      "size": 28234,
+      "samplesMs": [
+        [
+          0.969,
+          0.907,
+          1.114,
+          1.245,
+          1.141,
+          1.408,
+          1.03
+        ],
+        [
+          1.103,
+          1.4,
+          0.997,
+          1.294,
+          0.968,
+          1.462,
+          1.666
+        ]
+      ],
+      "medianMs": [
+        1.114,
+        1.294
+      ]
+    },
+    {
+      "records": 10000,
+      "size": 292812,
+      "samplesMs": [
+        [
+          10.065,
+          15.953,
+          18.626,
+          4.123,
+          8.054,
+          3.504,
+          3.207
+        ],
+        [
+          3.655,
+          4.415,
+          22.901,
+          3.592,
+          4.449,
+          4.605,
+          6.793
+        ]
+      ],
+      "medianMs": [
+        8.054,
+        4.449
+      ]
+    },
+    {
+      "records": 50000,
+      "size": 1507773,
+      "samplesMs": [
+        [
+          23.296,
+          25.95,
+          19.599,
+          19.416,
+          22.067,
+          17.871,
+          16.925
+        ],
+        [
+          22.495,
+          15.275,
+          9.793,
+          20.562,
+          15.251,
+          12.858,
+          8.8
+        ]
+      ],
+      "medianMs": [
+        19.599,
+        15.251
+      ]
+    }
+  ],
+  "serialOperations": 91,
+  "crossLanguageOperations": 91,
+  "perLanguage": {
+    "modelRetry": 190,
+    "concurrentProcesses": 160,
+    "corruptHistories": 11
+  },
+  "scope": "stable private ASCII local snapshots; no crash or I/O fault injection, no distributed execution; repeated builds include driver startup; serial times include subprocess startup, synced writes and oracle assertions"
+}

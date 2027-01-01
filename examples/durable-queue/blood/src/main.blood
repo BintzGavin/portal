@@ -1,0 +1,101 @@
+namespace durable_queue;
+
+fn load(path:str)->Option<str> needs {std.sys.Fs} {
+ try {
+  let st=std.sys.Fs.lstat(path)?;
+  if st.kind!=.File {return .None};
+  let fd=std.sys.Fs.open(path,.ReadNonBlockNoFollow)?;
+  defer std.sys.Fs.close_quiet(move fd);
+  if std.sys.Fs.stat_fd(fd)?.kind!=.File {return .None};
+  let bytes=std.bytes.Bytes.new();
+  while std.sys.Fs.read_some_max(fd,mut bytes,65536)?>0 {}
+  .Some(bytes.to_str()?)
+ } catch {
+  std.sys.IoError{kind:.NotFound,..}=>.Some(""),
+  std.sys.IoError{..}=>.None,
+  std.Malformed{..}=>.None,
+ }
+}
+fn publish(path:str,body:str) needs {std.sys.Fs} fails {std.sys.IoError} {
+ let bytes=std.text.into_bytes(body.clone());
+ let f=std.sys.AtomicFile.create(path,384)?;
+ try {f.write_all(bytes.view_of())?} catch {
+  e=>{std.sys.AtomicFile.abort(move f);fail e},
+ };
+ std.sys.AtomicFile.commit_durable(move f,.Stable)?
+}
+pub fn main()->u8 needs {std.sys.Fs,std.sys.Env,std.sys.Stdio} {
+ let args=std.os.args();
+ if args.len()<2 {return 1};
+ let path=args[0];
+ let op=args[1];
+ try {
+  let id=0i64;let units=0i64;
+  if op=="submit" || op=="take" {
+   if (op=="submit" && args.len()!=4) || (op=="take" && args.len()!=3) {return 1};
+   id=std.num.parse_i64(args[2])?;if id<=0 {return 1};
+   if op=="submit" {units=std.num.parse_i64(args[3])?};
+  } else if op!="count" || args.len()!=2 {return 1};
+  let lock=std.sys.Fs.open_mode_os(std.path.OsPath.from_str("${path}.lock"),.ReadWriteCreateNoFollow,384)?;
+  defer std.sys.Fs.close_quiet(move lock);
+  std.sys.Fs.lock(lock,.Exclusive)?;
+  let body=match load(path){.Some(s)=>s,.None=>{return 2}};
+  for i in 0..body.len() {
+   let c=std.text.byte(body,i);
+   if !std.text.is_ascii_space(c) && !std.text.is_ascii_digit(c) && c!=43 && c!=45 {return 3};
+  }
+  let fields=std.text.split_whitespace(body);
+  let n=fields.len();if n%4!=0 || n>400000 {return 3};
+  let job_index:Map<i64,u64>=Map.new();let take_index:Map<i64,u64>=Map.new();
+  let jobs:Vec<i64>=[];let amounts:Vec<i64>=[];
+  let taken:Vec<i64>=[];let taken_amount:Vec<i64>=[];
+  let head=0u64;let i=0u64;
+  while i<n {
+   let k=std.num.parse_i64(fields[i])?;
+   let x=std.num.parse_i64(fields[i+1])?;
+   let a=std.num.parse_i64(fields[i+2])?;
+   let b=std.num.parse_i64(fields[i+3])?;
+   if x<=0{return 3};
+   if k==1 {
+    if b!=0 || job_index.lookup(x)!=.None{return 3};
+    job_index.insert(x,jobs.len());jobs.push(x);amounts.push(a)
+   } else if k==2 {
+    if take_index.lookup(x)!=.None{return 3};
+    if head<jobs.len() {
+     if a!=jobs[head] || b!=amounts[head]{return 3};
+     head=head+1
+    } else if a!=0 || b!=0{return 3};
+    take_index.insert(x,taken.len());taken.push(a);taken_amount.push(b)
+   } else{return 3};
+   i=i+4
+  }
+  if op=="count" {
+   std.sys.Stdio.write_out("${jobs.len()-head}\n")?;return 0
+  };
+  if op=="submit" {
+   match job_index.lookup(id) {
+    .Some(index)=>{if amounts[index]!=units{return 3}},
+    .None=>{
+     if n==400000{return 3};
+     publish(path,"${body}\n1 ${id} ${units} 0\n")?
+    },
+   };
+   std.sys.Stdio.write_out("${id} ${units}\n")?;return 0
+  };
+  let a=0i64;let b=0i64;
+  match take_index.lookup(id) {
+   .Some(index)=>{a=taken[index];b=taken_amount[index]},
+   .None=>{
+    if n==400000{return 3};
+    if head<jobs.len(){a=jobs[head];b=amounts[head]};
+    publish(path,"${body}\n2 ${id} ${a} ${b}\n")?
+   },
+  };
+  std.sys.Stdio.write_out("${a} ${b}\n")?;
+  0
+ } catch {
+  std.sys.IoError{..}=>2,
+  std.Malformed{..}=>3,
+  std.Overflow{}=>3,
+ }
+}
