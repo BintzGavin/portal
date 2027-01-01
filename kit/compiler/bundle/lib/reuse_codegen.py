@@ -28,7 +28,7 @@ def header(lines):
     lines.append(Path(__file__).with_name('reuse_runtime.h').read_text())
 
 
-def generate(records, element, ct, owned, nominal, ordinary_copy, fault_field='', *, nominal_decl=None):
+def generate(records, element, ct, owned, nominal, ordinary_copy, fault_field='', *, nominal_decl=None, ancestor="pc_ancestor"):
     e = element
     v = 'GVec_'+e
     fields = leaves(records,e)
@@ -111,8 +111,8 @@ static {v} *lt_result_vec_return_{e}(Region *dest,{v} *v){{
         code.append(f'''
 static {v} *lt_vec_result_escape_{e}(Region *dest,{v} *source){{
  if(!source)lt_panic("null owned vector result");
- if(pc_ancestor(source->owner,dest))return source;
- if(!pc_ancestor(dest,source->owner))lt_panic("unrelated vector result region");
+ if({ancestor}(source->owner,dest))return source;
+ if(!{ancestor}(dest,source->owner))lt_panic("unrelated vector result region");
  {v} *v=lt_alloc_in(dest,sizeof(*v));*v=({v}){{.owner=dest,.reuse=source->reuse}};
  for(size_t j=0;j<source->n;j++)lt_vec_push_{e}(v,source->p[j]);
  return v;

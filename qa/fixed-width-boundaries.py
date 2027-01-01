@@ -3,7 +3,6 @@ work=tempfile.TemporaryDirectory(prefix='portal-width-rejections-');d=pathlib.Pa
 ordinary=[p,'compiler'];graph=[p,'compiler','--edition','graph-v1'];typed=[p,'compiler','--callables']
 record='record Inner{stamp:u64;} record Outer{inner:Inner;label:str;} '
 tests=[
-('nested-width-result',record+'fn mk()->result<vec<Outer>>{let v:vec<Outer>=vec_new<Outer>();push(v,Outer(Inner(18446744073709551615u64),"sensor"));return ok<vec<Outer>>(v);} fn main()->i64{let v:result<vec<Outer>>=mk();return 0;}','prototype excludes fixed-width vector ownership',[ordinary,graph,typed]),
 ('nested-worker',record+'fn worker(x:Outer)->Outer{return x;} fn main()->i64{let v:vec<Outer>=vec_new<Outer>();let out:vec<Outer>=parallel_map(v,worker,2);return 0;}','prototype excludes fixed-width named-worker',[ordinary,graph,typed]),
 ('nested-shared',record+'fn worker(i:i64,x:Outer)->result<i64>{return ok<i64>(i);} fn main()->i64{let out:vec<i64>=vec_new<i64>();let r:result<i64>=parallel_try_map(1,worker,2,0,out,Outer(Inner(1u64),"x"));return 0;}','prototype excludes fixed-width named-worker',[ordinary,graph,typed]),
 ('nested-capture',record+'fn main()->i64{let x:Outer=Outer(Inner(1u64),"x");let c:fn()->i64=lambda(x)()->i64{return 0;};return c();}','prototype excludes fixed-width callable capture',[typed]),

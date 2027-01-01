@@ -1,0 +1,11 @@
+record Detail{sku:u64;units:u16;}
+record Item{detail:Detail;label:str;}
+fn load(data:str)->result<vec<Item>>{
+ arena{let v:vec<Item>=vec_reuse<Item>();let count:i64=json_append<Item>(data,v)?;return ok<vec<Item>>(v);}
+}
+fn main()->i64{
+ let r:result<vec<Item>>=load(read_file(arg(1)));if !is_ok(r){print("invalid");return 0;}
+ let v:vec<Item>=value(r);let alias:vec<Item>=value(r);if !same_vec(v,alias){return 1;}
+ if length(v)>0{let old:Item=get(v,0);arena{set(alias,0,Item(Detail(0u64,0u16),"temporary"));}set(v,0,old);}
+ print(value(json_encode_array<Item>(v)));return 0;
+}

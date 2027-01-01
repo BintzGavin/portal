@@ -1,0 +1,12 @@
+record Sample{port:u16;seq:u64;reading:f32;}
+fn decode(data:str)->result<vec<Sample>>{
+ arena{let v:vec<Sample>=vec_new<Sample>();if len(data)%14!=0{return err<vec<Sample>>("truncated sample");}
+  var i:i64=0;while i<len(data){push(v,Sample(try_u16(read_u16_le(data,i)?)?,read_u64_le(data,i+2)?,read_f32_le(data,i+10)?));i=i+14;}
+  return ok<vec<Sample>>(v);
+ }
+}
+fn main()->i64{
+ let r:result<vec<Sample>>=decode(read_file(arg(1)));if !is_ok(r){print("invalid");return 0;}
+ let v:vec<Sample>=value(r);for i in range(0,length(v)){let x:Sample=get(v,i);print(u16_text(x.port));print(":");print(u64_text(x.seq));print(":");let b:buffer=buffer_new();let written:i64=value(buffer_write_f32(b,x.reading,false));print(hex_encode(buffer_value(b)));print("\n");}
+ return 0;
+}

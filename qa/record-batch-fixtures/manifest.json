@@ -1,0 +1,30 @@
+{
+  "packet-valid": {
+    "input": "c66c0034abb550b1300b19a6c51b05c185772d3c0e6b24f15180f4114cd4e2ec",
+    "output": "89b8f3cb2366a9799706632516c4f260aecf4d7236178f565f08dc4d7d7667af"
+  },
+  "packet-empty": {
+    "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "packet-truncated": {
+    "input": "d5801f4f0c205a0852a740cbcdaf113b900c2cbc51a4866ea1f43f15e6385682",
+    "output": "f1234d75178d892a133a410355a5a990cf75d2f33eba25d575943d4df632f3a4"
+  },
+  "packet-nonfinite": {
+    "input": "4119b95f7232ce1d0e2683a7246d5b2621c77dce64d2b3193b21c6ff942afd8a",
+    "output": "f1234d75178d892a133a410355a5a990cf75d2f33eba25d575943d4df632f3a4"
+  },
+  "inventory-valid": {
+    "input": "afae9046af4e5cead565e6ed92c21374eb04902a274dfa6f44c2734d537539fd",
+    "output": "afae9046af4e5cead565e6ed92c21374eb04902a274dfa6f44c2734d537539fd"
+  },
+  "inventory-empty": {
+    "input": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "output": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "inventory-invalid": {
+    "input": "1b871c10da8f954a06adac9bdbd8f273c3c5c95c74e9024f2cbb3ab18b0f4d0b",
+    "output": "f1234d75178d892a133a410355a5a990cf75d2f33eba25d575943d4df632f3a4"
+  }
+}

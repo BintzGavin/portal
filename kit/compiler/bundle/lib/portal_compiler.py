@@ -622,6 +622,12 @@ class Emit:
         elif self.sig.get('main')!=([],'i64'):raise Error("expected fn main() -> i64")
     def scalar_vector_result(self,t):
         return t.startswith('vec<') and t.endswith('>') and (t[4:-1] in ('i64','f64','bool','str','f32',*fw.WIDTHS) or t[4:-1] in self.enums)
+    def batch_plain(self,t):
+        if presence.optional(t) or arrays.is_array(t):return False
+        if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str') or t in self.enums:return True
+        return t in self.records and t not in self.native_records and all(self.batch_plain(x) for x in self.records[t].values())
+    def batch_result(self,t):
+        return t.startswith('vec<') and t.endswith('>') and t[4:-1] in self.records and self.batch_plain(t[4:-1])
     def typecheck(self,t,void=True):
         if fp32.contains(t,self.records):self.f32_used=True
         if t in ('staged_writer','result<staged_writer>'):self.stage_used=True
@@ -651,9 +657,11 @@ class Emit:
             self.typecheck('vec<str>',False)
         if t.startswith('result<') and t.endswith('>'):
             e=t[7:-1]
-            if e.startswith('vec<') and fw.has_width(e,self.records) and not self.scalar_vector_result(e):raise Error('prototype excludes fixed-width vector ownership results')
+            if e.startswith('vec<') and fw.has_width(e,self.records) and not self.scalar_vector_result(e) and not self.batch_result(e):raise Error('prototype excludes fixed-width vector ownership results')
             if self.scalar_vector_result(e):
                 self.typecheck(e,False);self.results.add(e);TYPES[t]='LTPrimitiveVectorResult_'+e[4:-1]
+            elif self.batch_result(e):
+                self.typecheck(e,False);self.results.add(e);TYPES[t]='Result___pc_vec_'+e[4:-1]
             else:
                 if e not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','reader','stdin_reader','writer','staged_writer','policy','database','statement','http_server','http_request','http_response','json_doc') and e not in self.records and e not in self.enums:raise Error("result payload type is not currently supported")
                 self.results.add(e);TYPES[t]='Result_'+e
@@ -1070,6 +1078,8 @@ class Emit:
             payload=t[7:-1]
             if self.scalar_vector_result(payload):
                 copy=[f'{v}.value=lt_result_vec_return_{payload[4:-1]}({dest},{v}.value);']
+            elif self.batch_result(payload):
+                copy=[f'{v}.value=lt_vec_result_escape_{payload[4:-1]}({dest},{v}.value);']
             else:
                 copy=self.scope_return_copy(payload,v+'.value',dest)
             return [f'if ({v}.ok) {{']+copy+['} else {',f'{v}.error=lt_copy_in({dest},{v}.error);','}']
@@ -1269,7 +1279,10 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
  if(b->h.prev)b->h.prev->h.next=b->h.next;else owner->head=b->h.next;if(b->h.next)b->h.next->h.prev=b->h.prev;
  b->h.owner=dest;b->h.prev=NULL;b->h.next=dest->head;if(dest->head)dest->head->h.prev=b;dest->head=b;}
 ''')
+        if any(self.batch_result(e) for e in self.results):
+            c.append('static bool lt_record_vec_ancestor(Region *ancestor,Region *child){for(;child;child=child->parent)if(child==ancestor)return true;return false;}')
         for e in sorted(self.results):
+            if self.batch_result(e):continue
             name='LTPrimitiveVectorResult_'+e[4:-1] if self.scalar_vector_result(e) else 'Result_'+e
             c.append(f'typedef struct {{ bool ok; {TYPES[e]} value; S error;{fault_field} }} {name};')
         for e in sorted(self.vecs):
@@ -1281,7 +1294,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
                 return [q for f,ft in self.records.get(t,{}).items() for q in copies(ft,z+'.m_'+f)]
             copy=''.join(copies(e,'x'))
             if e in self.reuse:
-                c.extend(reuse_codegen.generate(self.records,e,ct,e in owned_vecs,'vec<'+e+'>' in self.results,copy,fault_field))
+                c.extend(reuse_codegen.generate(self.records,e,ct,e in owned_vecs,'vec<'+e+'>' in self.results,copy,fault_field,ancestor='lt_record_vec_ancestor'))
             elif e in owned_vecs:
                 c.append(f'struct {v} {{ {ct} *p; size_t n,c; Region *owner; bool scratch; }};')
                 strings='for(size_t i=0;i<v->n;i++)v->p[i]=lt_copy_in(dest,v->p[i]);' if e=='str' else ''
@@ -1298,6 +1311,9 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
             c.append(f'{access}{ct} lt_vec_get_{e}({v} *v,I i){{if(i<0||(uint64_t)i>=v->n)lt_panic("vector index");return v->p[i];}}')
             c.append(f'{access}void lt_vec_set_{e}({v} *v,I i,{ct} x){{if(i<0||(uint64_t)i>=v->n)lt_panic("vector index");{copy}v->p[i]=x;}}')
             c.append(f'static I lt_vec_length_{e}({v} *v){{if(v->n>INT64_MAX)lt_panic("vector too large");return (I)v->n;}}')
+            if self.batch_result('vec<'+e+'>') and 'vec<'+e+'>' in self.results:
+                c.append(f'static {v} *lt_vec_result_escape_{e}(Region *dest,{v} *source){{if(!source)lt_panic("null owned vector result");if(lt_record_vec_ancestor(source->owner,dest))return source;if(!lt_record_vec_ancestor(dest,source->owner))lt_panic("unrelated vector result region");{v} *v=lt_alloc_in(dest,sizeof(*v));*v=({v}){{.owner=dest}};if(source->n){{v->p=lt_resize_in(dest,NULL,source->n,sizeof({ct}));v->n=v->c=source->n;for(size_t i=0;i<v->n;i++){{{ct} x=source->p[i];{copy}v->p[i]=x;}}}}return v;}}')
+                c.append(f'typedef struct {{ bool ok; {v} *value; S error;{fault_field} }} Result___pc_vec_{e};')
         c.extend(order_codegen.generate(self))
         c.extend(numeric_codegen.generate(self))
         c.extend(parts_codegen.generate(self))

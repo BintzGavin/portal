@@ -43,10 +43,9 @@ fn main()->i64{if is_ok(make(9223372036854775807))||is_ok(fp(9223372036854775807
   assert cli(P,mode,'emit-c',legacy).stdout==cli(B,mode,'emit-c',legacy).stdout;build(mode,legacy,b'42')
  print('legacy result<vec<i64>> C bytes/native exact all three modes',flush=True)
  for name,src in [
- ('nested','record Inner{stamp:u64;}record Outer{inner:Inner;}fn f()->result<vec<Outer>>{let v:vec<Outer>=vec_new<Outer>();return ok<vec<Outer>>(v);}fn main()->i64{return 0;}'),
  ('resource','fn f()->result<vec<buffer>>{let v:vec<buffer>=vec_new<buffer>();return ok<vec<buffer>>(v);}fn main()->i64{return 0;}'),
  ('nominal','enum A{X;Y;}enum B{X;Y;}fn main()->i64{let v:vec<A>=value(vec_filled<A>(2,B::X));return 0;}')]:
   f=w/(name+'.portal');f.write_text(src)
   for mode in modes:cli(P,mode,'check',f,code=1)
  bad=w/'callback.portal';bad.write_text('fn main()->i64{let f:fn(u16)->u16=lambda()(v:u16)->u16{return v;};return 0;}');cli(P,('--callables',),'check',bad,code=1)
- print('unsupported nested/resource/nominal/width callable boundaries PASS',flush=True)
+ print('unsupported resource/nominal/width callable boundaries PASS',flush=True)

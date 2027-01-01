@@ -86,7 +86,7 @@ Use `is_ok`, `?` in a compatible result-returning function, or the existing chec
 
 Ordinary native scalar variables, record fields, vectors, string-key maps, plain scalar or record results, and ordinary generic functions may use the seven types. The native C lowering uses matching int8_t through int32_t and uint8_t through uint64_t types. Native record layout follows C alignment/padding; a native record is not a packed on-disk protocol. [Regular file and binary input](INPUTS.md#fixed-width-wire-values) describes explicit wire encoding. The trusted synchronous [local C ABI](WORKFLOWS.md#fixed-width-local-c-handoff) admits matching exact native types in the qualified direct compiler path.
 
-Ordinary and graph-v1 full and incremental partitions support these types. The shared width helper header participates in the native object cache fingerprint; installed SDK drift is still rejected by exact cached-build and resident-session guards. One-shot full `test --keep-build` and `cached-build` are separately exercised on a two-module fixed-width program. Typed compilation can compile ordinary functions/records/vectors with these types, but callable values with width-containing signatures or captures are rejected. Named worker inputs, results and shared contexts containing these types (including nested records) remain excluded. Local typed JSON codecs support the fixed-width integer scalar types, optional/frozen-array fields and admissible nested records. Finite f32 also supports the local typed JSON codecs, using direct binary32 decimal parsing rather than a binary64 intermediate. Scalar fixed-width `result<vec<T>>` now supports local ownership across an arena, including `vec_filled<T>(count, value)`; negative count or allocation-size overflow is an error. The same vector-result ownership and filling support extends to nominal enum elements and f32. Width-containing record-vector result ownership remains excluded. Existing `sort` and legacy binary APIs retain their prior element/argument sets; `format` now accepts the seven fixed-width integer types, while `print_i64` and `buffer_write_int` retain their existing argument types. Do not assume new prepared native binding or callback support, C distribution, or additional cache/retention configurations beyond the individually exercised paths without a separate qualification of that path.
+Ordinary and graph-v1 full and incremental partitions support these types. The shared width helper header participates in the native object cache fingerprint; installed SDK drift is still rejected by exact cached-build and resident-session guards. One-shot full `test --keep-build` and `cached-build` are separately exercised on a two-module fixed-width program. Typed compilation can compile ordinary functions/records/vectors with these types, but callable values with width-containing signatures or captures are rejected. Named worker inputs, results and shared contexts containing these types (including nested records) remain excluded. Local typed JSON codecs support the fixed-width integer scalar types, optional/frozen-array fields and admissible nested records. Finite f32 also supports the local typed JSON codecs, using direct binary32 decimal parsing rather than a binary64 intermediate. Scalar fixed-width `result<vec<T>>` now supports local ownership across an arena, including `vec_filled<T>(count, value)`; negative count or allocation-size overflow is an error. The same vector-result ownership and filling support extends to nominal enum elements and f32. Plain-data nominal record vectors, including fixed-width members, also support checked local result ownership as described below. Width-bearing record vectors with optional or frozen-array wrapper members remain excluded. Existing `sort` and legacy binary APIs retain their prior element/argument sets; `format` now accepts the seven fixed-width integer types, while `print_i64` and `buffer_write_int` retain their existing argument types. Do not assume new prepared native binding or callback support, C distribution, or additional cache/retention configurations beyond the individually exercised paths without a separate qualification of that path.
 
 ## Recoverable signed integer arithmetic
 
@@ -195,4 +195,25 @@ fn main()->i64 {
 }
 ```
 
-Missing fields stay omitted, null stays null and present integer values are validated exactly. Native frozen values are owned Portal data, not a wire image or raw foreign buffer. f32 optional/frozen values work in local code and finite binary32 JSON schemas. Width-containing callable, named-worker and shared-context payloads, native C wrapper signatures and width-containing record-vector ownership results remain outside this extension.
+Missing fields stay omitted, null stays null and present integer values are validated exactly. Native frozen values are owned Portal data, not a wire image or raw foreign buffer. f32 optional/frozen values work in local code and finite binary32 JSON schemas. Width-containing callable, named-worker and shared-context payloads, native C wrapper signatures and width-bearing record-vector results containing optional or frozen-array wrapper members remain outside this extension.
+
+
+### Checked plain record batches
+
+Return `result<vec<Record>>` from an ordinary local helper when a decoder or importer produces a batch of nominal plain-data records. Ordinary, typed and graph-v1 compilation accept records with scalar, enum, immutable string and recursively plain record members, including all native fixed-width integers and f32. For example:
+
+    record Sample{port:u16;reading:f32;}
+    fn decode(data:str)->result<vec<Sample>>{
+        arena {
+            let samples:vec<Sample>=vec_new<Sample>();
+            if len(data)%6!=0{return err<vec<Sample>>("truncated");}
+            var i:i64=0;
+            while i<len(data){
+                push(samples,Sample(try_u16(read_u16_le(data,i)?)?,read_f32_le(data,i+2)?));
+                i=i+6;
+            }
+            return ok<vec<Sample>>(samples);
+        }
+    }
+
+The caller checks the result, then uses the mutable vector's usual operations. Returning a vector already owned by an ancestor preserves identity. Returning across a closing arena copies its live entries and nested immutable string storage into the destination region, including reusable vector storage when present. Failure returns an owned error, not a partially successful batch. No new native foreign, worker or callable signature is granted for width-bearing records. Native resource vectors and width-bearing record results with optional/frozen wrapper fields remain unsupported here; existing typed legacy record behavior and scalar vector return paths stay unchanged.

@@ -671,6 +671,12 @@ class Emit:
         elif self.sig.get('main')!=([],'i64'):raise Error("expected fn main() -> i64")
     def scalar_vector_result(self,t):
         return t.startswith('vec<') and t.endswith('>') and (t[4:-1] in ('i64','f64','bool','str','f32',*fw.WIDTHS) or t[4:-1] in self.enums)
+    def batch_plain(self,t):
+        if presence.optional(t) or arrays.is_array(t):return False
+        if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str') or t in self.enums:return True
+        return t in self.records and t not in self.native_records and all(self.batch_plain(x) for x in self.records[t].values())
+    def batch_result(self,t):
+        return t.startswith('vec<') and t.endswith('>') and t[4:-1] in self.records and self.batch_plain(t[4:-1])
     def typecheck(self,t,void=True):
         if fp32.contains(t,self.records):self.f32_used=True
         if t in ('staged_writer','result<staged_writer>'):self.stage_used=True
@@ -700,10 +706,10 @@ class Emit:
             self.typecheck('vec<str>',False)
         if t.startswith('result<') and t.endswith('>'):
             e=t[7:-1]
-            if e.startswith('vec<') and fw.has_width(e,self.records) and not self.scalar_vector_result(e):raise Error('prototype excludes fixed-width vector ownership results')
+            if e.startswith('vec<') and fw.has_width(e,self.records) and not self.scalar_vector_result(e) and not self.batch_result(e):raise Error('prototype excludes fixed-width vector ownership results')
             if self.scalar_vector_result(e):
                 self.typecheck(e,False);self.results.add(e);TYPES[t]='LTPrimitiveVectorResult_'+e[4:-1];return t
-            if self.portal_frozen and e.startswith('vec<') and e.endswith('>'):
+            if self.batch_result(e) or (self.portal_frozen and e.startswith('vec<') and e.endswith('>')):
                 item=e[4:-1]
                 if item not in self.records or item in self.native_records or not self.plain_owned_record(item):
                     raise Error("owned vector result requires nominal plain-data record elements")
@@ -1138,7 +1144,7 @@ class Emit:
             payload=t[7:-1]
             if self.scalar_vector_result(payload):
                 copy=[f'{v}.value=lt_result_vec_return_{payload[4:-1]}({dest},{v}.value);']
-            elif self.portal_frozen and payload.startswith('vec<'):
+            elif self.batch_result(payload) or (self.portal_frozen and payload.startswith('vec<')):
                 item=payload[4:-1]
                 copy=[f'{v}.value=lt_vec_result_escape_{item}({dest},{v}.value);']
             else:copy=self.scope_return_copy(payload,v+'.value',dest)
@@ -1376,6 +1382,8 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
  if(b->h.prev)b->h.prev->h.next=b->h.next;else owner->head=b->h.next;if(b->h.next)b->h.next->h.prev=b->h.prev;
  b->h.owner=dest;b->h.prev=NULL;b->h.next=dest->head;if(dest->head)dest->head->h.prev=b;dest->head=b;}
 ''')
+        if not self.portal_frozen and any(self.batch_result(e) for e in self.results):
+            c.append('static bool pc_ancestor(Region *ancestor,Region *child){for(;child;child=child->parent)if(child==ancestor)return true;return false;}')
         def result_decl(payload):
             name=TYPES['result<'+payload+'>']
             # Preserve prior nominal pointer declarators byte for byte.
