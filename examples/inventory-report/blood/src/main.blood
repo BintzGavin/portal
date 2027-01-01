@@ -1,0 +1,40 @@
+namespace inventory_report;
+extern service Ledger {
+ fn open(path:[u8],mut db:u64)->i32 = "ledger_open"
+ fn close(db:u64) = "ledger_close"
+ fn prepare(db:u64,sql:[u8],mut stmt:u64)->i32 = "ledger_prepare"
+ fn finalize(stmt:u64) = "ledger_finalize"
+ fn bind_text(stmt:u64,index:i32,text:[u8])->i32 = "ledger_bind_text"
+ fn bind_i64(stmt:u64,index:i32,value:i64)->i32 = "ledger_bind_i64"
+ fn step(stmt:u64)->i32 = "ledger_step"
+ fn column(stmt:u64,index:i32,mut value:i64)->i32 = "ledger_column"
+}
+priv fn report(path:str,location:str,lo:i64,hi:i64)->u8 needs {Ledger,std.sys.Stdio} {
+ let db:u64=0;
+ if Ledger.open(path,mut db)!=0 {return 2};
+ defer Ledger.close(db);
+ let stmt:u64=0;
+ if Ledger.prepare(db,"SELECT sku,SUM(delta),COUNT(*) FROM movement WHERE location=?1 AND ts>=?2 AND ts<?3 GROUP BY sku ORDER BY sku",mut stmt)!=0 {return 3};
+ defer Ledger.finalize(stmt);
+ if Ledger.bind_text(stmt,1,location)!=0 || Ledger.bind_i64(stmt,2,lo)!=0 || Ledger.bind_i64(stmt,3,hi)!=0 {return 3};
+ try {
+  while true {
+   let step=Ledger.step(stmt);
+   if step==101 {break};
+   if step!=100 {return 4};
+   let sku:i64=0;let delta:i64=0;let count:i64=0;
+   if Ledger.column(stmt,0,mut sku)!=0 || Ledger.column(stmt,1,mut delta)!=0 || Ledger.column(stmt,2,mut count)!=0 {return 4};
+   std.sys.Stdio.write_out("${sku} ${delta} ${count}\n")?;
+  }
+  0
+ } catch { std.sys.IoError {..}=>4, }
+}
+pub fn main()->u8 needs {std.sys.Env,std.sys.Stdio} {
+ let args=std.os.args();
+ if args.len()!=4 {return 1};
+ try {
+  let lo=std.num.parse_i64(args[2])?;let hi=std.num.parse_i64(args[3])?;
+  if lo>hi {return 1};
+  provide { Ledger } {report(args[0],args[1],lo,hi)}
+ } catch { _=>1, }
+}

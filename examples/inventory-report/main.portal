@@ -1,0 +1,27 @@
+// Read an existing inventory ledger; SQL parameters are bound, not interpolated.
+fn main()->i64{
+ if argc()!=5{return 1;}
+ let from:result<i64>=parse_i64(arg(3));let until:result<i64>=parse_i64(arg(4));
+ if !is_ok(from)||!is_ok(until)||value(from)>value(until){return 1;}
+ let opened:result<database>=db_open_mode(arg(1),"read-only");
+ if !is_ok(opened){return 2;}
+ let db:database=value(opened);
+ let query:result<statement>=db_prepare(db,"SELECT sku,SUM(delta),COUNT(*) FROM movement WHERE location=?1 AND ts>=?2 AND ts<?3 GROUP BY sku ORDER BY sku");
+ if !is_ok(query){return 3;}
+ let stmt:statement=value(query);
+ if !is_ok(stmt_bind_text(stmt,1,arg(2)))||!is_ok(stmt_bind_i64(stmt,2,value(from)))||!is_ok(stmt_bind_i64(stmt,3,value(until))){return 3;}
+ while true{
+  arena{
+   let step:result<i64>=stmt_step(stmt);
+   if !is_ok(step){return 4;}
+   if value(step)==0{break;}
+   let sku:result<i64>=stmt_i64(stmt,0);
+   let delta:result<i64>=stmt_i64(stmt,1);
+   let count:result<i64>=stmt_i64(stmt,2);
+   if !is_ok(sku)||!is_ok(delta)||!is_ok(count){return 4;}
+   print_i64(value(sku));print(" ");print_i64(value(delta));print(" ");print_i64(value(count));print("\n");
+  }
+ }
+ if !is_ok(stmt_close(stmt))||!is_ok(db_close(db)){return 5;}
+ return 0;
+}

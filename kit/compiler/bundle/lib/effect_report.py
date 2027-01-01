@@ -18,7 +18,7 @@ GROUPS={
  'file_read': 'open_input read_at __m_intrinsic_open_input __m_intrinsic_read_at reader_seek reader_tell __m_intrinsic_reader_seek __m_intrinsic_reader_tell __g_fault_load __g_gzip_open list_directory stat_entry csv_read read_file try_read_file try_open try_open_regular read_line read_record read_line_view read_chunk read_chunk_view reader_regular reader_close',
  'file_write': 'stage_begin stage_write stage_commit stage_abort writer_create writer_write writer_flush writer_close',
  'file_transaction': 'txn_open txn_write txn_close',
- 'sqlite': 'db_changes __m_intrinsic_db_changes db_open db_close db_exec db_prepare stmt_param_count stmt_bind_i64 stmt_bind_f64 stmt_bind_text stmt_bind_blob stmt_bind_null stmt_blob stmt_blob_size stmt_is_null stmt_step stmt_i64 stmt_f64 stmt_text stmt_reset stmt_close',
+ 'sqlite': 'db_changes __m_intrinsic_db_changes db_open db_open_mode db_close db_exec db_prepare stmt_param_count stmt_bind_i64 stmt_bind_f64 stmt_bind_text stmt_bind_blob stmt_bind_null stmt_blob stmt_blob_size stmt_is_null stmt_step stmt_i64 stmt_f64 stmt_text stmt_reset stmt_close',
  'loopback_http': 'http_listen_on http_listen http_port http_next http_pool_next http_pool_done http_status http_method http_path http_body http_header http_reply http_reply_json http_call http_response_status http_response_body',
  'native_policy': 'policy_open policy_reload policy_eval policy_generation',
  'tasks': 'task_cancelled parallel_map parallel_read_map parallel_try_map',

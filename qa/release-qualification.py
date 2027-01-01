@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -122,6 +123,20 @@ def qualify(python, drivers, report):
                 expect = b"".join((hashlib.sha256(path.read_bytes()).hexdigest() + "  " + str(path) + "\n").encode() for path in files)
                 assert run([exe, *files]) == expect
                 row["checks"]["manifest_checksums"] = "pass"
+                # Optional host SQLite runtime, qualified on this local host.
+                db = w / "inventory.db"
+                with sqlite3.connect(db) as con:
+                    con.execute("CREATE TABLE movement(sku INTEGER,location TEXT,ts INTEGER,delta INTEGER)")
+                    con.executemany("INSERT INTO movement VALUES(?,?,?,?)", [(3,"west",5,7),(3,"west",9,-2),(4,"east",6,99),(7,"west",10,12)])
+                con.close()
+                old = hashlib.sha256(db.read_bytes()).digest()
+                run([portal, "compiler", "build", ROOT / "examples/inventory-report/main.portal",
+                     "--cc", cc, "-o", exe])
+                assert run([exe, db, "west", 0, 10]) == b"3 5 2\n"
+                assert hashlib.sha256(db.read_bytes()).digest() == old
+                run([exe, w / "absent.db", "west", 0, 10], expected=2)
+                assert not (w / "absent.db").exists()
+                row["checks"]["sqlite_inventory_report"] = "pass"
                 # This fixture is independent of the compiler's own tests.
                 run([python, "-B", ROOT / "qa/impact-fixtures.py", portal])
                 row["checks"]["revision_bound_entry_cases"] = "pass"

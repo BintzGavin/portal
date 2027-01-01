@@ -7,6 +7,7 @@ typedef long long sqlite3_int64;
 _Static_assert(sizeof(sqlite3_int64)==8,"SQLite ABI requires int64");
 extern int sqlite3_open_v2(const char*,sqlite3**,int,const char*);
 extern int sqlite3_close_v2(sqlite3*);
+extern int sqlite3_db_readonly(sqlite3*,const char*);
 extern int sqlite3_busy_timeout(sqlite3*,int);
 extern int sqlite3_exec(sqlite3*,const char*,int(*)(void*,int,char**,char**),void*,char**);
 extern int sqlite3_prepare_v2(sqlite3*,const char*,int,sqlite3_stmt**,const char**);
@@ -34,12 +35,32 @@ static bool lt_db_err(S *e,const char *z){*e=lt_s(z,strlen(z));return false;}
 static char *lt_db_cstr(S s){if(memchr(s.p,0,s.n)||s.n>1048576)return NULL;char *p=lt_alloc(s.n+1);memcpy(p,s.p,s.n);p[s.n]=0;return p;}
 static void lt_db_drop(void *raw){LTDB *d=raw;if(d->p)sqlite3_close_v2(d->p);d->p=NULL;}
 static void lt_stmt_drop(void *raw){LTST *s=raw;if(s->p){sqlite3_finalize(s->p);s->p=NULL;s->db->stmts--;}}
-static bool lt_db_open(S path,LTDB **v,S *err){
- char *z=lt_db_cstr(path);if(!z||!path.n)return lt_db_err(err,"invalid database path");
- sqlite3 *p=NULL;int rc=sqlite3_open_v2(z,&p,2|4,NULL);lt_release(z);
+static bool lt_db_open_flags(S path,int flags,int readonly,LTDB **v,S *err){
+ if(!path.n)return lt_db_err(err,"invalid database path");
+ char *z=lt_db_cstr(path);if(!z)return lt_db_err(err,"invalid database path");
+ sqlite3 *p=NULL;int rc=sqlite3_open_v2(z,&p,flags,NULL);lt_release(z);
  if(rc||!p){if(p)sqlite3_close_v2(p);return lt_db_err(err,"database open failed");}
+ if(readonly>=0&&sqlite3_db_readonly(p,"main")!=readonly){sqlite3_close_v2(p);return lt_db_err(err,"database access mode unavailable");}
  if(sqlite3_busy_timeout(p,1000)||sqlite3_exec(p,"PRAGMA foreign_keys=ON",NULL,NULL,NULL)){sqlite3_close_v2(p);return lt_db_err(err,"database setup failed");}
  LTDB *d=lt_alloc(sizeof(*d));*d=(LTDB){p,0};((Block*)d-1)->h.drop=lt_db_drop;*v=d;return true;
+}
+static bool lt_db_open(S path,LTDB **v,S *err){
+ /* Preserve the original create-or-open operation, including SQLite's
+    historical read-write-to-read-only fallback behavior. */
+ return lt_db_open_flags(path,2|4,-1,v,err);
+}
+static bool lt_db_open_mode(S path,S mode,LTDB **v,S *err){
+ int flags,readonly;
+ if(mode.n==9&&!memcmp(mode.p,"read-only",9)){flags=1;readonly=1;}
+ else if(mode.n==10&&!memcmp(mode.p,"read-write",10)){flags=2;readonly=0;}
+ else if(mode.n==6&&!memcmp(mode.p,"create",6)){flags=2|4;readonly=0;}
+ else return lt_db_err(err,"invalid database mode");
+ /* Explicit modes accept ordinary file paths. URI flags must not override
+    a caller's access mode. Memory is allowed only with explicit creation. */
+ if((path.n>=5&&!memcmp(path.p,"file:",5))||
+    (flags!=6&&path.n==8&&!memcmp(path.p,":memory:",8)))
+  return lt_db_err(err,"database mode requires ordinary path");
+ return lt_db_open_flags(path,flags,readonly,v,err);
 }
 static bool lt_db_close(LTDB *d,I *v,S *err){if(!d||!d->p||d->stmts)return lt_db_err(err,"database closed or statements active");if(sqlite3_close_v2(d->p))return lt_db_err(err,"database close failed");d->p=NULL;*v=0;return true;}
 static bool lt_db_exec(LTDB *d,S sql,I *v,S *err){if(!d||!d->p)return lt_db_err(err,"database closed");char *z=lt_db_cstr(sql);if(!z)return lt_db_err(err,"invalid SQL");int rc=sqlite3_exec(d->p,z,NULL,NULL,NULL);lt_release(z);if(rc)return lt_db_err(err,"database execution failed");*v=sqlite3_changes(d->p);return true;}

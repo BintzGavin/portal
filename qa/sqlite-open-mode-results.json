@@ -1,0 +1,50 @@
+{
+  "source_manifest_sha256": "38db6f9177762dc22d65d326a2150950c0e6e20de0653e5e72dd8a18f56c872f",
+  "host": "Linux x86-64 glibc 2.41",
+  "sqlite_version": "3.46.1",
+  "sqlite_sha256": "317d80bf5d592f98a71e14d2330591d6a339f631f37c5977835af748a1f26715",
+  "native_qualification": [
+    {
+      "driver": "GCC 14.2.0",
+      "frontends": [
+        "ordinary",
+        "graph-v1",
+        "typed-callable"
+      ],
+      "ledger_queries": 60,
+      "explicit_modes": true,
+      "missing_file_refusal": true,
+      "legacy_create_and_fallback": true,
+      "statement_step_write_refusal": true,
+      "main_file_bytes_unchanged": true,
+      "result": "pass"
+    },
+    {
+      "driver": "Clang 19.1.7",
+      "frontends": [
+        "ordinary",
+        "graph-v1",
+        "typed-callable"
+      ],
+      "ledger_queries": 60,
+      "explicit_modes": true,
+      "missing_file_refusal": true,
+      "legacy_create_and_fallback": true,
+      "statement_step_write_refusal": true,
+      "main_file_bytes_unchanged": true,
+      "result": "pass"
+    }
+  ],
+  "independent_review": {
+    "status": "accept",
+    "ledger_queries": 60,
+    "explicit_create_readwrite_readonly_file_refusal": true,
+    "legacy_fallback": true,
+    "read_only_main_no_filesystem_sandbox": true,
+    "observed": [
+      "temporary table permitted",
+      "VACUUM INTO created separate copy",
+      "attached existing database write refused in this native run"
+    ]
+  }
+}

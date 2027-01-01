@@ -1,0 +1,9 @@
+Package {
+ name: "inventory_report"
+ entry: "inventory_report.main"
+ caps: [.Env, .Stdio]
+ ffi: Ffi {
+  symbols: ["ledger_*"]
+  linux: Link {c_sources: ["sqlite_bridge.c"], libs: ["sqlite3"]}
+ }
+}

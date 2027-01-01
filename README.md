@@ -41,6 +41,8 @@ The [time-window example](examples/time-window) uses the pinned generic [sorted 
 
 The [native file inspection example](examples/manifest-checksums) runs a trusted external checksum tool on each input using the lower-latency child supervisor. The [process I/O guide](kit/compiler/bundle/docs/COMMUNICATE.md) explains fallback behavior.
 
+The [read-only inventory report](examples/inventory-report) queries an existing SQLite database with bound parameters. Explicit [SQLite access modes](kit/compiler/bundle/docs/SQLITE.md) distinguish read-only, read-write-existing and create, without changing the legacy open behavior. Read-only governs the main database, not permissions to write other files (for example, trusted SQL can issue VACUUM INTO).
+
 ## Release qualification
 
 The [release test matrix](qa/release-qualification.py) installs both source and locally precompiled frontends into temporary directories, tests the actual resulting executables with each supplied C driver, and verifies the installed inventory again. Run with installed toolchains, for example:
@@ -52,6 +54,8 @@ python3 -B qa/release-qualification.py \
 ```
 
 Add repeatable `--python` and `--cc` flags for an available toolchain. The installer doctor and revision-bound entry fixture suite use the default GCC; application tests and the explicit doctor use each selected driver.
+
+[Recorded RC16 results](qa/release-qualification-rc16.json) cover 136 groups across eight supported source/precompiled frontend and toolchain configurations on Linux x86-64 GNU. The new matrix includes an actual read-only SQLite inventory query using the available host SQLite 3.46.1 runtime. [SQLite mode tests](qa/sqlite-open-mode-results.json) cover 120 independent native ledger query results plus explicit access, prepared write refusal, legacy fallback and unchanged database file controls across both C drivers and all three compiler modes. Managed RC15→16 install, upgrade, rollback and reselection passed. Source bundle SHA-256: `38db6f9177762dc22d65d326a2150950c0e6e20de0653e5e72dd8a18f56c872f`.
 
 [Recorded RC15 results](qa/release-qualification-rc15.json) cover 128 check groups across the same eight toolchain and frontend combinations. **All eight** now pass the published local support probe, including CPython 3.12.16; no new OS or architecture is claimed. The native process supervisor also passed [424 outcome controls and four 128 KiB binary echo checks](qa/process-supervision-results.json) across GCC and Clang, with both pidfd readiness and the forced fallback path. The fallback covers system calls that return an error; sandbox policies that terminate the process are outside this support scope. The installed source kit upgraded from RC14, passed its native application, rolled back and reselected RC15. Verified bundle SHA-256: `c5596098b6163dd4074374c75572a6b06fd27396586139150a68b4accacce604`.
 
