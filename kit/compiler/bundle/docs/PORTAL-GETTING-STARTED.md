@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.16
+# Portal source kit · 1.22.0-rc.17
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -61,6 +61,14 @@ The result is 8. Break and continue target the innermost loop and release exited
 ## Next steps
 
 [Export a library](PACKAGE.md) · [Source transport and C handoff](WORKFLOWS.md) · [Build options](BUILD.md) · [Cached full builds](CACHED-BUILD.md) · [Toolchain limits](SUPPORT.md)
+
+Discover fixed compiler builtins without creating a project or importing a package:
+
+    "$P" api --builtin db_open_mode --format text
+    "$P" api --builtin --contains sqlite --format compact
+    "$P" api --builtin --callables freeze_i64
+
+The builtin inventory reports positional parameter types, return types, compiler source hashes and direct capability categories. It includes documented argument values where supplied. It intentionally omits generic and overloaded operations, generated helpers, literal-dependent syntax and package exports. An absent name does not establish that an operation is unavailable. An empty effect category is not proof of purity. For project declarations and package exports, retain the existing `api --project` and `api --stdlib` commands.
 
 Run `"$P" stdlib-versions` for the local catalog and `"$P" api --stdlib text --format text` for package signatures. See the short references for [text](TEXT.md), [Unicode](UNICODE.md), [numbers](NUMBERS.md), [math](MATH.md), [grouping](GROUPS.md), [sorting integers, floating point readings and text](ORDERING.md), [fields](FIELDS.md), [independent regular files](INPUTS.md), [shared task context](TASK-CONTEXT.md) and [child processes](COMMUNICATE.md).
 

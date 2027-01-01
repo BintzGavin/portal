@@ -195,10 +195,10 @@ def main(argv=None):
     p.add_argument('--from',dest='origin',help='project-local caller file, for typed and graph-v1 projects')
     p.add_argument('--at',help='qualified name under LINE:COLUMN in --from (one-based Unicode code points)')
     p.add_argument('--format',choices=['json','compact','text'],default='json')
-    group=p.add_mutually_exclusive_group();group.add_argument('--project',type=pathlib.Path);group.add_argument('--stdlib',help='installed package NAME[@VERSION]')
+    group=p.add_mutually_exclusive_group();group.add_argument('--project',type=pathlib.Path);group.add_argument('--stdlib',help='installed package NAME[@VERSION]');group.add_argument('--builtin',action='store_true',help='fixed compiler builtin signatures, no project required')
     p.add_argument('--module',help='include an explicit additional project-local module')
     p.add_argument('--effects',action='store_true',help='also check project entries and report observed source effect categories')
-    p.add_argument('--contains',action='store_true',help='case-insensitive substring search across identifier/signature, allow multiple')
+    p.add_argument('--contains',action='store_true',help='case-insensitive substring search across identifier/signature (builtin: also capability categories), allow multiple')
     p.add_argument('query',nargs='?',help='exact export name or fully qualified id; omit to list')
     a=p.parse_args(argv)
     try:
@@ -208,6 +208,11 @@ def main(argv=None):
         if a.origin is not None and (a.stdlib or a.module):
             raise ApiError('--from is a project caller, separate from --module and --stdlib')
         if a.contains and a.query is None:raise ApiError('--contains requires a query')
+        if a.builtin:
+            if a.origin or a.at or a.module or a.effects:
+                raise ApiError('--builtin excludes --from, --at, --module and --effects (direct capability classes are included)')
+            from portal_builtin import query
+            return query(a)
         if a.stdlib:
             if a.module or a.effects:raise ApiError('--module and --effects are project-only')
             rows=catalog(pathlib.Path(__file__).resolve().parents[1],a.callables,a.stdlib)

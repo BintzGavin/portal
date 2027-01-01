@@ -140,6 +140,8 @@ def qualify(python, drivers, report):
                 # This fixture is independent of the compiler's own tests.
                 run([python, "-B", ROOT / "qa/impact-fixtures.py", portal])
                 row["checks"]["revision_bound_entry_cases"] = "pass"
+                run([python, "-B", ROOT / "qa/builtin-discovery.py", home / "current"])
+                row["checks"]["builtin_discovery"] = "pass"
                 run([python, "-B", ROOT / "kit/install.py", home, "--verify"])
                 row["checks"]["installed_inventory_after_use"] = "pass"
                 row["seconds"] = round(time.monotonic() - start, 3)
