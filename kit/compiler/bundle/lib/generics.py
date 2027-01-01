@@ -24,7 +24,7 @@ def specialize(program, native_types, builtins, Error):
     names = set(builtins) | {name for name, _ in records}
     reserved = {'main','vec','result','map','vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'}
     concrete_records = {name for name, _ in records}
-    payload_types={n for n,m in records if any(payload_enums.is_payload(t) for _,t in m)}
+    payload_types={n for n,m in records if any(payload_enums.is_payload(t) for _,t in m)} | payload_enums.record_payload_types(records)
     for function in functions:
         name, params = split_template(function[0])
         if not params:

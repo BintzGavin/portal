@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as td:
     'raw-return':'enum E{A;B(str);}fn load()->vec<E>{arena{return vec_new<E>();}}fn main()->i64{return 0;}',
     'worker':'enum E{A;B(str);}fn f(x:i64)->i64{return length(vec_new<E>());}fn main()->i64{let v:vec<i64>=vec_new<i64>();push(v,1);let w:vec<i64>=parallel_map(v,f,1);return 0;}',
     'generic':'enum E{A;B(str);}fn f<T>(x:T)->T{return x;}fn main()->i64{let v:vec<E>=f::<vec<E>>(vec_new<E>());return 0;}',
-    'record':'enum E{A;B(str);}record R{v:E;}fn main()->i64{return 0;}',
+    'record-container':'enum E{A;B(str);}record R{v:E;}fn main()->i64{let v:vec<R>=vec_new<R>();return 0;}',
   }.items():
    src.write_text(case);run(P,[*m,'check',str(src)],False);print('negative',m,name)
   src.write_text('enum E{A;B(str);}fn main()->i64{let e:E=E::B("x");match e{E::A{return 1;}E::B(s){print(s);return 0;}}}')

@@ -625,6 +625,8 @@ class Emit:
         namespace_codegen.clear_patch_type(TYPES)
         (records,fs),self.generic_labels=specialize(program,TYPES,{**BUILTINS,**{n:(ffi_local.signature(key) if key[0]=='local' else FOREIGN_ABI[key]) for n,key in foreign.items()}},Error)
         records=presence.materialize(records,fs,Error)
+        self.payload_record_types=payload_enums.record_payload_types(records)
+        records=payload_enums.declaration_order(records,Error)
         self.array_ops=set()
         self.erased_maps=set()
         self.share_values=False
@@ -653,11 +655,11 @@ class Emit:
                 continue
             if len({x for x,_ in m})!=len(m):raise Error("duplicate record field")
             for _,t in m:
-                if t in self.payload_enums:raise Error('payload enum record fields are not supported')
                 if t in self.native_records or t not in TYPES or t not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','__pc_env') and not (self.portal_frozen and t=='frozen_i64') and t not in self.records and t not in self.enums:raise Error("record field must be a scalar or earlier record/enum")
             self.records[n]=dict(m);TYPES[n]='R_'+n
             self.sig[n]=([t for _,t in m],n)
         payload_enums.validate(self,Error)
+        payload_enums.validate_record_fields(self,Error)
         self.local_foreign={n:k for n,k in foreign.items() if k[0]=='local'}
         for n,k in self.local_foreign.items():
             args,r=self.sig[n]
@@ -1340,11 +1342,11 @@ class Emit:
             name=TYPES['result<'+e+'>']
             c.append(f'typedef struct {name} {name};')
         record_decls=self.local_record_order() if hasattr(self,'local_record_order') else self.records.items()
-        for n,m in record_decls:
+        for n,m in payload_enums.layout_order(self,record_decls,Error):
             if n in self.native_records:continue
+            if n in self.payload_enums:c+=payload_enums.declarations(self,TYPES,enum_symbol,(n,));continue
             special=self.local_record_decl(n) if hasattr(self,'local_record_decl') else None
             c.append(special or 'typedef struct {'+''.join(f'{TYPES[t]} m_{f};' for f,t in m.items())+'} '+TYPES[n]+';')
-        c+=payload_enums.declarations(self,TYPES,enum_symbol)
         for n,k in self.local_foreign.items():
             wrapper=self.native_wrapper(k,n)
             if bridge:

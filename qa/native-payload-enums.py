@@ -25,7 +25,7 @@ cases={
  'resource':'enum E{A;B(reader);}fn main()->i64{return 0;}',
  'vector-payload':'enum E{A;B(vec<i64>);}fn main()->i64{return 0;}',
  'array':'enum E{A;B(str);}fn main()->i64{let e:vec<E>=vec_new<E>();return 0;}',
- 'record':'enum E{A;B(str);}record R{e:E;}fn main()->i64{return 0;}',
+ 'record-container':'enum E{A;B(str);}record R{e:E;}fn main()->i64{let v:vec<R>=vec_new<R>();return 0;}',
  'optional':'enum E{A;B(str);}fn main()->i64{let e:E?=present<E>(E::A);return 0;}',
  'generic':'enum E{A;B(str);}fn id<T>(x:T)->T{return x;}fn main()->i64{let e:E=id::<E>(E::A);return 0;}',
  'json':'enum E{A;B(str);}fn main()->i64{let x:result<str>=json_encode<E>(E::A);return 0;}',

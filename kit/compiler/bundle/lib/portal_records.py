@@ -10,6 +10,7 @@ def materialize_records(recs,fs,templates,signatures):
     # Concrete nominal record applications have deterministic generated names.
     # Traverse field/value dependencies in topological order; reject inline cycles.
     ordinary={n:m for n,m in recs if '<' not in n}
+    affected=payload_enums.record_payload_types(list(ordinary.items()))|{n for n,m in ordinary.items() if any(payload_enums.is_payload(t) for _,t in m)}
     if set(ordinary)&set(templates):raise portal_compiler.Error('generic and ordinary record name conflict')
     if len(ordinary)!=sum('<' not in n for n,_ in recs):raise portal_compiler.Error('duplicate record')
     instances={};names=set(ordinary);active=[];done=set();ordered=[]
@@ -28,6 +29,7 @@ def materialize_records(recs,fs,templates,signatures):
         params,fields=templates[n]
         if len(params)!=len(args):raise portal_compiler.Error(f'generic record {n}: expected {len(params)} type arguments, got {len(args)}')
         def valid(t):
+            if payload_enums.contains(t,affected):return False
             if presence.optional(t) or arrays.is_array(t):
                 x=t
                 while presence.optional(x) or arrays.is_array(x):
@@ -58,7 +60,10 @@ def materialize_records(recs,fs,templates,signatures):
         return label
     def visit(n):
         if n in done:return
-        if n in active:raise portal_compiler.Error('recursive inline record '+n)
+        if n in active:
+            cycle=active[active.index(n):]+[n]
+            if any(t in affected for t in cycle):raise portal_compiler.Error('cyclic nominal payload declaration dependency: '+' -> '.join(cycle))
+            raise portal_compiler.Error('recursive inline record '+n)
         active.append(n)
         try:
             if portal_compiler.enum_decl(ordinary[n]):
