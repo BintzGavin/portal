@@ -60,6 +60,12 @@ This writes eight FF bytes little-endian and prints the full unsigned maximum fr
 
 The new readers and writer use the fixed-width u64 type, so they inherit the current [fixed-width integer scope](NUMBERS.md#fixed-width-integers), including full and ordinary/graph incremental compilation, and existing task/callable/native binding boundaries. Native scalar widths and natural C record alignment do not define a portable file or network format: use explicit byte order and offsets. Keep using the existing signed helpers for signed wire fields. Do not force a full-range u64 through i64.
 
+## Append a positional read to a reusable buffer
+
+`buffer_read_at(out:buffer, reader:reader, offset:i64, count:i64)->result<i64>` appends the available bytes from an absolute file offset directly to the caller's buffer. Use the returned byte count to distinguish the requested length from a short read; zero means EOF. Count must be 1–1048576 and the entire requested range must fit the host file-offset type. No logical buffer bytes or length change on an argument or read error, including a partial host read followed by failure. Capacity may grow; runtime allocation failure follows existing fatal behavior. The sequential cursor, buffered data and EOF state are unchanged. Closed, borrowed or nonregular readers fail.
+
+Use trusted stable regular files; concurrent external writers can change the bytes during a read and this API does not supply a coherent snapshot. The buffer is mutable and retains the existing ownership rules; earlier owned snapshots remain independent. The operation reports both file_read and mutable_collection; a read-enabled worker can use its own local reader and buffer. Pure workers and live policies cannot read files. No extra sharing or synchronization semantics are added.
+
 ## Overwrite a fixed byte range in a buffer
 
 `buffer_patch(out:buffer,offset:i64,bytes:str)->result<i64>` overwrites

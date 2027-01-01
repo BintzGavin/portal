@@ -85,6 +85,8 @@ def rows(typed):
         add(name, ['f64'] * math_codegen.ARITY[fn], result, math_codegen, 'ARITY / lower')
     for name, (params, result) in position_codegen.INPUT.items():
         add(name, params, result, position_codegen, 'INPUT')
+    found['buffer_read_at']['effect_categories']=['file_read','mutable_collection']
+    found['buffer_read_at']['constraints']=['Append 0–count available bytes directly into a buffer; count 1–1048576, nonnegative absolute offset, zero result means EOF.','No logical buffer change on read/argument error; capacity may grow. Reader sequential cursor and EOF state unchanged.']
     add('reader_tell', ['reader'], 'result<i64>', position_codegen, 'lower')
     add('reader_seek', ['reader','i64'], 'result<i64>', position_codegen, 'lower')
     for name, params in edit_codegen.OPS.items():

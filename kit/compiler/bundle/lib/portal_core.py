@@ -382,12 +382,12 @@ def parse_file(path, read_source=None, parser_factory=None):
         if match:raise Error(f'{path}:{match[1]}: {match[2]}') from exc
         raise Error(f'{path}: {exc}') from exc
 
-def load(path,root,seen,stack,modules=None,foreign=None,read_source=None,parser_factory=None):
+def load(path,root,seen,stack,modules=None,foreign=None,read_source=None,parser_factory=None,initial=None):
     p=path.resolve()
     if not p.is_relative_to(root):raise Error("module escapes source root")
     if p in stack:raise Error("cyclic module import")
     if p in seen:return [],[]
-    seen.add(p);stack.add(p);parser,(uses,records,fs)=parse_file(p,read_source,parser_factory)
+    seen.add(p);stack.add(p);parser,(uses,records,fs)=initial if initial is not None else parse_file(p,read_source,parser_factory)
     if parser.foreign:
         if foreign is None:raise Error('extern requires ordinary build; incremental native bindings not supported')
         for name,key in parser.foreign.items():
@@ -405,8 +405,8 @@ def load(path,root,seen,stack,modules=None,foreign=None,read_source=None,parser_
 def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,portal_signatures=None,portal_intern=None,package_api=None,package_lock=None,observer=None):
     namespace_codegen.clear_patch_type(TYPES)
     portal_signatures=portal_signatures if portal_signatures is not None else {}
-    _,(uses,_,_)=parse_file(path,read_source,parser_factory)
-    if observer is None and not any(isinstance(u,tuple) for u in uses):return load(path,root,set(),set(),foreign=foreign,read_source=read_source,parser_factory=parser_factory)
+    initial=parse_file(path,read_source,parser_factory);_,(uses,_,_)=initial
+    if observer is None and not any(isinstance(u,tuple) for u in uses):return load(path,root,set(),set(),foreign=foreign,read_source=read_source,parser_factory=parser_factory,initial=initial if path==path.resolve() else None)
     # Explicit module mode: each file has a separate internal symbol table.
     # Import paths are normalized under source root; the same file is compiled once.
     modules={};visiting=set();order=[];named_lock=package_lock
@@ -417,7 +417,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
         if p in visiting:raise Error('cyclic module import')
         if p in modules:return p
         visiting.add(p)
-        parser,(uses,records,fs)=parse_file(p,read_source,parser_factory)
+        parser,(uses,records,fs)=initial if p==path else parse_file(p,read_source,parser_factory)
         if any(enum_decl(m) for _,m in records):raise Error('enum declarations in aliased modules are not yet supported; use flat modules')
         names=[split_template(n)[0] for n,_ in records]+[split_template(n)[0] for n,_,_,_ in fs]+list(parser.foreign)
         if len(set(names))!=len(names):raise Error('duplicate module symbol')
@@ -700,7 +700,7 @@ class Emit:
         # No callbacks, globals, or first-class function values exist. All reachable
         # native calls are constrained to this audited local-only primitive set.
         safe={*byte_codec_codegen.OPS,*byte_codec_codegen.QUALIFIED,buffer_patch_codegen.NAME,buffer_patch_codegen.QUALIFIED,*fw.SIGNATURES,*fp32.SIGNATURES,'__g_fault_number','__g_fault_tag',*unicode_codegen.BUILTINS,'read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','read_u64_le','read_u64_be','len','byte','slice','eq','cmp','find_byte','concat','vec_i64','vec_str','push_i64','push_str','get_i64','get_str','set_i64','len_i64','len_str','sort_str','map_str_i64','map_put','map_get','buffer_new','buffer_append','buffer_clear','buffer_integer','buffer_write_int','buffer_write_u64','buffer_value','buffer_take','buffer_byte','valid_utf8','parse_i64','i64_text','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div','f64_text','f64_signbit','is_ok','value','error','push','get','set','length','same_vec','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','csv_encode','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize'}
-        if read:safe.update(('open_input','read_at','__m_intrinsic_open_input','__m_intrinsic_read_at','__g_fault_load','try_open_regular','read_chunk','reader_close','csv_read'))
+        if read:safe.update(('open_input','read_at','__m_intrinsic_open_input','__m_intrinsic_read_at','buffer_read_at','__m_intrinsic_buffer_read_at','__g_fault_load','try_open_regular','read_chunk','reader_close','csv_read'))
         if scoped:safe.add('task_cancelled')
         seen=set()
         def visit_fn(n):
@@ -1582,6 +1582,7 @@ def main(load_program=None, *, check_dependencies=None, native_bundle=None, emit
             if a.cc not in ('gcc','/usr/bin/gcc') or a.command=='build-policy':raise Error('shared native pilot supports installed GCC ordinary check/build only')
             a.cc='/usr/bin/gcc'
         target=detect_target(a.cc);features=target_features(emitter.fs)
+        if getattr(emitter,'position_buffer_read',False):features.add('regular-read')
         if prepared:native_bundle.target(target)
         if shared is not None and target.triple!='x86_64-linux-gnu':raise Error('shared native pilot supports Linux x86_64 GNU only')
         if any(k[0]!='local' for k in foreign.values()):features.add('foreign')
