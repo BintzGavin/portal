@@ -41,6 +41,7 @@ import environment_codegen
 import entropy_codegen
 import namespace_codegen
 import byte_codec_codegen
+import buffer_patch_codegen
 import reuse_codegen
 import iteration_scope
 import checked_select
@@ -511,7 +512,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 return carry(e,(k,captures,[(n,ty(t)) for n,t in params],ty(r),ty(sig),block(body,names)))
             if k=='call':
                 n,a=e[1:]
-                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
+                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
                 if observer is not None and n not in bound:observer.site(p,function,n,target)
                 return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
             if k=='tcall':
@@ -694,7 +695,7 @@ class Emit:
     def check_worker(self,name,read=False,scoped=False):
         # No callbacks, globals, or first-class function values exist. All reachable
         # native calls are constrained to this audited local-only primitive set.
-        safe={*byte_codec_codegen.OPS,*byte_codec_codegen.QUALIFIED,*fw.SIGNATURES,*fp32.SIGNATURES,'__g_fault_number','__g_fault_tag',*unicode_codegen.BUILTINS,'read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','read_u64_le','read_u64_be','len','byte','slice','eq','cmp','find_byte','concat','vec_i64','vec_str','push_i64','push_str','get_i64','get_str','set_i64','len_i64','len_str','sort_str','map_str_i64','map_put','map_get','buffer_new','buffer_append','buffer_clear','buffer_integer','buffer_write_int','buffer_write_u64','buffer_value','buffer_take','buffer_byte','valid_utf8','parse_i64','i64_text','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div','f64_text','f64_signbit','is_ok','value','error','push','get','set','length','same_vec','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','csv_encode','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize'}
+        safe={*byte_codec_codegen.OPS,*byte_codec_codegen.QUALIFIED,buffer_patch_codegen.NAME,buffer_patch_codegen.QUALIFIED,*fw.SIGNATURES,*fp32.SIGNATURES,'__g_fault_number','__g_fault_tag',*unicode_codegen.BUILTINS,'read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','read_u64_le','read_u64_be','len','byte','slice','eq','cmp','find_byte','concat','vec_i64','vec_str','push_i64','push_str','get_i64','get_str','set_i64','len_i64','len_str','sort_str','map_str_i64','map_put','map_get','buffer_new','buffer_append','buffer_clear','buffer_integer','buffer_write_int','buffer_write_u64','buffer_value','buffer_take','buffer_byte','valid_utf8','parse_i64','i64_text','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div','f64_text','f64_signbit','is_ok','value','error','push','get','set','length','same_vec','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','csv_encode','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize'}
         if read:safe.update(('open_input','read_at','__m_intrinsic_open_input','__m_intrinsic_read_at','__g_fault_load','try_open_regular','read_chunk','reader_close','csv_read'))
         if scoped:safe.add('task_cancelled')
         seen=set()
@@ -943,6 +944,8 @@ class Emit:
                 return environment_codegen.lower(self,n,a,TYPES,Error)
             if n==entropy_codegen.QUALIFIED or (n==entropy_codegen.NAME and n not in self.sig):
                 return entropy_codegen.lower(self,n,a,TYPES,Error)
+            if n==buffer_patch_codegen.QUALIFIED or (n==buffer_patch_codegen.NAME and n not in self.sig):
+                return buffer_patch_codegen.lower(self,n,a,TYPES,Error)
             if n==affected.QUALIFIED or (n==affected.NAME and n not in self.sig):
                 return affected.lower(self,a,TYPES,Error)
             if n==communicate.QUALIFIED or (n==communicate.NAME and n not in self.sig):
@@ -1294,6 +1297,7 @@ class Emit:
         if getattr(self,'byte_codec_used',False):c.insert(1,byte_codec_codegen.runtime())
         if getattr(self,'environment_used',False):c.insert(1,environment_codegen.runtime())
         if getattr(self,'entropy_used',False):c.insert(1,entropy_codegen.runtime())
+        if getattr(self,'buffer_patch_used',False):c.insert(1,buffer_patch_codegen.runtime())
         if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False)))
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records):
             c.insert(1,'#include "float32_runtime.h"')

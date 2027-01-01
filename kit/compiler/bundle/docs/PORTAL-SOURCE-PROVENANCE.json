@@ -538,5 +538,37 @@
     },
     "reviewed_patch_sha256": "764db2b9417305a618d3ced6b74cae79b22c6243bb9d2c27f5ccfda75fccbf41",
     "scope": "Bounded 0\u20131MiB owned bytes from Linux getrandom, GRND_NONBLOCK, fail closed without partial output, explicit entropy effect; no worker/policy, weak fallback, new dependency or host support."
+  },
+  "rc37_fixed_buffer_patch_overlay": {
+    "base_commit": "16563fe858c3ce74d9da5a39e87bdd31d066d29f",
+    "base_sdk_manifest_sha256": "9167725b8420a3a64695aea4848bfc34f8188027aa8ef4eea2ae1be34fcb732b",
+    "guarded_sources": {
+      "lib/effect_report.py": {
+        "before": "a5a261bcc6db655c57256d58402cbabe160498e74b59a7702599bf9e7cb202f6",
+        "after": "555175f8bf02d04e404823a671f89e734618d337e3073efb7a2c05a562b75888"
+      },
+      "lib/buffer_patch_codegen.py": {
+        "before": null,
+        "after": "6c36dd1f7ab15d7e4734204e33fc7bdbca6b8c295e45af1c1ebeaae2e9626bab"
+      },
+      "lib/buffer_patch_runtime.h": {
+        "before": null,
+        "after": "2f7be9421ba4974fff287e30784bcd0cb51822bc6c7f351d3ad58ea9142af23d"
+      },
+      "lib/portal_builtin.py": {
+        "before": "67c9820ead28af757f963c72070203b51681f67c56795413308f954917e75ee0",
+        "after": "2c86ad3be19f5d817b1de79a1fa58106404e88ee8b8008b22aa7742a44e535c7"
+      },
+      "lib/portal_compiler.py": {
+        "before": "173f7ee4223dfbb3d0bc8c6cc4357c6453af25be615bb6d3b3d1016ce490c2de",
+        "after": "c2b962df285ab003faa6e1ad2aae79aa590ecca34260bdf1b07e0518df4d9ced"
+      },
+      "lib/portal_core.py": {
+        "before": "9812e0c150f2f69a93a8a11532392fc7bc458a086e8d868f16e939d4f8d6aa8d",
+        "after": "fd879e40e5143deebc4dde259c39908569db0adb1429e4b76341a4d18d1c8e02"
+      }
+    },
+    "reviewed_patch_sha256": "02d854127bea663dc00c39df8da7f2aa235dbb9233213356a5e43739bac26dbb",
+    "scope": "Checked in-place overwrite of existing bytes only, no allocation or growth; exact byte snapshots, argument order and existing local mutation scope. No new host support, link dependency or general performance claim."
   }
 }

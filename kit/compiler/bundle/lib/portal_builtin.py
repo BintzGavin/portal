@@ -21,6 +21,7 @@ import environment_codegen
 import entropy_codegen
 import namespace_codegen
 import byte_codec_codegen
+import buffer_patch_codegen
 import portal_intrinsics
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +95,9 @@ def rows(typed):
     found[environment_codegen.NAME]['constraints'] = ['Reads one exact process environment variable; missing is an error, set-empty is successful.', 'Returns owned bytes; no mutation, enumeration or child-environment changes.']
     add(entropy_codegen.NAME, entropy_codegen.PARAMS, entropy_codegen.RESULT, entropy_codegen, 'PARAMS / RESULT / lower')
     found[entropy_codegen.NAME]['constraints'] = ['Returns 0–1 MiB owned bytes from the Linux getrandom kernel source. Non-deterministic entropy effect.', 'No weak fallback; failure returns no partial bytes. No worker or live policy access.']
+
+    add(buffer_patch_codegen.NAME, buffer_patch_codegen.PARAMS, buffer_patch_codegen.RESULT, buffer_patch_codegen, 'PARAMS / RESULT / lower')
+    found[buffer_patch_codegen.NAME]['constraints'] = ['Overwrite existing bytes in place; no growth, negative offsets and ranges beyond length return an error before mutation.', 'Empty patch at length succeeds; snapshots remain independent.']
 
     for name, result in byte_codec_codegen.OPS.items():
         add(name,byte_codec_codegen.PARAMS,result,byte_codec_codegen,'OPS / lower')

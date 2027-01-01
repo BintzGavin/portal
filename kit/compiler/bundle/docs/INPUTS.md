@@ -59,3 +59,41 @@ Use `buffer_write_u64(out:buffer,value:u64,width:i64,big_endian:bool)->result<i6
 This writes eight FF bytes little-endian and prints the full unsigned maximum from the decoded result. Use the matching endian argument/reader for the intended wire protocol; byte order actually matters for values whose bytes differ, such as `0x0102_0304_0506_0708u64`. A narrower value is checked explicitly before append rather than wrapping. The buffer is mutable and owned according to the existing buffer rules; these functions do not add thread-sharing permissions.
 
 The new readers and writer use the fixed-width u64 type, so they inherit the current [fixed-width integer scope](NUMBERS.md#fixed-width-integers), including full and ordinary/graph incremental compilation, and existing task/callable/native binding boundaries. Native scalar widths and natural C record alignment do not define a portable file or network format: use explicit byte order and offsets. Keep using the existing signed helpers for signed wire fields. Do not force a full-range u64 through i64.
+
+## Overwrite a fixed byte range in a buffer
+
+`buffer_patch(out:buffer,offset:i64,bytes:str)->result<i64>` overwrites
+existing bytes beginning at a zero-based byte offset. It returns the
+number of bytes written. The offset must be nonnegative and the whole
+replacement must fit within the current buffer length. An empty patch
+at the exclusive end succeeds with zero; an offset beyond the end,
+negative offset or range larger than the available bytes returns
+`buffer patch range` without changing the buffer. There is no growth,
+insertion, implicit padding, or write beyond the current logical length.
+Arbitrary NUL and non-UTF-8 bytes are valid.
+
+This permits a length or count discovered during serialization to be
+written into an earlier reserved header. Use normal endian-aware integer
+encoding for the replacement:
+
+```portal
+fn patch_count(out:buffer,count:i64)->result<i64>{
+ arena{
+  let header:buffer=buffer_new();
+  let written:i64=buffer_write_int(header,count,4,false,false)?;
+  return buffer_patch(out,4,buffer_value(header));
+ }
+}
+```
+
+Aliases to the same mutable buffer see the patched bytes; earlier owning
+`buffer_value` snapshots and `buffer_take` values stay independent. A
+patch does not allocate or change the buffer length or capacity. Arguments
+are evaluated in source order before range validation; their own effects
+are not rolled back by an unsuccessful patch. The operation reports
+`mutable_collection`, uses the existing worker-local and live-policy local buffer rules, and
+does not grant new shared mutation or native pointer access.
+
+The native ordinary, typed, graph-v1 and ordinary/graph incremental routes
+on the supported GNU/Linux host use this API. Unrelated code does not
+emit the patch implementation.
