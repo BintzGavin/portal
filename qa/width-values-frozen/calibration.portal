@@ -1,0 +1,28 @@
+record Calibration{gain:f32?;burst:f32[];sequence:u64?;}
+fn make(n:i64)->result<Calibration>{
+ arena{
+  let samples:vec<f32>=vec_new<f32>();
+  push(samples,-1.25f32);push(samples,0.5f32);push(samples,2.0f32);
+  let packed:f32[]=freeze<f32>(samples)?;
+  set(samples,0,99.0f32);
+  if n==0{return ok<Calibration>(Calibration(missing<f32>(),packed,null_field<u64>()));}
+  if n==1{return ok<Calibration>(Calibration(null_field<f32>(),packed,missing<u64>()));}
+  return ok<Calibration>(Calibration(present<f32>(1.25f32),packed,present<u64>(18446744073709551615u64)));
+ }
+}
+fn main()->i64{
+ var n:i64=0;
+ while n<100{
+  arena{
+   let c:Calibration=value(make(n%3));
+   if count_of<f32>(c.burst)!=3||value(item_at<f32>(c.burst,0))!=-1.25f32||value(item_at<f32>(c.burst,2))!=2.0f32{return 1;}
+   let out:vec<f32>=vec_new<f32>();if append_all<f32>(out,c.burst)!=3||get(out,1)!=0.5f32{return 2;}
+   if n%3==0{if !is_missing<f32>(c.gain)||!is_null<u64>(c.sequence){return 3;}}
+   else if n%3==1{if !is_null<f32>(c.gain)||!is_missing<u64>(c.sequence){return 4;}}
+   else{if value(field_value<f32>(c.gain))!=1.25f32||value(field_value<u64>(c.sequence))!=18446744073709551615u64{return 5;}}
+   if is_ok(item_at<f32>(c.burst,3)){return 6;}
+  }
+  n=n+1;
+ }
+ print("calibrated");return 0;
+}

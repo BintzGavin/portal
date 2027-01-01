@@ -23,9 +23,11 @@ def contains_numeric(t,records,targets,seen=()):
     if t in targets:return True
     if t in seen:return False
     visited=(*seen,t)
-    if t in records:return any(contains_numeric(x,records,targets,visited) for x in records[t].values())
+    # Frozen arrays materialize as a record containing only backing bytes.
+    # Inspect the semantic payload before that implementation record.
     for prefix in ('__g_array_','__g_presence_'):
         if t.startswith(prefix):return contains_numeric(t[len(prefix):],records,targets,visited)
+    if t in records:return any(contains_numeric(x,records,targets,visited) for x in records[t].values())
     if '<' in t:
         from portal_types import split_type_app
         base,args=split_type_app(t)

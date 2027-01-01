@@ -1,0 +1,27 @@
+record Sample{sequence:u64;adc:u16[];flags:u8?;label:str;}
+record Frame{station:u32;items:Sample[];fallback:u16[]?;}
+fn load(text:str)->result<Frame>{arena{return json_decode<Frame>(text);}}
+fn main()->i64{
+ let r:result<Frame>=load(read_file(arg(1)));
+ if !is_ok(r){print(error(r));return 2;}
+ let frame:Frame=value(r);
+ let n:i64=count_of<Sample>(frame.items);
+ var i:i64=0;
+ while i<n{
+  let item:Sample=value(item_at<Sample>(frame.items,i));
+  let next:vec<u16>=vec_new<u16>();
+  if append_all<u16>(next,item.adc)!=count_of<u16>(item.adc){return 3;}
+  if length(next)>0&&get(next,0)!=value(item_at<u16>(item.adc,0)){return 4;}
+  if is_ok(item_at<u16>(item.adc,-1))||is_ok(item_at<u16>(item.adc,length(next))){return 5;}
+  if has_value<u8>(item.flags){
+   if !is_ok(field_value<u8>(item.flags)){return 6;}
+  }else{if is_ok(field_value<u8>(item.flags)){return 7;}}
+  i=i+1;
+ }
+ if has_value<u16[]>(frame.fallback){
+  let a:u16[]=value(field_value<u16[]>(frame.fallback));
+  let v:vec<u16>=vec_new<u16>();let copied:i64=append_all<u16>(v,a);
+  if copied!=length(v)||length(v)!=count_of<u16>(a){return 8;}
+ }
+ print(value(json_encode<Frame>(frame)));return 0;
+}

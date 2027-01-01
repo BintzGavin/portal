@@ -86,7 +86,7 @@ Use `is_ok`, `?` in a compatible result-returning function, or the existing chec
 
 Ordinary native scalar variables, record fields, vectors, string-key maps, plain scalar or record results, and ordinary generic functions may use the seven types. The native C lowering uses matching int8_t through int32_t and uint8_t through uint64_t types. Native record layout follows C alignment/padding; a native record is not a packed on-disk protocol. [Regular file and binary input](INPUTS.md#fixed-width-wire-values) describes explicit wire encoding. The trusted synchronous [local C ABI](WORKFLOWS.md#fixed-width-local-c-handoff) admits matching exact native types in the qualified direct compiler path.
 
-Ordinary and graph-v1 full and incremental partitions support these types. The shared width helper header participates in the native object cache fingerprint; installed SDK drift is still rejected by exact cached-build and resident-session guards. One-shot full `test --keep-build` and `cached-build` are separately exercised on a two-module fixed-width program. Typed compilation can compile ordinary functions/records/vectors with these types, but callable values with width-containing signatures or captures are rejected. Named worker inputs, results and shared contexts containing these types (including nested records) remain excluded. Local typed JSON codecs support the fixed-width integer scalar types and admissible plain nested records; f32, fixed-width optional and frozen-array payloads remain outside these JSON codecs. Scalar fixed-width `result<vec<T>>` now supports local ownership across an arena, including `vec_filled<T>(count, value)`; negative count or allocation-size overflow is an error. The same vector-result ownership and filling support extends to nominal enum elements and f32. Width-containing record-vector result ownership remains excluded. Existing `sort` and legacy binary APIs retain their prior element/argument sets; `format` now accepts the seven fixed-width integer types, while `print_i64` and `buffer_write_int` retain their existing argument types. Do not assume new frozen-array/optional encodings, prepared native binding or callback support, C distribution, or additional cache/retention configurations beyond the individually exercised paths without a separate qualification of that path.
+Ordinary and graph-v1 full and incremental partitions support these types. The shared width helper header participates in the native object cache fingerprint; installed SDK drift is still rejected by exact cached-build and resident-session guards. One-shot full `test --keep-build` and `cached-build` are separately exercised on a two-module fixed-width program. Typed compilation can compile ordinary functions/records/vectors with these types, but callable values with width-containing signatures or captures are rejected. Named worker inputs, results and shared contexts containing these types (including nested records) remain excluded. Local typed JSON codecs support the fixed-width integer scalar types, optional/frozen-array fields and admissible nested records. f32 remains excluded from JSON, including optional/frozen wrappers. Scalar fixed-width `result<vec<T>>` now supports local ownership across an arena, including `vec_filled<T>(count, value)`; negative count or allocation-size overflow is an error. The same vector-result ownership and filling support extends to nominal enum elements and f32. Width-containing record-vector result ownership remains excluded. Existing `sort` and legacy binary APIs retain their prior element/argument sets; `format` now accepts the seven fixed-width integer types, while `print_i64` and `buffer_write_int` retain their existing argument types. Do not assume new prepared native binding or callback support, C distribution, or additional cache/retention configurations beyond the individually exercised paths without a separate qualification of that path.
 
 ## Recoverable signed integer arithmetic
 
@@ -173,4 +173,26 @@ fn main()->i64 {
 }
 ```
 
-For input `{"sequence":18446744073709551615,"port":65535,"offset":-32768}` the output preserves all three integers exactly. This codec requires decimal JSON integer tokens, not quoted strings, decimal fractions, exponents or overflow. Unsigned fields reject a negative sign, including `-0`; signed fields accept `-0` as integer zero. No intermediate binary64 conversion occurs. Receivers using IEEE binary64 JSON numbers (such as JavaScript's default parser) cannot necessarily represent values above 2^53−1 exactly; use a documented decimal-string representation when those receivers need exact identity. This feature does not widen floating-point, optional, frozen-array, callable, worker, native-ABI or schema reflection boundaries.
+For input `{"sequence":18446744073709551615,"port":65535,"offset":-32768}` the output preserves all three integers exactly. This codec requires decimal JSON integer tokens, not quoted strings, decimal fractions, exponents or overflow. Unsigned fields reject a negative sign, including `-0`; signed fields accept `-0` as integer zero. No intermediate binary64 conversion occurs. Receivers using IEEE binary64 JSON numbers (such as JavaScript's default parser) cannot necessarily represent values above 2^53−1 exactly; use a documented decimal-string representation when those receivers need exact identity. Integer optional/frozen composition follows the local value rules below; f32 JSON, callable, worker, native-ABI and schema reflection boundaries remain unchanged.
+
+
+### Compose fixed-width local optional and frozen values
+
+Use `T?` for an optional field with three distinct states (missing, null and present), and `T[]` for an immutable packed value array. The seven fixed-width integers and f32 now participate in these existing local value types. The existing nominal-record and nested-array rules apply. `present<T>(value)`, `missing<T>()`, `null_field<T>()` and `field_value<T>(field)` retain the ordinary state and checked-result behavior. A frozen array uses `freeze<T>(vector)`, `count_of<T>(array)`, `item_at<T>(array,index)` and `append_all<T>(destination,array)`; later mutations of the source vector do not change the frozen value, and indexed reads retain checked bounds.
+
+```portal
+record Sample { sequence:u64; readings:u16[]; quality:u8?; }
+fn decode(text:str)->result<Sample> {
+    arena { return json_decode<Sample>(text); }
+}
+fn main()->i64 {
+    let r:Sample=value(decode(read_file(arg(1))));
+    if has_value<u8>(r.quality) {
+        print(u8_text(value(field_value<u8>(r.quality))));
+    }
+    print(value(json_encode<Sample>(r)));
+    return 0;
+}
+```
+
+Missing fields stay omitted, null stays null and present integer values are validated exactly. Native frozen values are owned Portal data, not a wire image or raw foreign buffer. f32 optional/frozen values work in local code, but every JSON schema containing f32 remains refused. Width-containing callable, named-worker and shared-context payloads, native C wrapper signatures and width-containing record-vector ownership results remain outside this extension.

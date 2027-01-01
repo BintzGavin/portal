@@ -1,0 +1,90 @@
+[
+  {
+    "path": "adc-decimal.json",
+    "sha256": "d5895fd8c6be13566d9ff4e3f773ce798fa28e6e4cfc69c80372db0bc91cb342"
+  },
+  {
+    "path": "adc-negative.json",
+    "sha256": "dd660ddfb1e951bd59161479cba2c324e357d59b3dbc81eef45f64380342ac90"
+  },
+  {
+    "path": "adc-null.json",
+    "sha256": "ec26a6cb11011102e5952f62a6893c44c3767e121c6e782760539fd9f5cd1dcc"
+  },
+  {
+    "path": "adc-overflow.json",
+    "sha256": "22d3c64e5541d0a4d31f38c7e8fe58c426004416aaf5973e974a8b65ff2f3488"
+  },
+  {
+    "path": "adc-string.json",
+    "sha256": "38260f9dbbfb5ea0e5aa510528fc240ea41a2b91cb40923452ce7b722437678a"
+  },
+  {
+    "path": "calibration.portal",
+    "sha256": "ed57269d9b6f4efc83a3da5e1dfac2c1acbd9a6f1a64c3897420140c72eb4253"
+  },
+  {
+    "path": "flags-invalid.json",
+    "sha256": "351e1d33ea686773372640fbda5eb635dfb202556ad5c4699eab726433885a32"
+  },
+  {
+    "path": "frame-0.json",
+    "sha256": "0e5d0d373327e5d31fa9a5425518a4656eaf67b97a34fc9c23fa47c16a68a98d"
+  },
+  {
+    "path": "frame-1.json",
+    "sha256": "941aefd331816b85d665439fb16808da37dad4e8f9307032014818f2fc97bc6f"
+  },
+  {
+    "path": "frame-2.json",
+    "sha256": "d7cb511be18250592c3808a06dd2de28f9f77c75e09290fa55b0df57c849ea48"
+  },
+  {
+    "path": "frame-3.json",
+    "sha256": "10a2e22b04f974e25be9e7d5c3eac7fa490333d66c29ee94299fcda955b59c85"
+  },
+  {
+    "path": "frame-4.json",
+    "sha256": "ab665cf585d273f64992ed6c1e86113990994e0577db3d88ae29f1890184bea9"
+  },
+  {
+    "path": "frame-5.json",
+    "sha256": "c748c2ce94c4406758a99b5aef0448d8d63cfb1e347cb04e9fbe55f861e7dbe2"
+  },
+  {
+    "path": "large-frame.json",
+    "sha256": "08c9d7554a3b95a869dcdb4c84c0731b6b1890f9b3953f51b759fabffd689449"
+  },
+  {
+    "path": "large-late-invalid.json",
+    "sha256": "d56d03b924c48ee3194297792ec6fd792e8bbf16da1dc742523750175a2fdf1d"
+  },
+  {
+    "path": "missing-array.json",
+    "sha256": "7b45f935e889a12ac2bccfb231544414c9625bc2892f6c54cc639837496328e0"
+  },
+  {
+    "path": "optional-array-invalid.json",
+    "sha256": "ea4a726476a6cd6d038e2fe7e075286d78ded47e61ca9feda1b5f4f7e6f68c24"
+  },
+  {
+    "path": "optional-null-duplicate.json",
+    "sha256": "d075126eb7799b84f65249a10611a857a2c225c4994d2a56287f8e04a49f6e86"
+  },
+  {
+    "path": "oracles.json",
+    "sha256": "459fdc74ec6941d57292a572d24710e11c69338c7c715e5c5db607165f40c962"
+  },
+  {
+    "path": "seq-overflow.json",
+    "sha256": "ea2bbf7cff8f40b5774c230774fac64b0d2a78a727c3b8c7274e9426921f41d8"
+  },
+  {
+    "path": "telemetry.portal",
+    "sha256": "1e1761a49738bb24b327126d764023f86fae8b6b80eb2b66e16519d83eb035e8"
+  },
+  {
+    "path": "trailing.json",
+    "sha256": "f47e5ef62ef3ac696ea05841d427ca13181697a33e2695b614893eb96137c40f"
+  }
+]

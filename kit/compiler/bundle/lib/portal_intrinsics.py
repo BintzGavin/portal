@@ -95,7 +95,7 @@ def rows(compiler, origin):
     for name,labels in json_names.items():
         params,result=json_codec.signature(name,'T')
         args=', '.join(f'{label}: {typ}' for label,typ in zip(labels,params))
-        notes=['Explicit <T> schema; supported scalar types are i64, the seven fixed-width integers, f64, bool, str, plus admissible enums, records and field/array encodings. Fixed-width integers require exact integer tokens at the native type range. f32 and fixed-width optional/frozen-array encodings remain excluded.', 'Check the result; T and nested members must satisfy compiler schema/ownership checks.']
+        notes=['Explicit <T> schema; supported scalar types are i64, the seven fixed-width integers, f64, bool, str, plus admissible enums, records and field/array encodings. Fixed-width integers require exact integer tokens at the native type range. Fixed-width integer optional/frozen-array encodings follow the existing field/array rules. f32 remains excluded from JSON, including within optional or frozen fields.', 'Check the result; T and nested members must satisfy compiler schema/ownership checks.']
         if name=='json_append':notes.append('Appends parsed elements to the supplied vector.')
         entry(name,form(f'{name}<T>({args}) -> result<{result}>',len(params)),notes,json_codec,'signature / schema / lower',effects=['mutable_collection'] if name in ('json_append','json_encode_array') else [])
     entry('parallel_map',form('parallel_map(input: vec<T>, worker: fn(T)->R, workers: i64) -> vec<R>',3),[

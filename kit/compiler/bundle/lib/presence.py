@@ -7,7 +7,8 @@ PREFIX='__g_presence_'
 STATES={'missing':0,'null_field':1,'present':2}
 TESTS={'is_missing':0,'is_null':1,'has_value':2}
 OPS=frozenset((*STATES,*TESTS,'field_value'))
-BASE=('i64','f64','bool','str')
+from fixed_widths import WIDTHS
+BASE=('i64','f64','bool','str','f32',*WIDTHS)
 def optional(t):
     return t.startswith(PREFIX)
 def contains(t):

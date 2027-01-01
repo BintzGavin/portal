@@ -1,0 +1,1 @@
+{"station":4294967295,"items":[{"sequence":0,"adc":[0,1,65535],"label":"β"},{"sequence":9007199254740993,"adc":[0,1,65535,43681],"label":"station 🛰","flags":null},{"sequence":9223372036854775808,"adc":[0,1,65535,3885,24009],"label":"雪","flags":255}]}
