@@ -1,0 +1,135 @@
+{
+  "scope": "Held-out trusted stable native stock intake; shared cloud host; no general language/runtime claim",
+  "portal_candidate": "1.22.0-rc.28",
+  "blood_release": "0.0.30",
+  "blood_official_archive_sha256": "634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab",
+  "compiler": "Clang 19.1.7 comparable build; GCC14.2 additional Portal build/run",
+  "source_bytes": {
+    "portal": 1626,
+    "blood_with_package": 2587
+  },
+  "oracle": {
+    "portal-oracle.log": {
+      "cases": 36,
+      "valid": 23,
+      "invalid": 7,
+      "sha": "fixed seed 0x6328",
+      "binary": 18744
+    },
+    "portal-clang-oracle.log": {
+      "cases": 36,
+      "valid": 23,
+      "invalid": 7,
+      "sha": "fixed seed 0x6328",
+      "binary": 22848
+    },
+    "blood-oracle.log": {
+      "cases": 36,
+      "valid": 23,
+      "invalid": 7,
+      "sha": "fixed seed 0x6328",
+      "binary": 223640
+    }
+  },
+  "cold_build": {
+    "portal-clang": {
+      "median_s": 1.9900162849999106,
+      "samples_s": [
+        1.7090178420003213,
+        2.4090185229997587,
+        1.9900162849999106
+      ]
+    },
+    "blood": {
+      "median_s": 4.6112380759996086,
+      "samples_s": [
+        4.6112380759996086,
+        8.181932032000077,
+        3.566266738000195
+      ]
+    }
+  },
+  "native": {
+    "rows": 10000,
+    "data_bytes": 117804,
+    "runs": 12,
+    "timing_ms": {
+      "stock-portal-stripped": {
+        "median": 3.282,
+        "min": 1.501,
+        "max": 7.653,
+        "samples": [
+          6.82158,
+          2.537719,
+          3.161423,
+          3.822212,
+          5.769068,
+          2.979808,
+          7.652908,
+          1.501111,
+          3.756428,
+          3.402547,
+          2.198286,
+          2.848059
+        ]
+      },
+      "stock-portal-clang-stripped": {
+        "median": 3.757,
+        "min": 1.955,
+        "max": 5.713,
+        "samples": [
+          3.838336,
+          4.156057,
+          5.072193,
+          3.73478,
+          2.280159,
+          3.667719,
+          3.88015,
+          5.712872,
+          1.954788,
+          3.779023,
+          3.456724,
+          3.558093
+        ]
+      },
+      "stock-blood-stripped": {
+        "median": 4.427,
+        "min": 1.935,
+        "max": 9.215,
+        "samples": [
+          7.387476,
+          3.990818,
+          4.593479,
+          5.857671,
+          6.782711,
+          4.260805,
+          9.21489,
+          2.003561,
+          1.935468,
+          7.109896,
+          3.334184,
+          2.725544
+        ]
+      }
+    },
+    "bytes": {
+      "stock-portal-stripped": 18744,
+      "stock-portal-clang-stripped": 22848,
+      "stock-blood-stripped": 223640
+    }
+  },
+  "limits": [
+    "Timing ranges overlap; not a general runtime win",
+    "No defensible memory comparison recorded",
+    "Portal stable input metadata/read path weaker against concurrent replacement than Blood bounded nofollow read"
+  ],
+  "sha256": {
+    "stock.portal": "5c8b7a141680bf5f29c3c1be00b923dcc7b51de4192b927ae95636d1ce962f56",
+    "blood/package.blood": "2061f10ac82ac948907d7f350889a9c7218ad627e7d4d7aa042ae4f73ad404fa",
+    "blood/src/main.blood": "4f0260df4896bc9216527b2ec96f63576a24bb5167bd60785bbc5cbd92ee2486",
+    "stock-portal-stripped": "c940f8177574125d2e4be74e93620dc88d0d8df6d58a5b9ae0c08ad742307153",
+    "stock-portal-clang-stripped": "8c956ce1e9c232ed6cbfc004dee1076cca277d85e342a6d2c78ce16d9aff0783",
+    "stock-blood-stripped": "85cb5a0539b60fd35ea5fa94455dcbebee3c6ae88e1dba65b9c239559c5c7006"
+  },
+  "portal_source_commit": "f9cb66bf0e06d313ee76af87bd3c131707d3efe5"
+}

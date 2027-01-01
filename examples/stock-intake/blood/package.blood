@@ -1,0 +1,8 @@
+Package {
+  name: "stock_intake"
+  entry: "stock_intake.main"
+  caps: [.Fs, .Env, .Stdio]
+  ffi: Ffi {
+    symbols: ["renameat2"]
+  }
+}
