@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.28 · source release scope
+# Portal 1.22.0-rc.29 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -37,6 +37,10 @@ Optional prepared shared libraries are a GNU GCC-only monolithic graph-v1 featur
 ## Local filesystem namespace
 
 The four [descriptor-relative local namespace operations](FILESYSTEM.md) support ordinary, typed and graph-v1 Linux GNU native paths, including ordinary and graph incremental builds. They use explicit existing parent directories, fail rather than overwrite a destination, report file_write effects and are refused in worker and live policy bodies. They do not promise a filesystem sandbox or crash durability.
+
+## Bounded regular entry reads
+
+The [bounded regular entry read](FILESYSTEM.md#read-a-bounded-regular-entry) accepts a limit of zero through 64 MiB, returns owned exact bytes on success, and rejects excess growth, read failure or input/final parent descriptor close failure without a partial value. It shares trusted directory path rules and Linux GNU ordinary/typed/graph and ordinary/graph incremental support; file_read effects do not grant worker or live policy access. This is not a concurrent consistency or filesystem isolation guarantee.
 
 ## Parallel batches
 

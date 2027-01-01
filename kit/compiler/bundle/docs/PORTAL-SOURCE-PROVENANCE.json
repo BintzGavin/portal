@@ -314,5 +314,37 @@
     },
     "reviewed_patch_sha256": "7fd3f446b0e19fe70f135a83cb6958de54641f3bf33e77f284f732c4f22d9154",
     "scope": "Explicit trusted local descriptor-relative filesystem namespace operations; source-only overlay before RC28 release packaging. Historical provenance sections retain their prior meaning."
+  },
+  "rc29_bounded_entry_overlay": {
+    "base_commit": "c89195b8ea6dc3ed827dcf0edcc1031f20fef15c",
+    "base_sdk_manifest_sha256": "8fcce8b313313206ebd6a71d5fa21eced1e299b57bbcdb5024dbe79c45bd33a8",
+    "guarded_sources": {
+      "lib/bounded_entry_runtime.h": {
+        "after": "cdb42135eb27960214864bf95a71d5a886047f0ed2d5cfdbd13332edaf9bceda",
+        "before": null
+      },
+      "lib/effect_report.py": {
+        "after": "a07c8839a2c7bd243a24542e3f646fc2b6baa31df188451d6d2ff187513ec861",
+        "before": "ddd3a6c06016c966041da44baf0e59df8f6e302a60103fe5e2b0c2f796859c5c"
+      },
+      "lib/namespace_codegen.py": {
+        "after": "0a6f1539ccb9289362d3201a537c3b2a18a7ebd09066046a7419cf0d65ade9a4",
+        "before": "a9d8fb135c6e2abb256c171ef986e1146dfc5837b904c58158681014ac9e07b9"
+      },
+      "lib/portal_builtin.py": {
+        "after": "7d7a7a7e4fca05ef8ea199103ab25b0f9f24519680f661ebfe639bcd9deff9ce",
+        "before": "834fc62e4265e37ddca52cefa57d7896fa9f8e5e6533de2d3e48af180651f438"
+      },
+      "lib/portal_compiler.py": {
+        "after": "0fdbd43e93b26ffbc6169bf25f74361ab7d14637fcd19cb94ebf72888a7fb1b2",
+        "before": "eed326b099529e373a4d25d9e1fa5a38b7376fc344e8c5005a5b3a0a307b9fc8"
+      },
+      "lib/portal_core.py": {
+        "after": "10d7183e4ff2a23b8de1c9d456490f815a35b4d1a6be07c85291975a3c965a67",
+        "before": "e8a6666fdc6ecb7c9160e7b8403d4275f15dadd7607f4935de2cb3c01997b9c7"
+      }
+    },
+    "reviewed_patch_sha256": "12812f73c3b832798f9be21ae4f48b538fc24aaf6f69329e71f4bf2ae44958c2",
+    "scope": "Bounded owned byte read of one trusted local regular entry; exact reviewed source-only overlay before RC29 release packaging. Historical provenance sections retain their prior meaning."
   }
 }

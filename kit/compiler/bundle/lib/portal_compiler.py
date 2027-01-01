@@ -834,7 +834,7 @@ class Emit:
                     return 'void',f'{stem}assign_{e}({m},{entry},{result},!{present})',pre
                 operation='store' if n=='map_store' else 'add'
                 return ('void' if n=='map_store' else 'bool'),f'{stem}{operation}_{e}({m},{k},{x})',pre
-            if n in namespace_codegen.QUALIFIED or (n in namespace_codegen.OPS and n not in self.sig):
+            if n in namespace_codegen.QUALIFIED or ((n in namespace_codegen.OPS or n==namespace_codegen.READ) and n not in self.sig):
                 return namespace_codegen.lower(self,n,a,TYPES,Error)
             if n==environment_codegen.QUALIFIED or (n==environment_codegen.NAME and n not in self.sig):
                 return environment_codegen.lower(self,n,a,TYPES,Error)
@@ -1142,7 +1142,7 @@ class Emit:
                 raise
         if getattr(self,'width_used',False):c.insert(1,'#include "fixed_widths.h"')
         if getattr(self,'environment_used',False):c.insert(1,environment_codegen.runtime())
-        if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime())
+        if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False)))
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records):
             c.insert(1,'#include "float32_runtime.h"')
         if self.process_used:
