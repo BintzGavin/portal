@@ -1,0 +1,5 @@
+Package {
+ name: "manifest_checksums"
+ entry: "manifest_checksums.main"
+ caps: [.Process, .Env, .Stdio]
+}

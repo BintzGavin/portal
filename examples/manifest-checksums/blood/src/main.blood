@@ -1,0 +1,25 @@
+namespace manifest_checksums;
+pub fn main()->u8 needs {std.sys.Process,std.sys.Env,std.sys.Stdio} {
+ let args=std.os.args();
+ if args.len()==0 {return 1};
+ try {
+  for path in args {
+   let cmd=std.sys.command("/usr/bin/sha256sum");
+   std.sys.arg(mut cmd,"--");
+   std.sys.arg(mut cmd,path);
+   let env:std.Vec<str>=std.Vec.new();env.push("PATH=/usr/bin:/bin");env.push("LANG=C.UTF-8");
+   cmd.env=Option.Some {value:move env};
+   std.sys.timeout(mut cmd,5000000000);
+   let result=std.sys.run_bytes(cmd,65536)?;
+   if result.timed_out || result.truncated {return 3};
+   match result.status {
+    .Code {code} => {if code!=0 {return 3}},
+    _ => {return 3},
+   };
+   std.sys.Stdio.write_out(std.sys.decode_utf8_lossy(result.stdout))?;
+  }
+  0
+ } catch {
+  std.sys.IoError {..}=>2,
+ }
+}

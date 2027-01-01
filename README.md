@@ -39,6 +39,8 @@ The [reachability example](examples/reachability) uses the pinned generic [FIFO 
 
 The [time-window example](examples/time-window) uses the pinned generic [sorted collection search](kit/compiler/bundle/docs/SEARCH.md) for projected-key binary bounds on sensor records.
 
+The [native file inspection example](examples/manifest-checksums) runs a trusted external checksum tool on each input using the lower-latency child supervisor. The [process I/O guide](kit/compiler/bundle/docs/COMMUNICATE.md) explains fallback behavior.
+
 ## Release qualification
 
 The [release test matrix](qa/release-qualification.py) installs both source and locally precompiled frontends into temporary directories, tests the actual resulting executables with each supplied C driver, and verifies the installed inventory again. Run with installed toolchains, for example:
@@ -50,6 +52,8 @@ python3 -B qa/release-qualification.py \
 ```
 
 Add repeatable `--python` and `--cc` flags for an available toolchain. The installer doctor and revision-bound entry fixture suite use the default GCC; application tests and the explicit doctor use each selected driver.
+
+[Recorded RC15 results](qa/release-qualification-rc15.json) cover 128 check groups across the same eight toolchain and frontend combinations. **All eight** now pass the published local support probe, including CPython 3.12.16; no new OS or architecture is claimed. The native process supervisor also passed [424 outcome controls and four 128 KiB binary echo checks](qa/process-supervision-results.json) across GCC and Clang, with both pidfd readiness and the forced fallback path. The fallback covers system calls that return an error; sandbox policies that terminate the process are outside this support scope. The installed source kit upgraded from RC14, passed its native application, rolled back and reselected RC15. Verified bundle SHA-256: `c5596098b6163dd4074374c75572a6b06fd27396586139150a68b4accacce604`.
 
 [Recorded RC14 results](qa/release-qualification-rc14.json) cover all eight combinations of CPython 3.13.5 and 3.12.16, GCC 14.2.0 and Clang 19.1.7, and source and locally precompiled frontends. All 120 application/control groups passed on Linux x86-64 GNU (15 per cohort), now including locked FIFO reachability and projected search over real sensor queries. The four 3.13.5 combinations passed the recorded support probe; 3.12.16 remains outside that published matrix. Exact bundle manifest SHA-256: `998d26e65882ef626b0ef7d4e1e2be1ba3750e733101b2de0ab90960017c546a`. No new platform support is claimed.
 

@@ -1,0 +1,56 @@
+{
+  "source_bundle_sha256": "c5596098b6163dd4074374c75572a6b06fd27396586139150a68b4accacce604",
+  "platform": "Linux x86-64 glibc 2.41",
+  "native_checks": [
+    {
+      "driver": "GCC 14.2.0",
+      "process_run": 53,
+      "process_run_fallback": 53,
+      "process_communicate": 53,
+      "process_communicate_fallback": 53,
+      "binary_echo_131072_bytes": 2,
+      "result": "pass"
+    },
+    {
+      "driver": "Clang 19.1.7",
+      "process_run": 53,
+      "process_run_fallback": 53,
+      "process_communicate": 53,
+      "process_communicate_fallback": 53,
+      "binary_echo_131072_bytes": 2,
+      "result": "pass"
+    }
+  ],
+  "independent_source_review": {
+    "recommendation": "accept",
+    "closed_stream_sleep_ms": 65,
+    "baseline_elapsed_ms_range": [
+      81,
+      84
+    ],
+    "candidate_elapsed_ms_range": [
+      66,
+      69
+    ],
+    "fd_exhaustion_baseline_ms_range": [
+      67,
+      82
+    ],
+    "fd_exhaustion_candidate_ms_range": [
+      72,
+      74
+    ],
+    "runs_per_configuration": 8,
+    "correct_status": 32,
+    "fd_growth": 0,
+    "scope": "reviewer's controlled native harness; error-returning pidfd_open fallback only, no process isolation or hard real-time guarantee"
+  },
+  "janus_source_test": {
+    "janus_commit": "ee43a5ab225715d3863b808ac355512a5b00a999",
+    "cases": [
+      "depot",
+      "paint"
+    ],
+    "result": "both pass native approval, cross-client recovery, undo, owner and key controls, actual lost-reply recovery"
+  }
+}

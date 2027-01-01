@@ -1,5 +1,5 @@
 {
-  "kit": "1.22.0-rc.14",
+  "kit": "1.22.0-rc.15",
   "interfaces": {
     "cli": 1,
     "edition": "graph-v1",
@@ -12,7 +12,7 @@
   "host": {
     "system": ["Linux"],
     "machine": ["x86_64"],
-    "python": ["CPython 3.12.14", "CPython 3.13.5"],
+    "python": ["CPython 3.12.14", "CPython 3.12.16", "CPython 3.13.5"],
     "libc": ["glibc 2.41"]
   },
   "drivers": [

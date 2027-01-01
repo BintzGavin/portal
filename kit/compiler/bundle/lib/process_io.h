@@ -6,6 +6,7 @@
 #error "process_run requires glibc 2.34 or newer"
 #endif
 #include <poll.h>
+#include <sys/syscall.h>
 #include <sys/socket.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -33,6 +34,16 @@ static char *lt_proc_arg(S s){
  char *p=malloc(s.n+1);if(!p)return NULL;
  memcpy(p,s.p,s.n);p[s.n]=0;return p;
 }
+/* Poll only our own unreaped direct child's exit. Older kernels, blocked
+   or unavailable pidfd_open, and descriptor exhaustion keep the waitpid
+   backoff path. No signal or process identity is inferred from the fd. */
+static int lt_proc_exit_fd(pid_t pid){
+#ifdef SYS_pidfd_open
+ return (int)syscall(SYS_pidfd_open,pid,0);
+#else
+ (void)pid;return -1;
+#endif
+}
 static int64_t lt_proc_now(void){
  struct timespec t;if(clock_gettime(CLOCK_MONOTONIC,&t))return -1;
  return (int64_t)t.tv_sec*1000+t.tv_nsec/1000000;
@@ -55,7 +66,7 @@ static bool lt_proc_pump(S program,VS *args,const S *input,I deadline_ms,I max_b
  char *argv[66]={0};size_t argc=args->n+1;int pipe_out[2]={-1,-1},pipe_err[2]={-1,-1};
  unsigned char *captured[2]={NULL,NULL};size_t used[2]={0,0};size_t cap=(size_t)max_bytes;
  posix_spawn_file_actions_t actions;posix_spawnattr_t attr;bool actions_ok=false,attr_ok=false;
- bool success=false,timeout=false,limited=false,spawned=false;pid_t pid=-1;int status=0;
+ bool success=false,timeout=false,limited=false,spawned=false;pid_t pid=-1;int status=0,exit_fd=-1;
  const char *message="process setup failed";
  argv[0]=lt_proc_arg(program);if(!argv[0])goto cleanup;
  for(size_t i=1;i<argc;i++){argv[i]=lt_proc_arg(args->p[i-1]);if(!argv[i])goto cleanup;}
@@ -85,7 +96,7 @@ static bool lt_proc_pump(S program,VS *args,const S *input,I deadline_ms,I max_b
  if(posix_spawn(&pid,argv[0],&actions,&attr,argv,env)){message="process launch failed";goto cleanup;}
  lt_proc_close(&channel[0]);
  if(input&&!input->n)lt_proc_close(&channel[1]);
- spawned=true;lt_proc_close(&pipe_out[1]);lt_proc_close(&pipe_err[1]);
+ spawned=true;exit_fd=lt_proc_exit_fd(pid);lt_proc_close(&pipe_out[1]);lt_proc_close(&pipe_err[1]);
  int idle_ms=1;
  while(true){
   if(pipe_out[0]<0&&pipe_err[0]<0){
@@ -95,16 +106,16 @@ static bool lt_proc_pump(S program,VS *args,const S *input,I deadline_ms,I max_b
   }
   int64_t now=lt_proc_now();if(now<0)goto cleanup;
   if(now>=deadline){timeout=true;break;}
-  int remaining=(int)(deadline-now);if(remaining>20)remaining=20;
-  /* A process can close all descriptors just before it becomes waitable.
-     No stream can wake poll here. Retry waitpid promptly, then back off for
-     real closed-stream computation without installing a signal handler. */
-  if(input&&pipe_out[0]<0&&pipe_err[0]<0&&channel[1]<0){
-   if(remaining>idle_ms)remaining=idle_ms;
-   if(idle_ms<20)idle_ms=idle_ms<10?idle_ms*2:20;
+  bool idle=pipe_out[0]<0&&pipe_err[0]<0&&channel[1]<0;
+  int remaining=(int)(deadline-now);
+  if(!idle||exit_fd<0){
+   if(remaining>20)remaining=20;
+   if(idle){if(remaining>idle_ms)remaining=idle_ms;
+    if(idle_ms<20)idle_ms=idle_ms<10?idle_ms*2:20;}
   }
-  struct pollfd wait[3]={{pipe_out[0],POLLIN,0},{pipe_err[0],POLLIN,0},{channel[1],POLLOUT,0}};
-  int polled=poll(wait,3,remaining);if(polled<0){if(errno==EINTR)continue;message="process poll failed";goto cleanup;}
+  struct pollfd wait[4]={{pipe_out[0],POLLIN,0},{pipe_err[0],POLLIN,0},{channel[1],POLLOUT,0}, {idle?exit_fd:-1,POLLIN,0}};
+  int polled=poll(wait,4,remaining);if(polled<0){if(errno==EINTR)continue;message="process poll failed";goto cleanup;}
+  if(idle&&exit_fd>=0&&(wait[3].revents&(POLLNVAL|POLLERR)))lt_proc_close(&exit_fd);
   for(int i=0;i<2;i++){
    int *fd=i==0?&pipe_out[0]:&pipe_err[0];
    if(*fd<0||!wait[i].revents)continue;
@@ -138,6 +149,7 @@ static bool lt_proc_pump(S program,VS *args,const S *input,I deadline_ms,I max_b
    .m_stdout=lt_copy_in(lt_region,(S){captured[0],used[0]}),.m_stderr=lt_copy_in(lt_region,(S){captured[1],used[1]})};
  }
  cleanup:
+ lt_proc_close(&exit_fd);
  if(spawned){(void)lt_proc_stop(pid,&status);spawned=false;}
  lt_proc_close(&channel[0]);lt_proc_close(&channel[1]);
  if(actions_ok)posix_spawn_file_actions_destroy(&actions);

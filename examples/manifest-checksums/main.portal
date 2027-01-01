@@ -1,0 +1,15 @@
+// Inspect independent files with the installed system checksum executable.
+fn main()->i64{
+ if argc()<2{return 1;}
+ for i in range(1,argc()){
+  arena{
+   let args:vec_str=vec_str();push_str(args,"--");push_str(args,arg(i));
+   let r:result<ProcessResult>=process_run("/usr/bin/sha256sum",args,5000,65536);
+   if !is_ok(r){eprint(error(r));return 2;}
+   let p:ProcessResult=value(r);
+   if p.timed_out||p.output_limited||p.exit_code!=0||p.signal!=0{return 3;}
+   print(p.stdout);
+  }
+ }
+ return 0;
+}

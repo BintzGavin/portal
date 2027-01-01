@@ -114,6 +114,14 @@ def qualify(python, drivers, report):
                 assert run([exe, state, "take", "2"]) == b"1 9\n"
                 assert run([exe, state, "count"]) == b"0\n"
                 row["checks"]["durable_queue"] = "pass"
+                # The process supervisor drives an independent command-line tool.
+                run([portal, "compiler", "build", ROOT / "examples/manifest-checksums/main.portal",
+                     "--cc", cc, "-o", exe])
+                files = [w / f"asset {i}.bin" for i in range(8)]
+                for i, path in enumerate(files): path.write_bytes(bytes(range(i * 17)))
+                expect = b"".join((hashlib.sha256(path.read_bytes()).hexdigest() + "  " + str(path) + "\n").encode() for path in files)
+                assert run([exe, *files]) == expect
+                row["checks"]["manifest_checksums"] = "pass"
                 # This fixture is independent of the compiler's own tests.
                 run([python, "-B", ROOT / "qa/impact-fixtures.py", portal])
                 row["checks"]["revision_bound_entry_cases"] = "pass"
