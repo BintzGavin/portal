@@ -1,6 +1,7 @@
 """Fixed scale conversions and typed literal format fields."""
 import re
 from pathlib import Path
+from fixed_widths import WIDTHS
 
 OPS = {'parse_fixed': (('str','i64'),'result<i64>','lt_num_parse'),
        'fixed_text': (('i64','i64'),'result<str>','lt_num_text'),
@@ -14,7 +15,7 @@ def resolve(name, local):
         return '__m_intrinsic_'+name
 
 def generate(emitter):
-    for key in ('numbers','render'):
+    for key in ('numbers','render','render_unsigned'):
         if getattr(emitter, 'needs_'+key, False):
             yield Path(__file__).with_name(key+'.h').read_text()
 
@@ -50,11 +51,19 @@ def render(emitter,args,error):
         if idx>=len(args):raise error('format: missing argument')
         t,v,before=emitter.materialize(emitter.expr(args[idx]))
         pre+=before;idx+=1
-        if field and t!='i64':raise error('format: zero padding requires i64')
-        if t=='i64':
+        if field and t!='i64' and t not in WIDTHS:raise error('format: zero padding requires an integer')
+        if t=='i64' or (t in WIDTHS and t.startswith('i')):
             scratch=emitter.fresh()
             pre.append(f'char {scratch}[20];')
             value=f'lt_decimal_span({scratch},{v})'
+        elif t in WIDTHS:
+            # Never reinterpret an unsigned magnitude through signed i64.
+            # Like the existing signed path, the caller owns this scratch
+            # until render_parts copies the final bytes into the region.
+            emitter.needs_render_unsigned=True
+            scratch=emitter.fresh()
+            pre.append(f'char {scratch}[20];')
+            value=f'lt_unsigned_decimal_span({scratch},{v})'
         elif t=='bool':value=f'({v}?lt_s("true",4):lt_s("false",5))'
         elif t=='str':value=v
         elif t=='f64':
