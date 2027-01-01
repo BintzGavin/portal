@@ -1,0 +1,18 @@
+// Accumulate signed stock movements; reject an invalid row without
+// losing previously accepted rows or terminating the file early.
+fn main()->i64{
+ if argc()!=2{return 1;}
+ let input:result<str>=try_read_file(arg(1));if !is_ok(input){return 2;}
+ let xs:vec<str>=split_whitespace(value(input));
+ var total:i64=0;var accepted:i64=0;var rejected:i64=0;
+ for i in range(0,length(xs)){
+  arena{
+   let n:result<i64>=parse_i64(get(xs,i));
+   if !is_ok(n){rejected=rejected+1;continue;}
+   let next:result<i64>=try_i64_add(total,value(n));
+   if !is_ok(next){rejected=rejected+1;continue;}
+   total=value(next);accepted=accepted+1;
+  }
+ }
+ print_i64(total);print(" ");print_i64(accepted);print(" ");print_i64(rejected);print("\n");return 0;
+}

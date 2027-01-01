@@ -14,7 +14,7 @@ _PLAIN = _SCALARS | {'str','vec_str','vec_i64','map_str_i64'}
 # Any new effect must be reviewed before inclusion.
 _ALLOWED = frozenset("""
 len byte find_byte valid_utf8 eq cmp slice concat parse_i64 i64_text
-parse_f64 f64_text f64_signbit i64_to_f64 f64_to_i64 is_ok value error
+try_i64_add try_i64_sub try_i64_mul try_i64_div try_i64_mod try_i64_neg parse_f64 f64_text f64_signbit i64_to_f64 f64_to_i64 is_ok value error
 push get try_get set length same_vec try_pop vec_swap
 map_store map_add map_find map_erase map_length map_keys
 push_str get_str len_str push_i64 get_i64 set_i64 len_i64

@@ -117,6 +117,35 @@ static S lt_copy_in(Region *r,S s){
  unsigned char *p=c->bytes+c->used;c->used+=s.n;memcpy(p,s.p,s.n);return (S){p,s.n};
 }
 #include "runtime_i64.h"
+/* Recoverable checked arithmetic. Keep the existing trapping operators and
+   their signed-64-bit semantics; errors are immutable static string views. */
+static bool lt_i64_error(S *err,const char *text,size_t size){*err=lt_s(text,size);return false;}
+#define LT_I64_ERROR(e,text) lt_i64_error(e,text,sizeof(text)-1)
+static bool lt_try_i64_add(I a,I b,I *out,S *err){
+ I v;if(__builtin_add_overflow(a,b,&v))return LT_I64_ERROR(err,"i64 overflow");
+ *out=v;return true;
+}
+static bool lt_try_i64_sub(I a,I b,I *out,S *err){
+ I v;if(__builtin_sub_overflow(a,b,&v))return LT_I64_ERROR(err,"i64 overflow");
+ *out=v;return true;
+}
+static bool lt_try_i64_mul(I a,I b,I *out,S *err){
+ I v;if(__builtin_mul_overflow(a,b,&v))return LT_I64_ERROR(err,"i64 overflow");
+ *out=v;return true;
+}
+static bool lt_try_i64_div(I a,I b,I *out,S *err){
+ if(!b)return LT_I64_ERROR(err,"i64 division by zero");
+ if(a==INT64_MIN&&b==-1)return LT_I64_ERROR(err,"i64 overflow");
+ *out=a/b;return true;
+}
+static bool lt_try_i64_mod(I a,I b,I *out,S *err){
+ if(!b)return LT_I64_ERROR(err,"i64 modulo by zero");
+ if(a==INT64_MIN&&b==-1)return LT_I64_ERROR(err,"i64 overflow");
+ *out=a%b;return true;
+}
+static bool lt_try_i64_neg(I a,I *out,S *err){return lt_try_i64_sub(0,a,out,err);}
+#undef LT_I64_ERROR
+
 /* Finite-only IEEE-754 binary64. Default C startup locale/rounding are unchanged.
    Underflow rounds naturally (signed zero/subnormal); overflow and zero divisor reject.
    The typed result variants keep data-domain failures recoverable. */
