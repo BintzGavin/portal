@@ -35,4 +35,18 @@ Portal provides reusable packages, pinned dependencies, direct caller discovery,
 
 For a native application beyond the starter, see the [weighted route planner](examples/routing), with a reproducible independent correctness oracle and scale checks. The [PCM WAV metadata inspector](examples/wavinfo) demonstrates checked binary parsing and sparse large-file I/O without loading the payload. The [measurement sorter](examples/readings) demonstrates finite binary64 sorting and checked input processing. The [signed-reading ledger](examples/ledger) demonstrates structured branches and loop control. The [native range scan](examples/range-scan) uses a counted half-open range and file-backed fixtures. The [directory-inventory comparison](examples/tree-inventory) shows a real filesystem utility in both Portal and Blood, with an independent oracle and measured size/build/runtime tradeoffs.
 
+## Release qualification
+
+The [release test matrix](qa/release-qualification.py) installs both source and locally precompiled frontends into temporary directories, tests the actual resulting executables with each supplied C driver, and verifies the installed inventory again. Run with installed toolchains, for example:
+
+```sh
+python3 -B qa/release-qualification.py \
+  --python /usr/bin/python3.13 --cc /usr/bin/gcc \
+  --out /tmp/portal-qualification.json
+```
+
+Add repeatable `--python` and `--cc` flags for an available toolchain. The installer doctor and revision-bound entry fixture suite use the default GCC; application tests and the explicit doctor use each selected driver.
+
+[Recorded RC12 results](qa/release-qualification-results.json) cover eight combinations of CPython 3.13.5 and 3.12.16, GCC 14.2.0 and Clang 19.1.7, and source and precompiled frontends. All 104 check groups passed on one Linux x86-64 GNU host. Four combinations on 3.13.5 also passed the existing support probe; 3.12.16 remains outside the recorded support matrix despite passing these local application checks. Tests cover packages, Unicode, routing, binary file parsing, sorted data, checked arithmetic, native integer maps, CRC, durable FIFO and revision-bound entry cases. These results do not establish other operating systems, architectures, optional native libraries or a general production guarantee.
+
 See the [developer guide](kit/compiler/bundle/docs/PORTAL-GETTING-STARTED.md) and [release operations](kit/RELEASE.md). [Janus](https://github.com/BintzGavin/janus), the application execution layer, is independent of Portal.
