@@ -11,7 +11,7 @@ import tempfile
 import time
 
 
-def parallel(cc, flags, workspace, cache, tasks, limit):
+def parallel(cc, flags, workspace, cache, tasks, limit, *, unit_headers=None):
     if not 2 <= limit <= 8:
         raise ValueError('parallel build requires 2..8 jobs')
     # Reuse the same basenames, include order and source bytes as serial
@@ -28,7 +28,8 @@ def parallel(cc, flags, workspace, cache, tasks, limit):
             unit = workspace / ('unit-' + str(i))
             unit.mkdir()
             for h in headers:
-                os.link(h, unit / h.name)
+                if h.name=='program.h' and unit_headers is not None:(unit / h.name).write_text(unit_headers[dest])
+                else:os.link(h, unit / h.name)
             path = unit / 'module.c'
             path.write_text(source)
             output = os.path.join(tmp, dest.name)

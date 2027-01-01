@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.52 · source release scope
+# Portal 1.22.0-rc.53 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -90,3 +90,7 @@ RC35 qualifies current-region pooling for small immutable text results from conc
 RC36 adds the [OS entropy API](ENTROPY.md), using the Linux kernel randomness source with explicit nondeterministic effects and no fallback. It is qualified for native ordinary, typed, graph-v1 and ordinary/graph incremental builds on the same Linux GNU host. No new host, hard real-time, secure memory or broad cryptographic certification is claimed.
 
 RC37 qualifies the [fixed-range buffer patch](INPUTS.md#overwrite-a-fixed-byte-range-in-a-buffer): checked existing-byte overwrite with no growth or partial mutation, existing immutable snapshots and worker-local buffer scope unchanged. Native ordinary, typed, graph-v1 and ordinary/graph incremental paths on the same GNU/Linux host are supported, with an actual local live-policy control. No additional host or general speed claim.
+
+## Experimental reachable prototypes
+
+RC53 adds the explicit opt-in trusted local [reachable prototype partition profile](BUILD.md#experimental-reachable-prototype-partition-headers) for ordinary and graph-v1 incremental native builds. Default full headers and cache keys remain unchanged. Scope is limited to the existing Linux GNU GCC/Clang source and locally precompiled frontend paths; native prepared, arbitrary C macros, shared object-store and persistent-session optimization are not qualified. The profile is not universally faster.

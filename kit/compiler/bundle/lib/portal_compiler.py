@@ -1383,6 +1383,9 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
             if self.stdin_used:raise Error('stdin streaming requires monolithic build')
             if self.directory_used:raise Error('directory metadata requires monolithic build')
             declarations=[f'{TYPES[r]} f_{n}(' + (','.join(TYPES[t] for _,t in p) or 'void') + ');' for n,p,r,_ in self.fs]
+            # Exact emitter-owned inventory; consumers must not infer it by
+            # parsing arbitrary C declarations from the common runtime.
+            self.partition_prototypes=tuple((f'f_{f[0]}',d) for f,d in zip(self.fs,declarations))
             c += declarations
         else:
             c += [self.sigc(f)+';' for f in self.fs]
@@ -1487,7 +1490,7 @@ def main(*, read_source=None, check_dependencies=None):
                 path=pathlib.Path(origin).resolve()
                 if not path.is_relative_to(root):raise Error('incremental function escapes source root')
                 modules.setdefault(path.relative_to(root).as_posix(),[]).append(f[0])
-            build(a,emitted,list(modules.items()),pathlib.Path(__file__).resolve().parent)
+            build(a,emitted,list(modules.items()),pathlib.Path(__file__).resolve().parent,prototypes=emitter.partition_prototypes)
             return
         foreign={};emitter=Emit(load_project(src,root,foreign,read_source=read_source),foreign,debug=a.debug,policy_module=a.command=='build-policy',diagnostics=a.command in ('check','build'));text=emitter.compile()
         if a.command=='effects' or a.allow_effects is not None or a.effects_report_out is not None:

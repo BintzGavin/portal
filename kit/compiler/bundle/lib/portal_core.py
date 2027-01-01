@@ -1501,6 +1501,9 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
             if self.portal_callables or self.portal_frozen:
                 c.insert(c.index('#include '+chr(34)+'runtime.h'+chr(34))+1,(PORTAL_DIR/'portal_dag_runtime.h').read_text().removesuffix('\n'))
             declarations=[f'{TYPES[r]} f_{n}(' + (','.join(TYPES[t] for _,t in p) or 'void') + ');' for n,p,r,_ in self.fs]
+            # Exact emitter-owned inventory; consumers must not infer it by
+            # parsing arbitrary C declarations from the common runtime.
+            self.partition_prototypes=tuple((f'f_{f[0]}',d) for f,d in zip(self.fs,declarations))
             c += declarations
         else:
             c += [self.sigc(f)+';' for f in self.fs]
@@ -1633,7 +1636,7 @@ def main(load_program=None, *, check_dependencies=None, native_bundle=None, emit
                 modules.setdefault(path.relative_to(root).as_posix(),[]).append(f[0])
             build(a,emitted,list(modules.items()),SOURCE_CORE,native_bundle=native_bundle,
                   native_unit='\n'.join(emitter.native_unit),jobs=jobs,
-                  entry_module=src.relative_to(root).as_posix())
+                  entry_module=src.relative_to(root).as_posix(),prototypes=emitter.partition_prototypes)
             return
         foreign={};emitter=(emitter_type or Emit)((load_program or load_project)(src,root,foreign),foreign,debug=a.debug,policy_module=a.command=='build-policy',diagnostics=a.command in ('check','build'),opaque_resources=native_bundle.resources if native_bundle is not None else None);text=emitter.compile()
         prepared=getattr(native_bundle,'prepared',False)

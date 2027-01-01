@@ -3,7 +3,7 @@
 The B5 front end still validates the entire transitive source graph on every build.
 One process owns arena and argument globals across all translation units.
 """
-import hashlib, json, os, pathlib, shutil, subprocess, tempfile, time
+import hashlib, json, os, pathlib, re, shutil, subprocess, tempfile, time
 
 # Installed in an isolated graph-session child only.
 session=None
@@ -94,7 +94,128 @@ def header_dependency_identity(cc, opts, d, observe=None, *, bridge=False):
         identity.append((str(p),hashlib.sha256(p.read_bytes()).hexdigest()))
     return json.dumps(identity,sort_keys=True),len(identity)
 
-def build(args, emitted, modules, compiler_root, *, native_bundle=None, native_unit=None, jobs=1, entry_module=None):
+# Explicit, conservative opt-in. The common header and dependency scan are
+# still the complete original program. Each emitted object actually sees its
+# own reduced header, and only those exact bytes enter its distinct object key.
+_IDENTIFIER=re.compile(r'[A-Za-z_][A-Za-z_0-9]*')
+_PROTOTYPE_NAME=re.compile(r'f_[A-Za-z_0-9]+')
+_DIRECTIVE=re.compile(r'(?m)^\s*(?:#|%:)')
+_UNKNOWN_C=('##','%:%:','??/','\\\n','\\\r\n','\\u','\\U')
+_OVERRIDE=('CPATH','C_INCLUDE_PATH','COMPILER_PATH','GCC_EXEC_PREFIX','SDKROOT',
+           'CLANG_CONFIG_FILE_SYSTEM_DIR','CLANG_CONFIG_FILE_USER_DIR')
+
+_CONTEXT_TOKENS={'__LINE__','__COUNTER__','__FILE__','__BASE_FILE__',
+                 '__INCLUDE_LEVEL__','__DATE__','__TIME__','__TIMESTAMP__'}
+
+def expanded_unit_tokens(cc,opts,d,before,block,after,units,names,raw_tokens):
+    # The real driver resolves actual active macro definitions and expanded
+    # identifiers. One bounded preprocessing pass, not one extra C compile per
+    # module. Unit bodies have no state-changing directives (validated above).
+    total=len(before)+len(block)+len(after)+sum(len(b) for _,b in units)
+    if total>8*1024*1024:return None
+    cookie='portal_reachable_'+sha_bytes(before,block,after,*(b for _,b in units))[:24]
+    if any(cookie in q for q in (before,block,after,*(b for _,b in units))):return None
+    marker=lambda k:'#pragma '+cookie+' '+k+'\n'
+    probe=d/'prototype-probe.c';output=d/'prototype-probe.i';program=d/'program.h'
+    full=before+block+after
+    try:
+        program.write_text(before+marker('inventory_begin')+block+marker('inventory_end')+after)
+        probe.write_text('#include "program.h"\n'+''.join(marker('unit_'+str(i))+body+'\n' for i,(_,body) in enumerate(units)))
+        with output.open('wb') as out:
+            status=subprocess.run([cc,*opts,'-E','-P','-dD',str(probe)],stdout=out,stderr=subprocess.DEVNULL)
+        if status.returncode or output.stat().st_size>32*1024*1024:return None
+        text=output.read_text(encoding='latin1')
+    finally:
+        program.write_text(full)
+    pattern=re.compile(r'(?m)^#pragma\s+'+re.escape(cookie)+r'\s+(inventory_begin|inventory_end|unit_\d+)\s*$')
+    parts=pattern.split(text)
+    expected=['inventory_begin','inventory_end',*('unit_'+str(i) for i in range(len(units)))]
+    if parts[1::2]!=expected:return None
+    decls=[line for line in parts[2].splitlines() if line.strip()]
+    if len(decls)!=len(names) or any(_IDENTIFIER.findall(line).count(name)!=1 or not re.search(r'\b'+re.escape(name)+r'\s*\(',line) for name,line in zip(names,decls)):
+        return None # macro-rewritten/unknown prototype declaration
+    common=parts[0]+parts[4]
+    # Context-sensitive macros can expand differently in a concatenated
+    # preprocessing probe than in isolated native units. Fail closed when
+    # any generated code uses one (including transitive active macro aliases).
+    definitions={}
+    for name,body in re.findall(r'(?m)^#define\s+([A-Za-z_][A-Za-z_0-9]*)([^\n]*)',common):
+        definitions.setdefault(name,set()).update(_IDENTIFIER.findall(body))
+    sensitive=set(_CONTEXT_TOKENS)
+    while True:
+        more={n for n,tokens in definitions.items() if tokens&sensitive}-sensitive
+        if not more:break
+        sensitive.update(more)
+    if sensitive&raw_tokens or set(names)&set(definitions):return None
+    shared=set(_IDENTIFIER.findall(common))
+    return shared,[set(_IDENTIFIER.findall(part)) for part in parts[6::2]]
+
+def prototype_plan(header, prototypes, units, shared, dependencies, *, native=False, bootstrap='', cc=None, opts=(), workspace=None):
+    """Return reduced headers in unit order, or fail closed to the full header.
+
+    Tokenization deliberately overcounts comments/string literals. Only the
+    exact contiguous inventory authored by the compiler can be removed; line
+    breaks and every non-inventory byte stay put. Nothing is inferred from
+    external/native declarations.
+    """
+    if native:return None,'native'
+    if any(os.environ.get(k) for k in _OVERRIDE):return None,'toolchain-override'
+    if not prototypes:return None,'missing-inventory'
+    names=[];declarations=[]
+    for name,decl in prototypes:
+        if (not isinstance(name,str) or not isinstance(decl,str) or
+            not _PROTOTYPE_NAME.fullmatch(name) or '\n' in decl or
+            not decl.endswith(');') or _IDENTIFIER.findall(decl).count(name)!=1 or
+            not re.search(r'\b'+re.escape(name)+r'\(',decl)):
+            return None,'unknown-inventory'
+        names.append(name);declarations.append(decl)
+    if len(set(names))!=len(names):return None,'duplicate-inventory'
+    block='\n'.join(declarations)+'\n'
+    if header.count(block)!=1:return None,'missing-inventory-block'
+    before,after=header.split(block)
+    # If any individual declaration also appears elsewhere, retaining all is
+    # safer than guessing which occurrence is the compiler's own prototype.
+    if any((before+after).find(d)>=0 for d in declarations):return None,'ambiguous-inventory'
+    common=before+after
+    generated=(common,*shared,*(body for _,body in units))
+    if any(not s.isascii() or any(t in s for t in _UNKNOWN_C) for s in generated):
+        return None,'unknown-generated-c'
+    if any(_DIRECTIVE.search(body[len(bootstrap):] if bootstrap and body.startswith(bootstrap) else body) for _,body in units):return None,'body-directive'
+    # Only ordinary staged includes are understood by this profile. A new
+    # generated quoted include must be explicitly reviewed or use full headers.
+    quoted=re.findall(r'(?m)^\s*#\s*include\s*"([^"]+)"','\n'.join(generated))
+    if set(quoted)-{'runtime.h','http_runtime.h','runtime_i64.h'}:
+        return None,'unknown-include'
+    # The dependency-only pass has already resolved and hashed all compiler
+    # headers. Also retain identifiers mentioned in their exact bytes. User
+    # include/driver overrides and suspect token-pasting native names fall back.
+    global_tokens=set(_IDENTIFIER.findall(common))
+    for s in shared:global_tokens.update(_IDENTIFIER.findall(s))
+    try:
+        for name,digest in json.loads(dependencies):
+            raw=pathlib.Path(name).read_bytes()
+            if hashlib.sha256(raw).hexdigest()!=digest:return None,'changed-dependency'
+            if b'f_' not in raw:continue
+            text=raw.decode('latin1')
+            global_tokens.update(_IDENTIFIER.findall(text))
+    except (OSError,ValueError,TypeError):return None,'unknown-dependency'
+    # A prototype's C type may itself mention another compiler-owned name.
+    # Over-retain that name globally rather than introducing declaration order.
+    for name,decl in prototypes:global_tokens.update(k for k in _IDENTIFIER.findall(decl) if k!=name)
+    if cc is None or workspace is None:return None,'missing-preprocessor'
+    raw_tokens=set().union(*(_IDENTIFIER.findall(t) for t in generated))
+    expanded=expanded_unit_tokens(cc,opts,workspace,before,block,after,units,names,raw_tokens)
+    if expanded is None:return None,'unknown-macro-expansion'
+    global_tokens.update(expanded[0])
+    results=[]
+    for i,(_,body) in enumerate(units):
+        visible=global_tokens|set(_IDENTIFIER.findall(body))|expanded[1][i]
+        retained=[d if n in visible else '' for n,d in prototypes]
+        reduced=before+'\n'.join(retained)+'\n'+after
+        results.append((reduced,sum(bool(d) for d in retained)))
+    return results,None
+
+def build(args, emitted, modules, compiler_root, *, native_bundle=None, native_unit=None, jobs=1, entry_module=None, prototypes=None):
     start=time.perf_counter()
     if native_bundle is not None:
         if not native_unit:
@@ -208,10 +329,25 @@ LT_TLS size_t lt_regular_open;
         if not combined:
             units.append(('<entry>',globals_c+entry))
         if native_bundle is not None:units.append(('<native>',native_unit))
+        pruned=os.environ.get('PORTAL_INCREMENTAL_PROTOTYPES')=='reachable'
+        plan=None
+        if pruned:
+            plan,reason=prototype_plan(header,prototypes,units,(runtime,extra,scalar),dependencies,native=native_bundle is not None,bootstrap=globals_c,cc=args.cc,opts=opts,workspace=d)
+            receipt['prototype_mode']='reachable' if plan is not None else 'full-fallback'
+            if reason:receipt['prototype_fallback']=reason
+            receipt['prototype_total']=len(prototypes or ())
+            receipt['prototype_headers']={}
         pending=[]
-        for name,body in units:
+        unit_headers={}
+        for i,(name,body) in enumerate(units):
             source='#include "program.h"\n'+body+'\n'
-            key=sha_bytes(prefix,source,binding_key) if native_bundle is not None and name=='<native>' else sha_bytes(prefix,source)
+            if pruned:
+                unit_header,count=plan[i] if plan is not None else (header,len(prototypes or ()))
+                narrowed=sha_bytes('portal-incremental-v4-reachable-prototypes',runtime,extra,scalar,unit_header,compiler,json.dumps(opts),dependencies)
+                key=sha_bytes(narrowed,source,binding_key) if native_bundle is not None and name=='<native>' else sha_bytes(narrowed,source)
+                unit_headers[key]=unit_header
+                receipt['prototype_headers'][name]={'count':count,'bytes':len(unit_header.encode()),'sha256':hashlib.sha256(unit_header.encode()).hexdigest()}
+            else:key=sha_bytes(prefix,source,binding_key) if native_bundle is not None and name=='<native>' else sha_bytes(prefix,source)
             pending.append((name,source,key))
         if store is not None:
             cache=d/'private-objects'
@@ -237,6 +373,7 @@ LT_TLS size_t lt_regular_open;
                     receipt['compiled'].append(name)
                 else:
                     c=d/'module.c'; c.write_text(source)
+                    if pruned:(d/'program.h').write_text(unit_headers[key])
                     fd,stage=tempfile.mkstemp(suffix='.o',dir=cache);os.close(fd)
                     try:
                         subprocess.run([args.cc,*opts,'-c',str(c),'-o',stage],check=True)
@@ -250,7 +387,7 @@ LT_TLS size_t lt_regular_open;
         if jobs>1:
             from portal_jobs import parallel as compile_units
             receipt['jobs']=jobs
-            receipt['peak_jobs']=compile_units(args.cc,opts,d,cache,tasks,jobs) if tasks else 0
+            receipt['peak_jobs']=compile_units(args.cc,opts,d,cache,tasks,jobs,unit_headers={obj:unit_headers[obj.stem] for obj in tasks} if pruned else None) if tasks else 0
         ready=time.perf_counter()
         output=args.o.resolve()
         fd,stage=tempfile.mkstemp(prefix='.'+output.name+'.',dir=output.parent);os.close(fd)
