@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.5
+# Portal source kit · 1.22.0-rc.6
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -45,6 +45,18 @@ Use `else if` for ordered, mutually exclusive alternatives. Each condition is ev
     }
 
 Use `continue;` within a `while` to skip the remaining statements and re-evaluate the loop condition. It targets the innermost loop, like `break;` targets the innermost loop's exit. Both release any arenas exited by the jump, leaving enclosing regions intact. Increment a manual loop counter before a continue that would otherwise skip its update. `continue` is a reserved keyword in this revision; rename any older identifier that uses that spelling.
+
+### Counted ranges
+
+Use `for i in range(start, end) { ... }` for an ascending, half-open integer range. The signed i64 bounds are evaluated left to right exactly once. The immutable local index starts at start; end is excluded. If start is greater than or equal to end, the body does not execute. There is no automatic descending range or custom step. The loop neither allocates a range vector nor shares its index with the enclosing scope.
+
+    var sum:i64=0;
+    for i in range(0,5){
+     if i==2{continue;}
+     sum=sum+i;
+    }
+
+The result is 8. Break and continue target the innermost loop and release exited arenas. The compiler lowers the construct into checked control flow with a private cursor; continue cannot skip its increment. `for` is now a reserved keyword; rename any older identifier with this spelling. The words in and range remain contextual in this form.
 
 ## Next steps
 

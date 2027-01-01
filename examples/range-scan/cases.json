@@ -1,0 +1,1 @@
+{"version":1,"cases":[{"name":"mixed","args":["fixtures/samples.txt"],"stdout":"2 2 1\n","stderr":"","exit":0},{"name":"early-stop","args":["fixtures/stop.txt"],"stdout":"0 0 0\n","stderr":"","exit":0}]}

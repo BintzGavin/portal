@@ -38,6 +38,7 @@ import iteration_scope
 import checked_select
 import reader_paths
 import vector_origins
+from loop_sugar import parse_range
 from source_locations import Located, carry, label, directive, annotate, diagnostic_label
 from target_profile import detect as detect_target, features as target_features, TargetError
 class Error(Exception): pass
@@ -128,7 +129,7 @@ class Parser:
         if t.kind!='id':
             shown=repr(t.value[:60])+('...' if len(t.value)>60 else '')
             raise hints.syntax(Error(f"line {t.line}: expected identifier, got {shown} (column {t.column})"),"syntax.identifier",self.filename,t)
-        if t.value in {'fn','use','let','var','if','else','while','return','break','continue','true','false','record','enum','match','arena','pub','as','extern'}:
+        if t.value in {'fn','use','let','var','if','else','while','for','return','break','continue','true','false','record','enum','match','arena','pub','as','extern'}:
             raise hints.syntax(Error(f"line {t.line}: expected identifier; '{t.value}' is a reserved keyword, choose a different name (column {t.column})"),"syntax.identifier",self.filename,t)
         if t.value.startswith(('__m_','__g_')):
             raise hints.syntax(Error(f"line {t.line}: expected identifier; name prefix '{t.value[:4]}' is reserved for generated symbols (column {t.column})"),"syntax.identifier",self.filename,t)
@@ -246,6 +247,7 @@ class Parser:
         token=self.tok()
         return Located(self.statement(),self.filename,token.line,token.column)
     def statement(self):
+        if self.at('for'):return parse_range(self)
         if self.at('arena'):
             self.take();return ('arena',self.block())
         if self.at('let') or self.at('var'):

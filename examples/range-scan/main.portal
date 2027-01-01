@@ -1,0 +1,19 @@
+// Summarize signed integer samples by scanning a half-open range.
+fn main()->i64{
+ if argc()!=2{return 1;}
+ let text:result<str>=try_read_file(arg(1));if !is_ok(text){return 2;}
+ let samples:vec<str>=split_whitespace(value(text));
+ var total:i64=0;var count:i64=0;var bad:i64=0;
+ for i in range(0,length(samples)){
+  arena{
+   let parsed:result<i64>=parse_i64(get(samples,i));
+   if !is_ok(parsed){bad=bad+1;continue;}
+   let x:i64=value(parsed);
+   if x==99{break;}
+   if x==0{continue;}
+   total=total+x;count=count+1;
+  }
+ }
+ print_i64(total);print(" ");print_i64(count);print(" ");print_i64(bad);print("\n");
+ return 0;
+}
