@@ -34,8 +34,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert row('process_run')['effect_categories']==['local_process']
     assert 'no-category' in row('parse_i64')['effect_classification']
     assert row('print')['effect_categories']==['stdio']
-    for name in ['not_a_real_builtin','__g_time_tick','__m_intrinsic_db_changes','vec_new','format']:
+    for name in ['not_a_real_builtin','__g_time_tick','__m_intrinsic_db_changes']:
         assert lookup(name,code=2)['status']=='not-found'
+    for name in ['vec_new','format']:
+        symbolic=lookup(name);assert symbolic['version']==2 and symbolic['matches'][0]['kind']=='intrinsic-form'
     for flag in ['--effects','--module','--from']:
         args=[flag] if flag=='--effects' else [flag,'main.portal']
         run(['api','--builtin',*args],1)

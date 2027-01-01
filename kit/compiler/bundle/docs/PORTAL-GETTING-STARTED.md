@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.22
+# Portal source kit · 1.22.0-rc.23
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -86,6 +86,8 @@ For direct calls with a fixed checked signature, a type-mismatch or arity diagno
 
 ## Next steps
 
+Read deployment settings with the [process environment lookup](ENVIRONMENT.md).
+
 [Export a library](PACKAGE.md) · [Source transport and C handoff](WORKFLOWS.md) · [Build options](BUILD.md) · [Cached full builds](CACHED-BUILD.md) · [Toolchain limits](SUPPORT.md)
 
 Discover fixed compiler builtins without creating a project or importing a package:
@@ -100,6 +102,14 @@ Discover fixed compiler builtins without creating a project or importing a packa
     "$P" api --builtin buffer_write_u64 --format text
 
 The builtin inventory reports positional parameter types, return types, compiler source hashes and direct capability categories. It includes documented argument values where supplied. It intentionally omits generic and overloaded operations, generated helpers, literal-dependent syntax and package exports. Fixed-width parsers, text functions, conversions and wrapping functions are discoverable by their exact names. Literal suffixes and width-specific operators are language syntax and are not builtin inventory rows. An absent name does not establish that an operation is unavailable. An empty effect category is not proof of purity. For project declarations and package exports, retain the existing `api --project` and `api --stdlib` commands.
+
+Selected intrinsic call forms such as `format`, `vec_new`, `ok`, `err` and `parallel_try_map` are discoverable by exact name when no fixed signature matches. Use `api --builtin --intrinsics` to list/search schematic forms directly. A version-2 intrinsic report has forms with inclusive [minimum,maximum] arity, examples, constraints and source provenance. Fixed successful lookups remain version 1. A listed form is not a comprehensive type or ownership check.
+
+For a group of exact names, `api --builtin --batch NAME...` returns a version-3 report with one result for each name, in requested order, and explicit not-found, overloaded or ambiguous status. A partial lookup returns exit code 2 but retains found results. The batch accepts 1–32 distinct ASCII source identifiers (or builtin::NAME IDs), does not perform substring searches, and returns both fixed and special-call forms when available. Add `--intrinsics` to select only special forms.
+
+    "$P" api --builtin --batch vec_new push length get format --format agent
+
+Agent format gives concise signatures, arity, examples, direct capability categories and constraints without repeating source provenance/scope. Common constraints appear once as numbered notes. Request `--format compact` for the whole structured report including source hashes, or `--format text` for readable source locations. Existing single-name commands keep their prior version and output format.
 
 Run `"$P" stdlib-versions` for the local catalog and `"$P" api --stdlib text --format text` for package signatures. See the short references for [text](TEXT.md), [Unicode](UNICODE.md), [numbers](NUMBERS.md), [math](MATH.md), [grouping](GROUPS.md), [sorting integers, floating point readings and text](ORDERING.md), [fields](FIELDS.md), [independent regular files](INPUTS.md), [shared task context](TASK-CONTEXT.md) and [child processes](COMMUNICATE.md).
 

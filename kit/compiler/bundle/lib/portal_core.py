@@ -36,6 +36,7 @@ import position_codegen
 import math_codegen
 import communicate
 import affected
+import environment_codegen
 import reuse_codegen
 import iteration_scope
 import checked_select
@@ -498,7 +499,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 return carry(e,(k,captures,[(n,ty(t)) for n,t in params],ty(r),ty(sig),block(body,names)))
             if k=='call':
                 n,a=e[1:]
-                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or resolve(n,bound)
+                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or resolve(n,bound)
                 if observer is not None and n not in bound:observer.site(p,function,n,target)
                 return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
             if k=='tcall':
@@ -894,6 +895,8 @@ class Emit:
                     return 'void',f'{stem}assign_{e}({m},{entry},{result},!{present})',pre
                 operation='store' if n=='map_store' else 'add'
                 return ('void' if n=='map_store' else 'bool'),f'{stem}{operation}_{e}({m},{k},{x})',pre
+            if n==environment_codegen.QUALIFIED or (n==environment_codegen.NAME and n not in self.sig):
+                return environment_codegen.lower(self,n,a,TYPES,Error)
             if n==affected.QUALIFIED or (n==affected.NAME and n not in self.sig):
                 return affected.lower(self,a,TYPES,Error)
             if n==communicate.QUALIFIED or (n==communicate.NAME and n not in self.sig):
@@ -1092,6 +1095,11 @@ class Emit:
                     selection=checked_select.lower(self,s,e)
                     if selection is not None:c+=selection
                     else:
+                        # The binary expression emitter groups comparisons for
+                        # expression contexts. The if syntax supplies this
+                        # grouping itself; Clang warns on double equality
+                        # parentheses and a warning disqualifies a cache hit.
+                        if s[1][0]=='bin' and s[1][1] in ('==','!='):e=e[1:-1]
                         c.append(f'if ({e}) '+reader_paths.emit(self,s[2]))
                         if s[3]:c.append('else '+reader_paths.emit(self,s[3]))
                 elif k=='match':
@@ -1233,6 +1241,7 @@ class Emit:
                 if detail!=str(exc):raise Error(detail) from exc
                 raise
         if getattr(self,'width_used',False):c.insert(1,'#include "fixed_widths.h"')
+        if getattr(self,'environment_used',False):c.insert(1,environment_codegen.runtime())
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records):
             c.insert(1,'#include "float32_runtime.h"')
         if self.process_used:

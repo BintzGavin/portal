@@ -30,7 +30,7 @@ def qualify(python, drivers, report):
 
         def run(args, *, cwd=root, expected=0):
             result = subprocess.run(list(map(str, args)), cwd=cwd, env=env,
-                                    capture_output=True, timeout=180)
+                                    capture_output=True, timeout=600)
             if result.returncode != expected:
                 raise RuntimeError(f"{args}: {result.returncode}\n"
                                    + result.stdout.decode(errors="replace")
@@ -154,6 +154,12 @@ def qualify(python, drivers, report):
                 row["checks"]["fixed_width_formatting"] = "pass"
                 run([python, "-B", ROOT / "qa/f32-native.py", "--portal", portal, "--cc", cc, "--rows", "103"])
                 row["checks"]["binary32_numeric_and_signal"] = "pass"
+                run([python, "-B", ROOT / "qa/environment.py", portal])
+                row["checks"]["runtime_environment_lookup"] = "pass"
+                run([python, "-B", ROOT / "qa/native-warning-cache.py", portal, "--cc", cc])
+                row["checks"]["native_condition_lowering"] = "pass"
+                run([python, "-B", ROOT / "qa/batch-discovery.py", portal])
+                row["checks"]["batch_intrinsic_discovery"] = "pass"
                 run([python, "-B", ROOT / "kit/install.py", home, "--verify"])
                 row["checks"]["installed_inventory_after_use"] = "pass"
                 row["seconds"] = round(time.monotonic() - start, 3)

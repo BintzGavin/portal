@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only API discovery from the selected Portal compiler's declaration grammar."""
 import portal_layout as layout_names
-import argparse, bisect, hashlib, json, pathlib, subprocess, sys
+import argparse, bisect, hashlib, json, pathlib, re, subprocess, sys
 import portal_workspace, portal_compiler, packages, portal_packages, portal_core, portal_guide
 from generics import split_template
 from portal_frontend import CallableParser, PackageContext
@@ -194,8 +194,10 @@ def main(argv=None):
     p.add_argument('--callables',action='store_true',help='use typed parser, not ordinary grammar')
     p.add_argument('--from',dest='origin',help='project-local caller file, for typed and graph-v1 projects')
     p.add_argument('--at',help='qualified name under LINE:COLUMN in --from (one-based Unicode code points)')
-    p.add_argument('--format',choices=['json','compact','text'],default='json')
+    p.add_argument('--format',choices=['json','compact','text','agent'],default='json')
     group=p.add_mutually_exclusive_group();group.add_argument('--project',type=pathlib.Path);group.add_argument('--stdlib',help='installed package NAME[@VERSION]');group.add_argument('--builtin',action='store_true',help='fixed compiler builtin signatures, no project required')
+    p.add_argument('--intrinsics',action='store_true',help='list or search selected special call forms (requires --builtin)')
+    p.add_argument('--batch',nargs='+',metavar='NAME',help='one to 32 distinct exact builtin names or IDs (requires --builtin)')
     p.add_argument('--module',help='include an explicit additional project-local module')
     p.add_argument('--effects',action='store_true',help='also check project entries and report observed source effect categories')
     p.add_argument('--contains',action='store_true',help='case-insensitive substring search across identifier/signature (builtin: also capability categories), allow multiple')
@@ -208,6 +210,14 @@ def main(argv=None):
         if a.origin is not None and (a.stdlib or a.module):
             raise ApiError('--from is a project caller, separate from --module and --stdlib')
         if a.contains and a.query is None:raise ApiError('--contains requires a query')
+        if a.intrinsics and not a.builtin:raise ApiError('--intrinsics requires --builtin')
+        if a.batch is not None:
+            if not a.builtin or a.query is not None or a.contains:
+                raise ApiError('--batch requires --builtin and excludes positional query and --contains')
+            if len(a.batch)>32 or len(set(a.batch))!=len(a.batch) or any(
+                    len(n)>256 or re.fullmatch(r'(?:builtin::)?[A-Za-z_][A-Za-z0-9_]*',n) is None for n in a.batch):
+                raise ApiError('--batch requires 1–32 distinct ASCII identifiers or builtin::NAME IDs of at most 256 characters')
+        if a.format=='agent' and a.batch is None:raise ApiError('--format agent requires --batch')
         if a.builtin:
             if a.origin or a.at or a.module or a.effects:
                 raise ApiError('--builtin excludes --from, --at, --module and --effects (direct capability classes are included)')

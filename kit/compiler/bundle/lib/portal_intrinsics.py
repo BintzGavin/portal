@@ -1,0 +1,110 @@
+"""Selected compiler special-call forms, not a synthesized type checker.
+
+Type variables are schematic and constraints deliberately bounded. The
+compiler still decides concrete type and ownership admissibility. The fixed
+signature catalog remains a separate backward-compatible view.
+"""
+import effect_report
+import numeric_codegen
+import parts_codegen
+import order_codegen
+import vector_edits
+import task_codegen
+import json_codec
+
+def rows(compiler, origin):
+    results=[]
+    def form(syntax,arity,example=None):
+        row={'syntax':syntax,'arity':list(arity) if isinstance(arity,tuple) else [arity,arity]}
+        if example:row['example']=example
+        return row
+    def entry(name,forms,constraints,source=compiler,decl='Parser.expr / Emit.expr',effects=None,secondary=None):
+        forms=[forms] if isinstance(forms,dict) else forms
+        known=name in effect_report.PLAIN or name in ('json_decode','json_encode')
+        if effects is None:
+            category=effect_report.CLASS.get(name)
+            effects=[category] if category else []
+        row={'id':'builtin::'+name,'name':name,'kind':'intrinsic-form',
+             'forms':forms,'constraints':constraints,'source':origin(source,decl),
+             'effect_categories':effects,
+             'effect_classification':'classified' if effects else 'no-category' if known else 'unknown'}
+        if secondary:row['additional_sources']=[origin(m,d) for m,d in secondary]
+        results.append(row)
+    entry('format',form('format(template: literal str, ...fields) -> str',(1,65),'format("item {:04}: {}",7u16,"ready")'),[
+        'Literal template only; 0–64 fields, exactly one argument per field.',
+        '{} accepts str, bool, i64, i8/i16/i32, u8/u16/u32/u64, f64. For f32 use f32_text(value) first.',
+        '{:0N} pads integers to minimum width 1–1024 including any sign; {{ and }} escape braces.'
+    ],numeric_codegen,'fields / render')
+    payload='T must be a supported result payload; ordinary owned vector results are limited to vec<i64>, vec<f64>, vec<bool>, vec<str>.'
+    for name,typ,example in (('ok','value: T','ok<i64>(42)'),('err','message: str','err<i64>("invalid")')):
+        entry(name,form(f'{name}<T>({typ}) -> result<T>',1,example),[
+            'Explicit <T> syntax, not ::<T> and not inferred from return type.',payload
+        ])
+    entry('is_ok',form('is_ok(r: result<T>) -> bool',1,'is_ok(parse_i64("42"))'),['T is inferred from the argument.'])
+    entry('value',form('value(r: result<T>) -> T',1,'value(ok<i64>(42))'),['T is inferred; traps on an unsuccessful result. Check is_ok first.'])
+    entry('error',form('error(r: result<T>) -> str',1,'error(err<i64>("invalid"))'),['T is inferred; traps on a successful result. Check is_ok first.'])
+    vecs='Supported vector elements include integer types, f32/f64, bool, str, enums and admissible user records; not arbitrary nested containers.'
+    entry('vec_new',form('vec_new<T>() -> vec<T>',0,'vec_new<i64>()'),['Explicit <T> syntax.',vecs])
+    entry('vec_filled',form('vec_filled<T>(count: i64, value: T) -> result<vec<T>>',2,'vec_filled<i64>(4,0)'),[
+        'Explicit <T>; only i64, f64, bool, str. Negative count or allocation-size overflow is an error.'
+    ],effects=['mutable_collection'])
+    entry('vec_reuse',form('vec_reuse<T>() -> vec<T>',0,'vec_reuse<str>()'),[
+        'Explicit <T>; str or admissible plain records containing string fields.'
+    ],effects=['mutable_collection'])
+    vector_overloads='V is vec<T>, vec_i64 or vec_str; infer element T from V (legacy types remain distinct).'
+    for name,syntax,arity,notes in (
+        ('push','push(v: V, x: T) -> void',2,['Appends one value of the vector element type.']),
+        ('get','get(v: V, index: i64) -> T',2,['Zero-based index; traps on out of bounds.']),
+        ('try_get','try_get(v: V, index: i64) -> result<T>',2,['Zero-based index; returns an error on out of bounds.']),
+        ('set','set(v: V, index: i64, x: T) -> void',3,['Zero-based index; legacy vec_str is not supported by set; use vec<str>.']),
+        ('length','length(v: V) -> i64',1,[]),
+        ('same_vec','same_vec(a: V, b: V) -> bool',2,['Same vector identity, not structural equality. Both arguments must have the same vector type.']),
+    ):
+        entry(name,form(syntax,arity),[vector_overloads,*notes])
+    entry('try_pop',form('try_pop(v: V) -> result<T>',1),[vector_overloads,'Plain data element required; empty vector returns an error.'],vector_edits,'lower')
+    entry('vec_swap',form('vec_swap(v: V, a: i64, b: i64) -> void',3),[vector_overloads,'Plain data element required; zero-based indices must both be valid.'],vector_edits,'lower')
+    entry('sort',form('sort(v: V) -> void',1),['V must be vec_i64, vec_str, vec<i64>, vec<str> or vec<f64>. Sorts in place; strings use byte order.'],order_codegen,'lower')
+    entry('sort_str',form('sort_str(v: vec_str | vec<str>) -> void',1),['Sorts in place using byte order. The legacy fixed declaration is separately visible.'],order_codegen,'lower')
+    entry('map_new',form('map_new<T>() -> map<T>',0,'map_new<i64>()'),['Explicit <T> is the value type; keys are str. Values must be plain scalar/string/record data.'])
+    for name,syntax,arity,note in (
+        ('map_store','map_store(m: map<T>, key: str, value: T) -> void',3,'Insert or replace.'),
+        ('map_add','map_add(m: map<T>, key: str, value: T) -> bool',3,'Insert only; false if the key exists.'),
+        ('map_find','map_find(m: map<T>, key: str) -> result<T>',2,'Missing key is a result error.'),
+        ('map_erase','map_erase(m: map<T>, key: str) -> bool',2,'Returns whether the key was removed.'),
+        ('map_keys','map_keys(m: map<T>) -> vec<str>',1,'Returns a fresh key vector.'),
+        ('map_length','map_length(m: map<T>) -> i64',1,'Number of entries.'),
+        ('map_accumulate','map_accumulate(m: map<T>, key: str, initial: T, delta: D, worker: fn(T,D)->T) -> void',5,'Named top-level worker; plain immutable D. Worker receives existing value or initial and delta, and its result is stored.'),
+    ):
+        entry(name,form(syntax,arity),['T is inferred from map<T>; keys are strings.',note])
+    for name,syntax,arity,notes in (
+        ('split_whitespace','split_whitespace(text: str) -> vec<str>',1,['ASCII whitespace only; collapses runs.']),
+        ('split','split(text: str, separator: str) -> vec<str>',2,['Exact byte separator; empty separator traps.']),
+        ('try_split','try_split(text: str, separator: str) -> result<vec<str>>',2,['Exact byte separator; empty separator returns an error.']),
+        ('join','join(fields: vec<str> | vec_str, separator: str) -> str',2,['Separator may be empty; returned text is independent of later vector changes.']),
+        ('replace_all','replace_all(text: str, search: str, replacement: str) -> str',3,['Nonoverlapping byte matches; empty search or size overflow traps.']),
+        ('try_replace_all','try_replace_all(text: str, search: str, replacement: str) -> result<str>',3,['Nonoverlapping byte matches; empty search or size overflow returns an error.']),
+    ):
+        entry(name,form(syntax,arity),notes,parts_codegen,'OPS / lower')
+    json_names={'json_decode':('text',),'json_encode':('value',),'json_append':('text','output'),'json_encode_array':('values',)}
+    for name,labels in json_names.items():
+        params,result=json_codec.signature(name,'T')
+        args=', '.join(f'{label}: {typ}' for label,typ in zip(labels,params))
+        notes=['Explicit <T> schema; supported scalar types are i64, f64, bool, str, plus admissible enums, records and field/array encodings. Narrow integer and f32 schemas are excluded.', 'Check the result; T and nested members must satisfy compiler schema/ownership checks.']
+        if name=='json_append':notes.append('Appends parsed elements to the supplied vector.')
+        entry(name,form(f'{name}<T>({args}) -> result<{result}>',len(params)),notes,json_codec,'signature / schema / lower',effects=['mutable_collection'] if name in ('json_append','json_encode_array') else [])
+    entry('parallel_map',form('parallel_map(input: vec<T>, worker: fn(T)->R, workers: i64) -> vec<R>',3),[
+        'Named top-level worker; immutable data input and compatible scalar/plain-data result. No worker file reading; seven non-i64 integer widths excluded; f32 is outside documented worker support.'
+    ],effects=['tasks','mutable_collection'])
+    entry('parallel_read_map',form('parallel_read_map(paths: vec<str>, worker: fn(str)->R, workers: i64) -> vec<R>',3),[
+        'Named top-level worker; i64/bool or compatible non-reference POD result. Only allowed local file-read effects and compiler worker restrictions; seven non-i64 integer widths excluded, f32 outside documented worker support.'
+    ],effects=['tasks','mutable_collection'])
+    entry('parallel_try_map',[
+        form('parallel_try_map(input: vec<T>, worker: fn(T)->result<R>, workers: i64, timeout_ms: i64, output: vec<R>) -> result<i64>',5),
+        form('parallel_try_map(input: vec<T>, worker: fn(T,C)->result<R>, workers: i64, timeout_ms: i64, output: vec<R>, context: C) -> result<i64>',6),
+        form('parallel_try_map(count: i64, worker: fn(i64,C)->result<R>, workers: i64, timeout_ms: i64, output: vec<R>, context: C) -> result<i64>',6),
+    ],[
+        'Named top-level worker, not a callable value; compatible plain immutable input/context/output, seven non-i64 fixed-width integer worker payloads excluded; f32 is outside documented worker support.',
+        '1–8 workers, timeout 0–600000 ms (0 disables deadline), at most 65536 items; output starts empty. Indexed form supplies indices 0..count-1.',
+        'Returns output count or task error. Check result before using output; cancellation is cooperative and worker effect restrictions apply.'
+    ],compiler,'Emit.expr: parallel_try_map',effects=['tasks','mutable_collection'],secondary=[(task_codegen,'shared / generate')])
+    return results
