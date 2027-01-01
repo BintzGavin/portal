@@ -1,0 +1,524 @@
+[
+  {
+    "file": "envelope-0.json",
+    "application": "envelope",
+    "expected": {
+      "station": 0,
+      "reading": {
+        "sequence": 0,
+        "port": 0,
+        "temperature": -32768,
+        "quality": 0,
+        "active": false,
+        "label": "雪"
+      },
+      "offset": -2147483648,
+      "floor": -128
+    },
+    "valid": true
+  },
+  {
+    "file": "envelope-1.json",
+    "application": "envelope",
+    "expected": {
+      "station": 4294967295,
+      "reading": {
+        "sequence": 18446744073709551615,
+        "port": 65535,
+        "temperature": 32767,
+        "quality": 255,
+        "active": true,
+        "label": "turn\\stile"
+      },
+      "offset": 2147483647,
+      "floor": 127
+    },
+    "valid": true
+  },
+  {
+    "file": "envelope-2.json",
+    "application": "envelope",
+    "expected": {
+      "station": 0,
+      "reading": {
+        "sequence": 9007199254740993,
+        "port": 0,
+        "temperature": -32768,
+        "quality": 0,
+        "active": false,
+        "label": "éclair"
+      },
+      "offset": -2147483648,
+      "floor": -128
+    },
+    "valid": true
+  },
+  {
+    "file": "envelope-3.json",
+    "application": "envelope",
+    "expected": {
+      "station": 4294967295,
+      "reading": {
+        "sequence": 9223372036854775808,
+        "port": 65535,
+        "temperature": 32767,
+        "quality": 255,
+        "active": true,
+        "label": "sensor 🛰"
+      },
+      "offset": 2147483647,
+      "floor": 127
+    },
+    "valid": true
+  },
+  {
+    "file": "envelope-4.json",
+    "application": "envelope",
+    "expected": {
+      "station": 0,
+      "reading": {
+        "sequence": 16570282887942001551,
+        "port": 13385,
+        "temperature": 13518,
+        "quality": 0,
+        "active": false,
+        "label": "雪"
+      },
+      "offset": -2147483648,
+      "floor": -128
+    },
+    "valid": true
+  },
+  {
+    "file": "envelope-5.json",
+    "application": "envelope",
+    "expected": {
+      "station": 4294967295,
+      "reading": {
+        "sequence": 3892940061835224352,
+        "port": 50301,
+        "temperature": 24304,
+        "quality": 255,
+        "active": true,
+        "label": "turn\\stile"
+      },
+      "offset": 2147483647,
+      "floor": 127
+    },
+    "valid": true
+  },
+  {
+    "file": "envelope-6.json",
+    "application": "envelope",
+    "expected": {
+      "station": 0,
+      "reading": {
+        "sequence": 9931531560252930837,
+        "port": 33619,
+        "temperature": -26600,
+        "quality": 0,
+        "active": false,
+        "label": "éclair"
+      },
+      "offset": -2147483648,
+      "floor": -128
+    },
+    "valid": true
+  },
+  {
+    "file": "envelope-7.json",
+    "application": "envelope",
+    "expected": {
+      "station": 4294967295,
+      "reading": {
+        "sequence": 219456820797286500,
+        "port": 40650,
+        "temperature": -17634,
+        "quality": 255,
+        "active": true,
+        "label": "sensor 🛰"
+      },
+      "offset": 2147483647,
+      "floor": 127
+    },
+    "valid": true
+  },
+  {
+    "file": "invalid-8.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-9.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-10.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-11.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-12.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-13.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-14.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-15.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-16.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-17.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-18.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-19.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-20.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-21.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-22.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-23.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-24.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-25.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-26.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-27.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-28.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-29.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "invalid-30.json",
+    "application": "envelope",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "batch-valid.json",
+    "application": "batch",
+    "expected": [
+      {
+        "sequence": 42,
+        "port": 2,
+        "temperature": -3,
+        "quality": 1,
+        "active": true,
+        "label": "existing"
+      },
+      {
+        "sequence": 0,
+        "port": 0,
+        "temperature": -32768,
+        "quality": 0,
+        "active": false,
+        "label": "雪"
+      },
+      {
+        "sequence": 18446744073709551615,
+        "port": 65535,
+        "temperature": 32767,
+        "quality": 255,
+        "active": true,
+        "label": "turn\\stile"
+      },
+      {
+        "sequence": 9007199254740993,
+        "port": 0,
+        "temperature": -32768,
+        "quality": 0,
+        "active": false,
+        "label": "éclair"
+      },
+      {
+        "sequence": 9223372036854775808,
+        "port": 65535,
+        "temperature": 32767,
+        "quality": 255,
+        "active": true,
+        "label": "sensor 🛰"
+      },
+      {
+        "sequence": 16570282887942001551,
+        "port": 13385,
+        "temperature": 13518,
+        "quality": 0,
+        "active": false,
+        "label": "雪"
+      },
+      {
+        "sequence": 3892940061835224352,
+        "port": 50301,
+        "temperature": 24304,
+        "quality": 255,
+        "active": true,
+        "label": "turn\\stile"
+      },
+      {
+        "sequence": 9931531560252930837,
+        "port": 33619,
+        "temperature": -26600,
+        "quality": 0,
+        "active": false,
+        "label": "éclair"
+      },
+      {
+        "sequence": 219456820797286500,
+        "port": 40650,
+        "temperature": -17634,
+        "quality": 255,
+        "active": true,
+        "label": "sensor 🛰"
+      },
+      {
+        "sequence": 17701391506659500139,
+        "port": 13695,
+        "temperature": -28779,
+        "quality": 0,
+        "active": false,
+        "label": "雪"
+      },
+      {
+        "sequence": 17548842870823765988,
+        "port": 65235,
+        "temperature": -22471,
+        "quality": 255,
+        "active": true,
+        "label": "turn\\stile"
+      },
+      {
+        "sequence": 398054690858129507,
+        "port": 41207,
+        "temperature": -18783,
+        "quality": 0,
+        "active": false,
+        "label": "éclair"
+      },
+      {
+        "sequence": 11298628555504206418,
+        "port": 54866,
+        "temperature": 16177,
+        "quality": 255,
+        "active": true,
+        "label": "sensor 🛰"
+      },
+      {
+        "sequence": 10551192655954753000,
+        "port": 7112,
+        "temperature": 11262,
+        "quality": 0,
+        "active": false,
+        "label": "雪"
+      },
+      {
+        "sequence": 14858730983128770561,
+        "port": 58644,
+        "temperature": 28428,
+        "quality": 255,
+        "active": true,
+        "label": "turn\\stile"
+      },
+      {
+        "sequence": 6350543665833796042,
+        "port": 50927,
+        "temperature": -32397,
+        "quality": 0,
+        "active": false,
+        "label": "éclair"
+      },
+      {
+        "sequence": 3828690095272959216,
+        "port": 62509,
+        "temperature": -15854,
+        "quality": 255,
+        "active": true,
+        "label": "sensor 🛰"
+      },
+      {
+        "sequence": 15138400458087695629,
+        "port": 60604,
+        "temperature": -3845,
+        "quality": 0,
+        "active": false,
+        "label": "雪"
+      },
+      {
+        "sequence": 2928666182832171536,
+        "port": 41345,
+        "temperature": -11987,
+        "quality": 255,
+        "active": true,
+        "label": "turn\\stile"
+      },
+      {
+        "sequence": 488597832693713709,
+        "port": 57854,
+        "temperature": -29512,
+        "quality": 0,
+        "active": false,
+        "label": "éclair"
+      },
+      {
+        "sequence": 4350353311684673915,
+        "port": 32457,
+        "temperature": 32400,
+        "quality": 255,
+        "active": true,
+        "label": "sensor 🛰"
+      },
+      {
+        "sequence": 5959055121191166376,
+        "port": 39008,
+        "temperature": -10731,
+        "quality": 0,
+        "active": false,
+        "label": "雪"
+      },
+      {
+        "sequence": 6090272019562836300,
+        "port": 38222,
+        "temperature": -24541,
+        "quality": 255,
+        "active": true,
+        "label": "turn\\stile"
+      },
+      {
+        "sequence": 1999846488653350020,
+        "port": 42354,
+        "temperature": -9380,
+        "quality": 0,
+        "active": false,
+        "label": "éclair"
+      },
+      {
+        "sequence": 15218606300209167699,
+        "port": 45911,
+        "temperature": -16534,
+        "quality": 255,
+        "active": true,
+        "label": "sensor 🛰"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "file": "batch-empty.json",
+    "application": "batch",
+    "expected": [
+      {
+        "sequence": 42,
+        "port": 2,
+        "temperature": -3,
+        "quality": 1,
+        "active": true,
+        "label": "existing"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "file": "batch-late-invalid.json",
+    "application": "batch",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "batch-late-unknown.json",
+    "application": "batch",
+    "expected": null,
+    "valid": false
+  },
+  {
+    "file": "batch-late-duplicate.json",
+    "application": "batch",
+    "expected": null,
+    "valid": false
+  }
+]

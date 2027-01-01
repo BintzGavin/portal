@@ -8,7 +8,7 @@ tests=[
 ('nested-shared',record+'fn worker(i:i64,x:Outer)->result<i64>{return ok<i64>(i);} fn main()->i64{let out:vec<i64>=vec_new<i64>();let r:result<i64>=parallel_try_map(1,worker,2,0,out,Outer(Inner(1u64),"x"));return 0;}','prototype excludes fixed-width named-worker',[ordinary,graph,typed]),
 ('nested-capture',record+'fn main()->i64{let x:Outer=Outer(Inner(1u64),"x");let c:fn()->i64=lambda(x)()->i64{return 0;};return c();}','prototype excludes fixed-width callable capture',[typed]),
 ('nested-signature',record+'fn main()->i64{let c:fn(Outer)->i64=lambda()(x:Outer)->i64{return 0;};return c(Outer(Inner(1u64),"x"));}','prototype excludes fixed-width callable signature',[typed]),
-('nested-json',record+'fn main()->i64{let x:result<str>=json_encode<Outer>(Outer(Inner(1u64),"x"));return 0;}','prototype excludes fixed-width JSON',[ordinary,graph,typed]),
+('nested-f32-json','record Inner{stamp:f32;}record Outer{inner:Inner;label:str;}fn main()->i64{let x:result<str>=json_encode<Outer>(Outer(Inner(1.0f32),"x"));return 0;}','prototype excludes f32 JSON',[ordinary,graph,typed]),
 ]
 count=0
 for name,src,err,commands in tests:

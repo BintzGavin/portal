@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "source_manifest_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b",
+  "scope": "Focused installed RC43 fixed-width integer JSON; earlier full matrix remains distinct",
+  "cohorts": [
+    {
+      "python": "3.12.16",
+      "frontend": "source",
+      "identity": {
+        "compiler": "1.22.0-rc.43",
+        "image_present": false,
+        "installation_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.43",
+        "schema": "portal-version-1",
+        "source_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "width-json-native": "pass",
+        "width-json-incremental": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "gcc",
+          "target": "x86_64-linux-gnu",
+          "version": "14.2.0"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.12.16",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.43",
+          "image_present": false,
+          "installation_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.43",
+          "schema": "portal-version-1",
+          "source_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b"
+        }
+      },
+      "seconds": 34.232
+    },
+    {
+      "python": "3.12.16",
+      "frontend": "source",
+      "identity": {
+        "compiler": "1.22.0-rc.43",
+        "image_present": false,
+        "installation_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.43",
+        "schema": "portal-version-1",
+        "source_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "width-json-native": "pass",
+        "width-json-incremental": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "clang",
+          "target": "x86_64-pc-linux-gnu",
+          "version": "19.1.7"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.12.16",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.43",
+          "image_present": false,
+          "installation_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.43",
+          "schema": "portal-version-1",
+          "source_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b"
+        }
+      },
+      "seconds": 46.41
+    },
+    {
+      "python": "3.12.16",
+      "frontend": "image",
+      "identity": {
+        "compiler": "1.22.0-rc.43",
+        "image_present": true,
+        "installation_sha256": "a52109ad6c29921de2a4384b33126a7258280222f8d6afd9d52bf7458885039d",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.43",
+        "schema": "portal-version-1",
+        "source_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "width-json-native": "pass",
+        "width-json-incremental": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "gcc",
+          "target": "x86_64-linux-gnu",
+          "version": "14.2.0"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.12.16",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.43",
+          "image_present": true,
+          "installation_sha256": "a52109ad6c29921de2a4384b33126a7258280222f8d6afd9d52bf7458885039d",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.43",
+          "schema": "portal-version-1",
+          "source_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b"
+        }
+      },
+      "seconds": 28.157
+    },
+    {
+      "python": "3.12.16",
+      "frontend": "image",
+      "identity": {
+        "compiler": "1.22.0-rc.43",
+        "image_present": true,
+        "installation_sha256": "a52109ad6c29921de2a4384b33126a7258280222f8d6afd9d52bf7458885039d",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.43",
+        "schema": "portal-version-1",
+        "source_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b"
+      },
+      "checks": {
+        "native_doctor": "pass",
+        "width-json-native": "pass",
+        "width-json-incremental": "pass",
+        "installed_inventory_after_use": "pass"
+      },
+      "support": {
+        "doctor": "pass",
+        "driver": {
+          "family": "clang",
+          "target": "x86_64-pc-linux-gnu",
+          "version": "19.1.7"
+        },
+        "host": {
+          "libc": "glibc 2.41",
+          "machine": "x86_64",
+          "python": "CPython 3.12.16",
+          "system": "Linux"
+        },
+        "inventory": "pass",
+        "matrix": "pass",
+        "ok": true,
+        "schema": "portal-support-1",
+        "version": {
+          "compiler": "1.22.0-rc.43",
+          "image_present": true,
+          "installation_sha256": "a52109ad6c29921de2a4384b33126a7258280222f8d6afd9d52bf7458885039d",
+          "interfaces": {
+            "binary_abi": "rebuild-required",
+            "c_adapter": "local-c11-source-v1",
+            "cli": 1,
+            "edition": "graph-v1",
+            "package_lock": 1,
+            "project_check": 1,
+            "source_bundle": 1
+          },
+          "kit": "1.22.0-rc.43",
+          "schema": "portal-version-1",
+          "source_sha256": "d564f1037840d577412a2622318a5ff16e5bdf63fc00f16b234f098a1b971e1b"
+        }
+      },
+      "seconds": 41.747
+    }
+  ]
+}

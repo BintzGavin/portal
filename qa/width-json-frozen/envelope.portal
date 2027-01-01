@@ -1,0 +1,10 @@
+record Reading{sequence:u64;port:u16;temperature:i16;quality:u8;active:bool;label:str;}
+record Envelope{station:u32;reading:Reading;offset:i32;floor:i8;}
+fn main()->i64{
+ let r:result<Envelope>=json_decode<Envelope>(read_file(arg(1)));
+ if !is_ok(r){print(error(r));return 2;}
+ let x:Envelope=value(r);
+ let y:result<str>=json_encode<Envelope>(x);
+ if !is_ok(y){print(error(y));return 3;}
+ print(value(y));return 0;
+}

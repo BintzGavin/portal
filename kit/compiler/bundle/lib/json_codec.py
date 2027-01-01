@@ -4,6 +4,7 @@ import json
 import presence
 import frozen_arrays as arrays
 import array_commit
+import fixed_widths as fw
 
 OPS=frozenset(('json_decode','json_encode','json_append','json_encode_array'))
 BASE=frozenset(('i64','bool','f64','str'))
@@ -30,15 +31,15 @@ def schema(em,t,Error):
             pending.append((e,depth+1));continue
         if presence.optional(item):
             pending.append((presence.inner(item),depth));continue
-        if item in BASE or item in em.enums:continue
+        if item in BASE or item in fw.WIDTHS or item in em.enums:continue
         if item not in em.records or item in em.native_records or item.startswith('__pc_sig_'):
-            raise Error('JSON requires i64, f64, bool, str, enum or plain record, got '+item)
+            raise Error('JSON requires integer scalar, f64, bool, str, enum or plain record, got '+item)
         if depth==64:raise Error('JSON schema exceeds 64 record levels')
         pending.extend((child,depth+1) for child in em.records[item].values())
 
 def lower(em,op,t,args,Error):
-    import fixed_widths as fw
-    if fw.has_width(t,em.records):raise Error("prototype excludes fixed-width JSON schemas; convert explicitly")
+    if fw.contains_numeric(t,em.records,("f32",)):raise Error("prototype excludes f32 JSON schemas; convert explicitly")
+    if fw.contains_numeric(t,em.records,fw.WIDTHS):em.width_used=True
     schema(em,t,Error)
     params,out=signature(op,t)
     if len(params)!=len(args):raise Error(op+' expects '+str(len(params))+' argument(s)')
@@ -72,6 +73,11 @@ def literal(s):
 
 def decoder(em,t,ct,types):
     yield f'static bool tj_get_{t}(TJ *j,{ct} *out){{'
+    if t in fw.WIDTHS:
+        bits=t[1:];signed=t[0]=='i';tmp='int64_t' if signed else 'uint64_t'
+        parse=f'lt_width_parse_signed(s,INT{bits}_MIN,INT{bits}_MAX,&v)' if signed else f'lt_width_parse_unsigned(s,UINT{bits}_MAX,&v)'
+        yield f'S s;{tmp} v=0;if(!jd_number(&j->p,&s)||!{parse})return tj_bad(j,"expected {t} integer");*out=({ct})v;return true;}}'
+        return
     if arrays.is_array(t):
         yield from arrays.decoder(t,types,freezing=('freeze',arrays.inner(t)) in em.array_ops)
         return
@@ -110,6 +116,12 @@ def decoder(em,t,ct,types):
 
 def encoder(em,t,ct,types):
     yield f'static bool tj_put_{t}(LB *b,const {ct} *in){{'
+    if t in fw.WIDTHS:
+        if t[0]=='i':
+            yield 'char z[20];return jd_append(b,lt_decimal_span(z,(I)*in));}'
+        else:
+            yield "char z[20],*p=z+sizeof z;uint64_t v=*in;do{*--p=(char)('0'+v%10);v/=10;}while(v);return jd_append(b,lt_s(p,(size_t)(z+sizeof z-p)));}"
+        return
     if arrays.is_array(t):
         yield from arrays.encoder(t,types)
         return

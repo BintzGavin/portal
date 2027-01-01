@@ -1,0 +1,10 @@
+record Reading{sequence:u64;port:u16;temperature:i16;quality:u8;active:bool;label:str;}
+fn main()->i64{
+ let v:vec<Reading>=vec_new<Reading>();
+ push(v,Reading(42u64,2u16,-3i16,1u8,true,"existing"));
+ let a:result<i64>=json_append<Reading>(read_file(arg(1)),v);
+ if !is_ok(a){if length(v)!=1{return 3;}let old:Reading=get(v,0);if old.sequence!=42u64||!eq(old.label,"existing"){return 4;}print(error(a));return 2;}
+ let out:result<str>=json_encode_array<Reading>(v);
+ if !is_ok(out){print(error(out));return 5;}
+ print(value(out));return 0;
+}
