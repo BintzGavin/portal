@@ -4,7 +4,7 @@ import argparse,json,os,pathlib,shlex,shutil,subprocess,sys,tempfile
 ROOT=pathlib.Path(__file__).resolve().parents[1];LIB=ROOT/'lib'
 sys.path.insert(0,str(LIB));sys.dont_write_bytecode=True
 os.environ['PYTHONDONTWRITEBYTECODE']='1'
-VERSION='1.22.0-rc.8'
+VERSION='1.22.0-rc.9'
 def invoke(script,args):
  os.execv(sys.executable,[sys.executable,'-B',str(script),*args])
 def doctor(args):

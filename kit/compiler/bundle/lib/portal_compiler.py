@@ -99,7 +99,7 @@ BUILTINS={
 }
 # Program-lifetime ownership: allocations are reclaimed at process exit.
 # No deallocation surface until checked ownership and safe borrowing are implemented.
-PAT=re.compile(r'(?P<ws>\s+)|(?P<com>//[^\n]*)|(?P<str>"(?:[^"\\\n]|\\.)*")|(?P<float>(?:0|[1-9][0-9]*)(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+))|(?P<num>[0-9]+)|(?P<id>[A-Za-z_][A-Za-z0-9_]*)|(?P<op>::|->|==|!=|<=|>=|&&|\|\||[(){}:;,.=+*/%<>!?\[\]\-])')
+PAT=re.compile(r'(?P<ws>\s+)|(?P<com>//[^\n]*)|(?P<str>"(?:[^"\\\n]|\\.)*")|(?P<float>(?:0|[1-9][0-9]*)(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+))|(?P<num>[0-9]+)|(?P<id>[A-Za-z_][A-Za-z0-9_]*)|(?P<op>::|->|==|!=|<=|>=|&&|\|\||[(){}:;,.=+*/%<>!?&|^~\[\]\-])')
 @dataclasses.dataclass
 class Token:
     kind:str; value:str; line:int; column:int|None=None
@@ -271,10 +271,19 @@ class Parser:
                 self.take();e=self.expr();self.take(';');return ('set_field',n,fields,e) if fields else ('set',n,e)
             self.i=before
         e=self.expr();self.take(';');return ('expr',e)
-    prec={'||':1,'&&':2,'==':3,'!=':3,'<':4,'>':4,'<=':4,'>=':4,'+':5,'-':5,'*':6,'/':6,'%':6}
+    prec={'||':1,'&&':2,'==':3,'!=':3,'<':4,'>':4,'<=':4,'>=':4,'|':5,'^':6,'&':7,'<<':8,'>>':8,'+':9,'-':9,'*':10,'/':10,'%':10}
+    def infix(self):
+        # Shifts are recognized only in expression position, so adjacent
+        # generic closing brackets (including nested types) remain tokens.
+        t=self.tok()
+        if t.value in ('<','>') and self.i+1<len(self.t):
+            n=self.t[self.i+1]
+            if n.value==t.value and n.line==t.line and n.column==t.column+1:
+                return t.value*2
+        return t.value
     def expr(self,minprec=0):
         t=self.take()
-        if t.value in ('!','-'):l=('un',t.value,self.expr(7))
+        if t.value in ('!','-','~'):l=('un',t.value,self.expr(11))
         elif t.value=='(':l=self.expr();self.take(')')
         elif t.kind=='num':l=('num',t.value)
         elif t.kind=='float':l=('float',t.value)
@@ -320,8 +329,9 @@ class Parser:
         while self.at('.') or self.at('?'):
             if self.at('?'):self.take();l=('try',l)
             else:self.take();l=('field',l,self.ident())
-        while self.tok().value in self.prec and self.prec[self.tok().value]>=minprec:
-            token=self.take();op=token.value
+        while self.infix() in self.prec and self.prec[self.infix()]>=minprec:
+            op=self.infix();token=self.take()
+            if op in ('<<','>>'):self.take()
             if op in ('<','<=','>','>='):op=hints.Name(op,self.filename,token,token)
             r=self.expr(self.prec[op]+1);l=('bin',op,l,r)
         return l
@@ -865,6 +875,8 @@ class Emit:
             if e[1]=='-' and e[2][0]=='num' and int(e[2][1])==2**63:return 'i64','INT64_MIN',[]
             t,c,pre=self.materialize(self.expr(e[2]));op=e[1]
             if op=='-' and t=='f64':return t,'(-'+c+')',pre
+            if op=='~':
+                self.need(t,'i64');return t,f'lt_bit_not({c})',pre
             self.need(t,'i64' if op=='-' else 'bool')
             return t,('lt_neg('+c+')' if op=='-' else '(!'+c+')'),pre
         if k=='bin':
@@ -875,6 +887,9 @@ class Emit:
                 # it on the non-short-circuited path.
                 return 'bool',a,p+[f'if ({"!" if op=="||" else ""}{a}) {{']+q+[f'{a} = {b};','}']
             p+=q
+            if op in ('&','|','^','<<','>>'):
+                self.need(t,'i64');self.need(u,'i64')
+                return 'i64','lt_bit_'+{'&':'and','|':'or','^':'xor','<<':'shl','>>':'shr'}[op]+f'({a},{b})',p
             if op in ('+','-','*','/','%'):
                 if t=='f64' or u=='f64':
                     self.need(t,'f64');self.need(u,'f64')

@@ -12,3 +12,16 @@ This prints `item 0007 | -12.35`. Production callers should check is_ok, match t
 * format requires a literal template. Use {} for str, i64, bool or f64 with its existing f64_text behavior. Use {:02} and similar for sign-aware i64 zero padding to a minimum width of 1 through 1024. Double braces produce literal braces. Up to 64 fields. Invalid templates, field counts and types are compile errors. Values are evaluated once in source order. String bytes, including embedded NUL, pass through unchanged. The result uses ordinary immutable region storage. Use a short arena in streaming loops.
 
 Available in the ordinary, typed and graph-v1 compilers. Local declarations retain their names. No new worker permissions, automatic locale handling, printf directives, decimal arithmetic type or dynamic template interpreter. Compiler changes leave existing resource and incremental restrictions in place. Use a full build for stdin streams.
+
+## Bitwise integer operators
+
+Use `&` (AND), `|` (OR), `^` (XOR), and unary `~` (NOT) on signed 64-bit integer bit patterns. All operands and results are `i64`. There is no implicit conversion from bool or f64. Operations evaluate operands left to right, once.
+
+`a << n` shifts the 64-bit pattern left, discards bits beyond bit 63, and fills the low bits with zero. It intentionally wraps the bit pattern; ordinary arithmetic remains checked. `a >> n` is arithmetic right shift, copying the sign bit. Both shift counts must be between 0 and 63 inclusive; invalid counts trap instead of masking or invoking undefined native behavior. For example, `1 << 63` is the minimum signed integer, and `-1 >> 63` is -1.
+
+Binding, strongest first: unary operators; multiplication/division/modulo; addition/subtraction; shifts; AND; XOR; OR; ordered comparisons; equality; logical AND; logical OR. Binary operators at the same level associate left to right. Unlike C, `flags & mask != 0` means `(flags & mask) != 0`. Shift characters must be adjacent. Nested type arguments such as `result<vec<i64>>` still work.
+
+    let mask:i64=(1 << 4) | (1 << 7);
+    let active:bool=mask & (1 << 7) != 0;
+
+These operations are available in ordinary, graph-v1 and typed compilation. Native lowering has explicit signed-pattern conversion and unsigned shifts rather than relying on implementation-defined signed C behavior. The repository's independent CRC32 example and native oracle tests cover binary file processing, signed extremes, precedence, short circuiting and invalid shift counts.

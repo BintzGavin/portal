@@ -1,0 +1,22 @@
+// CRC-32/ISO-HDLC over arbitrary file bytes. No platform-specific runtime ABI.
+fn main()->i64{
+ if argc()!=2{return 1;}
+ let input:result<reader>=try_open_regular(arg(1));if !is_ok(input){return 2;}
+ let file:reader=value(input);var crc:i64=4294967295;
+ while true{
+  arena{
+   let chunk:result<str>=read_chunk(file,65536);
+   if !is_ok(chunk){let closed:result<i64>=reader_close(file);return 3;}
+   let data:str=value(chunk);if len(data)==0{break;}
+   for i in range(0,len(data)){
+    crc=crc ^ byte(data,i);
+    for j in range(0,8){
+     if crc & 1 != 0{crc=(crc >> 1) ^ 3988292384;}
+     else{crc=crc >> 1;}
+    }
+   }
+  }
+ }
+ if !is_ok(reader_close(file)){return 4;}
+ print_i64(crc ^ 4294967295);print("\n");return 0;
+}
