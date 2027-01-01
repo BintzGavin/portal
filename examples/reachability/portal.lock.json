@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "packages": {
+    "fifo": {
+      "files_sha256": {
+        "lib/api.portal": "f4390caa0728fe217c17691d84dd0686d1b277755e262e60c70882cbc64ce81f"
+      },
+      "manifest": {
+        "entry": "lib/api.portal",
+        "files": [
+          "lib/api.portal"
+        ],
+        "name": "fifo",
+        "version": "0.1.0"
+      },
+      "sha256": "1fc8479ee8dd23dfb599889078f8d6da6f3b07673fd93150ca6e18f7512705c2"
+    }
+  }
+}

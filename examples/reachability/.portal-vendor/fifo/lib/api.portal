@@ -1,0 +1,32 @@
+// FIFO over two independent caller-owned vectors. Incoming stack holds newest
+// at the end; outgoing stack holds oldest at the end.
+fn refill<T>(incoming:vec<T>,outgoing:vec<T>)->void{
+ if length(outgoing)==0{
+  while length(incoming)>0{
+   arena{
+    let item:result<T>=try_pop(incoming);
+    push(outgoing,value(item));
+   }
+  }
+ }
+}
+pub fn offer<T>(incoming:vec<T>,outgoing:vec<T>,item:T)->result<bool>{
+ if same_vec(incoming,outgoing){return err<bool>("FIFO requires distinct vectors");}
+ push(incoming,item);return ok<bool>(true);
+}
+pub fn poll<T>(incoming:vec<T>,outgoing:vec<T>)->result<T>{
+ if same_vec(incoming,outgoing){return err<T>("FIFO requires distinct vectors");}
+ refill::<T>(incoming,outgoing);
+ if length(outgoing)==0{return err<T>("empty FIFO");}
+ return try_pop(outgoing);
+}
+pub fn peek<T>(incoming:vec<T>,outgoing:vec<T>)->result<T>{
+ if same_vec(incoming,outgoing){return err<T>("FIFO requires distinct vectors");}
+ refill::<T>(incoming,outgoing);
+ if length(outgoing)==0{return err<T>("empty FIFO");}
+ return try_get(outgoing,length(outgoing)-1);
+}
+pub fn count<T>(incoming:vec<T>,outgoing:vec<T>)->result<i64>{
+ if same_vec(incoming,outgoing){return err<i64>("FIFO requires distinct vectors");}
+ return try_i64_add(length(incoming),length(outgoing));
+}

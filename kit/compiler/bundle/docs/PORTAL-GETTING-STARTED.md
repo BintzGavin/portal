@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.12
+# Portal source kit · 1.22.0-rc.13
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -78,3 +78,5 @@ Older project descriptors select their original lock, vendor and build paths aut
 
 For binary protocols, flag masks and checksum code, see [bitwise integer operators](NUMBERS.md#bitwise-integer-operators).
 Integer constants may be decimal, hexadecimal, binary or octal; see [integer literals](NUMBERS.md#integer-literals).
+
+For ordered work queues and breadth-first traversal, see [first-in, first-out queues](FIFO.md).

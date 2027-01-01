@@ -80,7 +80,7 @@
       "version": "15.1.0"
     }
   ],
-  "kit": "1.22.0-rc.12",
+  "kit": "1.22.0-rc.13",
   "packages": [
     {
       "manifest_sha256": "2789a3edcfbaabc201df1e110b3dd92d973b4ac918b25fa5fbd73d3326a9ff8a",
@@ -116,6 +116,12 @@
       "manifest_sha256": "f844ce1a93e9ed8d7cd005217e5d6ea17ada72cde9bdaf089503c4ead7824356",
       "name": "fault",
       "path": "stdlib/fault/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "8571191540d3ca4c186e6464d6fb18908226748c7b823ecd7e185822ad6bb388",
+      "name": "fifo",
+      "path": "stdlib/fifo/portal-package.json",
       "version": "0.1.0"
     },
     {

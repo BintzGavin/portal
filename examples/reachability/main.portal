@@ -1,0 +1,40 @@
+use "pkg:fifo" as fifo;
+record Edge { source:i64; target:i64; }
+record Network { nodes:i64; start:i64; edges:Edge[]; }
+fn distances(g:Network)->result<i64[]>{
+ if g.nodes<1 || g.nodes>100000 || g.start<0 || g.start>=g.nodes{return err<i64[]>("invalid graph");}
+ let sources:vec<i64>=vec_new<i64>();
+ let targets:vec<i64>=vec_new<i64>();
+ for i in range(0,count_of<Edge>(g.edges)){
+  let e:Edge=item_at<Edge>(g.edges,i)?;
+  if e.source<0 || e.source>=g.nodes || e.target<0 || e.target>=g.nodes{return err<i64[]>("invalid edge");}
+  push(sources,e.source);push(targets,e.target);
+ }
+ let adjacent:i64[][]=group_dense<i64>(g.nodes,sources,targets)?;
+ let dist:vec<i64>=vec_new<i64>();
+ for i in range(0,g.nodes){push(dist,-1);}
+ let incoming:vec<i64>=vec_new<i64>();
+ let outgoing:vec<i64>=vec_new<i64>();
+ set(dist,g.start,0);
+ let accepted:bool=fifo::offer::<i64>(incoming,outgoing,g.start)?;
+ while value(fifo::count::<i64>(incoming,outgoing))>0{
+  let u:i64=fifo::poll::<i64>(incoming,outgoing)?;
+  let to:i64[]=item_at<i64[]>(adjacent,u)?;
+  for i in range(0,count_of<i64>(to)){
+   let v:i64=item_at<i64>(to,i)?;
+   if get(dist,v)<0{
+    set(dist,v,get(dist,u)+1);
+    let added:bool=fifo::offer::<i64>(incoming,outgoing,v)?;
+   }
+  }
+ }
+ return freeze<i64>(dist);
+}
+fn main()->i64{
+ if argc()!=2{return 1;}
+ let input:result<str>=try_read_file(arg(1));if !is_ok(input){return 2;}
+ let graph:result<Network>=json_decode<Network>(value(input));if !is_ok(graph){return 2;}
+ let solved:result<i64[]>=distances(value(graph));if !is_ok(solved){return 3;}
+ let output:result<str>=json_encode<i64[]>(value(solved));if !is_ok(output){return 3;}
+ print(value(output));print("\n");return 0;
+}

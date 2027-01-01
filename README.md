@@ -35,6 +35,8 @@ Portal provides reusable packages, pinned dependencies, direct caller discovery,
 
 For a native application beyond the starter, see the [weighted route planner](examples/routing), with a reproducible independent correctness oracle and scale checks. The [PCM WAV metadata inspector](examples/wavinfo) demonstrates checked binary parsing and sparse large-file I/O without loading the payload. The [measurement sorter](examples/readings) demonstrates finite binary64 sorting and checked input processing. The [signed-reading ledger](examples/ledger) demonstrates structured branches and loop control. The [native range scan](examples/range-scan) uses a counted half-open range and file-backed fixtures. The [directory-inventory comparison](examples/tree-inventory) shows a real filesystem utility in both Portal and Blood, with an independent oracle and measured size/build/runtime tradeoffs.
 
+The [reachability example](examples/reachability) uses the pinned generic [FIFO package](kit/compiler/bundle/docs/FIFO.md) for a real breadth-first traversal.
+
 ## Release qualification
 
 The [release test matrix](qa/release-qualification.py) installs both source and locally precompiled frontends into temporary directories, tests the actual resulting executables with each supplied C driver, and verifies the installed inventory again. Run with installed toolchains, for example:
