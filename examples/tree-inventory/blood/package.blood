@@ -1,0 +1,5 @@
+Package {
+ name: "tree_inventory"
+ entry: "tree_inventory.main"
+ caps: [.Fs, .Env, .Stdio]
+}

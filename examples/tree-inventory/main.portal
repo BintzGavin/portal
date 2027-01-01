@@ -1,0 +1,26 @@
+record Counts { files:i64; dirs:i64; other:i64; bytes:i64; }
+fn scan(path:str,depth:i64)->result<Counts>{
+ if depth>16{return err<Counts>("directory depth limit");}
+ let listing:DirectoryListing=list_directory(path,4096)?;
+ var c:Counts=Counts(0,0,0,0);
+ for i in range(0,len_str(listing.names)){
+  let kind:i64=get_i64(listing.kinds,i);
+  if kind==1{c.files=c.files+1;c.bytes=c.bytes+get_i64(listing.sizes,i);}
+  else if kind==2{
+   arena{
+    let child:Counts=scan(concat(concat(path,"/"),get_str(listing.names,i)),depth+1)?;
+    c.files=c.files+child.files;c.dirs=c.dirs+1+child.dirs;
+    c.other=c.other+child.other;c.bytes=c.bytes+child.bytes;
+   }
+  }else{c.other=c.other+1;}
+ }
+ return ok<Counts>(c);
+}
+fn main()->i64{
+ if argc()!=2{return 1;}
+ let result:result<Counts>=scan(arg(1),0);
+ if !is_ok(result){return 2;}
+ let c:Counts=value(result);
+ print_i64(c.files);print(" ");print_i64(c.dirs);print(" ");print_i64(c.other);print(" ");print_i64(c.bytes);print("\n");
+ return 0;
+}

@@ -1,0 +1,37 @@
+namespace tree_inventory;
+pub struct Counts { files:u64, dirs:u64, other:u64, bytes:u64 }
+pub struct Limit {}
+priv fn scan(path:str,depth:u64)->Counts needs {std.sys.Fs} fails {std.sys.IoError,Limit} {
+ if depth>16 { fail Limit {} };
+ let entries=std.sys.Fs.list(path)?;
+ if entries.len()>4096 { fail Limit {} };
+ let c=Counts {files:0,dirs:0,other:0,bytes:0};
+ for entry in entries {
+  let child_path = "$path/${entry.name}";
+  let info=std.sys.Fs.lstat(child_path)?;
+  match info.kind {
+   .File => { c.files=c.files+1; c.bytes=c.bytes+info.len },
+   .Dir => {
+    let child=scan(child_path,depth+1)?;
+    c.files=c.files+child.files; c.dirs=c.dirs+1+child.dirs;
+    c.other=c.other+child.other; c.bytes=c.bytes+child.bytes
+   },
+   _ => { c.other=c.other+1 },
+  }
+ }
+ c
+}
+pub fn main()->u8 needs {std.sys.Fs,std.sys.Env,std.sys.Stdio} {
+ let args=std.os.args();
+ if args.len()!=1 { return 1 };
+ try {
+  let path=args[0];
+  if std.sys.Fs.lstat(path)?.kind!=.Dir {return 2};
+  let c=scan(path,0)?;
+  std.sys.Stdio.write_out("${c.files} ${c.dirs} ${c.other} ${c.bytes}\n")?;
+  0
+ } catch {
+  std.sys.IoError {..}=>2,
+  Limit {}=>2,
+ }
+}
