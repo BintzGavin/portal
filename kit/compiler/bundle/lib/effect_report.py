@@ -14,6 +14,7 @@ GROUPS={
  'wait': '__g_time_wait',
  'arguments': 'arg argc',
  'environment': 'env_get __m_intrinsic_env_get',
+ 'entropy': 'random_bytes __m_intrinsic_random_bytes',
  'stdio': 'print print_i64 eprint flush stdin_open stdin_read_chunk stdin_read_line stdin_read_record stdin_close',
  'process_exit': 'fail',
  'local_process': 'process_run process_communicate __m_intrinsic_process_communicate',

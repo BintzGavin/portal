@@ -506,5 +506,37 @@
     },
     "reviewed_patch_sha256": "add0ee49295f48d17429abab1dca8d4e7c550d7d3d7c1442b96ac0fbb20de849",
     "scope": "Small constructed immutable strings use existing region slab; large, empty and nested no-slab allocations retain prior Block path. No runtime ABI layout change, no new API or support platform."
+  },
+  "rc36_os_entropy_overlay": {
+    "base_commit": "3a75a8adaba6652e75861c1604bf8479eda5e110",
+    "base_sdk_manifest_sha256": "cb9fded8322b0d8da7e7bd3aa9e7ae898ac73782918e67b02867cbb953da37d2",
+    "guarded_sources": {
+      "lib/effect_report.py": {
+        "before": "d9c8351617c1ee2d52f63553b9af4957a4cc145b334cb9d48cc76371324ac3b2",
+        "after": "a5a261bcc6db655c57256d58402cbabe160498e74b59a7702599bf9e7cb202f6"
+      },
+      "lib/entropy_codegen.py": {
+        "before": null,
+        "after": "67da69ee972b1499666490b431a45ae01a9989aa669eace6e896041a3641b1d1"
+      },
+      "lib/entropy_runtime.h": {
+        "before": null,
+        "after": "49d92a685a98607b271b1aa06c616e6996ba8109bdc3e220c8f02500c90c89cc"
+      },
+      "lib/portal_builtin.py": {
+        "before": "6fcfa9e05212b55a7ffda7f615662677e5f301e16e2e19420b68fc075190826e",
+        "after": "67c9820ead28af757f963c72070203b51681f67c56795413308f954917e75ee0"
+      },
+      "lib/portal_compiler.py": {
+        "before": "4eba1451c2215ded5dc3f6fec064be1885be7657f7cf91e257b7647cf5bb3e5a",
+        "after": "173f7ee4223dfbb3d0bc8c6cc4357c6453af25be615bb6d3b3d1016ce490c2de"
+      },
+      "lib/portal_core.py": {
+        "before": "b1d018099ac5016046d0c65779cc04706c0a73fda41d55dda378fa21cd1485c7",
+        "after": "9812e0c150f2f69a93a8a11532392fc7bc458a086e8d868f16e939d4f8d6aa8d"
+      }
+    },
+    "reviewed_patch_sha256": "764db2b9417305a618d3ced6b74cae79b22c6243bb9d2c27f5ccfda75fccbf41",
+    "scope": "Bounded 0\u20131MiB owned bytes from Linux getrandom, GRND_NONBLOCK, fail closed without partial output, explicit entropy effect; no worker/policy, weak fallback, new dependency or host support."
   }
 }

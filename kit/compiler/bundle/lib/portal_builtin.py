@@ -18,6 +18,7 @@ import edit_codegen
 import communicate
 import affected
 import environment_codegen
+import entropy_codegen
 import namespace_codegen
 import byte_codec_codegen
 import portal_intrinsics
@@ -91,6 +92,8 @@ def rows(typed):
     add(affected.NAME, ['database'], 'result<i64>', affected, 'lower')
     add(environment_codegen.NAME, environment_codegen.PARAMS, environment_codegen.RESULT, environment_codegen, 'PARAMS / RESULT / lower')
     found[environment_codegen.NAME]['constraints'] = ['Reads one exact process environment variable; missing is an error, set-empty is successful.', 'Returns owned bytes; no mutation, enumeration or child-environment changes.']
+    add(entropy_codegen.NAME, entropy_codegen.PARAMS, entropy_codegen.RESULT, entropy_codegen, 'PARAMS / RESULT / lower')
+    found[entropy_codegen.NAME]['constraints'] = ['Returns 0–1 MiB owned bytes from the Linux getrandom kernel source. Non-deterministic entropy effect.', 'No weak fallback; failure returns no partial bytes. No worker or live policy access.']
 
     for name, result in byte_codec_codegen.OPS.items():
         add(name,byte_codec_codegen.PARAMS,result,byte_codec_codegen,'OPS / lower')

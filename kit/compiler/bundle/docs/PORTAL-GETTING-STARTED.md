@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.35
+# Portal source kit · 1.22.0-rc.36
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -90,7 +90,7 @@ Use `base64_encode(bytes)` to carry binary bytes in a JSON string, or `hex_encod
 
 ## Next steps
 
-Read deployment settings with the [process environment lookup](ENVIRONMENT.md).
+Read deployment settings with the [process environment lookup](ENVIRONMENT.md). For opaque identifiers and other nondeterministic bytes, use [OS entropy](ENTROPY.md).
 
 [Export a library](PACKAGE.md) · [Source transport and C handoff](WORKFLOWS.md) · [Build options](BUILD.md) · [Cached full builds](CACHED-BUILD.md) · [Toolchain limits](SUPPORT.md)
 

@@ -38,6 +38,7 @@ import math_codegen
 import communicate
 import affected
 import environment_codegen
+import entropy_codegen
 import namespace_codegen
 import byte_codec_codegen
 import reuse_codegen
@@ -510,7 +511,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 return carry(e,(k,captures,[(n,ty(t)) for n,t in params],ty(r),ty(sig),block(body,names)))
             if k=='call':
                 n,a=e[1:]
-                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
+                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
                 if observer is not None and n not in bound:observer.site(p,function,n,target)
                 return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
             if k=='tcall':
@@ -940,6 +941,8 @@ class Emit:
                 return namespace_codegen.lower(self,n,a,TYPES,Error)
             if n==environment_codegen.QUALIFIED or (n==environment_codegen.NAME and n not in self.sig):
                 return environment_codegen.lower(self,n,a,TYPES,Error)
+            if n==entropy_codegen.QUALIFIED or (n==entropy_codegen.NAME and n not in self.sig):
+                return entropy_codegen.lower(self,n,a,TYPES,Error)
             if n==affected.QUALIFIED or (n==affected.NAME and n not in self.sig):
                 return affected.lower(self,a,TYPES,Error)
             if n==communicate.QUALIFIED or (n==communicate.NAME and n not in self.sig):
@@ -1290,6 +1293,7 @@ class Emit:
         if getattr(self,'width_used',False):c.insert(1,'#include "fixed_widths.h"')
         if getattr(self,'byte_codec_used',False):c.insert(1,byte_codec_codegen.runtime())
         if getattr(self,'environment_used',False):c.insert(1,environment_codegen.runtime())
+        if getattr(self,'entropy_used',False):c.insert(1,entropy_codegen.runtime())
         if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False)))
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records):
             c.insert(1,'#include "float32_runtime.h"')

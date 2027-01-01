@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.35 · source release scope
+# Portal 1.22.0-rc.36 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -82,3 +82,5 @@ See [native binary32 floating-point values](FLOAT32.md) for explicit f32 literal
 The optional curated SHA-256 binding uses a trusted host OpenSSL libcrypto and its development header; only programs explicitly declaring it link to libcrypto. It accepts up to 64 MiB of bytes and returns a 32-byte digest or an error. Direct use is supported by ordinary and typed monolithic builds; graph programs continue to use the existing explicit prepared local-native bridge. No streaming digest or additional host support is claimed. RC34 records a focused release qualification of this addition.
 
 RC35 qualifies current-region pooling for small immutable text results from concatenation, join and literal replacement. No new host or public API support is claimed. RC34 and RC33 retain their earlier qualification evidence; RC35 records a focused allocation/lifetime and application regression matrix.
+
+RC36 adds the [OS entropy API](ENTROPY.md), using the Linux kernel randomness source with explicit nondeterministic effects and no fallback. It is qualified for native ordinary, typed, graph-v1 and ordinary/graph incremental builds on the same Linux GNU host. No new host, hard real-time, secure memory or broad cryptographic certification is claimed.
