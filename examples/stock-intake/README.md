@@ -6,6 +6,36 @@ and archive the original file without overwriting an existing decision.
 Malformed batches are moved to a rejection folder; missing, nonregular,
 oversize or conflicted inputs fail without changing the destination.
 
+## Current Portal RC29 example
+
+`stock-bounded.portal` uses the native `read_entry_bounded(inbox,name,1048576)`
+primitive rather than a separate metadata check and ordinary read. It accepts a
+trusted stable regular file of at most 1 MiB and refuses symlinked parents or
+final entries, nonregular files and oversize input without moving them. The
+subsequent no-overwrite archive operation is separate from the read; it does
+not make the two operations one transaction. Use stable inputs.
+
+From this example directory, run the same independent oracle plus the additional
+bounded-read controls:
+
+```sh
+portal compiler build stock-bounded.portal -o stock-bounded
+python3 -B oracle.py stock-bounded
+python3 -B bounded-controls.py stock-bounded
+```
+
+An optional incremental native build uses the same source:
+
+```sh
+portal compiler --edition graph-v1 build stock-bounded.portal -o stock-bounded --incremental-dir .cache-bounded
+```
+
+The RC29 source is 1,477 bytes (149 fewer than the earlier source). See
+[the RC29 validation record](bounded-results.json). The historical comparison
+below refers to the original `stock.portal` and its recorded measurements.
+
+## Historical RC28 comparison
+
 This example compares independently authored Portal and Blood 0.0.30
 implementations, not their compilers or languages in general. Portal RC28
 adds explicit descriptor-relative namespace moves; Blood uses its sorted map,

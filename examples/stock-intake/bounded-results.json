@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "compiler_source": "34cbf5a14f0aadbe54ca780eb618d06be250f571",
+  "compiler_version": "1.22.0-rc.29",
+  "manifest_sha256": "04d2ca2a98c87b69f39b684855675f6b93faa1174814763261db5d62341ac4d9",
+  "application_source_sha256": "62fd6677467230e24cac68c8bcc6f904225293621aab346bf643ff6f268e1a28",
+  "application_source_bytes": 1477,
+  "historic_source_bytes": 1626,
+  "scope": "native Linux x86-64 GNU application; no timing or new Blood comparison; read and move are separate operations",
+  "cohorts": [
+    {
+      "driver": "GCC 14.2.0",
+      "mode": "ordinary",
+      "oracle": {
+        "cases": 36,
+        "valid": 23,
+        "invalid": 7,
+        "sha": "fixed seed 0x6328",
+        "binary": 18720
+      },
+      "bounded_controls": {
+        "additional_cases": 12,
+        "cap": 1048576,
+        "binary": 18720
+      },
+      "native_binary_sha256": "ec125d64bc9c659aa00d644bf133ec587ef5d7afa5a1fe40228ea5b7fb7e0fe6"
+    },
+    {
+      "driver": "Clang 19.1.7",
+      "mode": "ordinary",
+      "oracle": {
+        "cases": 36,
+        "valid": 23,
+        "invalid": 7,
+        "sha": "fixed seed 0x6328",
+        "binary": 22824
+      },
+      "bounded_controls": {
+        "additional_cases": 12,
+        "cap": 1048576,
+        "binary": 22824
+      },
+      "native_binary_sha256": "88a29ba93a7374c5d65522bea8a6a92477f7eb00ad4752b09e76e97db3ee6434"
+    },
+    {
+      "driver": "GCC 14.2.0",
+      "mode": "graph-v1 incremental",
+      "oracle": {
+        "cases": 36,
+        "valid": 23,
+        "invalid": 7,
+        "sha": "fixed seed 0x6328",
+        "binary": 22816
+      },
+      "bounded_controls": {
+        "additional_cases": 12,
+        "cap": 1048576,
+        "binary": 22816
+      },
+      "native_binary_sha256": "0e0ab18577dc33981fa39f98e254bc7bba94c0ddccee64701ba986c2ac7e1f68"
+    }
+  ],
+  "warm_incremental": {
+    "compiled": [],
+    "reused": [
+      "stock-bounded.portal"
+    ]
+  }
+}
