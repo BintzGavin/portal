@@ -19,6 +19,7 @@ import communicate
 import affected
 import environment_codegen
 import namespace_codegen
+import byte_codec_codegen
 import portal_intrinsics
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +91,13 @@ def rows(typed):
     add(affected.NAME, ['database'], 'result<i64>', affected, 'lower')
     add(environment_codegen.NAME, environment_codegen.PARAMS, environment_codegen.RESULT, environment_codegen, 'PARAMS / RESULT / lower')
     found[environment_codegen.NAME]['constraints'] = ['Reads one exact process environment variable; missing is an error, set-empty is successful.', 'Returns owned bytes; no mutation, enumeration or child-environment changes.']
+
+    for name, result in byte_codec_codegen.OPS.items():
+        add(name,byte_codec_codegen.PARAMS,result,byte_codec_codegen,'OPS / lower')
+        found[name]['constraints'] = [
+            'Byte strings include embedded NUL and invalid UTF-8. No implicit text conversion.',
+            'Standard RFC 4648 base64 alphabet, required padding and zero pad bits; hex encoder lowercase, decoder both cases. Decoders reject malformed input without a partial result.'
+        ]
 
     for name, params in namespace_codegen.OPS.items():
         add(name, params, namespace_codegen.RESULT, namespace_codegen, 'OPS / lower')

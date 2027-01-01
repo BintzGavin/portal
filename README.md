@@ -43,6 +43,8 @@ The [native file inspection example](examples/manifest-checksums) runs a trusted
 
 The [read-only inventory report](examples/inventory-report) queries an existing SQLite database with bound parameters. Explicit [SQLite access modes](kit/compiler/bundle/docs/SQLITE.md) distinguish read-only, read-write-existing and create, without changing the legacy open behavior. Read-only governs the main database, not permissions to write other files (for example, trusted SQL can issue VACUUM INTO).
 
+The four native [binary byte codecs](kit/compiler/bundle/docs/TEXT.md#binary-byte-encodings) in the next candidate provide checked canonical Base64 and hexadecimal conversion for arbitrary bytes, including binary JSON payloads and trace identifiers.
+
 ## Optional prepared shared libraries (Linux x86-64 GNU)
 
 By default, `portal native prepare` pins and stages local static archives as
@@ -80,7 +82,7 @@ installed libcurl version and exact unchanged static zlib artifacts.
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.32.** [Install qualification](qa/release-qualification-rc32.json) passed 288 native application/control groups across 8 combinations of CPython 3.12.16, 3.13.5, CLANG 19.1.7, GCC 14.2.0, and source/locally precompiled frontends on Linux x86-64 (glibc). Every recorded support probe and post-use inventory check passed. Source bundle manifest SHA-256: `07f0fdce0c9904102ae210823f8831f19b76f046b3c1a48286570c345975ddc9`. This is recorded local evidence, not a general production or additional-platform guarantee.
+**Current recorded release: 1.22.0-rc.33.** [Install qualification](qa/release-qualification-rc33.json) passed 296 native application/control groups across 8 combinations of CPython 3.12.16, 3.13.5, CLANG 19.1.7, GCC 14.2.0, and source/locally precompiled frontends on Linux x86-64 (glibc). Every recorded support probe and post-use inventory check passed. Source bundle manifest SHA-256: `18f4a449c5671910fe1919a6d2e2c9bb9691c87139ab1793d35e632032f9aad8`. This is recorded local evidence, not a general production or additional-platform guarantee.
 <!-- END CURRENT RELEASE PROOF -->
 
 After recording the current release matrix, refresh this proof with `python3 -B qa/readme-proof.py` and verify it with `python3 -B qa/readme-proof.py --check` before assembling the public source release. Historical results below remain unchanged.

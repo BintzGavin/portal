@@ -6,6 +6,7 @@ import vector_edits
 import parts_codegen
 import numeric_codegen
 import presence
+import byte_codec_codegen
 from pathlib import Path
 
 GROUPS={
@@ -30,6 +31,8 @@ from fixed_widths import SIGNATURES as WIDTH_SIGNATURES
 PLAIN.update(WIDTH_SIGNATURES)
 from float32_codegen import SIGNATURES as F32_SIGNATURES
 PLAIN.update(F32_SIGNATURES)
+PLAIN.update(byte_codec_codegen.OPS)
+PLAIN.update(byte_codec_codegen.QUALIFIED)
 PLAIN.update(numeric_codegen.OPS)
 PLAIN.update(numeric_codegen.QUALIFIED)
 GROUPS['mutable_collection']+=' '+' '.join(parts_codegen.COLLECTION)

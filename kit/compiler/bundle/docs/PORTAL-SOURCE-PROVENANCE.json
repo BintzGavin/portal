@@ -438,5 +438,37 @@
     },
     "reviewed_patch_sha256": "5684c5b83d85a4ce0d943324816368697535e8f24b59a904068fb6ae263c40c5",
     "scope": "Recognize native integer-map ownership in the existing conservative read/replace lifetime proof. No new borrowed views, runtime layout or broad speed claim."
+  },
+  "rc33_byte_codec_overlay": {
+    "base_commit": "e55cc13e8eb8a7776c7ddc3f8bdb5ffef6983b4e",
+    "base_sdk_manifest_sha256": "07f0fdce0c9904102ae210823f8831f19b76f046b3c1a48286570c345975ddc9",
+    "guarded_sources": {
+      "lib/byte_codec_codegen.py": {
+        "before": null,
+        "after": "fd94ea21e9e9d5d6586d8c40373ca4352cadabe8d12d5a85a3b200f04a187e1b"
+      },
+      "lib/byte_codec_runtime.h": {
+        "before": null,
+        "after": "55eafb784aa9d341d8c4bc3e165d6095476b7aa1e8a97b27c282e0a885dd7f9c"
+      },
+      "lib/effect_report.py": {
+        "before": "6dd4aa5ae96003664601d85b4e40fa1e044f260fd2633403de1d574054c5e30c",
+        "after": "d9c8351617c1ee2d52f63553b9af4957a4cc145b334cb9d48cc76371324ac3b2"
+      },
+      "lib/portal_builtin.py": {
+        "before": "7d7a7a7e4fca05ef8ea199103ab25b0f9f24519680f661ebfe639bcd9deff9ce",
+        "after": "6fcfa9e05212b55a7ffda7f615662677e5f301e16e2e19420b68fc075190826e"
+      },
+      "lib/portal_compiler.py": {
+        "before": "614891ef29715436be959f185ca31449bda1f24bdbfae6231fdbbbf8cd531ca2",
+        "after": "4eba1451c2215ded5dc3f6fec064be1885be7657f7cf91e257b7647cf5bb3e5a"
+      },
+      "lib/portal_core.py": {
+        "before": "0e37fe7592bc5e4f11837d2a7af7e9f6be0c8b48c6ffc4dc6941428d077ba0c9",
+        "after": "b1d018099ac5016046d0c65779cc04706c0a73fda41d55dda378fa21cd1485c7"
+      }
+    },
+    "candidate_patch_sha256": "ff7fb4f96224022fc9b7c8faf475eee242fabe63b1d08d41e334e0ef78ad2c27",
+    "scope": "Four native byte codecs, strict RFC 4648 standard base64 and hex, immutable output, unchanged legacy calls. No crypto, streaming, new host support, or general speed claim."
   }
 }
