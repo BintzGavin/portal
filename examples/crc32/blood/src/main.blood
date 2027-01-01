@@ -1,0 +1,30 @@
+namespace crc32_file;
+pub fn main()->u8 needs {std.sys.Fs,std.sys.Env,std.sys.Stdio} {
+ let args=std.os.args();
+ if args.len()!=1 {return 1};
+ try {
+  let path=args[0];
+  if std.sys.Fs.lstat(path)?.kind!=.File {return 2};
+  let fd=std.sys.Fs.open(path,.ReadNonBlockNoFollow)?;
+  defer std.sys.Fs.close_quiet(move fd);
+  if std.sys.Fs.stat_fd(fd)?.kind!=.File {return 2};
+  let bytes=std.bytes.Bytes.with_capacity(65536);
+  let crc=0xFFFF_FFFFu64;
+  while true {
+   bytes.clear();
+   let n=std.sys.Fs.read_some_max(fd,mut bytes,65536)?;
+   if n==0 {break};
+   for b in bytes.view_of() {
+    crc=crc ^ b.to_u64();
+    for _ in 0..8 {
+     if crc & 1 != 0 {crc=(crc >> 1)^0xEDB8_8320}
+     else {crc=crc >> 1}
+    }
+   }
+  }
+  std.sys.Stdio.write_out("${crc ^ 0xFFFF_FFFF}\n")?;
+  0
+ } catch {
+  std.sys.IoError {..}=>2,
+ }
+}

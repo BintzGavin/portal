@@ -1,0 +1,357 @@
+{
+  "portal": "1.22.0-rc.10",
+  "portalSource": "a9dba72363cadced7d6bda4070528422b8c29328",
+  "blood": "0.0.28 (#de7e0ab5, store vintage #b6a0044a)",
+  "compiler": "Debian Clang 19.1.7 x86_64-pc-linux-gnu",
+  "platform": "Linux x86-64 GNU cloud",
+  "nativeDependencies": [
+    "libc",
+    "libc"
+  ],
+  "scope": "Stable local regular files, 64 KiB chunks; O2, cold per-run Blood local database (global caches not evicted), direct repeats, warm OS file cache, process-inclusive. RSS via small native wait4 wrapper, coarse host observation. GNU native cache separately validated.",
+  "runs": [
+    {
+      "order": [
+        "Portal",
+        "Blood"
+      ],
+      "positivePerLanguage": 12,
+      "negativePerLanguage": 5,
+      "strippedBytes": [
+        14608,
+        125824
+      ],
+      "freshBuildMs": [
+        [
+          555.838,
+          419.599,
+          379.852
+        ],
+        [
+          1257.419,
+          1105.105,
+          855.685
+        ]
+      ],
+      "repeatBuildMs": [
+        [
+          401.783,
+          348.48,
+          387.701
+        ],
+        [
+          4.807,
+          4.696,
+          4.937
+        ]
+      ],
+      "medianFreshBuildMs": [
+        419.599,
+        1105.105
+      ],
+      "medianRepeatBuildMs": [
+        387.701,
+        4.807
+      ],
+      "runtime": [
+        {
+          "bytes": 65536,
+          "medianMs": [
+            1.347,
+            1.459
+          ],
+          "samplesMs": [
+            [
+              1.385,
+              1.347,
+              1.266,
+              1.308,
+              1.524
+            ],
+            [
+              1.394,
+              1.707,
+              1.655,
+              1.427,
+              1.459
+            ]
+          ],
+          "peakRssKiB": [
+            640,
+            640
+          ]
+        },
+        {
+          "bytes": 1048576,
+          "medianMs": [
+            9.57,
+            10.704
+          ],
+          "samplesMs": [
+            [
+              9.57,
+              9.377,
+              9.757,
+              9.036,
+              9.694
+            ],
+            [
+              13.125,
+              9.081,
+              9.159,
+              10.704,
+              10.727
+            ]
+          ],
+          "peakRssKiB": [
+            640,
+            640
+          ]
+        },
+        {
+          "bytes": 8388608,
+          "medianMs": [
+            75.352,
+            70.876
+          ],
+          "samplesMs": [
+            [
+              75.352,
+              92.196,
+              65.447,
+              68.715,
+              90.341
+            ],
+            [
+              102.092,
+              82.581,
+              67.15,
+              64.624,
+              70.876
+            ]
+          ],
+          "peakRssKiB": [
+            640,
+            640
+          ]
+        },
+        {
+          "bytes": 33554432,
+          "medianMs": [
+            321.398,
+            296.761
+          ],
+          "samplesMs": [
+            [
+              321.398,
+              282.879,
+              357.374,
+              295.322,
+              357.359
+            ],
+            [
+              289.671,
+              329.373,
+              296.761,
+              308.302,
+              288.299
+            ]
+          ],
+          "peakRssKiB": [
+            640,
+            640
+          ]
+        }
+      ]
+    },
+    {
+      "order": [
+        "Portal",
+        "Blood"
+      ],
+      "positivePerLanguage": 12,
+      "negativePerLanguage": 5,
+      "strippedBytes": [
+        14608,
+        125824
+      ],
+      "freshBuildMs": [
+        [
+          557.864,
+          387.826,
+          436.803
+        ],
+        [
+          1540.017,
+          1259.826,
+          1108.756
+        ]
+      ],
+      "repeatBuildMs": [
+        [
+          472.868,
+          384.57,
+          388.733
+        ],
+        [
+          5.581,
+          7.584,
+          8.35
+        ]
+      ],
+      "medianFreshBuildMs": [
+        436.803,
+        1259.826
+      ],
+      "medianRepeatBuildMs": [
+        388.733,
+        7.584
+      ],
+      "runtime": [
+        {
+          "bytes": 65536,
+          "medianMs": [
+            1.576,
+            1.789
+          ],
+          "samplesMs": [
+            [
+              1.518,
+              1.665,
+              1.576,
+              2.021,
+              1.554
+            ],
+            [
+              1.895,
+              1.789,
+              2.975,
+              1.472,
+              1.642
+            ]
+          ],
+          "peakRssKiB": [
+            640,
+            640
+          ]
+        },
+        {
+          "bytes": 1048576,
+          "medianMs": [
+            10.814,
+            11.019
+          ],
+          "samplesMs": [
+            [
+              10.756,
+              10.656,
+              11.655,
+              10.814,
+              29.176
+            ],
+            [
+              11.019,
+              10.541,
+              11.954,
+              11.772,
+              9.409
+            ]
+          ],
+          "peakRssKiB": [
+            640,
+            640
+          ]
+        },
+        {
+          "bytes": 8388608,
+          "medianMs": [
+            120.707,
+            87.526
+          ],
+          "samplesMs": [
+            [
+              103.623,
+              96.91,
+              120.707,
+              190.5,
+              132.555
+            ],
+            [
+              82.578,
+              79.078,
+              93.571,
+              87.526,
+              122.017
+            ]
+          ],
+          "peakRssKiB": [
+            640,
+            640
+          ]
+        },
+        {
+          "bytes": 33554432,
+          "medianMs": [
+            283.153,
+            282.547
+          ],
+          "samplesMs": [
+            [
+              400.56,
+              279.698,
+              459.005,
+              268.252,
+              283.153
+            ],
+            [
+              370.305,
+              282.547,
+              273.538,
+              308.289,
+              271.176
+            ]
+          ],
+          "peakRssKiB": [
+            640,
+            640
+          ]
+        }
+      ],
+      "portalGnuGraphNativeCache": [
+        {
+          "ms": 537.076,
+          "hit": false
+        },
+        {
+          "ms": 8.676,
+          "hit": true
+        },
+        {
+          "ms": 8.325,
+          "hit": true
+        },
+        {
+          "ms": 7.614,
+          "hit": true
+        },
+        {
+          "ms": 32.396,
+          "hit": true
+        },
+        {
+          "ms": 8.3,
+          "hit": true
+        },
+        {
+          "ms": 7.357,
+          "hit": true
+        },
+        {
+          "ms": 7.045,
+          "hit": true
+        }
+      ],
+      "portalGnuGraphMedianHitMs": 8.3
+    }
+  ]
+}

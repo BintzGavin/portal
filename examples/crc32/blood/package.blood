@@ -1,0 +1,5 @@
+Package {
+ name: "crc32_file"
+ entry: "crc32_file.main"
+ caps: [.Fs, .Env, .Stdio]
+}
