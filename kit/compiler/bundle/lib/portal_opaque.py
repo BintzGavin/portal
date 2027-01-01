@@ -137,7 +137,7 @@ def validate(program,foreign,resources,signatures,Error):
     if bound.get(s[1]):raise Error('opaque owner cannot be assigned')
     expression(s[-1],bound,depth)
    elif k in ('return','expr'):expression(s[1],bound,depth)
-   elif k=='break':pass
+   elif k in ('break','continue'):pass
    else:raise Error('unsupported opaque validation statement '+str(k))
  for _,params,r,b in functions:
   for _,t in params:bad(t)

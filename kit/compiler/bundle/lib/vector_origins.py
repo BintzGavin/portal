@@ -50,7 +50,7 @@ class _Effects:
         if self.remaining < 0:
             raise _Unknown
         tag = node[0]
-        if tag in ('num','float','bool','str','name','break'):
+        if tag in ('num','float','bool','str','name','break','continue'):
             return
         if tag == 'def':
             self.visit(node[4], env)

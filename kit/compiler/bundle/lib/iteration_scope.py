@@ -58,7 +58,7 @@ def plan(emitter, loop, checked_outer=None):
         if not isinstance(node,tuple) or not node:
             return False
         tag = node[0]
-        if tag in ('num','bool','float','str','name','break'):
+        if tag in ('num','bool','float','str','name','break','continue'):
             continue
         if tag == 'def':
             if not supported(node[3]):return False

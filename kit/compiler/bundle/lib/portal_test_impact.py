@@ -80,7 +80,7 @@ class Index:
     self.expression(rel,s[1],loc,dep)
     for _,_,b in s[2]:self.block(rel,b,loc,dep)
    elif k=='arena':self.block(rel,s[1],loc,dep)
-   elif k=='break':pass
+   elif k in ('break','continue'):pass
    else:raise Uncertain('unsupported statement: '+str(k))
  def closure(self,key):
   seen=set();todo=[key]

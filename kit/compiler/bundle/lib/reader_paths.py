@@ -38,7 +38,7 @@ class _Paths:
         self.fuel-=1
         if self.fuel<0:raise _Unknown
         tag=node[0]
-        if tag in ('num','bool','float','str','name','break'):return
+        if tag in ('num','bool','float','str','name','break','continue'):return
         if tag in ('def','set','set_field','return','expr','field'):
             if node[-1] is not None:
                 self.visit(node[1] if tag=='field' else node[-1],types,bindings,block)

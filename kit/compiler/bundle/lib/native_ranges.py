@@ -95,7 +95,16 @@ class Facts:
         if t != 'str' or mutable or not nonnegative_start(stmts, pos, name):
             return
         # Require a single monotone update at the very end. Break and return
-        # paths do not reach a subsequent iteration. No indirect scalar writes.
+        # paths do not reach a subsequent iteration. A continue can skip the
+        # update; retain ordinary checks for that loop rather than assume it.
+        pending = [body]
+        while pending:
+            node = pending.pop()
+            if isinstance(node, (tuple, list)):
+                if node and node[0] == 'continue':
+                    return
+                pending.extend(node)
+        # No indirect scalar writes.
         if not body or body[-1][:2] != ('set',name) or assigns(body[:-1],name):
             return
         step = affine(body[-1][2])

@@ -1,0 +1,24 @@
+// Classify signed decimal readings; zero means skip, 99 ends this batch.
+fn main()->i64{
+ if argc()!=2{return 1;}
+ let body:result<str>=try_read_file(arg(1));
+ if !is_ok(body){return 2;}
+ let fields:vec<str>=split_whitespace(value(body));
+ var i:i64=0;var positive:i64=0;var negative:i64=0;var invalid:i64=0;
+ while i<length(fields){
+  arena{
+   let parsed:result<i64>=parse_i64(get(fields,i));
+   i=i+1;
+   if !is_ok(parsed){invalid=invalid+1;continue;}
+   let x:i64=value(parsed);
+   if x==99{break;}
+   else if x==0{continue;}
+   else if x>0{positive=positive+1;}
+   else{negative=negative+1;}
+  }
+ }
+ print(i64_text(positive));print(" ");
+ print(i64_text(negative));print(" ");
+ print(i64_text(invalid));print("\n");
+ return 0;
+}

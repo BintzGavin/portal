@@ -20,7 +20,7 @@ def eligible(emitter):
             elif k=='set':ok=expr(s[2])
             elif k=='if':ok=expr(s[1]) and block(s[2]) and block(s[3])
             elif k=='while':ok=expr(s[1]) and block(s[2])
-            elif k=='break':ok=True
+            elif k in ('break','continue'):ok=True
             elif k in ('return','expr'):ok=expr(s[1])
             else:return False
             if not ok:return False

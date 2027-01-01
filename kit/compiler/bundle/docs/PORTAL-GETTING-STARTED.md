@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.4
+# Portal source kit · 1.22.0-rc.5
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -33,6 +33,18 @@ Expect five passing tests and `{"unit":"pump","remaining":3}`. The local package
     .portal/bin/labels '🎨👩‍🔧a!'
 
 Expect six passing tests and 🎨👩‍🔧a. The input is normalized to NFC and then shortened to three extended grapheme clusters. Use the [notice workflow](NOTICES.md) before transferring a binary or source artifact.
+
+## Control flow
+
+Use `else if` for ordered, mutually exclusive alternatives. Each condition is evaluated only if all previous alternatives were false. An optional final `else` handles the remaining cases.
+
+    fn magnitude_class(value:i64)->i64{
+     if value<0{return -1;}
+     else if value==0{return 0;}
+     else{return 1;}
+    }
+
+Use `continue;` within a `while` to skip the remaining statements and re-evaluate the loop condition. It targets the innermost loop, like `break;` targets the innermost loop's exit. Both release any arenas exited by the jump, leaving enclosing regions intact. Increment a manual loop counter before a continue that would otherwise skip its update. `continue` is a reserved keyword in this revision; rename any older identifier that uses that spelling.
 
 ## Next steps
 

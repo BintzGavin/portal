@@ -128,7 +128,7 @@ class Parser:
         if t.kind!='id':
             shown=repr(t.value[:60])+('...' if len(t.value)>60 else '')
             raise hints.syntax(Error(f"line {t.line}: expected identifier, got {shown} (column {t.column})"),"syntax.identifier",self.filename,t)
-        if t.value in {'fn','use','let','var','if','else','while','return','break','true','false','record','enum','match','arena','pub','as','extern'}:
+        if t.value in {'fn','use','let','var','if','else','while','return','break','continue','true','false','record','enum','match','arena','pub','as','extern'}:
             raise hints.syntax(Error(f"line {t.line}: expected identifier; '{t.value}' is a reserved keyword, choose a different name (column {t.column})"),"syntax.identifier",self.filename,t)
         if t.value.startswith(('__m_','__g_')):
             raise hints.syntax(Error(f"line {t.line}: expected identifier; name prefix '{t.value[:4]}' is reserved for generated symbols (column {t.column})"),"syntax.identifier",self.filename,t)
@@ -259,13 +259,16 @@ class Parser:
             return ('match',e,arms)
         if self.at('if'):
             self.take();e=self.expr();a=self.block();b=[]
-            if self.at('else'):self.take();b=self.block()
+            if self.at('else'):
+                self.take()
+                b=[self.stmt()] if self.at('if') else self.block()
             return ('if',e,a,b)
         if self.at('while'):
             self.take(); e=self.expr();return ('while',e,self.block())
         if self.at('return'):
             self.take();e=None if self.at(';') else self.expr();self.take(';');return ('return',e)
-        if self.at('break'):self.take();self.take(';');return ('break',)
+        if self.at('break') or self.at('continue'):
+            k=self.take().value;self.take(';');return (k,)
         if self.tok().kind=='id' and self.t[self.i+1].value in ('=','.'):
             before=self.i;n=self.ident();fields=[]
             while self.at('.'):self.take();fields.append(self.ident())
@@ -1039,9 +1042,9 @@ class Emit:
                         else:c.append(('if ' if i==0 else 'else if ')+f'({v} == {enum_symbol(en,variant)}) '+self.block(body))
                 elif k=='while':
                     c+=iteration_scope.emit_loop(self,ss,pos)
-                elif k=='break':
-                    if not self.loop:raise Error("break outside loop")
-                    c+=self.scope_unwind(self.loop_regions[-1])+['break;']
+                elif k in ('break','continue'):
+                    if not self.loop:raise Error(k+" outside loop")
+                    c+=self.scope_unwind(self.loop_regions[-1])+[k+';']
                 elif k=='return':
                     if s[1] is None:
                         self.need('void',self.ret);c+=self.scope_unwind(0)+['return;']
