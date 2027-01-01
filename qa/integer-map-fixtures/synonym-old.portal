@@ -1,0 +1,2 @@
+record Item{label:str;amount:i64;}
+fn main()->i64{let m:map<Item>=map_new<Item>();map_store(m,"x",Item("one",42));let v:vec<str>=map_keys(m);print(get(v,0));print_i64(value(map_find(m,"x")).amount);return 0;}

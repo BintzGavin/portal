@@ -1,0 +1,26 @@
+record Item { label:str; bytes:i64; }
+fn main()->i64{
+ let m:map<i64,Item>=map_new<i64,Item>();let alias:map<i64,Item>=m;
+ let rows:vec<str>=split(read_file(arg(1)),"\n");
+ for p in range(0,length(rows)){
+  arena{
+   let fields:vec<str>=split(get(rows,p),"\t");let op:str=get(fields,0);let id:i64=value(parse_i64(get(fields,1)));
+   if eq(op,"S")||eq(op,"A"){
+    let row:Item=Item(get(fields,2),value(parse_i64(get(fields,3))));
+    if eq(op,"A"){if map_add(alias,id,row){print("A1\n");}else{print("A0\n");}}
+    else{map_store(m,id,row);}
+   }else if eq(op,"D"){
+    if map_erase(alias,id){print("D1\n");}else{print("D0\n");}
+   }else if eq(op,"Q"){
+    let found:result<Item>=map_find(alias,id);
+    if is_ok(found){let row:Item=value(found);print(row.label);print("|");print_i64(row.bytes);print("\n");}
+    else{print("missing\n");}
+   }else{return 1;}
+  }
+ }
+ let keys:vec<i64>=map_keys(m);if length(keys)!=map_length(alias){return 2;}
+ for i in range(0,length(keys)){
+  let id:i64=get(keys,i);let row:Item=value(map_find(m,id));print_i64(id);print("|");print(row.label);print("|");print_i64(row.bytes);print("\n");
+ }
+ return 0;
+}

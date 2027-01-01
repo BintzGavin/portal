@@ -1,0 +1,10 @@
+use "index.portal" as index;
+record Item { title:str; amount:i64; }
+fn main()->i64{
+ let m:map<i64,Item>=index::make::<Item>();
+ if !index::add::<Item>(m,-7,Item("prior",42)){return 1;}
+ if !index::add::<Item>(m,0,Item("zero",0)){return 2;}
+ let x:Item=value(index::fetch::<Item>(m,-7));
+ let keys:vec<i64>=map_keys(m);if length(keys)!=2||get(keys,0)!=-7||get(keys,1)!=0{return 3;}
+ print(x.title);print(" ");print_i64(x.amount);return 0;
+}

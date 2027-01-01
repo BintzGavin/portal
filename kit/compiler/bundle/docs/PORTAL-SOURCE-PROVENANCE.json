@@ -374,5 +374,53 @@
     },
     "reviewed_patch_sha256": "2fcaff6c0364a263df20be7c8ea5a799ab18235038f7a47364ac9413bdf9bd2a",
     "scope": "Optional generic string-key map range with lazy sorted map-owned index, owned key result and membership invalidation; prior provenance sections preserved. No automatic replacement or general performance claim."
+  },
+  "rc31_native_integer_maps_overlay": {
+    "base_commit": "163a991503200914cbb1b722399e95d8812b7cda",
+    "base_sdk_manifest_sha256": "7dbef587133b302121ee5b33fd869df67fa0104c00bb55455062a78edbe6d369",
+    "guarded_sources": {
+      "lib/effect_report.py": {
+        "before": "854cff8fcf5b4aa723c52d19f04c22eb4541416472da0b55c769a47c1fe71b8b",
+        "after": "6dd4aa5ae96003664601d85b4e40fa1e044f260fd2633403de1d574054c5e30c"
+      },
+      "lib/generics.py": {
+        "before": "ce13a636dcd63dd1766a5960abcdf4f40d8e6257ce7b5bebfc45108ab550960e",
+        "after": "038beb3368285f18f670dfbcbab39b3632bf7aa4e3ee95c53b014dbd2b2a4d81"
+      },
+      "lib/portal_compiler.py": {
+        "before": "f784175d29b589c56341ed8a2ffd295d4075758d7d2c54e98650e51948566d65",
+        "after": "614891ef29715436be959f185ca31449bda1f24bdbfae6231fdbbbf8cd531ca2"
+      },
+      "lib/portal_core.py": {
+        "before": "e9175a13cd0a45d103f2377015265c87db0c463eef77ee994986da11412bfbb8",
+        "after": "0e37fe7592bc5e4f11837d2a7af7e9f6be0c8b48c6ffc4dc6941428d077ba0c9"
+      },
+      "lib/portal_frontend.py": {
+        "before": "57916bf35f981fb70ea4659fdfb694249b081a603af95a76fcf41203ad9ab3f2",
+        "after": "aac0b1959857cae97642bdfa4bb10953e3ee5d5e76546dde95ec7bc816cfb660"
+      },
+      "lib/portal_generic_core.py": {
+        "before": "325f63d68abd05524c3e68c9b60d1065b28f8b962dd19a0ebd74cec9db7beea5",
+        "after": "f01fb7d1df42544ace58529f2295919d18abf6c1e65ddc09dd5ff3f3e537fea1"
+      },
+      "lib/portal_intrinsics.py": {
+        "before": "ea2d66097305af85b66db82f4f98d4c5bb01b83a8f25419341367ce8b4de1614",
+        "after": "17ed8d3b667e58c3a6699542a0a54b2f8be6f8b0876be729493fc2f4320ee1e2"
+      },
+      "lib/portal_records.py": {
+        "before": "12fb4e73ba2e7ad4747fe22f676aba6b30554f1e21c49cc12a763d5890a3dca0",
+        "after": "b3c9b6300a071e9fb314c97636c5a4a16ac09519079c530af7fa158ad62ec685"
+      },
+      "lib/presence.py": {
+        "before": "490aeaeaf7efc612cd44513ddf58e0525dfca2e3befd1867b87fb066798ae706",
+        "after": "f33c8c6f570cd68df6e1cd73d5f8310cb5c2750883546190d1dc1577fe322fcc"
+      },
+      "lib/int_map_codegen.py": {
+        "before": null,
+        "after": "4947243f2fbc69da00fe1a05b133d7f05cf43e32f299ab5db301b13ff9032331"
+      }
+    },
+    "reviewed_patch_sha256": "f3dd1a9e6b41e78ab694d929c2351e6cb8d39b39468eb2a92d597db8e6b9ca4b",
+    "scope": "Concrete signed i64 generic map keys; same mutable collection API and explicit str shorthand equivalence. No arbitrary comparator, concurrent map, or general speed claim. Historical overlay provenance retained."
   }
 }

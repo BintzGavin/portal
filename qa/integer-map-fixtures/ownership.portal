@@ -1,0 +1,33 @@
+record Inner { name:str; }
+record Item { meta:Inner; qty:i64; }
+fn plus(prev:Item,delta:i64)->Item{return Item(prev.meta,prev.qty+delta);}
+fn check<T>(m:map<i64,T>,id:i64)->result<T>{return map_find(m,id);}
+fn main()->i64{
+ let m:map<i64,Item>=map_new<i64,Item>();let alias:map<i64,Item>=m;
+ let min:i64=-9223372036854775807-1;let max:i64=9223372036854775807;
+ map_store(m,min,Item(Inner("minimum"),1));map_store(m,max,Item(Inner("maximum"),2));
+ map_store(m,0,Item(Inner("zero"),3));map_store(m,-1,Item(Inner("negative"),4));
+ if map_length(alias)!=4||map_add(alias,min,Item(Inner("bad"),99)){return 1;}
+ if value(check::<Item>(m,min)).qty!=1{return 2;}
+ let keys:vec<i64>=map_keys(alias);if length(keys)!=4||get(keys,0)!=min||get(keys,1)!=-1||get(keys,2)!=0||get(keys,3)!=max{return 3;}
+ let data:str=read_file(arg(1));
+ arena{map_store(alias,17,Item(Inner(concat(data,"tail")),8));}
+ let saved:Item=value(map_find(m,17));
+ arena{
+  map_accumulate(alias,17,Item(Inner("bad"),0),11,plus);
+  if value(map_find(m,17)).qty!=19{return 4;}
+  if !map_erase(m,17){return 5;}
+  map_store(alias,17,Item(Inner("replacement"),31));
+  if !eq(saved.meta.name,concat(data,"tail"))||saved.qty!=8{return 6;}
+  if !map_erase(m,min)||map_erase(m,min){return 7;}
+  map_store(m,min,Item(Inner("back"),55));
+ }
+ if !eq(saved.meta.name,concat(data,"tail"))||value(map_find(alias,min)).qty!=55||get(keys,0)!=min{return 8;}
+ if !map_erase(m,max)||is_ok(map_find(m,max)){return 9;}
+ if length(keys)!=4||get(keys,3)!=max{return 10;}
+ let names:map<i64,str>=map_new<i64,str>();arena{map_store(names,0,concat("raw",data));}
+ let old:str=value(map_find(names,0));map_store(names,0,"new");if !eq(old,concat("raw",data)){return 11;}
+ let numbers:map<i64,u64>=map_new<i64,u64>();map_store(numbers,-2,18446744073709551615u64);if value(map_find(numbers,-2))!=18446744073709551615u64{return 12;}
+ let names2:map<str,Item>=map_new<str,Item>();map_store(names2,"x",saved);if value(map_find(names2,"x")).qty!=8{return 13;}
+ print("native integer-key ownership PASS\n");return 0;
+}

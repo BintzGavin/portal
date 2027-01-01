@@ -15,6 +15,7 @@ import frozen_arrays as arrays
 import policy_fast
 import effect_report
 import map_codegen
+import int_map_codegen
 import map_storage
 from native_ranges import Facts, ANY
 import local_storage
@@ -165,11 +166,13 @@ class Parser:
         t=self.ident()
         if self.at('::'):self.take();t+='::'+self.ident()
         if t in ('vec','result','map'):
-            self.take('<');elem=self.ty()
+            self.take('<');elem=self.ty();key=None
+            if t=='map' and self.at(','):
+                self.take(',');key=elem;elem=self.ty()
             if self.at('>='):
                 tok=self.tok();self.t[self.i]=Token('op','=',tok.line,tok.column)
             else:self.take('>')
-            return f'{t}<{elem}>'
+            return int_map_codegen.parse(key,elem,Error) if key is not None else f'{t}<{elem}>'
         return t
     def program(self):
         uses=[]; fs=[]; records=[];self.use_tokens=[]
@@ -325,7 +328,11 @@ class Parser:
                 if not self.at('('):raise Error('explicit type arguments require a function call')
             generic=None
             if type_args is None and t.value in ('vec_new','map_new','ok','err') and self.at('<'):
-                self.take('<');generic=self.ty();self.take('>')
+                self.take('<');generic=self.ty()
+                if t.value=='map_new' and self.at(','):
+                    self.take(',');key=generic;generic=self.ty();mt=int_map_codegen.parse(key,generic,Error)
+                    if int_map_codegen.integer(mt):name=int_map_codegen.NAME
+                self.take('>')
             elif type_args is None and (name in ('vec_filled','vec_reuse') or name in json_codec.OPS or name in presence.OPS or name in arrays.OPS) and self.at('<'):
                 # Only the complete intrinsic call form claims this identifier.
                 # Type parsing can split >=, so restore tokens as well as cursor.
@@ -446,6 +453,7 @@ def load_project(path,root,foreign=None,read_source=None):
             if t in type_params:return t
             if t.startswith('vec<'):return 'vec<'+ty(t[4:-1],origin)+'>'
             if t.startswith('map<'):return 'map<'+ty(t[4:-1],origin)+'>'
+            if int_map_codegen.integer(t):return int_map_codegen.typed(ty(int_map_codegen.value(t),origin))
             if t.startswith('result<'):return 'result<'+ty(t[7:-1],origin)+'>'
             return resolve(t,origin=origin)
         if foreign is not None:
@@ -462,6 +470,7 @@ def load_project(path,root,foreign=None,read_source=None):
             if t in type_params:return
             if t.startswith('vec<'):return public_type(t[4:-1])
             if t.startswith('map<'):return public_type(t[4:-1])
+            if int_map_codegen.integer(t):return public_type(int_map_codegen.value(t))
             if t.startswith('result<'):return public_type(t[7:-1])
             if t in local and t not in exports:raise Error('public signature exposes private module type '+t)
         # Handle qualified callback name before generic expression traversal.
@@ -548,6 +557,7 @@ class Emit:
         self.local_foreign={n:k for n,k in foreign.items() if k[0]=='local'}
         for n,k in self.local_foreign.items():
             args,r=self.sig[n]
+            if any(int_map_codegen.integer(t) for t in args+[r]):raise Error('native integer-key maps have no local C ABI')
             for t in args:self.typecheck(t,False)
             self.typecheck(r,False)
             def has_enum(t):
@@ -593,6 +603,13 @@ class Emit:
             e=t[4:-1]
             if e in self.native_records or e not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str') and e not in self.records and e not in self.enums:raise Error("vector element type is not currently supported")
             self.vecs.add(e);TYPES[t]='GVec_'+e+' *'
+        if int_map_codegen.integer(t):
+            if self.policy_module:raise Error('native integer-key maps unavailable in live policy modules')
+            e=int_map_codegen.value(t)
+            if not self.immutable_value(e):raise Error('map value must be plain scalar/string/record')
+            if not hasattr(self,'intmaps'):self.intmaps=set();self.erased_intmaps=set()
+            self.intmaps.add(e);TYPES[t]='GIntMap_'+e+' *'
+            self.typecheck('vec<i64>',False)
         if t.startswith('map<') and t.endswith('>'):
             e=t[4:-1]
             if not self.immutable_value(e):raise Error("map value must be plain scalar/string/record")
@@ -627,6 +644,7 @@ class Emit:
             seen.add(n)
             def walk(node):
                 if not isinstance(node,(tuple,list)):return
+                if isinstance(node,tuple) and node and node[:2]==('gcall',int_map_codegen.NAME):raise Error(f'parallel worker {name}: forbidden effect map_new<i64,V>')
                 if isinstance(node,tuple) and node and node[0]=='call':
                     target=node[1]
                     if target=='map_accumulate':
@@ -646,6 +664,8 @@ class Emit:
     def need(self,got,want):
         if got!=want and (presence.contains(got) or presence.contains(want) or arrays.contains(got) or arrays.contains(want)):
             presence.need(got,want,'optional value',Error)
+        if got!=want and (int_map_codegen.integer(got) or int_map_codegen.integer(want)):
+            g,w=presence.readable(got),presence.readable(want);raise hints.note(Error(f'expected {w}, got {g}'),"type.mismatch",expected=w,actual=g)
         if got!=want:raise hints.note(Error(f"expected {want}, got {got}"),"type.mismatch",expected=want,actual=got)
     def lookup(self,n):
         for s in reversed(self.scope):
@@ -713,6 +733,10 @@ class Emit:
                 nt,nc,np=self.materialize(self.expr(a[0]));self.need(nt,'i64')
                 xt,xc,xp=self.materialize(self.expr(a[1]));self.need(xt,e)
                 return t,f'lt_vec_filled_{e}({nc},{xc})',np+xp
+            if n==int_map_codegen.NAME:
+                t=int_map_codegen.typed(e);self.typecheck(t,False)
+                if a:raise Error('map_new<K,V>() takes no arguments')
+                return t,f'lt_gimap_new_{e}()',[]
             if n=='map_new':
                 t='map<'+e+'>';self.typecheck(t,False)
                 if a:raise Error('map_new<T>() takes no arguments')
@@ -811,6 +835,7 @@ class Emit:
             if n==map_codegen.QUALIFIED or (n==map_codegen.NAME and n not in self.sig):
                 if len(a)!=3:raise Error('map_range_keys wrong argument count')
                 mt,m,pre=self.materialize(self.expr(a[0]))
+                if int_map_codegen.integer(mt):raise Error('map_range_keys requires string keys')
                 if not mt.startswith('map<'):raise Error('map_range_keys expects map<T>')
                 e=mt[4:-1];self.typecheck(mt,False)
                 lt,lo,lp=self.materialize(self.expr(a[1]));self.need(lt,'str');pre+=lp
@@ -822,17 +847,19 @@ class Emit:
                 count={'map_store':3,'map_add':3,'map_find':2,'map_erase':2,'map_keys':1,'map_length':1,'map_accumulate':5}[n]
                 if len(a)!=count:raise Error(n+' wrong argument count')
                 mt,m,pre=self.materialize(self.expr(a[0]))
-                if not mt.startswith('map<'):raise Error(n+' expects map<T>')
-                e=mt[4:-1];self.typecheck(mt,False);stem='lt_gmap_'
-                if n=='map_keys':return 'vec<str>',f'{stem}keys_{e}({m})',pre
+                intmap=int_map_codegen.integer(mt)
+                if not intmap and not mt.startswith('map<'):raise Error(n+' expects map<T>')
+                e=int_map_codegen.value(mt) if intmap else mt[4:-1];self.typecheck(mt,False)
+                stem='lt_gimap_' if intmap else 'lt_gmap_';entry_type='GIntEntry_' if intmap else 'GEntry_'
+                if n=='map_keys':return ('vec<i64>' if intmap else 'vec<str>'),f'{stem}keys_{e}({m})',pre
                 if n=='map_length':return 'i64',f'{stem}length_{e}({m})',pre
-                kt,k,kp=self.materialize(self.expr(a[1]));self.need(kt,'str');pre+=kp
+                kt,k,kp=self.materialize(self.expr(a[1]));self.need(kt,'i64' if intmap else 'str');pre+=kp
                 if n=='map_find':
                     rt='result<'+e+'>';self.typecheck(rt,False);v=self.fresh()
                     pre += [f'{TYPES[rt]} {v}={{0}};',f'{v}.ok={stem}find_{e}({m},{k},&{v}.value);',f'if(!{v}.ok){v}.error=lt_s("map key missing",15);']
                     return rt,v,pre
                 if n=='map_erase':
-                    self.erased_maps.add(e)
+                    (self.erased_intmaps if intmap else self.erased_maps).add(e)
                     return 'bool',f'{stem}erase_{e}({m},{k})',pre
                 et,x,xp=self.materialize(self.expr(a[2]));self.need(et,e);pre+=xp
                 if n=='map_accumulate':
@@ -840,7 +867,7 @@ class Emit:
                     if not self.immutable_value(dt) or a[4][0]!='name' or self.sig.get(a[4][1])!=([e,dt],e) or a[4][1] not in self.function_bodies:
                         raise Error('map_accumulate expects named fn(T,Delta)->T with plain value Delta')
                     present=self.fresh();entry=self.fresh();result=self.fresh();cb=a[4][1]
-                    pre += [f'bool {present};',f'GEntry_{e} *{entry}={stem}entry_{e}({m},{k},&{present});',f'{TYPES[e]} {result}=f_{cb}({present}?{entry}->value:{x},{d});']
+                    pre += [f'bool {present};',f'{entry_type}{e} *{entry}={stem}entry_{e}({m},{k},&{present});',f'{TYPES[e]} {result}=f_{cb}({present}?{entry}->value:{x},{d});']
                     return 'void',f'{stem}assign_{e}({m},{entry},{result},!{present})',pre
                 operation='store' if n=='map_store' else 'add'
                 return ('void' if n=='map_store' else 'bool'),f'{stem}{operation}_{e}({m},{k},{x})',pre
@@ -1002,6 +1029,7 @@ class Emit:
             return [f'if ({v}.ok) {{']+copy+['} else {',f'{v}.error=lt_copy_in({dest},{v}.error);','}']
         if t in self.records and t not in self.native_records:
             return [line for f,ft in self.records[t].items() for line in self.scope_return_copy(ft,v+'.m_'+f,dest)]
+        if int_map_codegen.integer(t):raise Error('owned reference cannot return across arena: '+presence.readable(t))
         raise Error('owned reference cannot return across arena: '+t)
     def scope_unwind(self,depth):
         return [f'lt_arena_end(&{r});' for r in reversed(self.arenas[depth:])]
@@ -1178,7 +1206,8 @@ class Emit:
             c.insert(1,pathlib.Path(__file__).resolve().with_name('gzip_runtime.h').read_text())
         if self.stage_used:c.insert(1,pathlib.Path(__file__).resolve().with_name('stage_runtime.h').read_text())
         map_fields={e:map_storage.fields(self,e) for e in self.maps}
-        cell_maps=any(map_fields.values())
+        intmap_fields={e:map_storage.fields(self,e) for e in getattr(self,'intmaps',())}
+        cell_maps=any(map_fields.values()) or any(intmap_fields.values())
         if self.reuse or cell_maps:reuse_codegen.header(c)
         if self.erased_maps:c.append(map_storage.KEY)
         if cell_maps:c.append(map_storage.POLICY)
@@ -1223,13 +1252,15 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
         c.extend(numeric_codegen.generate(self))
         c.extend(parts_codegen.generate(self))
         c.extend(position_codegen.generate(self))
+        def mapcopies(t,z):
+            if t=='str':
+                self.share_values=True
+                return [f'{z}=lt_value_in(m->owner,{z});']
+            return [q for f,ft in self.records.get(t,{}).items() for q in mapcopies(ft,z+'.m_'+f)]
         for e in sorted(self.maps):
-            def mapcopies(t,z):
-                if t=='str':
-                    self.share_values=True
-                    return [f'{z}=lt_value_in(m->owner,{z});']
-                return [q for f,ft in self.records.get(t,{}).items() for q in mapcopies(ft,z+'.m_'+f)]
             c.extend(map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),map_fields[e],e in self.erased_maps,e in getattr(self,'range_maps',set())))
+        for e in sorted(getattr(self,'intmaps',())):
+            c.extend(int_map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),intmap_fields[e],e in self.erased_intmaps))
         if self.share_values or any(op=='freeze' for op,_ in self.array_ops):
             c.insert(c.index('#include "runtime.h"')+1,pathlib.Path(__file__).resolve().with_name('value_storage.h').read_text())
         if self.array_ops:c.append(arrays.runtime(self,TYPES,Error))

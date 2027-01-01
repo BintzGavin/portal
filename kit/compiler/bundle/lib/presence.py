@@ -19,6 +19,7 @@ def wrap(t):
 def readable(t):
     if arrays.is_array(t):return readable(arrays.inner(t))+'[]'
     if optional(t):return readable(inner(t))+'?'
+    if t.startswith('__g_imap<'):return 'map<i64,'+readable(t[len('__g_imap<'):-1])+'>'
     if '<' in t:
         base,rest=t.split('<',1)
         return base+'<'+readable(rest[:-1])+'>'
@@ -35,7 +36,7 @@ def materialize(records,fs,Error,signatures=None):
     if any(optional(n) or arrays.is_array(n) for n,_ in records):return records # already lowered for typed closures
     ordered=[];done=set();plain=set(BASE)
     def include(t):
-        if t.startswith(('result<','map<','vec<')):
+        if t.startswith(('result<','map<','vec<','__g_imap<')):
             include(t[t.index('<')+1:-1]);return
         if t in done:return
         if arrays.is_array(t):

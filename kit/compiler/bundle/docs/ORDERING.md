@@ -6,6 +6,8 @@ Use `sort(rows)` on a mutable vec<i64>, vec<f64>, vec<str>, vec_i64 or vec_str. 
 
 The generic map already returns an ascending byte-sorted, owned vector of its key names.
 
+`map_keys` already returns sorted string keys. For a native [integer-key typed map](NUMBERS.md#native-integer-key-typed-maps), the same operation returns a fresh `vec<i64>` in signed ascending order.
+
 For stable custom ordering use a typed or graph-v1 project. Add the local package with `portal add-stdlib collections@0.2.0 --alias col`. The unversioned default stays at 0.1.0. No changes to existing locks are needed unless adopting this function.
 
     use "pkg:col" as col;

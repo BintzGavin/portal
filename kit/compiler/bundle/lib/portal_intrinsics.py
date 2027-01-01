@@ -65,7 +65,7 @@ def rows(compiler, origin):
     entry('vec_swap',form('vec_swap(v: V, a: i64, b: i64) -> void',3),[vector_overloads,'Plain data element required; zero-based indices must both be valid.'],vector_edits,'lower')
     entry('sort',form('sort(v: V) -> void',1),['V must be vec_i64, vec_str, vec<i64>, vec<str> or vec<f64>. Sorts in place; strings use byte order.'],order_codegen,'lower')
     entry('sort_str',form('sort_str(v: vec_str | vec<str>) -> void',1),['Sorts in place using byte order. The legacy fixed declaration is separately visible.'],order_codegen,'lower')
-    entry('map_new',form('map_new<T>() -> map<T>',0,'map_new<i64>()'),['Explicit <T> is the value type; keys are str. Values must be plain scalar/string/record data.'])
+    entry('map_new',[form('map_new<T>() -> map<T>',0,'map_new<i64>()'),form('map_new<str,T>() -> map<T>',0),form('map_new<i64,T>() -> map<i64,T>',0,'map_new<i64,str>()')],['Explicit <T> is the value type; shorthand keys are str. Two-argument forms take concrete str or i64 keys. Values must be plain scalar/string/record data.'])
     for name,syntax,arity,note in (
         ('map_store','map_store(m: map<T>, key: str, value: T) -> void',3,'Insert or replace.'),
         ('map_add','map_add(m: map<T>, key: str, value: T) -> bool',3,'Insert only; false if the key exists.'),
@@ -76,7 +76,12 @@ def rows(compiler, origin):
         ('map_length','map_length(m: map<T>) -> i64',1,'Number of entries.'),
         ('map_accumulate','map_accumulate(m: map<T>, key: str, initial: T, delta: D, worker: fn(T,D)->T) -> void',5,'Named top-level worker; plain immutable D. Worker receives existing value or initial and delta, and its result is stored.'),
     ):
-        entry(name,form(syntax,arity),['T is inferred from map<T>; keys are strings.',note])
+        if name=='map_range_keys':
+            entry(name,form(syntax,arity),['T is inferred from map<T>; keys are strings.',note])
+        else:
+            native=syntax.replace('m: map<T>','m: map<i64,T>').replace('key: str','key: i64')
+            if name=='map_keys':native=native.replace('vec<str>','vec<i64>')
+            entry(name,[form(syntax,arity),form(native,arity)],['Value T and key kind are inferred from the map; keys are str or i64.',note])
     for name,syntax,arity,notes in (
         ('split_whitespace','split_whitespace(text: str) -> vec<str>',1,['ASCII whitespace only; collapses runs.']),
         ('split','split(text: str, separator: str) -> vec<str>',2,['Exact byte separator; empty separator traps.']),

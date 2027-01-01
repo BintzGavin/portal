@@ -1,4 +1,5 @@
 """Typed Portal extension frontend: parser, record materialization and callable lowering."""
+import int_map_codegen
 import portal_layout as layout_names
 import hashlib,collections,pathlib
 from contextlib import contextmanager
@@ -108,6 +109,7 @@ class CallableParser(portal_compiler.Parser):
             if self.at('>='):
                 tok=self.tok();self.t[self.i]=portal_compiler.Token('op','=',tok.line,tok.column)
             else:self.take('>')
+            if t=='map' and len(args)==2:return int_map_codegen.parse(args[0],args[1],portal_compiler.Error)
             if t in ('vec','map','result') and len(args)!=1:raise portal_compiler.Error('collection type requires one argument')
             return type_app(t,args)
         if t in ('vec','map','result'):raise portal_compiler.Error('collection type requires type argument')

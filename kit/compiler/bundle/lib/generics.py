@@ -4,6 +4,7 @@ A template has no generated ABI and is typechecked after substitution. No runtim
 boxing, dispatch, casts or type tags. Existing compiler checks run for every
 reachable instantiation, including lexical arena and transitive worker effects.
 """
+import int_map_codegen
 import hashlib
 from source_locations import carry
 
@@ -51,7 +52,7 @@ def specialize(program, native_types, builtins, Error):
         if t.startswith('__g_presence_'):return typearg(t[len('__g_presence_'):])
         if t in scalars:
             return True
-        for head in ('vec','result','map'):
+        for head in ('vec','result','map','__g_imap'):
             if t.startswith(head+'<') and t.endswith('>'):
                 return t[len(head)+1:-1] in scalars
         return False
@@ -65,6 +66,7 @@ def specialize(program, native_types, builtins, Error):
             return 'vec<'+subst(t[4:-1],env)+'>'
         if t.startswith('map<') and t.endswith('>'):
             return 'map<'+subst(t[4:-1],env)+'>'
+        if int_map_codegen.integer(t):return int_map_codegen.typed(subst(int_map_codegen.value(t),env))
         if t.startswith('result<') and t.endswith('>'):
             return 'result<'+subst(t[7:-1],env)+'>'
         return t

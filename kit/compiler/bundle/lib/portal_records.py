@@ -72,7 +72,7 @@ def materialize_records(recs,fs,templates,signatures):
             return intern_signature(signatures,[rewrite(x) for x in a],rewrite(r))
         if '<' in t:
             n,args=split_type_app(t);args=[rewrite(x) for x in args]
-            if n in ('vec','map','result'):
+            if n in ('vec','map','result','__g_imap'):
                 if len(args)!=1:raise portal_compiler.Error('collection type argument count')
                 return type_app(n,args)
             if n not in templates:raise portal_compiler.Error('unknown generic record '+n)

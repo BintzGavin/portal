@@ -1,0 +1,2 @@
+fn job(x:i64)->i64{let m:map<i64,i64>=map_new<i64,i64>();map_store(m,x,x);return value(map_find(m,x));}
+fn main()->i64{let v:vec<i64>=vec_new<i64>();push(v,1);let w:vec<i64>=parallel_map(v,job,1);return get(w,0);}

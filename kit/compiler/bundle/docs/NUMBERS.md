@@ -117,4 +117,23 @@ Operations evaluate inputs once in source order. The table grows at a bounded lo
 
 Available in ordinary, graph-v1 and typed compilation. See the repository's numeric-counters example for file-backed aggregation.
 
+## Native integer-key typed maps
+
+Use `map<i64,V>` and `map_new<i64,V>()` for a signed native integer key and any plain scalar, string, enum or admissible record value accepted by ordinary typed maps. The established `map<V>` and `map_new<V>()` remain string-key shorthand; the explicit `map<str,V>` and `map_new<str,V>()` spell the same type and constructor. Only concrete `str` and `i64` keys are supported here; no arbitrary key type parameters, float/other numeric keys, callbacks or unchecked narrowing.
+
+    record Asset { label:str; count:i64; }
+    fn main()->i64{
+        let assets:map<i64,Asset>=map_new<i64,Asset>();
+        map_store(assets,42,Asset("sensor",7));
+        let found:result<Asset>=map_find(assets,42);
+        if !is_ok(found){return 1;}
+        print(value(found).label);
+        return 0;
+    }
+
+Use the same `map_store`, `map_add`, `map_find`, `map_erase`, `map_length` and `map_accumulate` semantics. `map_keys` returns a fresh `vec<i64>` sorted by signed key value instead of a string vector. Zero, negative keys and both i64 extrema are valid. The legacy scalar `map_i64_i64` and `imap_*` API remains unchanged. String-only `map_range_keys` is not extended to integer keys here. Both typed map kinds retain owning key/value and lexical arena rules; no raw entry pointers or new cross-ABI layout guarantees.
+
+The native integer-key map uses the existing deterministic integer hash and bounded-load open addressing, with generic value payload cells and a separate occupancy byte per slot. Expected lookup/insert costs are amortized constant under ordinary key distributions, not guaranteed against chosen colliding keys; deletion preserves probe reachability, and sorted key export copies and sorts all live keys. Storing large values in a table can consume more space than a compact native index plus separate dense vectors. This is a convenience and native representation feature, not a promise of faster code. Ordinary, typed and graph-v1 native Linux GNU builds and ordinary/graph incremental paths are the tested scope. Named worker, live policy, local C signatures and map escape from an inner arena are outside this slice. No arbitrary hash/ordering interface, concurrent map or nested mutable collection support is added.
+
+
 For four-byte floating-point measurements, native storage, conversion, finite arithmetic and precision rules, see [native binary32 floating-point values](FLOAT32.md).

@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.30 · source release scope
+# Portal 1.22.0-rc.31 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -45,6 +45,10 @@ The [bounded regular entry read](FILESYSTEM.md#read-a-bounded-regular-entry) acc
 ## Generic ordered map ranges
 
 The optional [map key range](ORDERING.md#query-a-range-of-map-keys) returns an owned byte-sorted vector for a half-open range of current string keys. It lazily indexes only map types that use the operation; membership changes invalidate it. Ordinary, typed, graph-v1, and ordinary/graph incremental Linux native builds are supported; mutable_collection effects do not grant worker access. Frequent membership changes can rebuild the full index, and an explicit cached snapshot may perform better. No automatic replacement of existing map code.
+
+## Native integer-key generic maps
+
+`map<i64,V>` supports concrete signed integer keys and admissible owning scalar, string or record values. The explicit `map<str,V>` is equivalent to the existing string shorthand. Ordinary, typed and graph-v1 native builds and ordinary/graph incremental builds are qualified; existing legacy scalar maps remain unchanged. The generic operations preserve existing lexical arena restrictions. Integer keys sort by signed order. String map ranges remain string-only; arbitrary key types, workers and native C ABI use are not supported by this addition. See [numeric map guide](NUMBERS.md).
 
 ## Parallel batches
 
