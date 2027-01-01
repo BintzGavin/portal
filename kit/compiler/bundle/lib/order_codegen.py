@@ -1,5 +1,34 @@
-"""Native scalar ordering. One evaluation, no copies of string payloads."""
+"""Native scalar and stable literal-field ordering. No copies of string payloads."""
+import hashlib
+import fixed_widths as fw
+
+KEYS = ('str','i64','f64','f32',*fw.WIDTHS)
+
+def field_symbol(element,path):
+    return "lt_order_field_"+hashlib.sha256((element+"\0"+path).encode()).hexdigest()
+
+def field_lower(emitter,args,error):
+    vt,v,pre = emitter.materialize(emitter.expr(args[0]))
+    if not vt.startswith("vec<") or not emitter.batch_result(vt):
+        raise error("sort: field ordering requires a plain nominal record vector")
+    if args[1][0] != "str":
+        raise error("sort: expected a literal field path")
+    e=vt[4:-1];path=args[1][1];t=e
+    for field in path.split("."):
+        if field not in emitter.records.get(t,{}):raise error("sort: unknown record field path")
+        t=emitter.records[t][field]
+    if t not in KEYS:raise error("sort: field key must be ordered scalar or text")
+    descending="false"
+    if len(args)==3:
+        dt,descending,dp=emitter.materialize(emitter.expr(args[2]));emitter.need(dt,"bool");pre+=dp
+    emitter.typecheck(vt,False)
+    if not hasattr(emitter,"field_ordering"):emitter.field_ordering=set()
+    emitter.field_ordering.add((e,path,t))
+    cells=f",{v}->cells" if e in emitter.reuse else ""
+    return "void",f"{field_symbol(e,path)}({v}->p,{v}->n,{descending}{cells})",pre
+
 def lower(emitter, op, args, error):
+    if op == 'sort' and len(args) in (2,3):return field_lower(emitter,args,error)
     if len(args) != 1:
         raise error(op + ': wrong argument count')
     vt, v, pre = emitter.materialize(emitter.expr(args[0]))
@@ -9,10 +38,10 @@ def lower(emitter, op, args, error):
         kind = 'str'
     elif op == 'sort' and vt in ('vec_i64','vec<i64>'):
         kind = 'i64'
-    elif op == 'sort' and vt == 'vec<f64>':
-        kind = 'f64'
+    elif op == 'sort' and vt.startswith('vec<') and vt[4:-1] in KEYS:
+        kind = vt[4:-1]
     else:
-        expected = 'vec_str or vec<str>' if op == 'sort_str' else 'string, i64 or f64 vector'
+        expected = 'vec_str or vec<str>' if op == 'sort_str' else 'ordered numeric or string vector'
         raise error(f'{op}: expected {expected}, got {vt}')
     emitter.typecheck(vt, False)
     if not hasattr(emitter, 'ordering'):
@@ -26,16 +55,32 @@ def generate(emitter):
     for kind in sorted(getattr(emitter, 'ordering', ())):
         text = kind == 'str'
         tracked = text and kind in emitter.reuse
-        typ = 'S' if text else ('F' if kind == 'f64' else 'I')
+        typ = 'S' if text else ('F' if kind == 'f64' else 'I' if kind == 'i64' else 'float' if kind == 'f32' else fw.CTYPES[kind])
         def less(a,b):
             return f'lt_cmp({a},{b})<0' if text else f'{a}<{b}'
         meta = ',LTCell **cells' if tracked else ''
         yield f'static void lt_order_{kind}({typ} *p,size_t n{meta}){{'
-        if kind == 'f64':
-            yield ' for(size_t i=0;i<n;i++)if(!isfinite(p[i]))lt_panic("nonfinite f64 sort input");'
+        if kind in ('f64','f32'):
+            yield f' for(size_t i=0;i<n;i++)if(!isfinite(p[i]))lt_panic("nonfinite {kind} sort input");'
         yield ' if(n<2)return;'
         yield monotone_body(typ,less,tracked)
         yield body(typ,less,tracked)
+        yield '}'
+
+    for element,path,key in sorted(getattr(emitter,'field_ordering',())):
+        tracked=element in emitter.reuse
+        typ='R_'+element
+        suffix=''.join('.m_'+part for part in path.split('.'))
+        def less(a,b):
+            a+=suffix;b+=suffix
+            if key=='str':return f'(reverse ? lt_cmp({a},{b})>0 : lt_cmp({a},{b})<0)'
+            return f'(reverse ? {a}>{b} : {a}<{b})'
+        meta=',LTCell **cells' if tracked else ''
+        yield f'static void {field_symbol(element,path)}({typ} *p,size_t n,bool reverse{meta}){{'
+        if key in ('f64','f32'):yield f' for(size_t i=0;i<n;i++)if(!isfinite(p[i]{suffix}))lt_panic("nonfinite record sort key");'
+        yield ' if(n<2)return;'
+        yield monotone_body(typ,less,tracked)
+        yield body(typ,less,tracked,stable=True)
         yield '}'
 
 def monotone_body(t,less,tracked):
@@ -70,18 +115,18 @@ def heap_body(t,less,tracked):
   }}
  }}"""
 
-def body(t,less,tracked):
+def body(t,less,tracked,stable=False):
     # Stable runs. A cell pointer follows its value at every pass.
     def cells(s):
         return s if tracked else ''
     return f"""
  // No callback or allocation after the first move. Obtain all scratch
- // before changing the vector. Use constant space on allocation failure.
+ // before changing the vector. {'Fail before reordering if scratch cannot be allocated.' if stable else 'Use constant space on allocation failure.'}
  {t} *tmp=n<=SIZE_MAX/sizeof(*p)?malloc(n*sizeof(*p)):NULL,*src=p,*dst=tmp;
  {cells('LTCell **aux=tmp&&cells&&n<=SIZE_MAX/sizeof(*cells)?malloc(n*sizeof(*cells)):NULL,**from=cells,**to=aux;')}
  if(!tmp{cells('||(cells&&!aux)')}){{
   free(tmp);{cells('free(aux);')}
-  {heap_body(t,less,tracked)}
+  {'lt_panic("stable record sort scratch allocation failed");' if stable else heap_body(t,less,tracked)}
   return;
  }}
  LT_BLOCK_ADD();{cells('if(aux)LT_BLOCK_ADD();')}

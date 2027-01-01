@@ -1,0 +1,8 @@
+record Priority{deadline:u64;weight:u16;}
+record Parcel{rank:Priority;code:str;label:str;}
+fn main()->i64{
+ let v:vec<Parcel>=vec_reuse<Parcel>();let r:result<i64>=json_append<Parcel>(read_file(arg(1)),v);
+ if !is_ok(r){print("invalid");return 0;}
+ let alias:vec<Parcel>=v;sort(alias,"rank.weight",true);sort(v,"rank.deadline");
+ print(value(json_encode_array<Parcel>(v)));return 0;
+}

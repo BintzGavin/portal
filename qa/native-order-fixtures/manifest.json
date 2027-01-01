@@ -1,0 +1,34 @@
+{
+  "signal-mixed": {
+    "input": "ed194bb33583e6b19595272469856cfcb6fd77ffb4310dcfb90efb1ae88e06f9",
+    "output": "9466563eaf3338bb1a92ca5f87702ffad526a36858c6b92b53b7ecca8e5ab86a"
+  },
+  "signal-sorted": {
+    "input": "1b9a52f4d162c85662a8aeda4d5720d4d89c5cebed464dd6ef185f83c5cbef68",
+    "output": "9466563eaf3338bb1a92ca5f87702ffad526a36858c6b92b53b7ecca8e5ab86a"
+  },
+  "signal-reverse": {
+    "input": "4cff648bae7935dd09e01ded24317974245f41d6a717e2cf243d5ca6655bc312",
+    "output": "aea30d11430f7a8b1be44c9692270f669a02737fc75386883950f96c52a6d70a"
+  },
+  "signal-empty": {
+    "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "signal-invalid": {
+    "input": "c38ebc4948dd7805e5b7b167b8e6a9187aa095fb9b71bb8e8f2a3ab6e8d9d9b7",
+    "output": "f1234d75178d892a133a410355a5a990cf75d2f33eba25d575943d4df632f3a4"
+  },
+  "shipment-mixed": {
+    "input": "352deb99343e0631064bfde1ae546be3cd99356d98d0a3c1a3c660dc7e311bb6",
+    "output": "5581fb0c260b1563e64e116e1cf6ddf348ed6827c1a515ca65140a74e1cbcf5e"
+  },
+  "shipment-empty": {
+    "input": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "output": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "shipment-invalid": {
+    "input": "bc819cd9ba0b49926246430ec447cc00bf8dae649d8d7dab947c43d5190bf836",
+    "output": "f1234d75178d892a133a410355a5a990cf75d2f33eba25d575943d4df632f3a4"
+  }
+}

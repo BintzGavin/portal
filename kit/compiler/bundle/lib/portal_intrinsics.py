@@ -63,7 +63,7 @@ def rows(compiler, origin):
         entry(name,form(syntax,arity),[vector_overloads,*notes])
     entry('try_pop',form('try_pop(v: V) -> result<T>',1),[vector_overloads,'Plain data element required; empty vector returns an error.'],vector_edits,'lower')
     entry('vec_swap',form('vec_swap(v: V, a: i64, b: i64) -> void',3),[vector_overloads,'Plain data element required; zero-based indices must both be valid.'],vector_edits,'lower')
-    entry('sort',form('sort(v: V) -> void',1),['V must be vec_i64, vec_str, vec<i64>, vec<str> or vec<f64>. Sorts in place; strings use byte order.'],order_codegen,'lower')
+    entry('sort',[form('sort(v: V) -> void',1),form('sort(v: vec<R>, field: str) -> void',2),form('sort(v: vec<R>, field: str, descending: bool) -> void',3)],['V is a numeric or string vector. Scalar sorts mutate in place; strings use byte order.','Record R is plain nominal data; field is a compile-time literal path to an ordered scalar or text key. Record ordering is stable, ascending unless descending is true.'],order_codegen,'lower')
     entry('sort_str',form('sort_str(v: vec_str | vec<str>) -> void',1),['Sorts in place using byte order. The legacy fixed declaration is separately visible.'],order_codegen,'lower')
     entry('map_new',[form('map_new<T>() -> map<T>',0,'map_new<i64>()'),form('map_new<str,T>() -> map<T>',0),form('map_new<i64,T>() -> map<i64,T>',0,'map_new<i64,str>()')],['Explicit <T> is the value type; shorthand keys are str. Two-argument forms take concrete str or i64 keys. Values must be plain scalar/string/record data.'])
     for name,syntax,arity,note in (

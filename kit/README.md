@@ -1,4 +1,4 @@
-# Portal · 1.22.0-rc.48
+# Portal · 1.22.0-rc.49
 
 Portal source release candidate for Linux GNU, with native programs, reusable packages, a local offline installer and source inspection tools. Original project source is licensed under Apache-2.0. [Unicode data notices](compiler/bundle/docs/NOTICES.md) accompany separately licensed tables. The documented support matrix records tested environments; this source candidate is unsigned.
 
