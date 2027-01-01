@@ -22,6 +22,7 @@ import entropy_codegen
 import namespace_codegen
 import byte_codec_codegen
 import buffer_patch_codegen
+import float_wire_codegen
 import portal_intrinsics
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -126,6 +127,12 @@ def rows(typed):
         'Third argument is a byte width: 1, 2, 4 or 8. Fourth argument: true for big-endian, false for little-endian.',
         'Rejects values not fitting the width without changing the existing buffer.'
     ]
+
+    for name,(params,result) in float_wire_codegen.SIGNATURES.items():add(name,params,result,float_wire_codegen,"SIGNATURES / lower")
+    for kind,n in (("f32",4),("f64",8)):
+        for endian in ("le","be"):
+            found["read_"+kind+"_"+endian]["constraints"]=[f"Read exactly {n} bytes at a nonnegative in-span offset in explicit byte order. Reject nonfinite IEEE encodings; preserve signed zero and subnormals.", "Local native use only; worker body support is not introduced."]
+        found["buffer_write_"+kind]["constraints"]=[f"Append exactly {n} bytes. Third argument is true for big-endian, false for little-endian. Reject nonfinite values before mutation.", "Existing buffer allocation policy; no recoverable OOM guarantee."]
 
     # This is an explicit, documented value contract, not a type signature or
     # inferred capability restriction. Keep its provenance separate.

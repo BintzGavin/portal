@@ -1,0 +1,20 @@
+fn transcode(data:str,big:bool)->result<str>{
+ let b:buffer=buffer_new();
+ if len(data)%12!=0{return err<str>("truncated sensor pair");}
+ var i:i64=0;
+ while i<len(data){
+  var x:f32=0f32;var y:f64=0.0;
+  if big{x=read_f32_be(data,i)?;y=read_f64_be(data,i+4)?;}
+  else{x=read_f32_le(data,i)?;y=read_f64_le(data,i+4)?;}
+  let a:i64=buffer_write_f32(b,x,!big)?;
+  let z:i64=buffer_write_f64(b,y,!big)?;
+  if a!=4||z!=8{return err<str>("wire width");}
+  i=i+12;
+ }
+ return ok<str>(buffer_value(b));
+}
+fn main()->i64{
+ let r:result<str>=transcode(read_file(arg(1)),eq(arg(2),"be"));
+ if !is_ok(r){print(error(r));return 2;}
+ print(value(r));return 0;
+}

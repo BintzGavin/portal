@@ -28,6 +28,7 @@ import source_locations as hints
 from integer_literals import TOKEN as INT_TOKEN, normalize as normalize_integer
 import fixed_widths as fw
 import float32_codegen as fp32
+import float_wire_codegen
 import vector_edits
 import order_codegen
 import numeric_codegen
@@ -533,7 +534,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 return carry(e,(k,captures,[(n,ty(t)) for n,t in params],ty(r),ty(sig),block(body,names)))
             if k=='call':
                 n,a=e[1:]
-                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
+                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
                 if observer is not None and n not in bound:observer.site(p,function,n,target)
                 return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
             if k=='tcall':
@@ -839,6 +840,7 @@ class Emit:
             return t,f'(({TYPES[t]}){{.ok={str(n=="ok").lower()},.{field}={ac}}})',pre
         if k=='call':
             n,a=e[1:]
+            if n in float_wire_codegen.QUALIFIED or (n in float_wire_codegen.SIGNATURES and n not in self.sig):return float_wire_codegen.lower(self,n,a,TYPES,Error)
             if n in fp32.SIGNATURES:
                 self.f32_used=True
                 return fp32.lower_call(self,n,a,TYPES,Error)
@@ -1337,6 +1339,7 @@ class Emit:
             c.insert(1,SOURCE_CORE.joinpath('process_io.h' if getattr(self,'process_input',False) else 'process_runtime.h').read_text())
         if self.unicode_used:
             c.insert(1,unicode_codegen.header(self.unicode_used) if partition else unicode_codegen.runtime(self.unicode_used,False))
+        if getattr(self,"float_wire_used",False):c.insert(1,pathlib.Path(__file__).resolve().with_name("float_wire_runtime.h").read_text())
         if self.binary_write_used:c.insert(1,SOURCE_CORE.joinpath('binary_write_runtime.h').read_text())
         if self.stdin_used:c.insert(1,SOURCE_CORE.joinpath('stdin_runtime.h').read_text())
         if self.directory_used:c.insert(1,SOURCE_CORE.joinpath('directory_runtime.h').read_text())

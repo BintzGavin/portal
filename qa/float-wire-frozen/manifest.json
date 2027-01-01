@@ -1,0 +1,14 @@
+[
+  {
+    "path": "oracles.json",
+    "sha256": "d61eac516a949064ce336b7ebc6e3a8a1de69ba4cf3572f7ab0890532b229ecd"
+  },
+  {
+    "path": "transcode.portal",
+    "sha256": "0844912930f472afef71d33132ae4e735e14aa0d9499159b17e98f65479918c3"
+  },
+  {
+    "path": "validate.portal",
+    "sha256": "15ce96606aa679b8689482a344ea9c09a4a06ce2a15d0035771c32fd66943237"
+  }
+]

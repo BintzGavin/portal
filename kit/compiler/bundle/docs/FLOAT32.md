@@ -51,7 +51,7 @@ The first and third succeed; the second and fourth fail. Rounding is deliberate.
 
 Native variables, record fields, vectors, string-key maps, scalar or record result payloads and ordinary generic functions may use f32. A vector's f32 payload uses four bytes per element instead of the eight for f64 before container overhead. Records follow natural C alignment and padding rather than a packed wire layout. The qualified trusted direct local C bridge checks exact `float` fields/parameters/results and refuses nonfinite C scalar or record field results, including owned-byte metadata fields; it is not a raw memory or cross-version binary ABI. See [local C handoff](WORKFLOWS.md#fixed-width-local-c-handoff).
 
-This slice is qualified for ordinary and graph-v1 monolithic builds, ordinary functions in the typed compiler, and an exercised graph incremental two-module path plus full cached builds. Unsupported fixed-width payload boundaries remain in force: typed callable captures/signatures and named worker inputs/results/shared contexts containing f32 are refused. Local typed JSON supports finite f32 scalars, plain records, optional and frozen-array payloads and ordinary vector array operations. Local `f32?` and `f32[]` values can use the existing three-state field operations and immutable packed-array operations, including arena returns of admissible plain records. `result<vec<f32>>` now supports ordinary local ownership, including returning a vector from an arena. `vec_filled<f32>(count, value)` returns that result type; negative count or allocation-size overflow returns an error. Width-containing record-vector result ownership remains excluded. Existing sort/math/package operations, formatting fields, database bind/column and binary wire functions retain their prior supported types. There is no direct binary32 wire bit-cast/read/write primitive here; a C struct is not an on-disk format. General prepared native signatures, callbacks, additional retained-session/dist modes and other hosts remain separately unqualified. Use f64 explicitly for binary64 math and precision when appropriate.
+This slice is qualified for ordinary and graph-v1 monolithic builds, ordinary functions in the typed compiler, and an exercised graph incremental two-module path plus full cached builds. Unsupported fixed-width payload boundaries remain in force: typed callable captures/signatures and named worker inputs/results/shared contexts containing f32 are refused. Local typed JSON supports finite f32 scalars, plain records, optional and frozen-array payloads and ordinary vector array operations. Local `f32?` and `f32[]` values can use the existing three-state field operations and immutable packed-array operations, including arena returns of admissible plain records. `result<vec<f32>>` now supports ordinary local ownership, including returning a vector from an arena. `vec_filled<f32>(count, value)` returns that result type; negative count or allocation-size overflow returns an error. Width-containing record-vector result ownership remains excluded. Existing sort/math/package operations, formatting fields, database bind/column and binary wire functions retain their prior supported types. Explicit finite IEEE binary32 and binary64 wire readers/writers are available; a C struct still is not an on-disk format. General prepared native signatures, callbacks, additional retained-session/dist modes and other hosts remain separately unqualified. Use f64 explicitly for binary64 math and precision when appropriate.
 
 Discover `parse_f32`, `f32_text`, `try_f32_mul`, `f64_to_f32`, `round_f64_to_f32`, and the exact conversion names with `portal api --builtin NAME --format text`; suffixes and ordinary operators are language syntax, not inventory entries.
 
@@ -71,3 +71,23 @@ fn main()->i64 {
 ```
 
 For input `{"gain":-0,"samples":[0.1,1.0000000596046447753906250000000000000001]}` the output encodes the finite values so direct binary32 decoding recovers identical values and sign. A consumer using another numeric representation or a generic JSON reserializer need not preserve binary32 rounding or the sign of zero. Existing integer fields retain exact integer-token semantics. The existing JSON grammar, size, schema depth, field state, vector append atomicity and ownership rules remain unchanged. No worker, callable or external C ABI expansion is introduced.
+
+
+## Explicit finite floating-point wire values
+
+Read IEEE binary32 or binary64 at an explicit byte offset with `read_f32_le(bytes, offset)`, `read_f32_be(bytes, offset)`, `read_f64_le(bytes, offset)` and `read_f64_be(bytes, offset)`. These return `result<f32>` or `result<f64>`. Bounds are checked prior to access, and NaN or infinity encodings return an error before being treated as a floating value. Finite values, subnormals and signed zero retain their exact bits.
+
+`buffer_write_f32(buffer, value, big_endian)` appends exactly four bytes, and `buffer_write_f64(buffer, value, big_endian)` appends eight; the successful `result<i64>` is that byte count. Pass true for big-endian and false for little-endian. Nonfinite input is refused before buffer mutation; existing allocation failure behavior remains. No packed struct, native unaligned read, numerical conversion or text formatting is involved.
+
+```portal
+fn main()->i64 {
+    let v:result<f32>=read_f32_le(read_file(arg(1)),0);
+    if !is_ok(v) { print(error(v)); return 2; }
+    let out:buffer=buffer_new();
+    let n:result<i64>=buffer_write_f32(out,value(v),true);
+    if !is_ok(n) { print(error(n)); return 3; }
+    print(buffer_value(out));return 0;
+}
+```
+
+Existing local declarations take precedence over these contextual names; an unshadowed call selects the wire intrinsic. Use explicit format schema and byte offsets. This is a checked local binary codec for qualified IEEE native layouts, not arbitrary native memory access, NaN transport or a new worker/callable/foreign ABI.

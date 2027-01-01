@@ -1,0 +1,425 @@
+[
+  {
+    "file": "le-0.bin",
+    "expected": "000000000000000000000000800000008000000000000000000000010000000000000001800000018000000000000001007fffff000fffffffffffff0080000000100000000000007f7fffff7fefffffffffffffff7fffffffefffffffffffff3f8000013ff0000000000001bf800000bff0000000000000",
+    "app": "transcode",
+    "order": "le",
+    "valid": true,
+    "inputHex": "000000000000000000000000000000800000000000000080010000000100000000000000010000800100000000000080ffff7f00ffffffffffff0f00000080000000000000001000ffff7f7fffffffffffffef7fffff7fffffffffffffffefff0100803f010000000000f03f000080bf000000000000f0bf",
+    "inputSHA256": "5917b4717a8ba35856b7757b82f7b25a054eb733f38dfa1985f8fbe696e52bca"
+  },
+  {
+    "file": "le-1.bin",
+    "expected": "dbf7195b9614cd1631f53f7231de3e9e31c19ffcbf2536f9decc2b89034d64d6b896a192df0596ccedc5fac7595ecffbc121950c49bf04f2a131f978c3373943e01c685bc40a2d9f9d66f584893d82dcbcd02e9adde4d4d0b3ce7f112391439cf4e5b404f4dfd2e0eb470971af6ef82a74c117fd2e281dd2",
+    "app": "transcode",
+    "order": "le",
+    "valid": true,
+    "inputHex": "5b19f7db723ff53116cd14969e3ede31f93625bffc9fc131892bccde92a196b8d6644d03cc9605dffbcf5e59c7fac5ed0c9521c178f931a1f204bf49433937c39f2d0ac45b681ce084f5669d9a2ed0bcdc823d89d0d4e4dd9c439123117fceb304b4e5f4710947ebe0d2dff42af86eafd21d282efd17c174",
+    "inputSHA256": "47f1d43a1ab9ea7e7ef93baa21371364877485f584655f2bd230ac5b0eccea3c"
+  },
+  {
+    "file": "le-2.bin",
+    "expected": "662ea40682b2e70ca735a97ea859fe032959e0d97a2ec7d2ea3de284087593bbee2b31f58aae4e496827cee6134926b9643b1a7d04c6fb9112430634a3ddc583a83347517c6bd892cbcf66ce8660f0149f809ee14470f476b1c88ff3e225bc912ad25b69b9902dc18ed1824f6a17a4e7a4f9f03a717589a1",
+    "app": "transcode",
+    "order": "le",
+    "valid": true,
+    "inputHex": "06a42e667ea935a70ce7b28203fe59a8d2c72e7ad9e0592984e23deaf5312beebb937508494eae8ab9264913e6ce27687d1a3b643406431291fbc60483c5dda392d86b7c514733a8ce66cfcbe19e809f14f0608676f4704491bc25e2f38fc8b1695bd22a4f82d18ec12d90b9e7a4176aa18975713af0f9a4",
+    "inputSHA256": "3b59ffd3b5f2d3815fc4241406563a7f2d199326df247667743f4e998fe3542c"
+  },
+  {
+    "file": "le-3.bin",
+    "expected": "d5b5dd305f9ad66889c17a463f16b3873e9aa151d861b0d3ac4ffdcf2d1c056f0e324a79e6919dcb7e5a57726f7c6735f407b3a087a030f964c51fa6c4623a6d78a978ba89d7dd55c80f1285a5094fb9e198d501ec30fb3f003adf2a248c8019f1a625a33512d3c8269d3e37d133220d353f02ae6ce6e68d",
+    "app": "transcode",
+    "order": "le",
+    "valid": true,
+    "inputHex": "30ddb5d5467ac18968d69a5f87b3163fd3b061d851a19a3ecffd4fac794a320e6f051c2dcb9d91e635677c6f72575a7ea0b307f4a61fc564f930a0876d3a62c455ddd789ba78a97885120fc801d598e1b94f09a53ffb30ec19808c242adf3a00a325a6f1373e9d26c8d312350d2233d18de6e66cae023f35",
+    "inputSHA256": "573652d5462b9f28351cb4ef2fd55cd8d1df6540798c062148c9f14140ed9d6f"
+  },
+  {
+    "file": "le-4.bin",
+    "expected": "83ede2b1cb58e76959fb364f59e7955ac1403e82696939584e566b3a5b70b17d0336455ae81837959c55dd5a6c7f22ce55e27ab401b3ab2fe903dfff0c23f85c4e8a117e5f281fcb3fa10de09e54992137d18b1d26f365afece90ec87d113130e9ab32a972d045bb238886f38a1640a975e94134dd09151d",
+    "app": "transcode",
+    "order": "le",
+    "valid": true,
+    "inputHex": "b1e2ed834f36fb5969e758cb5a95e75958396969823e40c13a6b564e5a4536037db1705b953718e8ce227f6c5add559cb47ae255ffdf03e92fabb3015cf8230ccb1f285f7e118a4ee00da13f1d8bd1372199549eaf65f3263031117dc80ee9eca932abe9f3868823bb45d072a940168a1d1509dd3441e975",
+    "inputSHA256": "972e74245b8e292690f030eb4037feb4dbc15ae9882b34742121606bacfba201"
+  },
+  {
+    "file": "le-5.bin",
+    "expected": "bcde14649bef41065c3d5dc82d095cb1abc113132d343e6fe97478cd05b2a50b7f10e5b03c0615a3dcb1650a9591a1b60eee68cecc34b6254a370431f710b5f09885d247874969f65a8fe09bb17a0b5b8a53baa069040c94a6620bb0fd3f05a202a421df47f3e8ae8dda4a91fd579b6a0c20c83d69d62185",
+    "app": "transcode",
+    "order": "le",
+    "valid": true,
+    "inputHex": "6414debcc85d3d5c0641ef9bb15c092d6f3e342d1313c1abcd7874e9b0e5107f0ba5b205a315063cb6a191950a65b1dcce68ee0e3104374a25b634ccf0b510f7f669498747d285989be08f5aa0ba538a5b0b7ab1940c0469a2053ffdb00b62a6df21a402914ada8daee8f3476a9b57fd8521d6693dc8200c",
+    "inputSHA256": "69db1642073f72a78da891a4c219f22c10b14f7fee43ded0eaf6108e34235e5c"
+  },
+  {
+    "file": "le-6.bin",
+    "expected": "4e2e9bad6fa9c45784da009beecda49cc1a630ecc899baca093892e07b8a54c17b8d5d9ef8a5e72cb0f54022e5ea8a6dcf656e9a3cb3e0cdf5c540c68b2e2aea7250aabfc0b8986d42c07baad19dee759f9ce68a8d54c40e10ae30603b8a83f12fdf02d068391a9e85d2229d3ffeafc82c5facad7c9129d5",
+    "app": "transcode",
+    "order": "le",
+    "valid": true,
+    "inputHex": "ad9b2e4e9b00da8457c4a96f9ca4cdeecaba99c8ec30a6c1e09238099e5d8d7bc1548a7b2ce7a5f86d8aeae52240f5b09a6e65cfc640c5f5cde0b33cea2a2e8b6d98b8c0bfaa5072aa7bc0428ae69c9f75ee9dd10ec4548df1838a3b6030ae10d002df2f9d22d2859e1a3968c8affe3fd529917cadac5f2c",
+    "inputSHA256": "91a3474a81f93003dfa7df3b25f788918208c28d7fa131b08617f213d629ad27"
+  },
+  {
+    "file": "le-7.bin",
+    "expected": "91003cb247f8dece44ea7b2fa8c49881c3179f6756158c08f3f51d1c31b2d515f0f2b3aba99563a1cf036edc561be4d804804aa2a5a061f9b098cebe21c263b49516cb48c47fdd257a822541c9b86cfa3ee546e3ae46a8f49d21aba304e7ba91d481f383fe1d4b03dba8f47438715a756a61e288289b9e85",
+    "app": "transcode",
+    "order": "le",
+    "valid": true,
+    "inputHex": "b23c00912f7bea44cedef8478198c4a8088c1556679f17c31c1df5f3abb3f2f015d5b231a16395a9d8e41b56dc6e03cfa24a8004bece98b0f961a0a5b463c22125dd7fc448cb16954125827ae346e53efa6cb8c9f4a846ae91bae704a3ab219d83f381d474f4a8db034b1dfe755a7138859e9b2888e2616a",
+    "inputSHA256": "145e2d0e5b620e3a85d0fdafc8a25f6554e07fd075775300f22c68cd703929b9"
+  },
+  {
+    "file": "le-empty.bin",
+    "expected": "",
+    "app": "transcode",
+    "order": "le",
+    "valid": true,
+    "inputHex": "",
+    "inputSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "file": "le-nonfinite-0.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000803f000000000000f03f0000807f0000000000000000",
+    "inputSHA256": "a9d66c56823d5cb406d496f17839189a6a8ed000b83d33771013f846fdf97f11"
+  },
+  {
+    "file": "le-nonfinite-1.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000803f000000000000f03f000080ff0000000000000000",
+    "inputSHA256": "991c96e71afca9eee113bead08fd6603a69fb00f2b6e99dc92fbdff78e503c1c"
+  },
+  {
+    "file": "le-nonfinite-2.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000803f000000000000f03f0000c07f0000000000000000",
+    "inputSHA256": "7d687d63c1683fab5647d80e9f1dff97fc4662e10af71b5a48c5871ff0e0e445"
+  },
+  {
+    "file": "le-nonfinite-3.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000803f000000000000f03f0100807f0000000000000000",
+    "inputSHA256": "0917a9597e3e1d816b88b58215ee18a5d82a3d730d2097574d20702a51d2d59a"
+  },
+  {
+    "file": "le-nonfinite-4.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000803f000000000000f03f00000000000000000000f07f",
+    "inputSHA256": "37bfec7c16ba8d0e6177f42f2e7e54f93396e8b02da6cb03a283ad3b380cde9e"
+  },
+  {
+    "file": "le-nonfinite-5.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000803f000000000000f03f00000000000000000000f0ff",
+    "inputSHA256": "268e5cfb7a2a4751c7fa5940958e655f92b1bfa3aa9f142f80739887edc55627"
+  },
+  {
+    "file": "le-nonfinite-6.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000803f000000000000f03f00000000000000000000f87f",
+    "inputSHA256": "a6e3d6e74db042fe2a36f8ecedd2b27c783b70741148d40641d314ff5fdfeb71"
+  },
+  {
+    "file": "le-nonfinite-7.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000803f000000000000f03f00000000010000000000f07f",
+    "inputSHA256": "33e20168253c515ea10f87b776e028c0b652a8c18dab7a532e3072845b586df0"
+  },
+  {
+    "file": "le-short-1.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "00",
+    "inputSHA256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+    "file": "le-short-3.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "000000",
+    "inputSHA256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+  },
+  {
+    "file": "le-short-4.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "00000000",
+    "inputSHA256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+  },
+  {
+    "file": "le-short-7.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "00000000000000",
+    "inputSHA256": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619"
+  },
+  {
+    "file": "le-short-8.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000000000000000",
+    "inputSHA256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+  },
+  {
+    "file": "le-short-11.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "le",
+    "valid": false,
+    "inputHex": "0000000000000000000000",
+    "inputSHA256": "71b6c1d53832f789a7f2435a7c629245fa3761ad8487775ebf4957330213a706"
+  },
+  {
+    "file": "be-0.bin",
+    "expected": "000000000000000000000000000000800000000000000080010000000100000000000000010000800100000000000080ffff7f00ffffffffffff0f00000080000000000000001000ffff7f7fffffffffffffef7fffff7fffffffffffffffefff0100803f010000000000f03f000080bf000000000000f0bf",
+    "app": "transcode",
+    "order": "be",
+    "valid": true,
+    "inputHex": "000000000000000000000000800000008000000000000000000000010000000000000001800000018000000000000001007fffff000fffffffffffff0080000000100000000000007f7fffff7fefffffffffffffff7fffffffefffffffffffff3f8000013ff0000000000001bf800000bff0000000000000",
+    "inputSHA256": "259e2f350f5db159792dfd884789a3e00ee9b23de57fd9df91c9109c01c293df"
+  },
+  {
+    "file": "be-1.bin",
+    "expected": "5b19f7db723ff53116cd14969e3ede31f93625bffc9fc131892bccde92a196b8d6644d03cc9605dffbcf5e59c7fac5ed0c9521c178f931a1f204bf49433937c39f2d0ac45b681ce084f5669d9a2ed0bcdc823d89d0d4e4dd9c439123117fceb304b4e5f4710947ebe0d2dff42af86eafd21d282efd17c174",
+    "app": "transcode",
+    "order": "be",
+    "valid": true,
+    "inputHex": "dbf7195b9614cd1631f53f7231de3e9e31c19ffcbf2536f9decc2b89034d64d6b896a192df0596ccedc5fac7595ecffbc121950c49bf04f2a131f978c3373943e01c685bc40a2d9f9d66f584893d82dcbcd02e9adde4d4d0b3ce7f112391439cf4e5b404f4dfd2e0eb470971af6ef82a74c117fd2e281dd2",
+    "inputSHA256": "1b0f2e2cb32a27988996f0282491965c52635ba2d782fe6198b4822db4c01b01"
+  },
+  {
+    "file": "be-2.bin",
+    "expected": "06a42e667ea935a70ce7b28203fe59a8d2c72e7ad9e0592984e23deaf5312beebb937508494eae8ab9264913e6ce27687d1a3b643406431291fbc60483c5dda392d86b7c514733a8ce66cfcbe19e809f14f0608676f4704491bc25e2f38fc8b1695bd22a4f82d18ec12d90b9e7a4176aa18975713af0f9a4",
+    "app": "transcode",
+    "order": "be",
+    "valid": true,
+    "inputHex": "662ea40682b2e70ca735a97ea859fe032959e0d97a2ec7d2ea3de284087593bbee2b31f58aae4e496827cee6134926b9643b1a7d04c6fb9112430634a3ddc583a83347517c6bd892cbcf66ce8660f0149f809ee14470f476b1c88ff3e225bc912ad25b69b9902dc18ed1824f6a17a4e7a4f9f03a717589a1",
+    "inputSHA256": "8f1487358ecfbc9fe9450dac6b5b21dcb486dae171ca4d664a90942404139012"
+  },
+  {
+    "file": "be-3.bin",
+    "expected": "30ddb5d5467ac18968d69a5f87b3163fd3b061d851a19a3ecffd4fac794a320e6f051c2dcb9d91e635677c6f72575a7ea0b307f4a61fc564f930a0876d3a62c455ddd789ba78a97885120fc801d598e1b94f09a53ffb30ec19808c242adf3a00a325a6f1373e9d26c8d312350d2233d18de6e66cae023f35",
+    "app": "transcode",
+    "order": "be",
+    "valid": true,
+    "inputHex": "d5b5dd305f9ad66889c17a463f16b3873e9aa151d861b0d3ac4ffdcf2d1c056f0e324a79e6919dcb7e5a57726f7c6735f407b3a087a030f964c51fa6c4623a6d78a978ba89d7dd55c80f1285a5094fb9e198d501ec30fb3f003adf2a248c8019f1a625a33512d3c8269d3e37d133220d353f02ae6ce6e68d",
+    "inputSHA256": "362776160ea81ff4e8fb43c3b7dfb2d2bb4ee57a30a2843bf94b194c72598393"
+  },
+  {
+    "file": "be-4.bin",
+    "expected": "b1e2ed834f36fb5969e758cb5a95e75958396969823e40c13a6b564e5a4536037db1705b953718e8ce227f6c5add559cb47ae255ffdf03e92fabb3015cf8230ccb1f285f7e118a4ee00da13f1d8bd1372199549eaf65f3263031117dc80ee9eca932abe9f3868823bb45d072a940168a1d1509dd3441e975",
+    "app": "transcode",
+    "order": "be",
+    "valid": true,
+    "inputHex": "83ede2b1cb58e76959fb364f59e7955ac1403e82696939584e566b3a5b70b17d0336455ae81837959c55dd5a6c7f22ce55e27ab401b3ab2fe903dfff0c23f85c4e8a117e5f281fcb3fa10de09e54992137d18b1d26f365afece90ec87d113130e9ab32a972d045bb238886f38a1640a975e94134dd09151d",
+    "inputSHA256": "dc05a2a862c7156e4f525bb6e91a87895bdd7241aebc0423c5c293c3f52a01df"
+  },
+  {
+    "file": "be-5.bin",
+    "expected": "6414debcc85d3d5c0641ef9bb15c092d6f3e342d1313c1abcd7874e9b0e5107f0ba5b205a315063cb6a191950a65b1dcce68ee0e3104374a25b634ccf0b510f7f669498747d285989be08f5aa0ba538a5b0b7ab1940c0469a2053ffdb00b62a6df21a402914ada8daee8f3476a9b57fd8521d6693dc8200c",
+    "app": "transcode",
+    "order": "be",
+    "valid": true,
+    "inputHex": "bcde14649bef41065c3d5dc82d095cb1abc113132d343e6fe97478cd05b2a50b7f10e5b03c0615a3dcb1650a9591a1b60eee68cecc34b6254a370431f710b5f09885d247874969f65a8fe09bb17a0b5b8a53baa069040c94a6620bb0fd3f05a202a421df47f3e8ae8dda4a91fd579b6a0c20c83d69d62185",
+    "inputSHA256": "13651370f08eb09eba72b95c99ebc0e1c6f6605dd9d6df936de719a51d2e577f"
+  },
+  {
+    "file": "be-6.bin",
+    "expected": "ad9b2e4e9b00da8457c4a96f9ca4cdeecaba99c8ec30a6c1e09238099e5d8d7bc1548a7b2ce7a5f86d8aeae52240f5b09a6e65cfc640c5f5cde0b33cea2a2e8b6d98b8c0bfaa5072aa7bc0428ae69c9f75ee9dd10ec4548df1838a3b6030ae10d002df2f9d22d2859e1a3968c8affe3fd529917cadac5f2c",
+    "app": "transcode",
+    "order": "be",
+    "valid": true,
+    "inputHex": "4e2e9bad6fa9c45784da009beecda49cc1a630ecc899baca093892e07b8a54c17b8d5d9ef8a5e72cb0f54022e5ea8a6dcf656e9a3cb3e0cdf5c540c68b2e2aea7250aabfc0b8986d42c07baad19dee759f9ce68a8d54c40e10ae30603b8a83f12fdf02d068391a9e85d2229d3ffeafc82c5facad7c9129d5",
+    "inputSHA256": "9fbee56dd1f62dc41ee8b9b813a4671b1113e8947108b6f3457bd28994a159bb"
+  },
+  {
+    "file": "be-7.bin",
+    "expected": "b23c00912f7bea44cedef8478198c4a8088c1556679f17c31c1df5f3abb3f2f015d5b231a16395a9d8e41b56dc6e03cfa24a8004bece98b0f961a0a5b463c22125dd7fc448cb16954125827ae346e53efa6cb8c9f4a846ae91bae704a3ab219d83f381d474f4a8db034b1dfe755a7138859e9b2888e2616a",
+    "app": "transcode",
+    "order": "be",
+    "valid": true,
+    "inputHex": "91003cb247f8dece44ea7b2fa8c49881c3179f6756158c08f3f51d1c31b2d515f0f2b3aba99563a1cf036edc561be4d804804aa2a5a061f9b098cebe21c263b49516cb48c47fdd257a822541c9b86cfa3ee546e3ae46a8f49d21aba304e7ba91d481f383fe1d4b03dba8f47438715a756a61e288289b9e85",
+    "inputSHA256": "81a00e1a152064c735b827fb59518de8cf81d3290f56d85786cbde9519f8805b"
+  },
+  {
+    "file": "be-empty.bin",
+    "expected": "",
+    "app": "transcode",
+    "order": "be",
+    "valid": true,
+    "inputHex": "",
+    "inputSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "file": "be-nonfinite-0.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "3f8000003ff00000000000007f8000000000000000000000",
+    "inputSHA256": "93c7dc0c82b7fdf9b98dbfb14f5d6ca5d52c70d0b76e473ed5addc5b8ab053f2"
+  },
+  {
+    "file": "be-nonfinite-1.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "3f8000003ff0000000000000ff8000000000000000000000",
+    "inputSHA256": "71df7622a32737f06505483d06cdf41ee9c47dafbc0675ee997d98eea92c5f37"
+  },
+  {
+    "file": "be-nonfinite-2.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "3f8000003ff00000000000007fc000000000000000000000",
+    "inputSHA256": "48d55b42863226bed01dac300497612f82fdda1467b21d6b179dc53691057e8d"
+  },
+  {
+    "file": "be-nonfinite-3.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "3f8000003ff00000000000007f8000010000000000000000",
+    "inputSHA256": "587d9ce47b703d8977da78b08832d951e0b10ec55396f33152f735ea1209fe1c"
+  },
+  {
+    "file": "be-nonfinite-4.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "3f8000003ff0000000000000000000007ff0000000000000",
+    "inputSHA256": "2b81d44213cc55658e912a645fe2afad40919ab6c6c6b0ec5b92df23801bb1ef"
+  },
+  {
+    "file": "be-nonfinite-5.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "3f8000003ff000000000000000000000fff0000000000000",
+    "inputSHA256": "5ac6bd184bd641a3c5a3ba4d020f89b0cce3810c2410e2a60bab5d7661c50867"
+  },
+  {
+    "file": "be-nonfinite-6.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "3f8000003ff0000000000000000000007ff8000000000000",
+    "inputSHA256": "4ff79b26f02d43a4d9f3d15229d54c64d8732d2cc637cc6e9838f319b38fd7f4"
+  },
+  {
+    "file": "be-nonfinite-7.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "3f8000003ff0000000000000000000007ff0000000000001",
+    "inputSHA256": "7d9f3a60593ca670de18a681bb834da545de2a1feb6e58a1a0aa864cf171d787"
+  },
+  {
+    "file": "be-short-1.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "00",
+    "inputSHA256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+  },
+  {
+    "file": "be-short-3.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "000000",
+    "inputSHA256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+  },
+  {
+    "file": "be-short-4.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "00000000",
+    "inputSHA256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+  },
+  {
+    "file": "be-short-7.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "00000000000000",
+    "inputSHA256": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619"
+  },
+  {
+    "file": "be-short-8.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "0000000000000000",
+    "inputSHA256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+  },
+  {
+    "file": "be-short-11.bin",
+    "expected": null,
+    "app": "transcode",
+    "order": "be",
+    "valid": false,
+    "inputHex": "0000000000000000000000",
+    "inputSHA256": "71b6c1d53832f789a7f2435a7c629245fa3761ad8487775ebf4957330213a706"
+  },
+  {
+    "file": "offset-negative-zero.bin",
+    "expected": "58000000800000000000000080",
+    "app": "validate",
+    "order": "le",
+    "valid": true,
+    "inputHex": "58000000800000000000000080",
+    "inputSHA256": "05a22b33bf35c649d90e07af5d8160a7c7402030edf38d206deb3778537546f9"
+  }
+]

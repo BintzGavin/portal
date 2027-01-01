@@ -1,0 +1,12 @@
+fn main()->i64{
+ let data:str=read_file(arg(1));
+ let r:result<f32>=read_f32_le(data,1);
+ let q:result<f64>=read_f64_le(data,5);
+ if !is_ok(r)||!is_ok(q){return 2;}
+ if is_ok(read_f32_le(data,-1))||is_ok(read_f64_be(data,9223372036854775807))||is_ok(read_f32_be(data,len(data)-3))||is_ok(read_f64_le(data,len(data)-7)){return 3;}
+ if value(r)!=0f32||!f32_signbit(value(r))||value(q)!=0.0||!f64_signbit(value(q)){return 4;}
+ let b:buffer=buffer_new();buffer_append(b,"X");
+ let n:i64=value(buffer_write_f32(b,value(r),false));let m:i64=value(buffer_write_f64(b,value(q),false));
+ if n!=4||m!=8{return 5;}
+ print(buffer_value(b));return 0;
+}
