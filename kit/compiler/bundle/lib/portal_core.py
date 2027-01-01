@@ -272,7 +272,9 @@ class Parser:
         if self.at('match'):
             self.take();e=self.expr();self.take('{');arms=[]
             while not self.at('}'):
-                en=self.ident();self.take('::');v=self.ident();arms.append([en,v,self.block()])
+                en=self.ident();self.take('::');v=self.ident()
+                if self.at('::'):self.take();en+='::'+v;v=self.ident()
+                arms.append([en,v,self.block()])
             self.take('}')
             if not arms:raise Error('match requires at least one arm')
             return ('match',e,arms)
@@ -325,7 +327,9 @@ class Parser:
         elif t.kind=='id':
             name=t.value
             if name.startswith(('__m_','__g_')) and not ((name in unicode_codegen.BUILTINS or name in fault_codegen.OPS or name in ('__g_gzip_open','__g_time_wall','__g_time_tick','__g_time_wait')) and self.at('(')):raise Error('reserved generated symbol prefix')
-            if self.at('::') and self.t[self.i+1].value!='<':self.take();name+='::'+self.ident()
+            if self.at('::') and self.t[self.i+1].value!='<':
+                self.take();name+='::'+self.ident()
+                if self.at('::') and self.t[self.i+1].value!='<':self.take();name+='::'+self.ident()
             if hints.enabled or '::' in name:name=hints.Name(name,self.filename,t,self.t[self.i-1])
             type_args=None
             if self.at('::'):
@@ -418,7 +422,6 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
         if p in modules:return p
         visiting.add(p)
         parser,(uses,records,fs)=initial if p==path else parse_file(p,read_source,parser_factory)
-        if any(enum_decl(m) for _,m in records):raise Error('enum declarations in aliased modules are not yet supported; use flat modules')
         names=[split_template(n)[0] for n,_ in records]+[split_template(n)[0] for n,_,_,_ in fs]+list(parser.foreign)
         if len(set(names))!=len(names):raise Error('duplicate module symbol')
         prefix='' if p==path else '__m_'+hashlib.sha256(str(p.relative_to(root)).encode()).hexdigest()[:24]+'_'
@@ -459,6 +462,23 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
             if n in local:return local[n]
             if n in fault_codegen.OPS or n in BUILTINS or n in TYPES or n==namespace_codegen.PATCH_RESULT or n in ('vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'):return n
             raise hints.unresolved(Error('unknown local module symbol '+n),'name.symbol',n,(*visible,*local,*BUILTINS))
+        def enum_part(owner,variant):
+            if '::' in owner:
+                alias,name=owner.split('::',1)
+                target=resolve(owner)
+                declarations=modules[aliases[alias]][0]
+            else:
+                name=owner;target=local.get(name)
+                declarations=records
+            variants=next((m for n,m in declarations if n==name and enum_decl(m)),None)
+            if target is None or variants is None:raise Error('not an enum '+owner)
+            if (variant,ENUM_VARIANT) not in variants:raise Error('unknown enum variant '+owner+'::'+variant)
+            return target
+        def enum_reference(n):
+            owner,variant=n.rsplit('::',1)
+            if '::' in owner or any(x==owner and enum_decl(m) for x,m in records):
+                return enum_part(owner,variant)+'::'+variant
+            return None
         type_params=()
         def ty(t,origin=None):
             if origin is None:origin=t
@@ -525,7 +545,11 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
             if k=='try':return (k,expr(e[1],bound))
             if k=='un':return (k,e[1],expr(e[2],bound))
             if k=='bin':return (k,e[1],expr(e[2],bound),expr(e[3],bound))
-            if k=='name':return (k,e[1] if e[1] in bound else resolve(e[1],bound))
+            if k=='name':
+                n=e[1]
+                if n in bound:return e
+                enum=enum_reference(n) if '::' in n else None
+                return (k,enum if enum is not None else resolve(n,bound))
             return e
         def block(ss,bound):
             bound=set(bound);out=[]
@@ -539,7 +563,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                     elif k=='set_field':q=(k,s[1],s[2],expr(s[3],bound))
                     elif k=='arena':q=(k,block(s[1],bound))
                     elif k=='if':q=(k,expr(s[1],bound),block(s[2],bound),block(s[3],bound))
-                    elif k=='match':raise Error('enum match in aliased modules is not yet supported; use flat modules')
+                    elif k=='match':q=(k,expr(s[1],bound),[[enum_part(en,v),v,block(b,bound)] for en,v,b in s[2]])
                     elif k=='while':q=(k,expr(s[1],bound),block(s[2],bound))
                     elif k in ('return','expr'):q=(k,expr(s[1],bound))
                     else:q=s
@@ -551,6 +575,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                     raise
             return out
         for n,m in records:
+            if enum_decl(m):combined_records.append((local[n],m));continue
             n,type_params=split_template(n)
             if any(t in local or t in aliases or t in TYPES or t in ('vec','result','map') for t in type_params):raise Error('record type parameter shadows module symbol')
             if n in exports:

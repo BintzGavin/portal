@@ -1,6 +1,7 @@
 """Find direct source calls to a named function across graph-v1 entry and tests."""
 import argparse
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -11,7 +12,7 @@ import portal_workspace as workspace
 import source_locations as hints
 from portal_frontend import CallableParser, PackageContext, compiler_session, intern_signature
 from portal_guide import safe_text
-from portal_impact import snapshot, encode
+from portal_impact import snapshot, encode, fingerprint
 
 
 class Query:
@@ -72,7 +73,35 @@ class Query:
                     calls=sites)
 
 
-def analyze(root, name, module):
+class BatchQuery(Query):
+    """Resolve each entry/test once; reuse the existing per-name receipt."""
+    def __init__(self, stage, names):
+        self.stage = stage
+        self.queries = {name:Query(stage,name) for name in names}
+
+    def scan(self, entry, api, lock):
+        for q in self.queries.values():
+            q.entry = entry.relative_to(self.stage).as_posix()
+            q.symbols = {}
+        super().scan(entry,api,lock)
+
+    def define(self, path, symbol, function):
+        q = self.queries.get(core.split_template(function[0])[0])
+        if q is not None:
+            q.define(path,symbol,function)
+            self.symbols[symbol] = q
+
+    def site(self, path, caller, spelling, symbol):
+        q = self.symbols.get(symbol)
+        if q is not None:
+            q.site(path,caller,spelling,symbol)
+
+    def report(self, files, module):
+        return dict(schema='portal-callers-batch-1',revision=fingerprint(files),
+                    results=[q.report(files,module) for q in self.queries.values()])
+
+
+def analyze(root, name, module, *, batch=False):
     with tempfile.TemporaryDirectory(prefix='portal-callers-') as tmp:
         stage = Path(tmp).resolve()/'inputs'
         if stage.is_relative_to(root):
@@ -83,7 +112,7 @@ def analyze(root, name, module):
             raise ValueError('callers needs a graph-v1 project without native bindings')
         _,entry,tests = workspace.read_manifest(stage,graph=True)
         api = PackageContext()
-        q = Query(stage,name)
+        q = BatchQuery(stage,name) if batch else Query(stage,name)
         old = hints.enabled
         try:
             lock = api.verify(stage)
@@ -102,22 +131,9 @@ def analyze(root, name, module):
         return result
 
 
-def main(argv):
-    p = argparse.ArgumentParser(prog='portal callers',description=__doc__)
-    p.add_argument('--project',type=Path,default=Path.cwd())
-    p.add_argument('--module',help='exact project-relative declaration path for duplicate names')
-    p.add_argument('--format',choices=['text','compact','json'],default='text')
-    p.add_argument('name')
-    args = p.parse_args(argv)
-    try:
-        result = analyze(workspace.locate(args.project),args.name,args.module)
-    except (ValueError,RuntimeError,OSError,workspace.ProjectError,packages.PackageError,core.Error) as exc:
-        print('portal callers: '+safe_text(str(exc)),file=sys.stderr)
-        return 1
-    if args.format!='text':
-        print(encode(result) if args.format=='compact' else json.dumps(result,indent=2))
-    elif result['status']!='ok':
-        print(result['status']+'  '+safe_text(args.name))
+def render_text(result, name):
+    if result['status']!='ok':
+        print(result['status']+'  '+safe_text(name))
         for m,line in sorted(result['definitions'].items()):
             print(safe_text(f'  --module {m}  (line {line})'))
     else:
@@ -125,4 +141,34 @@ def main(argv):
         for call in result['calls']:
             print(safe_text("  {path}:{line}:{column}  {caller} → {spelling}".format(**call)))
         print(str(len(result['calls']))+' direct source calls')
-    return 0 if result['status']=='ok' else 2
+
+
+def main(argv):
+    p = argparse.ArgumentParser(prog='portal callers',description=__doc__)
+    p.add_argument('--project',type=Path,default=Path.cwd())
+    p.add_argument('--module',help='exact project-relative declaration path for duplicate names')
+    p.add_argument('--format',choices=['text','compact','json'],default='text')
+    p.add_argument('name',nargs='?')
+    p.add_argument('--batch',nargs='+',metavar='NAME',help='resolve up to 32 distinct names in one source revision')
+    args = p.parse_args(argv)
+    if (args.name is None)==(args.batch is None):
+        p.error('supply exactly one NAME or --batch NAME...')
+    if args.batch is not None and (len(args.batch)>32 or len(set(args.batch))!=len(args.batch) or
+                                   any(len(n)>256 or re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',n) is None for n in args.batch)):
+        p.error('--batch requires 1 to 32 distinct identifiers of at most 256 characters')
+    try:
+        result = analyze(workspace.locate(args.project),args.batch if args.batch is not None else args.name,
+                         args.module,batch=args.batch is not None)
+    except (ValueError,RuntimeError,OSError,workspace.ProjectError,packages.PackageError,core.Error) as exc:
+        print('portal callers: '+safe_text(str(exc)),file=sys.stderr)
+        return 1
+    if args.format!='text':
+        print(encode(result) if args.format=='compact' else json.dumps(result,indent=2))
+    elif args.batch is not None:
+        print('revision '+result['revision'])
+        for row in result['results']:
+            render_text(row,row['name'])
+    else:
+        render_text(result,args.name)
+    rows = result['results'] if args.batch is not None else [result]
+    return 0 if all(r['status']=='ok' for r in rows) else 2

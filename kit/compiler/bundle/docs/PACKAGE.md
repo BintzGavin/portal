@@ -36,6 +36,33 @@ Keep the project and SDK stable. Use trusted local sources and a fresh directory
 
 Callers follows the graph-v1 entry and test imports, including pinned packages. Give a function name, public or private. If definitions share a name, supply --module with the exact project-relative path shown. The text view names each enclosing function and call location. JSON and compact add source digests, half-open identifier byte ranges, one-based Unicode line and column positions and the entry or test roots that include each site. Recheck the digest before using an offset to edit a file. The command never edits files.
 
-A direct call is a source reference resolved to that named function. Calls inside a lambda appear under the enclosing function. Templates and unused branches can contribute sites. Indirect dispatch and passing a callback as a value do not. Files outside the entry and test graph are excluded. Use check and test separately for type checking and behavior. This first version uses the explicit module resolver, excludes local native bindings and does not cover single-file enum programs. Status 2 means missing or ambiguous, 1 means analysis failed.
+For a coordinated change covering multiple functions, use `portal callers --project counter --batch twice total validate --format compact`. Resolve one to 32 distinct names in one captured project revision. Each `results` row has the same meaning as a single-name report, in requested order; the envelope carries the shared revision digest. `--module` is a common exact declaration path filter. Exit 2 means any requested name is missing or ambiguous; 1 means analysis failed. No partial result is emitted after a failed source capture. Each batch name must be an ordinary unqualified identifier of at most 256 ASCII characters; malformed, repeated or qualified names are rejected before source capture without a partial report.
+
+A direct call is a source reference resolved to that named function. Calls inside a lambda appear under the enclosing function. Templates and unused branches can contribute sites. Indirect dispatch and passing a callback as a value do not. Files outside the entry and test graph are excluded. Use check and test separately for type checking and behavior. The command uses the explicit module resolver and excludes local native bindings. Status 2 means missing or ambiguous, 1 means analysis failed.
 
 Project checks can now pinpoint unresolved local identifiers and suggest a unique nearby spelling. Suggestions are hints. For a compiler-checked proposed repair, review the output of portal assist.
+
+
+## Export an enum from a module
+
+An alias can refer to the nominal type and its variants, including exhaustive match arms:
+
+```portal
+// jobs.portal
+pub enum Status { Queued; Done; }
+```
+
+```portal
+use "jobs.portal" as jobs;
+fn main()->i64{
+  let status:jobs::Status=jobs::Status::Queued;
+  match status{
+    jobs::Status::Queued{return 0;}
+    jobs::Status::Done{return 1;}
+  }
+}
+```
+
+Variants of non-public enums are private to their declaring module. Enums from distinct modules remain different nominal types even when their names or variants coincide. Two aliases for the same module resolve to the same identity. Flat-source `Status::Queued` syntax and the existing enum value representation are unchanged.
+
+Imported enums may be used in ordinary typed declarations, function parameters/results and matches. The existing experimental typed-callable restriction remains: enum parameters or results are not supported in callable signatures.
