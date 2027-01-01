@@ -61,6 +61,8 @@ typedef struct { S *p; size_t n,c; Region *owner; } VS;
 /* key.p == NULL marks empty; even empty stored strings have non-null backing. */
 typedef struct { S key; I value; } Entry;
 typedef struct { Entry *p; size_t n,c; Region *owner; } M;
+typedef struct { I key,value; } IEntry;
+typedef struct { IEntry *p; unsigned char *used; size_t n,c; Region *owner; } IM;
 struct Reader {FILE *f; char *line; size_t cap; Region *borrowed_by;
 #ifdef LT_INPUTS
  bool multi_input;
@@ -539,6 +541,85 @@ static bool lt_map_insert_new(M *m,S key,I x){
  m->n++;m->p[i]=(Entry){lt_copy_in(m->owner,key),x};return true;
 }
 static I lt_map_get(M *m,S key,I missing){if(!m->c)return missing;size_t i=lt_slot(m->p,m->c,key);return m->p[i].key.p?m->p[i].value:missing;}
+
+/* Open-addressed signed integer map. Occupancy is independent of key bits;
+   every signed key is legal. No key string allocation or conversion. */
+static uint64_t lt_imap_hash(I key){
+ uint64_t z=(uint64_t)key;
+ z=(z^(z>>30))*UINT64_C(0xbf58476d1ce4e5b9);
+ z=(z^(z>>27))*UINT64_C(0x94d049bb133111eb);
+ return z^(z>>31);
+}
+static size_t lt_imap_slot(IEntry *p,unsigned char *used,size_t c,I key){
+ size_t i=(size_t)lt_imap_hash(key)&(c-1);
+ while(used[i]&&p[i].key!=key)i=(i+1)&(c-1);
+ return i;
+}
+static IM *lt_map_i64_i64(void){
+ IM *m=lt_alloc(sizeof(*m));*m=(IM){.owner=lt_region};return m;
+}
+static void lt_imap_grow(IM *m){
+ size_t c=lt_grow(m->c);
+ if(c>SIZE_MAX/sizeof(IEntry))lt_panic("map overflow");
+ IEntry *p=lt_alloc_in(m->owner,c*sizeof(IEntry));
+ unsigned char *used=lt_alloc_in(m->owner,c);
+ memset(used,0,c);
+ for(size_t i=0;i<m->c;i++)if(m->used[i]){
+  size_t j=lt_imap_slot(p,used,c,m->p[i].key);
+  p[j]=m->p[i];used[j]=1;
+ }
+ lt_release(m->p);lt_release(m->used);
+ m->p=p;m->used=used;m->c=c;
+}
+static size_t lt_imap_entry(IM *m,I key,bool *present){
+ if(!m->c)lt_imap_grow(m);
+ size_t i=lt_imap_slot(m->p,m->used,m->c,key);
+ *present=m->used[i]!=0;
+ if(!*present){
+  if(m->n>=m->c-m->c/4){
+   lt_imap_grow(m);i=lt_imap_slot(m->p,m->used,m->c,key);
+  }
+  m->p[i].key=key;m->used[i]=1;m->n++;
+ }
+ return i;
+}
+static void lt_imap_store(IM *m,I key,I value){
+ bool present;size_t i=lt_imap_entry(m,key,&present);m->p[i].value=value;
+}
+static bool lt_imap_add(IM *m,I key,I value){
+ bool present;size_t i=lt_imap_entry(m,key,&present);
+ if(present)return false;m->p[i].value=value;return true;
+}
+static I lt_imap_get(IM *m,I key,I missing){
+ if(!m->c)return missing;
+ size_t i=lt_imap_slot(m->p,m->used,m->c,key);
+ return m->used[i]?m->p[i].value:missing;
+}
+static bool lt_imap_find(IM *m,I key,I *out,S *err){
+ if(m->c){size_t i=lt_imap_slot(m->p,m->used,m->c,key);
+  if(m->used[i]){*out=m->p[i].value;return true;}}
+ *err=lt_s("map key missing",15);return false;
+}
+static bool lt_imap_erase(IM *m,I key){
+ if(!m->c)return false;
+ size_t mask=m->c-1,h=lt_imap_slot(m->p,m->used,m->c,key);
+ if(!m->used[h])return false;
+ m->n--;
+ // Back-shift only entries whose linear probe crosses the vacancy.
+ for(size_t j=(h+1)&mask;m->used[j];j=(j+1)&mask){
+  size_t home=(size_t)lt_imap_hash(m->p[j].key)&mask;
+  if(((j-home)&mask)>((h-home)&mask)){m->p[h]=m->p[j];h=j;}
+ }
+ m->used[h]=0;return true;
+}
+static I lt_imap_length(IM *m){if(m->n>INT64_MAX)lt_panic("map too large");return (I)m->n;}
+static int lt_imap_order(const void *a,const void *b){I x=*(const I*)a,y=*(const I*)b;return (x>y)-(x<y);}
+static VI *lt_imap_keys(IM *m){
+ VI *v=lt_vec_i64();
+ for(size_t i=0;i<m->c;i++)if(m->used[i])lt_push_i64(v,m->p[i].key);
+ if(v->n>1)qsort(v->p,v->n,sizeof(I),lt_imap_order);
+ return v;
+}
 
 static void lt_memory_audit(void){
 #ifdef LT_TRACK

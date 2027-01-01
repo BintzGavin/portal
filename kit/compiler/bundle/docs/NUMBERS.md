@@ -46,3 +46,20 @@ Ordinary signed `i64` arithmetic traps on overflow or invalid division. For an i
 Addition, subtraction, multiplication and negation reject any mathematical result outside the signed range. Division truncates toward zero; the remainder follows the numerator's sign. Both reject a zero divisor and the minimum integer divided by -1, matching the existing trapping operators. Error text is `i64 overflow`, `i64 division by zero` or `i64 modulo by zero`. Use `is_ok`, result matching, or propagation rather than extracting a failed result. No heap allocation or floating-point conversion is needed by these primitives.
 
 Available in ordinary, graph-v1 and typed compilation. This does not replace trapping operators or introduce wrapping arithmetic.
+
+## Native integer-key maps
+
+Use `map_i64_i64()` for a region-owned dictionary whose keys and values are signed 64-bit integers. It does not convert numeric identifiers to strings. Every i64 key, including zero, the signed minimum and maximum, is valid.
+
+    let ids:map_i64_i64=map_i64_i64();
+    imap_store(ids,42,9);
+    let found:result<i64>=imap_find(ids,42);
+
+* `imap_store(map,key,value)` inserts or replaces. `imap_add(map,key,value)` returns true only on insertion and leaves an existing value unchanged.
+* `imap_find(map,key)` returns `result<i64>`; absence produces `map key missing`. `imap_get(map,key,default)` returns the value or the provided default.
+* `imap_erase(map,key)` returns whether an entry was removed. `imap_length(map)` returns its count.
+* `imap_keys(map)` returns a fresh `vec_i64` of all current keys in ascending signed order. Later map mutations do not change that vector.
+
+Operations evaluate inputs once in source order. The table grows at a bounded load factor and uses a separate occupancy byte per slot; deletion preserves linear-probe reachability. Values and keys need no individually allocated string storage. Region cleanup releases the table and its storage, and mutations in a nested arena retain entries in the map owner's region. As with other mutable collections, do not let an inner-arena map escape to an outer binding. This is a scalar integer-key dictionary, not a new generic arbitrary-key map type or a concurrent hash table. The existing string-key maps are unchanged.
+
+Available in ordinary, graph-v1 and typed compilation. See the repository's numeric-counters example for file-backed aggregation.
