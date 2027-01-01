@@ -500,7 +500,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 return carry(e,(k,captures,[(n,ty(t)) for n,t in params],ty(r),ty(sig),block(body,names)))
             if k=='call':
                 n,a=e[1:]
-                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or resolve(n,bound)
+                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
                 if observer is not None and n not in bound:observer.site(p,function,n,target)
                 return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
             if k=='tcall':
@@ -870,6 +870,16 @@ class Emit:
                 if args:args+=','
                 pre += [f'{TYPES[rt]} {v}={{0}};',f'{v}.ok=lt_{api}({args}&{v}.value,&{v}.error);']
                 return rt,v,pre
+            if n==map_codegen.QUALIFIED or (n==map_codegen.NAME and n not in self.sig):
+                if len(a)!=3:raise Error('map_range_keys wrong argument count')
+                mt,m,pre=self.materialize(self.expr(a[0]))
+                if not mt.startswith('map<'):raise Error('map_range_keys expects map<T>')
+                e=mt[4:-1];self.typecheck(mt,False)
+                lt,lo,lp=self.materialize(self.expr(a[1]));self.need(lt,'str');pre+=lp
+                ht,hi,hp=self.materialize(self.expr(a[2]));self.need(ht,'str');pre+=hp
+                if not hasattr(self,'range_maps'):self.range_maps=set()
+                self.range_maps.add(e)
+                return 'vec<str>',f'lt_gmap_range_{e}({m},{lo},{hi})',pre
             if n in ('map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate'):
                 count={'map_store':3,'map_add':3,'map_find':2,'map_erase':2,'map_keys':1,'map_length':1,'map_accumulate':5}[n]
                 if len(a)!=count:raise Error(n+' wrong argument count')
@@ -1341,7 +1351,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
                     self.share_values=True
                     return [f'{z}=lt_value_in(m->owner,{z});']
                 return [q for f,ft in self.records.get(t,{}).items() for q in mapcopies(ft,z+'.m_'+f)]
-            c.extend(map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),map_fields[e],e in self.erased_maps))
+            c.extend(map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),map_fields[e],e in self.erased_maps,e in getattr(self,'range_maps',set())))
         if self.share_values or any(op=='freeze' for op,_ in self.array_ops):
             c.insert(c.index('#include "runtime.h"')+1,SOURCE_CORE.joinpath('value_storage.h').read_text())
         if self.array_ops:c.append(arrays.runtime(self,TYPES,Error))

@@ -1,0 +1,17 @@
+fn main()->i64{
+ let records:map<str>=map_new<str>();let alias:map<str>=records;
+ let lines:vec<str>=split(read_file(arg(1)),"\n");
+ for i in range(0,length(lines)){
+  arena{
+   let f:vec<str>=split(get(lines,i),"\t");let op:str=get(f,0);
+   if eq(op,"S"){map_store(records,get(f,1),get(f,2));}
+   else if eq(op,"A"){let inserted:bool=map_add(alias,get(f,1),get(f,2));if inserted{print("A1\n");}else{print("A0\n");}}
+   else if eq(op,"D"){let removed:bool=map_erase(alias,get(f,1));if removed{print("D1\n");}else{print("D0\n");}}
+   else if eq(op,"Q"){
+    let keys:vec<str>=map_range_keys(alias,get(f,1),get(f,2));print("Q");print_i64(length(keys));print("\n");
+    for j in range(0,length(keys)){let k:str=get(keys,j);print(k);print("\t");print(value(map_find(records,k)));print("\n");}
+   }else{return 1;}
+  }
+ }
+ return 0;
+}

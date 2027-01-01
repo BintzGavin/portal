@@ -80,7 +80,7 @@ installed libcurl version and exact unchanged static zlib artifacts.
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.29.** [Install qualification](qa/release-qualification-rc29.json) passed 264 native application/control groups across 8 combinations of CPython 3.12.16, 3.13.5, CLANG 19.1.7, GCC 14.2.0, and source/locally precompiled frontends on Linux x86-64 (glibc). Every recorded support probe and post-use inventory check passed. Source bundle manifest SHA-256: `04d2ca2a98c87b69f39b684855675f6b93faa1174814763261db5d62341ac4d9`. This is recorded local evidence, not a general production or additional-platform guarantee.
+**Current recorded release: 1.22.0-rc.30.** [Install qualification](qa/release-qualification-rc30.json) passed 272 native application/control groups across 8 combinations of CPython 3.12.16, 3.13.5, CLANG 19.1.7, GCC 14.2.0, and source/locally precompiled frontends on Linux x86-64 (glibc). Every recorded support probe and post-use inventory check passed. Source bundle manifest SHA-256: `7dbef587133b302121ee5b33fd869df67fa0104c00bb55455062a78edbe6d369`. This is recorded local evidence, not a general production or additional-platform guarantee.
 <!-- END CURRENT RELEASE PROOF -->
 
 After recording the current release matrix, refresh this proof with `python3 -B qa/readme-proof.py` and verify it with `python3 -B qa/readme-proof.py --check` before assembling the public source release. Historical results below remain unchanged.

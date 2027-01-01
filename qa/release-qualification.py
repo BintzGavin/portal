@@ -164,6 +164,8 @@ def qualify(python, drivers, report):
                 row["checks"]["local_namespace_operations"] = "pass"
                 run([python, "-B", ROOT / "qa/bounded-entry.py", portal, "--cc", cc])
                 row["checks"]["bounded_regular_entry_read"] = "pass"
+                run([python, "-B", ROOT / "qa/map-range-native.py", portal, "--cc", cc])
+                row["checks"]["generic_ordered_map_range"] = "pass"
                 run([python, "-B", ROOT / "qa/f32-native.py", "--portal", portal, "--cc", cc, "--rows", "103"])
                 row["checks"]["binary32_numeric_and_signal"] = "pass"
                 run([python, "-B", ROOT / "qa/environment.py", portal])

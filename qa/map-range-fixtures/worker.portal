@@ -1,0 +1,2 @@
+fn task(n:i64)->i64{let m:map<i64>=map_new<i64>();map_store(m,"a",n);return length(map_range_keys(m,"a","b"));}
+fn main()->i64{let tasks:vec<i64>=vec_new<i64>();push(tasks,1);let out:vec<i64>=parallel_map(tasks,task,1);return get(out,0);}

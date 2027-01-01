@@ -346,5 +346,33 @@
     },
     "reviewed_patch_sha256": "12812f73c3b832798f9be21ae4f48b538fc24aaf6f69329e71f4bf2ae44958c2",
     "scope": "Bounded owned byte read of one trusted local regular entry; exact reviewed source-only overlay before RC29 release packaging. Historical provenance sections retain their prior meaning."
+  },
+  "rc30_map_range_overlay": {
+    "base_commit": "646bcc831da6e66443136eedc0ada756502c841b",
+    "base_sdk_manifest_sha256": "04d2ca2a98c87b69f39b684855675f6b93faa1174814763261db5d62341ac4d9",
+    "guarded_sources": {
+      "lib/effect_report.py": {
+        "after": "854cff8fcf5b4aa723c52d19f04c22eb4541416472da0b55c769a47c1fe71b8b",
+        "before": "a07c8839a2c7bd243a24542e3f646fc2b6baa31df188451d6d2ff187513ec861"
+      },
+      "lib/map_codegen.py": {
+        "after": "98e4c90d13a15fc4ddc71eac063a1413e915d004851bb1f3d5bec31c4a379c91",
+        "before": "f4e20337faa8477e25bbb1b042115b0d9f244694833b1524ed349663089c0f45"
+      },
+      "lib/portal_compiler.py": {
+        "after": "f784175d29b589c56341ed8a2ffd295d4075758d7d2c54e98650e51948566d65",
+        "before": "0fdbd43e93b26ffbc6169bf25f74361ab7d14637fcd19cb94ebf72888a7fb1b2"
+      },
+      "lib/portal_core.py": {
+        "after": "e9175a13cd0a45d103f2377015265c87db0c463eef77ee994986da11412bfbb8",
+        "before": "10d7183e4ff2a23b8de1c9d456490f815a35b4d1a6be07c85291975a3c965a67"
+      },
+      "lib/portal_intrinsics.py": {
+        "after": "ea2d66097305af85b66db82f4f98d4c5bb01b83a8f25419341367ce8b4de1614",
+        "before": "18f8514411cf3c82e9b65a75e9a87655158d7ecbea4980df89076f30164074a7"
+      }
+    },
+    "reviewed_patch_sha256": "2fcaff6c0364a263df20be7c8ea5a799ab18235038f7a47364ac9413bdf9bd2a",
+    "scope": "Optional generic string-key map range with lazy sorted map-owned index, owned key result and membership invalidation; prior provenance sections preserved. No automatic replacement or general performance claim."
   }
 }

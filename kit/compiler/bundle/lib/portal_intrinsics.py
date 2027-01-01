@@ -72,6 +72,7 @@ def rows(compiler, origin):
         ('map_find','map_find(m: map<T>, key: str) -> result<T>',2,'Missing key is a result error.'),
         ('map_erase','map_erase(m: map<T>, key: str) -> bool',2,'Returns whether the key was removed.'),
         ('map_keys','map_keys(m: map<T>) -> vec<str>',1,'Returns a fresh key vector.'),
+        ('map_range_keys','map_range_keys(m: map<T>, low: str, high: str) -> vec<str>',3,'Returns owned byte-sorted keys in the half-open interval [low, high). Empty for low >= high.'),
         ('map_length','map_length(m: map<T>) -> i64',1,'Number of entries.'),
         ('map_accumulate','map_accumulate(m: map<T>, key: str, initial: T, delta: D, worker: fn(T,D)->T) -> void',5,'Named top-level worker; plain immutable D. Worker receives existing value or initial and delta, and its result is stored.'),
     ):

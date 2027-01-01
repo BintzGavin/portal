@@ -34,7 +34,11 @@ for mode in ([],['--callables']):
             assert fixed['matches']==prior['matches']
     for row in fixed['matches']:
         src=row['source'];assert hashlib.sha256((P.parent.parent/src['path']).read_bytes()).hexdigest()==src['sha256']
-    forms=api([*mode,'--intrinsics']);assert forms['version']==2 and len(forms['matches'])==40
+    forms=api([*mode,'--intrinsics']);assert forms['version']==2 and len(forms['matches'])==41
+    indexed={r['id']:r for r in forms['matches']};assert len(indexed)==41
+    ordered=indexed['builtin::map_range_keys']
+    assert ordered['forms']==[{'syntax':'map_range_keys(m: map<T>, low: str, high: str) -> vec<str>','arity':[3,3]}]
+    assert ordered['effect_categories']==['mutable_collection']
     for row in forms['matches']:
         for s in [row['source'],*row.get('additional_sources',[])]:
             assert hashlib.sha256((P.parent.parent/s['path']).read_bytes()).hexdigest()==s['sha256']

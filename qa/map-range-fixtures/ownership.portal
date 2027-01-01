@@ -1,0 +1,32 @@
+record Line { amount:i64; note:str; }
+fn add_amount(prev:Line,d:i64)->Line{return Line(prev.amount+d,prev.note);}
+fn main()->i64{
+ let m:map<Line>=map_new<Line>();let alias:map<Line>=m;
+ map_store(m,"",Line(0,"empty"));map_store(m,"a",Line(1,"alpha"));
+ map_store(m,"a\u0000b",Line(2,"nul"));map_store(m,"b",Line(3,"beta"));
+ map_store(m,"é",Line(4,"unicode"));map_store(m,"z",Line(5,"zulu"));
+ if map_add(alias,"a",Line(99,"bad")){return 1;}
+ let old:vec<str>=map_range_keys(m,"","z");
+ if length(old)!=4||!eq(get(old,0),"")||!eq(get(old,1),"a")||!eq(get(old,2),"a\u0000b")||!eq(get(old,3),"b"){return 2;}
+ map_store(alias,"a",Line(10,"updated"));if value(map_find(m,"a")).amount!=10{return 3;}
+ if map_erase(alias,"missing"){return 4;}
+ arena{
+  let save:vec<str>=map_range_keys(alias,"a","c");if length(save)!=3{return 5;}
+  if !map_erase(alias,"a\u0000b"){return 6;}
+  map_accumulate(m,"ab",Line(0,"new"),6,add_amount);
+  let range:vec<str>=map_range_keys(alias,"a","c");
+  if length(range)!=3||!eq(get(range,0),"a")||!eq(get(range,1),"ab")||!eq(get(range,2),"b"){return 7;}
+  if !eq(get(save,1),"a\u0000b"){return 8;}
+ }
+ map_store(alias,"a\u0000b",Line(22,"back"));if !eq(get(old,2),"a\u0000b"){return 9;}
+ let all:vec<str>=map_keys(m);let narrow:vec<str>=map_range_keys(alias,"a","é");
+ if length(all)!=7||length(narrow)!=5||!eq(get(narrow,0),"a")||!eq(get(narrow,4),"z"){return 10;}
+ if length(map_range_keys(m,"z","a"))!=0||length(map_range_keys(m,"a","a"))!=0{return 11;}
+ let empty:map<i64>=map_new<i64>();if length(map_range_keys(empty,"","z"))!=0{return 12;}
+ let data:str=read_file(arg(1));map_store(m,data,Line(17,"binary"));
+ let saved:vec<str>=map_range_keys(m,data,concat(data,"\u0000"));
+ if length(saved)!=1||!eq(get(saved,0),data){return 13;}
+ arena{if !map_erase(m,data){return 14;}map_store(m,"other",Line(9,"new"));let fresh:vec<str>=map_range_keys(m,"","é");if length(fresh)==0{return 15;}}
+ if !eq(get(saved,0),data){return 16;}
+ print("range ownership PASS\n");return 0;
+}

@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.29 · source release scope
+# Portal 1.22.0-rc.30 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -41,6 +41,10 @@ The four [descriptor-relative local namespace operations](FILESYSTEM.md) support
 ## Bounded regular entry reads
 
 The [bounded regular entry read](FILESYSTEM.md#read-a-bounded-regular-entry) accepts a limit of zero through 64 MiB, returns owned exact bytes on success, and rejects excess growth, read failure or input/final parent descriptor close failure without a partial value. It shares trusted directory path rules and Linux GNU ordinary/typed/graph and ordinary/graph incremental support; file_read effects do not grant worker or live policy access. This is not a concurrent consistency or filesystem isolation guarantee.
+
+## Generic ordered map ranges
+
+The optional [map key range](ORDERING.md#query-a-range-of-map-keys) returns an owned byte-sorted vector for a half-open range of current string keys. It lazily indexes only map types that use the operation; membership changes invalidate it. Ordinary, typed, graph-v1, and ordinary/graph incremental Linux native builds are supported; mutable_collection effects do not grant worker access. Frequent membership changes can rebuild the full index, and an explicit cached snapshot may perform better. No automatic replacement of existing map code.
 
 ## Parallel batches
 

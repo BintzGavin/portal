@@ -1,0 +1,2 @@
+fn map_range_keys(a:i64)->i64{return a+1;}
+fn main()->i64{print_i64(map_range_keys(41));return 0;}
