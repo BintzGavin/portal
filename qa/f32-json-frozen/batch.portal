@@ -1,0 +1,10 @@
+fn main()->i64{
+ let v:vec<f32>=vec_new<f32>();push(v,-0f32);push(v,1.25f32);
+ let r:result<i64>=json_append<f32>(read_file(arg(1)),v);
+ if !is_ok(r){
+  if length(v)!=2||!f32_signbit(get(v,0))||get(v,0)!=0f32||get(v,1)!=1.25f32{return 3;}
+  print(error(r));return 2;
+ }
+ if value(r)+2!=length(v){return 4;}
+ print(value(json_encode_array<f32>(v)));return 0;
+}

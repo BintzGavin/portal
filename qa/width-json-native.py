@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='width-json-native-')as td:
   src=w/'legacy.portal';src.write_text('record Item{label:str;value:i64;active:bool;}fn main()->i64{let v:vec<Item>=vec_new<Item>();let n:i64=value(json_append<Item>("[{\\"label\\":\\"old\\",\\"value\\":42,\\"active\\":true}]",v));if n!=1{return 1;}print(value(json_encode_array<Item>(v)));return 0;}')
   assert cli(P,mode,'emit-c',src).stdout==cli(B,mode,'emit-c',src).stdout;cli(P,mode,'build',src,'-o',ex);assert run([ex]).stdout==b'[{"label":"old","value":42,"active":true}]'
   print('legacy JSON emitted C exact',mode,flush=True)
-  for name,text in [('f32','record R{x:f32;}fn main()->i64{let r:result<R>=json_decode<R>("{\\"x\\":1}");return 0;}'),('optional-f32','fn main()->i64{let r:result<f32?>=json_decode<f32?>("null");return 0;}'),('frozen-f32','fn main()->i64{let r:result<f32[]>=json_decode<f32[]>("[]");return 0;}')]:
+  for name,text in [('resource','fn main()->i64{let r:result<buffer>=json_decode<buffer>("null");return 0;}'),('mutable-map','fn main()->i64{let r:result<map<i64>>=json_decode<map<i64>>("{}");return 0;}'),('mutable-vector','fn main()->i64{let r:result<vec<i64>>=json_decode<vec<i64>>("[]");return 0;}')]:
    src=w/(name+'.portal');src.write_text(text);cli(P,mode,'check',src,code=1)
  # Native tracked and optional GCC sanitizer: actual batch rollback after a late invalid field.
  mode=('--edition','graph-v1');src=F/'batch.portal';c=w/'batch.c';c.write_bytes(cli(P,mode,'emit-c',src).stdout)

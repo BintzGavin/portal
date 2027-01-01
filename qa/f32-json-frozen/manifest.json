@@ -1,0 +1,334 @@
+[
+  {
+    "path": "batch-bad-late.json",
+    "sha256": "0217383c8a9ffa19776d24e39ccd5d34fd72ab67aba2a2e5b943a8b90c6a60d7"
+  },
+  {
+    "path": "batch-empty.json",
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "path": "batch-good.json",
+    "sha256": "c27683f7c6a3306c74b588891c8a7f9cce132df9edf3365226413cc04882d5df"
+  },
+  {
+    "path": "batch.portal",
+    "sha256": "82ceef45b9d41be548862b86296b1d00a0a3143e9561296bc0904b2ba5ebe492"
+  },
+  {
+    "path": "generate.py",
+    "sha256": "cfc9f3c1d0bf5d7b2ae6afac0c6945830e935d90c3c30459bd049991f82f9ec0"
+  },
+  {
+    "path": "invalid-0.json",
+    "sha256": "7dbcd84da94458c978994b72a3848ee38d77e9d0feddcb66a719fec03b3543de"
+  },
+  {
+    "path": "invalid-1.json",
+    "sha256": "ec7245892da89a59066b399c0864007059b8a4b772fac620a622e5d2b47eb13c"
+  },
+  {
+    "path": "invalid-10.json",
+    "sha256": "c59dc4e44ff99288156d4dff2168f6ac7ddee6b1fc7ccc0754656ffaa6d351ea"
+  },
+  {
+    "path": "invalid-11.json",
+    "sha256": "a03279d346f550999209e77159c3bc678a1e3c9455e2815280078b65d671dfe3"
+  },
+  {
+    "path": "invalid-12.json",
+    "sha256": "a8196a36f4d736a540dff9a8a00387111ff0133f9848f4e149118092ac712426"
+  },
+  {
+    "path": "invalid-13.json",
+    "sha256": "5a4747fcdafec66d8d8812022e3b7d2666d886ec0e0ee7926ec8c50db40f29d5"
+  },
+  {
+    "path": "invalid-14.json",
+    "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "path": "invalid-15.json",
+    "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+  },
+  {
+    "path": "invalid-16.json",
+    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+  },
+  {
+    "path": "invalid-17.json",
+    "sha256": "f71998fe363b9c29116c80b5eecf33a2fedca3b6159724384485804b71651029"
+  },
+  {
+    "path": "invalid-18.json",
+    "sha256": "ea63ec2753e75a486bcfb90e99e21daed745b64507f96ae77cead1fd85b00784"
+  },
+  {
+    "path": "invalid-2.json",
+    "sha256": "aee5184495f6bb9ce6b4cccfa7a3f6a848390b734f92e6666e866caf78089091"
+  },
+  {
+    "path": "invalid-3.json",
+    "sha256": "1d7958fe5acdc1beb144fcf4b2f707a976529fa1f9c86990f049d2a87fc24fff"
+  },
+  {
+    "path": "invalid-4.json",
+    "sha256": "57a04565e945510a0c88b6684afeeee7ca6d6d3a26d20bda8276673c707453a5"
+  },
+  {
+    "path": "invalid-5.json",
+    "sha256": "d5b592c05dc25b5032553f1b27f4139be95e881f73db33b02b05ab20c3f9981e"
+  },
+  {
+    "path": "invalid-6.json",
+    "sha256": "d0067cad9a63e0813759a2bb841051ca73570c0da2e08e840a8eb45db6a7a010"
+  },
+  {
+    "path": "invalid-7.json",
+    "sha256": "c64ddf11bcd45660f0cf66dd0c22d2b4570ef3d3fc6527a9a6f6c722aefa3c39"
+  },
+  {
+    "path": "invalid-8.json",
+    "sha256": "938db8c9f82c8cb58d3f3ef4fd250036a48d26a712753d2fde5abd03a85cabf4"
+  },
+  {
+    "path": "invalid-9.json",
+    "sha256": "c977dbe785221d34114d345fdf8ff4e18bb4af66750751dbea29407f9738735f"
+  },
+  {
+    "path": "oracle.py",
+    "sha256": "0ce252f983bde1b17921b29009ffa91f93ec99ee40acedbe4dd218f512a324ee"
+  },
+  {
+    "path": "oracles.json",
+    "sha256": "fbbe9d3f462d789e3ccb91985fb583684dcd9112ab7c8c380a96c2faee77ef33"
+  },
+  {
+    "path": "profile-bad-gain.json",
+    "sha256": "202a6fa00d4300a8692f62c1cafab55e8a288a21455dfe32d9c07104af5b6935"
+  },
+  {
+    "path": "profile-bad-late.json",
+    "sha256": "a194b5f3c55ec32b4ad89970f0a68ec81002438c9e028a95bb2bc6b8d76cab0a"
+  },
+  {
+    "path": "profile-duplicate.json",
+    "sha256": "86240c3500223ff3f1b323873c70a86dcd2f4421a96a298b1a602671e2bc6884"
+  },
+  {
+    "path": "profile-large.json",
+    "sha256": "b0ef3f8add20fc025d3831c7f1090e680940a4b58402e13d7d5cb26074bc41a3"
+  },
+  {
+    "path": "profile-missing.json",
+    "sha256": "dc741c636f7c1a5a53b5a65a0f229e73a4b9d234095a8cde7362dbd36ba754de"
+  },
+  {
+    "path": "profile-null.json",
+    "sha256": "0dedc1e061931ba4ad7c45293e93fea8a71e0afb5272ad446ababd1f1ab547d7"
+  },
+  {
+    "path": "profile-present.json",
+    "sha256": "7e2b0b0942080f82078fc087814b2a0c0ad6cf9ee0ea66c186f896e7d9849ed5"
+  },
+  {
+    "path": "profile.portal",
+    "sha256": "82e585a04194a51ce767ca70d3448350d3a8a282e8c3f77eb070416b14c9f426"
+  },
+  {
+    "path": "scalar-0.json",
+    "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+  },
+  {
+    "path": "scalar-1.json",
+    "sha256": "ed79f26d03f412bde3db206601a698e0bb451bea9e3cc25289636ac17ea74b0a"
+  },
+  {
+    "path": "scalar-10.json",
+    "sha256": "3bfb8321db981ea00ae72711685c4ae6eb83e769df4c62b963922b6fa6113b59"
+  },
+  {
+    "path": "scalar-11.json",
+    "sha256": "de9dfc8f4298c8e0db38012ab51470888745651887f1b3a454510e1bd1175daf"
+  },
+  {
+    "path": "scalar-12.json",
+    "sha256": "4d23b07a2bd5f17d9f38f4b61c22376f058b9c925aaf26aac52d438526796408"
+  },
+  {
+    "path": "scalar-13.json",
+    "sha256": "528678754cbcbf035dd5d133a4ec549ad61e4a08e7866409c6ad71a45a2ceb39"
+  },
+  {
+    "path": "scalar-14.json",
+    "sha256": "04ce29190b7117a6fc85e355d5e2da2af92ffddc786b5e108ddb156732896b33"
+  },
+  {
+    "path": "scalar-15.json",
+    "sha256": "6821c42f2d0fed1551e9ad5cf88027d92095f6a5038b5d5e4343136d7abb4827"
+  },
+  {
+    "path": "scalar-16.json",
+    "sha256": "7f2c97b9bd54f57c5cbcb1649eec03888e2f801e1159b6808e7e0d98b64a639e"
+  },
+  {
+    "path": "scalar-17.json",
+    "sha256": "4c56433b5b1c4a70b623f51302fabfaf1ba2b31eb7af89b3400f686e62061062"
+  },
+  {
+    "path": "scalar-18.json",
+    "sha256": "21e00bbe21bf0ddc5c09d7a1502357e14a4e0d34d7eadb2dc9e63c18a51fb383"
+  },
+  {
+    "path": "scalar-19.json",
+    "sha256": "3887e9702bb91378c2762793a2d53a37a988de0e1f6f82772e15bb16ca6e52a8"
+  },
+  {
+    "path": "scalar-2.json",
+    "sha256": "c26617c7ccbcaa6631b45d851b8cf56e21d2ca624bdb1193afdbd4b560702cec"
+  },
+  {
+    "path": "scalar-20.json",
+    "sha256": "e31d17710ee66ed82a3bfb4a1b3fc9a6ba63d9d8f494b5126138bccfa64d99b5"
+  },
+  {
+    "path": "scalar-21.json",
+    "sha256": "333ecef071c11cabbac8d8827922d842434bd97f9b463f20248d19db96d996a2"
+  },
+  {
+    "path": "scalar-22.json",
+    "sha256": "12eee62a65bc12fce5a7afc5ded37843246df0f81e1e714d2c6e6c5c8cec9bb0"
+  },
+  {
+    "path": "scalar-23.json",
+    "sha256": "363b9ec1365cbb9e659a1572dbd62df5ef07b8ab87777229808280a097a354e3"
+  },
+  {
+    "path": "scalar-24.json",
+    "sha256": "97980a1dcf308f4717240f55a9ccfbf7112aee816e0f26ccd3c51eed0075bed5"
+  },
+  {
+    "path": "scalar-25.json",
+    "sha256": "66d950becdd4920c1f4d71c04c118e4872e777a063a0267866294a49d682c637"
+  },
+  {
+    "path": "scalar-26.json",
+    "sha256": "48f03077b785fe01c7d4afed2063c0afe1e1496aa64dc0482fcdf11aea7fcc88"
+  },
+  {
+    "path": "scalar-27.json",
+    "sha256": "eb26bb8f20bc965819467649a025b73e1d92703bb8e5d0ea776aa2e571d8b16d"
+  },
+  {
+    "path": "scalar-28.json",
+    "sha256": "545f36fa59fb535247b2c51e3150f682c98b476f1d16e074f26283d8d5be76ba"
+  },
+  {
+    "path": "scalar-29.json",
+    "sha256": "ab5926b6facef3e5f0b3ee6ab455b15e2941f97f05e5614f5738e66285f1f35d"
+  },
+  {
+    "path": "scalar-3.json",
+    "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  },
+  {
+    "path": "scalar-30.json",
+    "sha256": "7064aac3e834abe88f1afa1ce3e98acb00407a38c8a72cb1db283fbe39391485"
+  },
+  {
+    "path": "scalar-31.json",
+    "sha256": "bda438f56ca1a391d051060e12789c05bfae655b38847ab1e232c8ceae154550"
+  },
+  {
+    "path": "scalar-32.json",
+    "sha256": "8c5a6382ac39331225527013bd2904e67e916ba53b25ea1dda48f8a40ebae21b"
+  },
+  {
+    "path": "scalar-33.json",
+    "sha256": "5d9dcf372bc813869e06d86da128850100491f125f9a480e9f8e8d131a28b808"
+  },
+  {
+    "path": "scalar-34.json",
+    "sha256": "08fd1aec8434bf715d3dcf40f16bbbf84cd473e873331ca3b48fdb7cb75d4847"
+  },
+  {
+    "path": "scalar-35.json",
+    "sha256": "e25ace0dfc73de93e7ee8b952b91f3aeb4ea104921616b7e06a06d6f5a50de8a"
+  },
+  {
+    "path": "scalar-36.json",
+    "sha256": "642b50c6380037ede40e7a63d0b48f8fe60b694eba8e577df673c4b7ced76605"
+  },
+  {
+    "path": "scalar-37.json",
+    "sha256": "b3a821e471c6ae32e01070c4fea265365222a766601898a378f76ddabddff847"
+  },
+  {
+    "path": "scalar-38.json",
+    "sha256": "3d3b2ecc5ae5e2ac516947933d165d594db70d75e5af395ec65fc7531768f34e"
+  },
+  {
+    "path": "scalar-39.json",
+    "sha256": "a0ace8aa8e0fee8764ac2a280cfe07128de82718a0e4417fd32eb62daa841065"
+  },
+  {
+    "path": "scalar-4.json",
+    "sha256": "728af8c01a6910765623cf596926b7bf61d6ab11e0c2e7de329ab949d9054c61"
+  },
+  {
+    "path": "scalar-40.json",
+    "sha256": "afb2b7e1906252d79d84d68ac4af0f6629f7c0c4ea59762db6a437bcac2d86ac"
+  },
+  {
+    "path": "scalar-41.json",
+    "sha256": "5ff887503d81d421064b31541ad88db471092c45f6e225ebf04088feb6ff392d"
+  },
+  {
+    "path": "scalar-42.json",
+    "sha256": "09d0de58b92414d3ab8e06b044be1572336b8eb3af42ccfdd5b5c8ef876fe7f0"
+  },
+  {
+    "path": "scalar-43.json",
+    "sha256": "62201c425d46b224687d98d5af0b69cd670b36e9939a6c53500c4acc043d6ece"
+  },
+  {
+    "path": "scalar-44.json",
+    "sha256": "b0e75b112c0d12c4aebd5ca432f9be3d4034082a16c2a56860672db7249bd769"
+  },
+  {
+    "path": "scalar-45.json",
+    "sha256": "0146c9fa0af83d18ba6c5b50215634d0c679ac62486ff195626d2fda795646a5"
+  },
+  {
+    "path": "scalar-46.json",
+    "sha256": "59941494fde860378e9d5385b52842a78e24320babc79d279e950a00bc31b8e3"
+  },
+  {
+    "path": "scalar-47.json",
+    "sha256": "ffd687dc519b69ef819338a347531ee10e4d7336ddd3668a19b03f9115067fb5"
+  },
+  {
+    "path": "scalar-5.json",
+    "sha256": "14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310"
+  },
+  {
+    "path": "scalar-6.json",
+    "sha256": "ffe616e28103a848cc8a18531f5ba096e153b50c6d597297ad5cb69e39496f6a"
+  },
+  {
+    "path": "scalar-7.json",
+    "sha256": "b8b3215845a6813c22e2875e1d0b002c947e17cca7391d6bd4d677c116f20aee"
+  },
+  {
+    "path": "scalar-8.json",
+    "sha256": "567e25da2ce4af2bccca93125ab2b0db889b6b10c4c52e7935935987dc8ffeca"
+  },
+  {
+    "path": "scalar-9.json",
+    "sha256": "7173cf80acace241d0546bd073048c26cf3cffe42770dddd1e895bf705f7eea7"
+  },
+  {
+    "path": "scalar.portal",
+    "sha256": "3e69ed6420dcb204f769eb713a751e54d4571db9229975eb54605a5c62776164"
+  }
+]

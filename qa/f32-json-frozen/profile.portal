@@ -1,0 +1,16 @@
+record Profile{device:u64;gain:f32?;samples:f32[];label:str;}
+fn load(text:str)->result<Profile>{arena{return json_decode<Profile>(text);}}
+fn main()->i64{
+ let r:result<Profile>=load(read_file(arg(1)));
+ if !is_ok(r){print(error(r));return 2;}
+ let x:Profile=value(r);
+ let v:vec<f32>=vec_new<f32>();
+ let n:i64=append_all<f32>(v,x.samples);
+ if n!=count_of<f32>(x.samples)||length(v)!=n{return 3;}
+ var i:i64=0;while i<n{
+  let s:f32=value(item_at<f32>(x.samples,i));
+  if get(v,i)!=s||f32_signbit(get(v,i))!=f32_signbit(s){return 4;}
+  i=i+1;
+ }
+ print(value(json_encode<Profile>(x)));return 0;
+}

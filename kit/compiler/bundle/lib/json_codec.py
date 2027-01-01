@@ -31,14 +31,14 @@ def schema(em,t,Error):
             pending.append((e,depth+1));continue
         if presence.optional(item):
             pending.append((presence.inner(item),depth));continue
-        if item in BASE or item in fw.WIDTHS or item in em.enums:continue
+        if item in BASE or item=='f32' or item in fw.WIDTHS or item in em.enums:continue
         if item not in em.records or item in em.native_records or item.startswith('__pc_sig_'):
-            raise Error('JSON requires integer scalar, f64, bool, str, enum or plain record, got '+item)
+            raise Error('JSON requires integer scalar, f32, f64, bool, str, enum or plain record, got '+item)
         if depth==64:raise Error('JSON schema exceeds 64 record levels')
         pending.extend((child,depth+1) for child in em.records[item].values())
 
 def lower(em,op,t,args,Error):
-    if fw.contains_numeric(t,em.records,("f32",)):raise Error("prototype excludes f32 JSON schemas; convert explicitly")
+    if fw.contains_numeric(t,em.records,("f32",)):em.f32_used=True
     if fw.contains_numeric(t,em.records,fw.WIDTHS):em.width_used=True
     schema(em,t,Error)
     params,out=signature(op,t)
@@ -73,6 +73,9 @@ def literal(s):
 
 def decoder(em,t,ct,types):
     yield f'static bool tj_get_{t}(TJ *j,{ct} *out){{'
+    if t=='f32':
+        yield 'S s,err;return (jd_number(&j->p,&s)&&lt_parse_f32(s,out,&err))||tj_bad(j,"expected finite f32");}'
+        return
     if t in fw.WIDTHS:
         bits=t[1:];signed=t[0]=='i';tmp='int64_t' if signed else 'uint64_t'
         parse=f'lt_width_parse_signed(s,INT{bits}_MIN,INT{bits}_MAX,&v)' if signed else f'lt_width_parse_unsigned(s,UINT{bits}_MAX,&v)'
@@ -116,6 +119,9 @@ def decoder(em,t,ct,types):
 
 def encoder(em,t,ct,types):
     yield f'static bool tj_put_{t}(LB *b,const {ct} *in){{'
+    if t=='f32':
+        yield 'if(!isfinite(*in))return false;S text=lt_f32_text(*in);return lt_decimal_lexeme(text)&&jd_append(b,text);}'
+        return
     if t in fw.WIDTHS:
         if t[0]=='i':
             yield 'char z[20];return jd_append(b,lt_decimal_span(z,(I)*in));}'

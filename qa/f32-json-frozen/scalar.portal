@@ -1,0 +1,8 @@
+fn main()->i64 {
+ let r:result<f32>=json_decode<f32>(read_file(arg(1)));
+ if !is_ok(r){print(error(r));return 2;}
+ let x:f32=value(r);
+ let rr:result<f32>=parse_f32(f32_text(x));
+ if !is_ok(rr)||value(rr)!=x||f32_signbit(value(rr))!=f32_signbit(x){return 3;}
+ print(value(json_encode<f32>(x)));return 0;
+}

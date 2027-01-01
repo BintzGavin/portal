@@ -29,9 +29,9 @@ with tempfile.TemporaryDirectory(prefix='width-values-native-')as td:
   print('legacy optional/frozen typed JSON C/native exact',mode,flush=True)
   # The width must remain visible underneath a materialized backing str or nested nominal record.
   negatives=[
-   ('f32-array-json','fn main()->i64{let r:result<f32[]>=json_decode<f32[]>("[1]");return 0;}','prototype excludes f32 JSON'),
-   ('f32-optional-json','fn main()->i64{let r:result<f32?>=json_decode<f32?>("null");return 0;}','prototype excludes f32 JSON'),
-   ('f32-record-array-json','record X{v:f32[];}fn main()->i64{let r:result<X>=json_decode<X>("{\\"v\\":[]}");return 0;}','prototype excludes f32 JSON'),
+   ('f32-array-worker','fn work(x:f32[])->i64{return count_of<f32>(x);}fn main()->i64{let v:vec<f32[]>=vec_new<f32[]>();let r:vec<i64>=parallel_map(v,work,2);return 0;}','prototype excludes fixed-width named-worker'),
+   ('f32-optional-worker','fn work(x:f32?)->i64{return 0;}fn main()->i64{let v:vec<f32?>=vec_new<f32?>();let r:vec<i64>=parallel_map(v,work,2);return 0;}','prototype excludes fixed-width named-worker'),
+   ('f32-record-array-worker','record X{v:f32[];}fn work(x:X)->i64{return count_of<f32>(x.v);}fn main()->i64{let v:vec<X>=vec_new<X>();let r:vec<i64>=parallel_map(v,work,2);return 0;}','prototype excludes fixed-width named-worker'),
    ('worker-array','fn work(x:u16[])->i64{return count_of<u16>(x);}fn main()->i64{let v:vec<u16[]>=vec_new<u16[]>();let r:vec<i64>=parallel_map(v,work,2);return 0;}','prototype excludes fixed-width named-worker'),
    ('worker-record','record X{v:u64[];}fn work(x:X)->i64{return count_of<u64>(x.v);}fn main()->i64{let v:vec<X>=vec_new<X>();let r:vec<i64>=parallel_map(v,work,2);return 0;}','prototype excludes fixed-width named-worker'),
    ('worker-result','fn work(x:i64)->u16?{return present<u16>(5u16);}fn main()->i64{let v:vec<i64>=vec_new<i64>();let r:vec<u16?>=parallel_map(v,work,2);return 0;}','prototype excludes fixed-width named-worker'),
@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix='width-values-native-')as td:
    ('ffi-array','extern "local" fn probe(x:u16[])->result<u16>;fn main()->i64{return 0;}','arrays have no native ABI')]
   for name,src,why in negatives:
    f=w/(name+'.portal');f.write_text(src);r=cli(P,mode,'check',f,code=1);assert why.encode()in r.stderr,(name,mode,r.stderr)
-  print('width wrapper FFI/worker/JSON-f32/ownership rejection',mode,len(negatives),flush=True)
+  print('width wrapper FFI/worker/ownership rejection',mode,len(negatives),flush=True)
  for mode in modes[1:]:
   for name,src in [('capture','fn main()->i64{let v:vec<u16>=vec_new<u16>();let a:u16[]=value(freeze<u16>(v));let f:fn()->i64=lambda(a)()->i64{return count_of<u16>(a);};return f();}'),('signature','fn main()->i64{let f:fn(u16?)->i64=lambda()(x:u16?)->i64{return 0;};return 0;}'),('record-signature','record R{values:u64[];}fn main()->i64{let f:fn(R)->i64=lambda()(x:R)->i64{return 0;};return 0;}')]:
    f=w/(name+'.portal');f.write_text(src);r=cli(P,mode,'check',f,code=1);assert b'prototype excludes fixed-width callable' in r.stderr,(name,mode,r.stderr)
