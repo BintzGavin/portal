@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.55 · source release scope
+# Portal 1.22.0-rc.56 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -100,3 +100,7 @@ RC53 adds the explicit opt-in trusted local [reachable prototype partition profi
 RC54 qualifies [ordinary nonrecursive record fields of payload enums](PAYLOAD-ENUMS.md#ordinary-records-containing-outcomes), including nested ordinary records, cross-module public nominal identities, ordinary named return and checked result/field extraction with arena ownership. Ordinary, typed-callable frontend and graph-v1 GCC/Clang native programs share this local value capability. Wider vector/map/optional/array/generic, named-worker, callable payload/capture, JSON and foreign ABI boundaries remain in force. Old valid nominal declaration layout and C output remain unchanged.
 
 RC55 adds owning string-key and signed-integer-key maps of direct nominal payload enums with active-tag text cells and preserved observing-arena reads. [Keyed outcomes](PAYLOAD-ENUMS.md#keyed-outcomes). Nested product/accumulator, worker and foreign ABI support are not extended.
+
+## Experimental fresh native precompiled header
+
+RC56 adds [fresh native precompiled common headers](BUILD.md#experimental-fresh-native-precompiled-header), explicitly enabled by `PORTAL_INCREMENTAL_HEADER=pch` for ordinary or graph-v1 serial incremental builds on the qualified Linux GNU GCC/Clang host. The existing ordinary dependency scan, nominal layouts and native behavior are retained. An artifact is produced only for at least four missing objects and is disposable, never persisted or distributed. Parallel, prepared native, shared/resident and reachable-prototype builds retain their existing paths. No additional host, default behavior, binary ABI or general performance claim is introduced.

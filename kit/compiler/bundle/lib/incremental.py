@@ -313,6 +313,16 @@ LT_TLS size_t lt_regular_open;
             receipt['native_lock_sha256']=native_bundle.original[1]
         receipt['dependency_ms']=(time.perf_counter()-dep_start)*1000
         prefix=sha_bytes('portal-incremental-v3-b6',runtime,extra,scalar,header,compiler,json.dumps(opts),dependencies)
+        pch_requested=os.environ.get('PORTAL_INCREMENTAL_HEADER')=='pch'
+        pch_profile=False
+        if pch_requested:
+            from portal_pch import eligible as pch_eligible
+            pch_profile=(session is None and store is None and root_locks is None and native_bundle is None
+                         and jobs==1 and os.environ.get('PORTAL_INCREMENTAL_PROTOTYPES')!='reachable'
+                         and pch_eligible(args.cc))
+            receipt['pch_profile']='fresh' if pch_profile else 'ordinary-fallback'
+            if pch_profile:prefix=sha_bytes('portal-incremental-v5-pch-fresh-header',prefix)
+
         objs=[]
         units=[(name,'\n'.join(bodies[n] for n in names)) for name,names in modules if names]
         # The process bootstrap belongs to the root source module. Include
@@ -356,6 +366,20 @@ LT_TLS size_t lt_regular_open;
             missing=store.fetch(paths)
         if not 1 <= jobs <= 8:
             raise ValueError('expected 1..8 jobs')
+        pch=None
+        if pch_profile:
+            from portal_pch import prepare as prepare_pch
+            missing={key for _,_,key in pending if not (cache/(key+'.o')).is_file()}
+            pch_start=time.perf_counter()
+            pch,reason=prepare_pch(args.cc,opts,d,(header,runtime,extra,scalar,*(source for _,source,key in pending if key in missing)),dependencies,missing)
+            receipt['pch_prepare_ms']=(time.perf_counter()-pch_start)*1000
+            if pch is None:receipt['pch_fallback']=reason
+            else:
+                receipt['pch_kind']=pch.kind
+                receipt['pch_bytes']=pch.path.stat().st_size
+                receipt['pch_used']=[]
+                receipt['pch_retry']=[]
+
         tasks={}
         for name,source,key in pending:
             obj=cache/(key+'.o')
@@ -376,7 +400,11 @@ LT_TLS size_t lt_regular_open;
                     if pruned:(d/'program.h').write_text(unit_headers[key])
                     fd,stage=tempfile.mkstemp(suffix='.o',dir=cache);os.close(fd)
                     try:
-                        subprocess.run([args.cc,*opts,'-c',str(c),'-o',stage],check=True)
+                        if pch is None:subprocess.run([args.cc,*opts,'-c',str(c),'-o',stage],check=True)
+                        else:
+                            used=pch.compile(args.cc,opts,c,source,stage)
+                            receipt['pch_used' if used else 'pch_retry'].append(name)
+                            if not used:pch=None
                         os.replace(stage,obj)
                     finally:
                         if os.path.exists(stage):os.unlink(stage)
