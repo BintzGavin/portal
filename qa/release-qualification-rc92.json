@@ -1,0 +1,26 @@
+{
+  "release": "1.22.0-rc.92",
+  "baseline": "ca82c6fbdf5f0c0fec9cc45197b32d3db1f08d59",
+  "scope": "Checked owned map results for ordinary, typed and graph-v1 programs; deterministic seeded named native tests with checked revision-bound replay. No new host or general speed claim.",
+  "source_manifest_sha256": "ae4340f6135327cb69b507393fc7f6a6b7c7624e11d68b9092855993e957a999",
+  "kit_manifest_sha256": "d1b92a4aa4416f89cbaafb2d8414edb7909608e6d1347300267b551956db2738",
+  "unsigned_source_archive_sha256": "411cb5ca8a5c62d31c938138646568909f28ec1cebe57c3d535c745cc3a6e4f8",
+  "source_controls": {
+    "owned_map_gcc": 16,
+    "owned_map_clang19": 16,
+    "gcc_heldout_growth_erase": 15,
+    "seeded_cli_invocations": 43,
+    "seeded_native_cases": 219,
+    "replay_mutation": "Two-module compile-before-run witness reproduces seed 7 failure exactly."
+  },
+  "installed": {
+    "source_gcc": "16 exact map outcomes, 43 CLI seed/replay checks including both C drivers; verified upgrade, rollback and reselection",
+    "image_clang19": "16 exact map outcomes, 43 CLI seed/replay checks including both C drivers; verified upgrade, rollback and reselection",
+    "log_sha256": {
+      "source.log": "be32ac75463213ed0b096ef27ed84598e471c85887ee6d982e44050c6b5960bf",
+      "image.log": "6247b3a496802aed87f5b184f84f78cd4910293f1e6e34d35f2d9e733f2d40bf"
+    }
+  },
+  "independent_review": "Scoped GO for owned result lifetime and corrected seed replay; original replay implementation rejected. Source and managed package qualified.",
+  "limitations": "Seeded tests are trusted local processes, not sandboxed. No arbitrary map escapes or native FFI guarantee. No broad language or compiler performance claim."
+}

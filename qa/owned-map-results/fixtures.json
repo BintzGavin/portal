@@ -1,0 +1,34 @@
+{
+  "config": {
+    "files": {
+      "main.live": "use \"config.live\" as config;\nfn main()->i64 { let r:result<map<config::Entry>>=config::load(arg(1)); if !is_ok(r){print(error(r));return 0;} let m:map<config::Entry>=value(r); let old:config::Entry=value(map_find(m,\"site\")); map_store(m,\"site\",config::Entry(\"changed\",7)); print(old.value);print(\"|\");print_i64(old.port);print(\"|\");print(value(map_find(m,\"site\")).value);print(\"|\");print_i64(map_length(m)); return 0; }\n",
+      "config.live": "pub record Entry {value:str;port:i64;}\npub fn load(mode:str)->result<map<Entry>> { arena { let m:map<Entry>=map_new<Entry>(); let first:bool=map_add(m,concat(\"si\",\"te\"),Entry(concat(\"host\",\"name\"),443)); if !first {return err<map<Entry>>(\"first\");} if eq(mode,\"duplicate\") {if !map_add(m,\"site\",Entry(\"bad\",1)) {return err<map<Entry>>(concat(\"duplicate:\",\"site\"));}} map_store(m,\"backup\",Entry(\"other\",80));return ok<map<Entry>>(m); } }\n"
+    },
+    "cases": [
+      [
+        "normal",
+        "hostname|443|changed|2"
+      ],
+      [
+        "duplicate",
+        "duplicate:site"
+      ]
+    ]
+  },
+  "inventory": {
+    "files": {
+      "main.live": "use \"stock.live\" as stock;\nfn main()->i64 { let r:result<map<i64,str>>=stock::load(arg(1)); if !is_ok(r){print(error(r));return 0;} let m:map<i64,str>=value(r);let before:str=value(map_find(m,-7)); let gone:bool=map_erase(m,-7);if !gone {return 2;} map_store(m,-7,\"new\"); let other:map<i64,str>=value(stock::relay(m));map_store(other,0,\"zero\"); let keys:vec<i64>=map_range_keys(m,-8,5);print(before);print(\"|\");print(value(map_find(m,-7)));print(\"|\");print(value(map_find(m,0)));print(\"|\");print_i64(length(keys));print(\"|\");print_i64(map_length(m));return 0; }\n",
+      "stock.live": "pub fn relay(m:map<i64,str>)->result<map<i64,str>> {arena{return ok<map<i64,str>>(m);}}\npub fn load(mode:str)->result<map<i64,str>> {arena {let m:map<i64,str>=map_new<i64,str>();map_store(m,-7,concat(\"hold\",\"ing\"));map_store(m,0,\"old\");map_store(m,9,\"out\");if eq(mode,\"duplicate\"){if !map_add(m,-7,\"wrong\"){return err<map<i64,str>>(concat(\"duplicate:\",i64_text(-7)));}} let keys:vec<i64>=map_range_keys(m,-8,5);if length(keys)!=2{return err<map<i64,str>>(\"range\");}return ok<map<i64,str>>(m);}}\n"
+    },
+    "cases": [
+      [
+        "normal",
+        "holding|new|zero|2|3"
+      ],
+      [
+        "duplicate",
+        "duplicate:-7"
+      ]
+    ]
+  }
+}

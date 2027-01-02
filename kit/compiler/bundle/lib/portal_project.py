@@ -225,6 +225,8 @@ def cli(argv=None,*,isolated=None,before_keep=None,pipeline=None):
    q.add_argument('--filter',action='append',default=[],help='named qualified ID glob, repeat to OR')
    q.add_argument('--list-named',action='store_true')
    q.add_argument('--test-timeout-ms',type=int,help='named test timeout per process')
+   q.add_argument('--seeds',help='named seeded tests: COUNT or START:COUNT')
+   q.add_argument('--replay',help='re-run one exact revision-bound seeded test')
  q=sub.add_parser('add');q.add_argument('path',type=pathlib.Path);q.add_argument('--alias')
  q=sub.add_parser('update');q.add_argument('alias');q.add_argument('path',type=pathlib.Path)
  sub.add_parser('package-check')
@@ -298,9 +300,11 @@ def cli(argv=None,*,isolated=None,before_keep=None,pipeline=None):
     if a.cc is not None:args+=['--cc',a.cc]
     if a.list_named:args+=['--list']
     if a.test_timeout_ms is not None:args+=['--timeout-ms',str(a.test_timeout_ms)]
+    if a.seeds is not None:args+=['--seeds',a.seeds]
+    if a.replay is not None:args+=['--replay',a.replay]
     for pattern in a.filter:args+=['--filter',pattern]
     return subprocess.run(args,cwd=root).returncode
-   if a.filter or a.list_named or a.test_timeout_ms is not None:err('named test options require --named')
+   if a.filter or a.list_named or a.test_timeout_ms is not None or a.seeds is not None or a.replay is not None:err('named test options require --named')
    cases=read_cases(root,a.cases) if a.cases is not None else []
    if not tests and not cases:err('manifest has no tests')
    passes=0

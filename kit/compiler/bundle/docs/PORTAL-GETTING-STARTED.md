@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.91
+# Portal source kit · 1.22.0-rc.92
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -172,3 +172,43 @@ fn process(n:i64)->result<i64> {
 ```
 
 This works for direct named functions in ordinary, typed and graph programs. First-class callable results of this type, `void` generic arguments, native FFI/export, and using a void expression as a value are unsupported. Existing payload-bearing results preserve their representation and behavior. Existing structured faults can propagate through `?`, without changing their code or error ownership.
+
+
+### Run a seeded native property test
+
+Use the explicit typed named-test workflow with your existing project and a
+named-tests.json manifest such as `{"version":1,"modules":["properties.portal"]}`.
+A named test may take one signed 64-bit seed and return a native exit status:
+
+```portal
+pub fn test_roundtrip(seed:i64)->i64 {
+  let n:i64=seed%65536;
+  if value(parse_i64(i64_text(n)))!=n{return 1;}
+  return 0;
+}
+```
+
+```sh
+portal --callables test --named named-tests.json --seeds 32
+portal --callables test --named named-tests.json --seeds 128:16 --filter '*test_roundtrip'
+portal --callables test --named named-tests.json --replay TOKEN
+```
+
+The seed range is inclusive start, exclusive end; COUNT alone starts at zero.
+Seeds are nonnegative i64 values, with at most 4096 total test processes per
+seeded request. In seeded mode selected zero-argument legacy named tests run
+once. All selected modules compile from separate verified source snapshots before any
+test executes; the retained binaries are checked before execution. Each seeded case
+starts a fresh native process with a fresh empty
+working directory, existing timeout and exact empty-output/exit-zero contract.
+The test authors its own deterministic inputs; use bounded arithmetic for
+large seeds. No built-in random generator, VM, automatic shrinking or
+filesystem sandbox is supplied. The named pilot excludes native configuration,
+graph mode, retained builds and fixture arguments.
+
+On a failed seeded native case the runner prints a `pt1_` replay token binding
+the source snapshot, qualified test name and seed. Copy that token to re-run
+exactly that test on the unchanged project. On changed source, explicitly use
+`--seeds SEED:1 --filter QUALIFIED_NAME` instead. A token is not a signed proof,
+compiler/environment fingerprint or a guarantee that an externally stateful
+test behaves deterministically.

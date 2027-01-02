@@ -97,3 +97,38 @@ static void lt_map_drop(LTCell *old){
 """
 
 POLICY_SHORT=POLICY.replace('static bool lt_map_stable(Region *owner,S s){\n#ifdef LT_SLAB_VIEWS','static bool lt_map_stable(Region *owner,S s){\n#ifdef LT_SLAB_VIEWS\n if(s.n<256)return lt_short_stable(owner,s);')
+
+
+def owned_shape(t):
+    """Owned checked map payload, not a raw-map escape."""
+    for prefix, kind, stem, entry in (('map<','GMap_','lt_gmap_','GEntry_'),
+                                      ('__g_imap<','GIntMap_','lt_gimap_','GIntEntry_')):
+        if t.startswith(prefix) and t.endswith('>'):
+            e=t[len(prefix):-1]
+            return e,kind+e,stem,entry+e,'Result___g_map_result_'+kind+e
+    return None
+
+
+def owned_result(t, erasable, fault_field):
+    """Copy only child-owned map results. Keep bucket layout and normal key/value custody."""
+    e,n,stem,v,result=owned_shape(t)
+    integer=t.startswith('__g_imap<')
+    key='lt_map_key' if erasable else 'lt_copy_in'
+    occupancy='source->used[i]' if integer else 'source->p[i].key.p'
+    used_alloc='m->used=lt_alloc_in(dest,m->c);memcpy(m->used,source->used,m->c);' if integer else ''
+    set_key='m->p[i].key=source->p[i].key;' if integer else f'm->p[i].key={key}(dest,source->p[i].key);'
+    return [f'typedef struct {{ bool ok; {n} *value; S error;{fault_field} }} {result};',
+        f'''static {n} *{stem}result_escape_{e}(Region *dest,{n} *source){{
+ if(!source||!source->owner||source->n>source->c)lt_panic("invalid owned map result");
+ for(Region *r=dest;r;r=r->parent)if(r==source->owner)return source;
+ bool inside=false,active=false;
+ for(Region *r=source->owner;r;r=r->parent)if(r==dest){{inside=true;break;}}
+ for(Region *r=lt_region;r;r=r->parent)if(r==source->owner){{active=true;break;}}
+ if(!inside||!active)lt_panic("unrelated map result region");
+ {n} *m=lt_alloc_in(dest,sizeof(*m));*m=({n}){{.owner=dest,.n=source->n,.c=source->c}};
+ if(!m->c)return m;
+ if(m->c>SIZE_MAX/sizeof({v}))lt_panic("map overflow");
+ m->p=lt_alloc_in(dest,m->c*sizeof({v}));memset(m->p,0,m->c*sizeof({v}));{used_alloc}
+ for(size_t i=0;i<m->c;i++)if({occupancy}){{{set_key}{stem}assign_{e}(m,&m->p[i],source->p[i].value,true);}}
+ return m;
+}}''']

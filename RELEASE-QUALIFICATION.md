@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.91.** [Qualification](qa/release-qualification-rc91.json) and [native result tests](qa/unit-result/run.py) cover direct named payload-free checked operations. Source bundle manifest SHA-256: `d9320d5086f280457e7b530eb7afb7a41e6a62b8f310d7031e9cc7aa9b2010d7`.
+**Current recorded release: 1.22.0-rc.92.** [Qualification](qa/release-qualification-rc92.json) covers checked owned concrete map returns and [deterministic native seeded tests](qa/seeded-native-tests/run.py). Source bundle manifest SHA-256: `ae4340f6135327cb69b507393fc7f6a6b7c7624e11d68b9092855993e957a999`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Two real native applications passed 16 map outcomes per driver, with 15 independent growth and erase controls. The corrected seed runner passed 43 CLI invocations and 219 native cases, including deterministic replay after a deliberately failing multi-module case. Both installed source and image profiles passed focused native controls, managed upgrade, rollback and reselection. Two independently built unsigned source archives matched SHA-256 `411cb5ca8a5c62d31c938138646568909f28ec1cebe57c3d535c745cc3a6e4f8`. No new platform, sandbox or overall speed claim.
+
+### Previous RC91 qualification
+
+**Previous recorded release: 1.22.0-rc.91.** [Qualification](qa/release-qualification-rc91.json) and [native result tests](qa/unit-result/run.py) cover direct named payload-free checked operations. Source bundle manifest SHA-256: `d9320d5086f280457e7b530eb7afb7a41e6a62b8f310d7031e9cc7aa9b2010d7`.
 
 Three actual independent apps passed 27 native outcomes each on GCC and Clang, including nested defer/error ownership and no-clobber file persistence. Existing payload C unchanged in four controls. Both installed source and image profiles passed, including native fault propagation, incremental edit, managed upgrade, rollback and reselection. Two deterministic unsigned source archives SHA-256 `9f07c18a571145c8e7d79a0fc2387c88c0c96bac4527c2556940d96d08775b71`.
 

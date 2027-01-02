@@ -762,6 +762,10 @@ class Emit:
             self.typecheck('vec<str>',False)
         if t.startswith('result<') and t.endswith('>'):
             e=t[7:-1]
+            shape=map_storage.owned_shape(e)
+            if shape:
+                if not self.batch_plain(shape[0]):raise Error('owned map result requires plain scalar/string or nominal plain-data record values')
+                self.typecheck(e,False);self.results.add(e);TYPES[t]=shape[4];return t
             if e.startswith('vec<') and fw.has_width(e,self.records) and not self.scalar_vector_result(e) and not self.batch_result(e):raise Error('prototype excludes fixed-width vector ownership results')
             if self.scalar_vector_result(e):
                 self.typecheck(e,False);self.results.add(e);TYPES[t]='LTPrimitiveVectorResult_'+e[4:-1];return t
@@ -1244,6 +1248,9 @@ class Emit:
             elif self.batch_result(payload) or (self.portal_frozen and payload.startswith('vec<')):
                 item=payload[4:-1]
                 copy=[f'{v}.value=lt_vec_result_escape_{item}({dest},{v}.value);']
+            elif map_storage.owned_shape(payload):
+                item,_,stem,_,_=map_storage.owned_shape(payload)
+                copy=[f'{v}.value={stem}result_escape_{item}({dest},{v}.value);']
             elif payload=='void':copy=[]
             else:copy=self.scope_return_copy(payload,v+'.value',dest)
             return [f'if ({v}.ok) {{']+copy+['} else {',f'{v}.error=lt_copy_in({dest},{v}.error);','}']
@@ -1552,6 +1559,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
             if payload in callback_results:return f'struct {name} {fields};'
             return f'typedef struct {fields} {name};'
         for e in sorted(self.results):
+            if map_storage.owned_shape(e):continue
             if not e.startswith('vec<') or e[4:-1] in owned_vecs:c.append(result_decl(e))
         for e in sorted(self.vecs):
             ct=TYPES[e];v='GVec_'+e
@@ -1603,6 +1611,11 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
             c.extend(map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),map_fields[e],e in self.erased_maps,e in getattr(self,'range_maps',set()),e in getattr(self,'unordered_maps',set())))
         for e in sorted(getattr(self,'intmaps',())):
             c.extend(int_map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),intmap_fields[e],e in self.erased_intmaps,e in getattr(self,'range_intmaps',set()),e in getattr(self,'unordered_intmaps',set())))
+        for payload in sorted(self.results):
+            shape=map_storage.owned_shape(payload)
+            if shape:
+                erased=self.erased_intmaps if int_map_codegen.integer(payload) else self.erased_maps
+                c.extend(map_storage.owned_result(payload,shape[0] in erased,fault_field))
         if self.share_values or any(op=='freeze' for op,_ in self.array_ops):
             c.insert(c.index('#include "runtime.h"')+1,SOURCE_CORE.joinpath('value_storage_short.h' if short_span_reuse else 'value_storage.h').read_text())
         if self.array_ops:c.append(arrays.runtime(self,TYPES,Error))

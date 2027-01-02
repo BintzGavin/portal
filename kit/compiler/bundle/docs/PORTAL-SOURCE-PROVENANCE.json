@@ -628,5 +628,42 @@
       }
     },
     "scope": "Trusted local existing regular singly linked entries; cooperative inode flock, fixed-range preflight and acknowledged bytes; explicit partial/uncertain receipt, no atomic transaction or protection against noncooperating writers; contextual native receipt type preserves legacy user nominal records. No whole-program speed claim."
+  },
+  "rc92_owned_map_seeded_test_overlay": {
+    "paths": {
+      "lib/map_storage.py": {
+        "before": "11276298a79ab1934d63b301c3266245d44b1cfad63c5a4ca632f8716f585f57",
+        "after": "91d12ef465306675d604da70922ef01a4311287659be72e2fab31f49e9603fbd"
+      },
+      "lib/portal_compiler.py": {
+        "before": "a64142809bf247dfa145c4e5cea45a14373c5a09859690fc2ce34ce585b9f22f",
+        "after": "cd59e8e460f7042089a12308d1abc9b711424668c6c021b668bf08aa22e0b8d3"
+      },
+      "lib/portal_core.py": {
+        "before": "10b408e40edfe44e9acbbe23209bf0457edd590983a845a273c4a506265e296a",
+        "after": "594a0dd8548fbc6e1aa98fbd2313376630a1cb3ae1b6c4400e518ff88a56b72d"
+      },
+      "lib/portal_named_test.py": {
+        "before": "b44fec593190bae595a54038838982aa21437da28cf468622f46707ee171c06b",
+        "after": "0c96a0775f220a749adc3514dea4f677032e0dff4eefc9e0ca138b6830e6832b"
+      },
+      "lib/portal_project.py": {
+        "before": "9104e519d5d58cdab4c725ffa2d46cbbea07b19b4170e42f7625fdfb8b21a042",
+        "after": "ce3a4d6cf4aee38efc5ccfc62e8189cfc72cad5202233e8bafaacf3ed3ae086a"
+      },
+      "docs/NUMBERS.md": {
+        "before": "6beef601aa768d2b80b8a194274942115ea64d1f6d4a046641666f555f8b9b8b",
+        "after": "f0b72aecdbcce2260e373c2d0e19e8025680321196ed0e909ba5430dd56544bc"
+      },
+      "docs/PORTAL-GETTING-STARTED.md": {
+        "before": "edb864e8fac4e6a656fcb472a3e748fed2ba323dd027a6bcdf19379b1bb7b7c7",
+        "after": "6dbb4365e61010070a3a07eb5185f9727467528db40ac0a0eccc55cf44e62b29"
+      },
+      "bin/portal": {
+        "before": "5fb9ddafb66c5375fd872c44c31e524b7d3a619e5f2ab7c964d723730d5b2233",
+        "after": "572eca849760306463708a85a73fd4390d4cff89ae4e084f7bf6ecb840882f7e"
+      }
+    },
+    "scope": "Checked owned concrete map returns and opt-in deterministic native named-test seed ranges and revision-bound replay. Selected module snapshots compile before execution. Native local tests only; no new host, sandbox, or broad speed claim."
   }
 }

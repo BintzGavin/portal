@@ -138,6 +138,28 @@ The native integer-key map uses the existing deterministic integer hash and boun
 
 For four-byte floating-point measurements, native storage, conversion, finite arithmetic and precision rules, see [native binary32 floating-point values](FLOAT32.md).
 
+### Return an owned map
+
+A function can return a checked string-key or integer-key map from a nested arena to its caller:
+
+```portal
+record Entry { label:str; count:i64; }
+fn load()->result<map<Entry>> {
+    arena {
+        let entries:map<Entry>=map_new<Entry>();
+        map_store(entries,"primary",Entry("sensor",7));
+        return ok<map<Entry>>(entries);
+    }
+}
+fn main()->i64 {
+    let entries:map<Entry>=value(load());
+    print(value(map_find(entries,"primary")).label);
+    return 0;
+}
+```
+
+The checked return copies a map owned by a child arena into the destination arena before that child is released. Keys and admissible values are retained correctly; a map that already belongs to the caller or its ancestor preserves its identity. This supports the existing concrete map key and value types in ordinary, typed and graph-v1 builds. It does not permit arbitrary raw map escape, nested mutable collection payloads, FFI or concurrent map sharing.
+
 ### Local scalar vector results
 
 A binary reader may allocate its typed vector in an arena and return it to the caller without manual copying. The caller may check `is_ok`, read or mutate the returned vector and retain its ordinary alias identity. The result remains an ordinary Portal value, not a C wire layout or callback/worker ABI. For example:
