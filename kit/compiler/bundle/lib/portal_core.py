@@ -1636,7 +1636,7 @@ def system_links(emitter,foreign,darwin=False):
     emitter=getattr(emitter,'link_view',emitter)
     return (['-lm'] if getattr(emitter,'math_used',False) else [])+(['-lz'] if emitter.gzip_used else [])+ffi_native.links({n:k for n,k in foreign.items() if k[0]!='local'})+((['-lsqlite3'] if darwin else ['-l:libsqlite3.so.0']) if emitter.sqlite_used else [])+(['-ldl'] if emitter.policy_used else [])
 
-def main(load_program=None, *, check_dependencies=None, native_bundle=None, emitter_type=None, jobs=1, full_driver=None):
+def main(load_program=None, *, check_dependencies=None, native_bundle=None, emitter_type=None, jobs=1, full_driver=None, source_guard=None):
     p=argparse.ArgumentParser(prog='portal compiler');p.add_argument('command',choices=['build','check','emit-c','build-policy','effects']);p.add_argument('source',type=pathlib.Path);p.add_argument('-o',type=pathlib.Path);p.add_argument('--opt',choices=['O0','O1','O2','O3','Os'],default='O2');p.add_argument('--cc',default='gcc');p.add_argument('--incremental-dir',type=pathlib.Path);p.add_argument('--debug',action='store_true',help='native Linux debug symbols and statement source map (monolithic only)');p.add_argument('--source-root',type=pathlib.Path,help='opt-in local module root (defaults to entry directory)');p.add_argument('--fast-policy',action='store_true',help='opt-in compact scalar native policy lowering, fallback to ordinary runtime');p.add_argument('--allow-effects',help='optional comma-separated entry effect categories (or none)');p.add_argument('--local-header',type=pathlib.Path);p.add_argument('--local-object',type=pathlib.Path);p.add_argument('--local-library',choices=['curl'],action='append',default=[]);p.add_argument('--effects-report-out',type=pathlib.Path,help='emit-c only: atomically write the checked per-function effects JSON report to a NEW path');a=p.parse_args()
     try:
         src=a.source.resolve()
@@ -1675,7 +1675,7 @@ def main(load_program=None, *, check_dependencies=None, native_bundle=None, emit
                 modules.setdefault(path.relative_to(root).as_posix(),[]).append(f[0])
             build(a,emitted,list(modules.items()),SOURCE_CORE,native_bundle=native_bundle,
                   native_unit='\n'.join(emitter.native_unit),jobs=jobs,
-                  entry_module=src.relative_to(root).as_posix(),prototypes=emitter.partition_prototypes)
+                  entry_module=src.relative_to(root).as_posix(),prototypes=emitter.partition_prototypes,source_guard=source_guard)
             return
         foreign={};emitter=(emitter_type or Emit)((load_program or load_project)(src,root,foreign),foreign,debug=a.debug,policy_module=a.command=='build-policy',diagnostics=a.command in ('check','build'),opaque_resources=native_bundle.resources if native_bundle is not None else None);text=emitter.compile()
         prepared=getattr(native_bundle,'prepared',False)

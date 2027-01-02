@@ -10,6 +10,19 @@ Full builds are the baseline. Use [cross-process receipt reuse](CACHED-BUILD.md)
 
 Ordinary and graph-v1 builds support the seven [fixed-width integer types](NUMBERS.md#fixed-width-integers) in both full and incremental partitions. A width helper snapshot is embedded in the shared program header; its exact contents participate in native object and resident dependency cache keys. A changed helper invalidates every module in that program, whereas body-only edits still reuse unaffected modules. A record layout change invalidates the common ABI. A program with no width helper use keeps its existing native object keys. Verified SDKs and persistent sessions still reject installation drift. Direct trusted compiler builds without a session use the current header bytes. Previously successful outputs remain intact when a build fails. This change does not qualify prepared native width signatures, optional compact/static modes or C distribution for these types.
 
+## Experimental stable function-shard incremental builds
+
+For trusted local graph-v1 development only, opt in directly:
+
+    PORTAL_INCREMENTAL_FUNCTION_SHARDS=1 portal build --incremental
+    PORTAL_INCREMENTAL_FUNCTION_SHARDS=1 portal build --incremental --jobs 4
+
+The whole program still runs the canonical frontend, common header and native dependency scan, and successful builds still link the executable. A source module with at least twelve materialized definitions assigns lowered function names to up to four deterministic hash buckets; within a bucket, definition order is preserved. Smaller modules keep their ordinary object. Body-only edits can reuse other units; common ABI, dependency and compiler-key changes still invalidate affected objects. Inspect the build receipt's function_shards and function_shard_fallback fields. The default partition is unchanged. The experimental path rejects prepared native, retained/shared sessions, PCH and reachable-prototype combinations.
+
+Translation-unit-local persistent runtime state is a correctness boundary. When emitted C references the HTTP pool protocol, the whole program keeps its original module partition. The profile also falls back on an unrecognized audited compiler-library identity (185 regular files, excluding the scheduler and bytecode caches), compiler library symlinks or unreviewed tool/include overrides such as CPATH. Future compiler or runtime changes require an explicit audit before updating that digest; do not rewrite it to force activation. The scope is direct trusted single-writer source: the compiler captures and verifies source reads and checks the regular project tree before native work, linking and publication. An observed mutation fails; the launcher may have already read project metadata, and this is not filesystem snapshot isolation or a concurrent-writer sandbox. Keep tools and source stable.
+
+In the qualified local application study, body-edit medians fell from 704 to 618 ms in a clock report and 897 to 668 ms in a JSON report, while smaller document and routing workloads did not show a consistent wall-time gain. JSON cold and common-ABI rebuilds rose from 1,198 to 1,723 ms and 1,029 to 1,616 ms respectively. The clock report base executable grew by 4 KiB (18,632 to 22,728 bytes). These are scoped observations across the measured host and workloads, not a universal build or native runtime speed claim. Cold builds, ABI edits, cache use and executable size may worsen; use ordinary full builds for deployment and retain the existing default when in doubt.
+
 ## Experimental reachable prototype partition headers
 
 For trusted local **ordinary compiler** incremental builds or graph-v1 project incremental builds, explicitly opt in:

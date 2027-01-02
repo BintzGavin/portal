@@ -1,0 +1,71 @@
+{
+  "checks": [
+    {
+      "case": "source native activation, body/ABI, pool and fallback controls",
+      "stdout": "stable function shards: default bytes, actual active/warm/body/ABI/failed artifact, jobs4, CPATH, unknown library, native pool A/A, unsupported combos PASS\n",
+      "sha256": "292c8e3b603316f7f88e261f2cd1e97fc0ed816a56d0115fbc324076ad68a199"
+    },
+    {
+      "case": "image native activation, body/ABI, pool and fallback controls",
+      "stdout": "stable function shards: default bytes, actual active/warm/body/ABI/failed artifact, jobs4, CPATH, unknown library, native pool A/A, unsupported combos PASS\n",
+      "sha256": "292c8e3b603316f7f88e261f2cd1e97fc0ed816a56d0115fbc324076ad68a199"
+    },
+    {
+      "case": "managed upgrade, rollback, image/source selection",
+      "pass": true
+    }
+  ],
+  "identities": [
+    {
+      "compiler": "1.22.0-rc.62",
+      "image_present": true,
+      "installation_sha256": "3aadeff2300d4fd4c3f90f9b9bc80f5fd210afcdd9fc2452855d64d1e675c66a",
+      "interfaces": {
+        "binary_abi": "rebuild-required",
+        "c_adapter": "local-c11-source-v1",
+        "cli": 1,
+        "edition": "graph-v1",
+        "package_lock": 1,
+        "project_check": 1,
+        "source_bundle": 1
+      },
+      "kit": "1.22.0-rc.62",
+      "schema": "portal-version-1",
+      "source_sha256": "dfb4cda9e614c86eb51d5c693dcbfad59ae7cbf42e9540e739164a35b858325b"
+    },
+    {
+      "compiler": "1.22.0-rc.63",
+      "image_present": true,
+      "installation_sha256": "df5df724927f376ee3b0c68da80b262e18971268496af171274f897afdd25e03",
+      "interfaces": {
+        "binary_abi": "rebuild-required",
+        "c_adapter": "local-c11-source-v1",
+        "cli": 1,
+        "edition": "graph-v1",
+        "package_lock": 1,
+        "project_check": 1,
+        "source_bundle": 1
+      },
+      "kit": "1.22.0-rc.63",
+      "schema": "portal-version-1",
+      "source_sha256": "5e7c4efbec768e1f64e9b60f462734f0ca9bd8d861667d93751b0bc7106a686e"
+    },
+    {
+      "compiler": "1.22.0-rc.63",
+      "image_present": false,
+      "installation_sha256": "5e7c4efbec768e1f64e9b60f462734f0ca9bd8d861667d93751b0bc7106a686e",
+      "interfaces": {
+        "binary_abi": "rebuild-required",
+        "c_adapter": "local-c11-source-v1",
+        "cli": 1,
+        "edition": "graph-v1",
+        "package_lock": 1,
+        "project_check": 1,
+        "source_bundle": 1
+      },
+      "kit": "1.22.0-rc.63",
+      "schema": "portal-version-1",
+      "source_sha256": "5e7c4efbec768e1f64e9b60f462734f0ca9bd8d861667d93751b0bc7106a686e"
+    }
+  ]
+}

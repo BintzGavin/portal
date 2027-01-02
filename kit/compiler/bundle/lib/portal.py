@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Explicit opt-in callable challenger; default is the untouched canonical CLI."""
 import portal_layout as layout_names
-import argparse, pathlib,sys, re
+import argparse, pathlib,sys, re, os, hashlib
 if __name__=='__main__' and pathlib.Path(__file__).resolve().parents[1].joinpath('FRONTEND.bin').exists():
     try:
         from portal_image import activate
@@ -78,6 +78,23 @@ def cli(argv=None, *, read_source=None, check_dependencies=None, session_receipt
         reader=read_source or (lambda path:path.read_text(encoding='utf8'))
         project_root=a.source_root.resolve() if a.source_root else source.parent
         if not source.is_relative_to(project_root):raise canonical.Error('entry must be inside source root')
+        source_guard=None
+        shard_requested=(graph and a.incremental_dir is not None and
+                         os.environ.get('PORTAL_INCREMENTAL_FUNCTION_SHARDS')=='1')
+        if shard_requested:
+            if a.command!='build' or a.native_receipt is not None or read_source is not None:
+                raise canonical.Error('function shards require direct graph incremental build without native or retained session')
+            from portal_receipts import tree
+            snapshot=tree(project_root)
+            def source_guard():
+                if tree(project_root)!=snapshot:
+                    raise ValueError('project sources changed during function-shard build; retry')
+            def reader(path):
+                resolved=path.resolve()
+                raw=resolved.read_bytes()
+                if snapshot.get(str(resolved))!=hashlib.sha256(raw).hexdigest():
+                    raise ValueError('source changed during function-shard build; retry')
+                return raw.decode('utf8').replace('\r\n','\n').replace('\r','\n')
         ctx=None;lock=None
         if (project_root/layout_names.lock(project_root)).exists() or (project_root/layout_names.vendor(project_root)).exists():
             from portal_frontend import PackageContext, CompilationPackageContext
@@ -170,7 +187,7 @@ def cli(argv=None, *, read_source=None, check_dependencies=None, session_receipt
                 if graph:
                     from portal_local_closure import LocalEmit
                     return portal_compiler.main(load_program=load,check_dependencies=check_dependencies,
-                                      native_bundle=bundle,emitter_type=PreparedEmit if bundle is not None else LocalEmit,jobs=jobs,full_driver=full_driver)
+                                      native_bundle=bundle,emitter_type=PreparedEmit if bundle is not None else LocalEmit,jobs=jobs,full_driver=full_driver,source_guard=source_guard)
                 return portal_compiler.main(load_program=load,check_dependencies=check_dependencies,native_bundle=bundle)
         finally:
             locations.enabled = previous

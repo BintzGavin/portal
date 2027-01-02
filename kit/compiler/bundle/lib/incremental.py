@@ -215,8 +215,76 @@ def prototype_plan(header, prototypes, units, shared, dependencies, *, native=Fa
         results.append((reduced,sum(bool(d) for d in retained)))
     return results,None
 
-def build(args, emitted, modules, compiler_root, *, native_bundle=None, native_unit=None, jobs=1, entry_module=None, prototypes=None):
+# Exact reviewed emitter/runtime closure (all compiler lib files except this
+# scheduler and bytecode caches). Updating runtime/codegen must re-audit
+# translation-unit-owned state before enabling this experimental partition.
+_SHARD_AUDITED_CLOSURE='49dc1087c5b2e1dc7e5bd37c295293145093a994c2edea55bec217321970741c'
+_SHARD_TU_STATE=re.compile(r'\b(?:lt_http_pool_(?:next|done)|lt_http_request_drop|lt_pool_(?:active|poison|ready_sent))\b')
+_SHARD_TOOL_OVERRIDES=('CPATH','C_INCLUDE_PATH','COMPILER_PATH','GCC_EXEC_PREFIX','SDKROOT',
+                       'CLANG_CONFIG_FILE_SYSTEM_DIR','CLANG_CONFIG_FILE_USER_DIR','LD_PRELOAD','LD_AUDIT')
+
+def function_shard_policy(compiler_root,bodies):
+    """Preserve original TU topology when state locality cannot be proven.
+
+    HTTP pool requests include a TU-owned active request and destructor
+    handshake. Do not repartition ANY module in a graph using this protocol:
+    the original module boundary can itself be significant. Other graph
+    incremental state is already externalized, or unavailable in graph
+    partitions (stdin). Measurement-only DAG counters are not language state.
+    """
+    if any(os.environ.get(x) for x in _SHARD_TOOL_OVERRIDES):
+        return 'unreviewed native include/tool overrides'
+    try:
+        files={}
+        for path in sorted(compiler_root.rglob('*')):
+            rel=path.relative_to(compiler_root)
+            if '__pycache__' in rel.parts:continue
+            if path.is_symlink():return 'unreviewed compiler library symlink'
+            if path.is_file() and rel.as_posix()!='incremental.py':
+                files[rel.as_posix()]=hashlib.sha256(path.read_bytes()).hexdigest()
+        identity=hashlib.sha256(json.dumps(files,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    except OSError:
+        return 'unreviewed compiler library identity'
+    if identity!=_SHARD_AUDITED_CLOSURE:
+        return 'unreviewed compiler library identity'
+    if any(_SHARD_TU_STATE.search(body) for body in bodies.values()):
+        return 'translation-unit-owned runtime state'
+    return None
+
+def function_shards(modules,bodies,entry_module):
+    """Stable, bounded native units. Every body was already checked by Emit.
+
+    Modules with fewer than 12 materialized definitions retain their existing
+    object. Larger ones use four SHA-256 name buckets, preserving original
+    definition order inside each bucket. No source text or application matching.
+    """
+    units=[];entry_target=entry_module;groups={}
+    for name,names in modules:
+        if not names:continue
+        if len(names)<12:
+            units.append((name,'\n'.join(bodies[n] for n in names)))
+            continue
+        buckets=[[] for _ in range(4)]
+        for n in names:
+            slot=hashlib.sha256(n.encode()).digest()[0]&3
+            buckets[slot].append(n)
+        for i,bucket in enumerate(buckets):
+            if not bucket:continue
+            label=name+'#shard'+str(i)
+            units.append((label,'\n'.join(bodies[n] for n in bucket)))
+            groups[label]=bucket
+            if name==entry_module and 'main' in bucket:entry_target=label
+    return units,entry_target,groups
+
+def build(args, emitted, modules, compiler_root, *, native_bundle=None, native_unit=None, jobs=1, entry_module=None, prototypes=None, source_guard=None):
     start=time.perf_counter()
+    shard_requested=os.environ.get('PORTAL_INCREMENTAL_FUNCTION_SHARDS')=='1'
+    if shard_requested:
+        if (source_guard is None or native_bundle is not None or session is not None
+                or root_locks is not None or os.environ.get('PORTAL_INCREMENTAL_HEADER')=='pch'
+                or os.environ.get('PORTAL_INCREMENTAL_PROTOTYPES')=='reachable'):
+            raise ValueError('function shards require direct graph incremental build without native, retained, PCH or prototype options')
+        source_guard()
     if native_bundle is not None:
         if not native_unit:
             raise ValueError('prepared graph native requires a binding unit')
@@ -324,14 +392,23 @@ LT_TLS size_t lt_regular_open;
             if pch_profile:prefix=sha_bytes('portal-incremental-v5-pch-fresh-header',prefix)
 
         objs=[]
-        units=[(name,'\n'.join(bodies[n] for n in names)) for name,names in modules if names]
+        shard_fallback=function_shard_policy(compiler_root,bodies) if shard_requested else None
+        if shard_requested and shard_fallback is None:
+            units,entry_target,groups=function_shards(modules,bodies,entry_module)
+            receipt['function_shards']={name:len(names) for name,names in groups.items()}
+        else:
+            units=[(name,'\n'.join(bodies[n] for n in names)) for name,names in modules if names]
+            entry_target=entry_module
+            if shard_requested:
+                receipt['function_shards']={}
+                receipt['function_shard_fallback']=shard_fallback
         # The process bootstrap belongs to the root source module. Include
         # its bytes in the same object key, retaining independent imports.
         # Keep the older layout for legacy, native and shared-store builds.
         combined = False
         if entry_module is not None and native_bundle is None and store is None:
             for index, (name, body) in enumerate(units):
-                if name == entry_module:
+                if name == entry_target:
                     units[index] = (name, globals_c + body + '\n' + entry)
                     receipt['entry_unit'] = name
                     combined = True
@@ -416,6 +493,7 @@ LT_TLS size_t lt_regular_open;
             from portal_jobs import parallel as compile_units
             receipt['jobs']=jobs
             receipt['peak_jobs']=compile_units(args.cc,opts,d,cache,tasks,jobs,unit_headers={obj:unit_headers[obj.stem] for obj in tasks} if pruned else None) if tasks else 0
+        if shard_requested:source_guard()
         ready=time.perf_counter()
         output=args.o.resolve()
         fd,stage=tempfile.mkstemp(prefix='.'+output.name+'.',dir=output.parent);os.close(fd)
@@ -431,6 +509,7 @@ LT_TLS size_t lt_regular_open;
                 receipt['store']=store.publish(missing)
             # GCC preserves existing target permissions on some platforms.
             if native_bundle is not None:native_bundle.recheck()
+            if shard_requested:source_guard()
             os.chmod(stage,0o755);os.replace(stage,output)
         finally:
             if os.path.exists(stage):os.unlink(stage)

@@ -3,8 +3,16 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.62.** [Focused installed qualification](qa/release-qualification-rc62.json) passed optional bounded parallel graph-v1 project checks, manifest-order diagnostics and complete native GCC validation, source drift refusal, and managed source/image upgrade and rollback on the supported Linux host. Source bundle manifest SHA-256: `dfb4cda9e614c86eb51d5c693dcbfad59ae7cbf42e9540e739164a35b858325b`.
+**Current recorded release: 1.22.0-rc.63.** The [focused installed qualification](qa/release-qualification-rc63.json) and [native function-shard runner](qa/function-shards.py) passed with source-only and locally generated frontend image profiles on Linux/GCC. Source bundle manifest SHA-256: `5e7c4efbec768e1f64e9b60f462734f0ca9bd8d861667d93751b0bc7106a686e`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Stable function shards are an explicit developer-only opt-in via `PORTAL_INCREMENTAL_FUNCTION_SHARDS=1 portal build --incremental` in direct graph-v1 builds. Both installed profiles exercised actual active sharding, exact default-disabled binaries, unchanged warm reuse, a one-shard body edit, common ABI invalidation, retention after invalid source, parallel jobs, unknown-runtime/include override fallback, and actual local native HTTP pool request/reply with two acknowledgments and stock-equivalent executable. The previous same-module pool failure was reproduced independently on the earlier candidate and corrected by preserving the canonical module partition for translation-unit-owned state. The source and compiler identity guards fail safe; the ordinary default is unchanged.
+
+The reviewed development study used 156 actual build receipts, including 12 expected failures, and 564 native application oracle runs. Repeated body edits reduced CPU time on two library-based programs, whereas cold and shared-ABI builds slowed and one executable grew by 4 KiB. See [build guidance](kit/compiler/bundle/docs/BUILD.md) for the measured wall-time tradeoffs. This is not a general speed, size, runtime or platform superiority claim. Two independent unsigned source kits were byte-identical and verified; installed RC62 to RC63 upgrade, rollback and image/source selection succeeded.
+
+### Previous RC62 qualification
+
+**Current recorded release: 1.22.0-rc.62.** [Focused installed qualification](qa/release-qualification-rc62.json) passed optional bounded parallel graph-v1 project checks, manifest-order diagnostics and complete native GCC validation, source drift refusal, and managed source/image upgrade and rollback on the supported Linux host. Source bundle manifest SHA-256: `dfb4cda9e614c86eb51d5c693dcbfad59ae7cbf42e9540e739164a35b858325b`.
 
 Use `portal fast --roots 2 check` or a width up to four to check independent declared roots concurrently. The ordinary default remains serial. Every root still receives the existing compiler and native syntax check. Output is replayed in manifest order. The project source and vendor inventories must remain stable throughout the check; a detected edit refuses the mixed-revision result. The [project check guide](kit/compiler/bundle/docs/PROJECT-CHECK.md) describes the scope, memory tradeoff and supported diagnostic modes.
 
