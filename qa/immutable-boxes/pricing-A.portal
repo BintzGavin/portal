@@ -1,0 +1,58 @@
+record Binary { left:box<Formula>; right:box<Formula>; }
+enum Formula { Variable(str); Add(Binary); Multiply(Binary); }
+fn variable(name:str)->box<Formula>{
+ return box_new<Formula>(Formula::Variable(name));
+}
+fn build()->box<Formula>{
+ arena{
+  let units:box<Formula>=variable("units");
+  let price:box<Formula>=variable("unit_price");
+  let fee:box<Formula>=variable("fee");
+  let rebate:box<Formula>=variable("rebate");
+  let p:box<Formula>=box_new<Formula>(Formula::Multiply(Binary(units,price)));
+  let f:box<Formula>=box_new<Formula>(Formula::Multiply(Binary(units,fee)));
+  let gross:box<Formula>=box_new<Formula>(Formula::Add(Binary(p,f)));
+  return box_new<Formula>(Formula::Add(Binary(gross,rebate)));
+ }
+}
+fn evaluate(node:box<Formula>, env:map<i64>)->result<i64>{
+ match box_value<Formula>(node){
+  Formula::Variable(name){
+   let found:result<i64>=map_find(env,name);
+   if !is_ok(found){return err<i64>("missing");}
+   return found;
+  }
+  Formula::Add(pair){
+   let l:i64=evaluate(pair.left,env)?;
+   let r:i64=evaluate(pair.right,env)?;
+   let z:result<i64>=try_i64_add(l,r);
+   if !is_ok(z){return err<i64>("overflow");}
+   return z;
+  }
+  Formula::Multiply(pair){
+   let l:i64=evaluate(pair.left,env)?;
+   let r:i64=evaluate(pair.right,env)?;
+   let z:result<i64>=try_i64_mul(l,r);
+   if !is_ok(z){return err<i64>("overflow");}
+   return z;
+  }
+ }
+}
+fn report(root:box<Formula>, units:i64, price:i64, fee:i64, rebate:i64, include_fee:bool)->void{
+ arena{
+  let env:map<i64>=map_new<i64>();map_store(env,"units",units);map_store(env,"unit_price",price);map_store(env,"rebate",rebate);
+  if include_fee{map_store(env,"fee",fee);}
+  let r:result<i64>=evaluate(root,env);
+  if is_ok(r){print_i64(value(r));}else{print(error(r));}print("\n");
+ }
+}
+fn main()->i64{
+ let root:box<Formula>=build();
+ report(root,12,75,5,-60,true);
+ report(root,0,900,17,-20,true);
+ report(root,3,-5,2,1,true);
+ report(root,3,7,0,0,false);
+ report(root,9223372036854775807,2,0,0,true);
+ report(root,-9223372036854775808,-1,0,0,true);
+ return 0;
+}

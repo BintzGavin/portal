@@ -16,6 +16,7 @@ from source_locations import carry, Located, diagnostic_label
 from portal_types import P,SCALARS,intern_signature
 import fixed_widths as fw
 from portal_callable_widths import CALLABLE_SCALARS
+import box_codegen
 from portal_records import materialize_records
 
 def specialize_callables(program,signatures,foreign=None):
@@ -297,6 +298,7 @@ class Lower:
         for f in self.fs:
             n,p,r,b=f
             user.append(carry(f,(n,p,r,self.block(b,{k:(t,False) for k,t in p},set()))))
+        if box_codegen.active((self.user_records,self.fs)) and (self.sig or self.groups):raise portal_compiler.Error('typed box profile excludes first-class callable values')
         if native_bound:
             def contains_enum(t,seen=()):
                 if t in self.enum_variants:return True
@@ -495,6 +497,7 @@ def lower_callable_project(path,root,read_source=None,foreign=None,package_conte
         portal_signatures=signatures,portal_intern=lambda args,r:intern_signature(signatures,args,r),
         package_api=api,package_lock=lock)
     if native_bundle is not None:native_bundle.finalize()
+    box_codegen.precheck((recs,fs),portal_compiler.Error,signatures=signatures,native=bool(native_bundle is not None or foreign))
     (recs,fs),active,labels=specialize_callables((recs,fs),signatures,foreign)
     if native_bundle is not None and native_bundle.resources:
         from portal_opaque import validate

@@ -1,0 +1,53 @@
+{
+  "release": "1.22.0-rc.104",
+  "baseline": "a07de9cee5796ab4f9b4d71028a5c27f49cba7ef",
+  "source_manifest_sha256": "1c1cf8d540bb2aaf2e1996838ac8498e6c8eb50053809239ac9f23e8a2052ec6",
+  "kit_manifest_sha256": "f0d2362b580b105fe87e2b9d19689bf1977da69138906108ffc66dfdb21496da",
+  "archive_sha256": "7ecd3dfd7e26833154c968d0cb2df84b9090f00b42e2b01b6ac19a50b55ccc87",
+  "source_hashes": {
+    "portal_core.py": "a4546b935550ac794a4349a87a8090050a90eb890041a92537d935cf0d5cb3df",
+    "portal_frontend.py": "ce1393bb0e3bf167387f1dc57bc1c3039354828a8639bfb65a3d6128a5614b62",
+    "payload_enums.py": "616dbaf0f59c823d09dbc4bef3540891590fe54dcadcf31252e7d513636623af",
+    "effect_report.py": "c96389fd287b06b05605868c5ae5413e3198c38968ff8204edc9a3975f9c1f43",
+    "box_codegen.py": "126eb0e2edb83b9da15872e02523c2f04367ae64edf74eb6197c38a1832a1b9a",
+    "portal.py": "919c76dc9785971b04c399df4aa0b2f33c2d3fe5ee31153fc5d8fbb2db687b53"
+  },
+  "public_fixture_sha256": {
+    "assembly-result.portal": "0544c138f89a6c50d2ce2ba9469677566f9a33bd211e8824b29973d620f10bea",
+    "directory-A.portal": "808aa309fda08e8d5c15691ed344dbb1fc5a2ff1c019615f9cd51668f756bc77",
+    "pricing-A.portal": "1eb2d1ad7e957208deb84c7bdc7a09259da21ee03d229a88e1c4c76f89c93f29",
+    "snapshot-ordinary-negative.portal": "52da320088b1d9c0a188572b449d1df346366b42a49b190c6554414feabeee67"
+  },
+  "actual_installed_profiles": [
+    "source/GCC",
+    "image/Clang"
+  ],
+  "native_app_rows": 12,
+  "tracked_lifetime_rows": 16,
+  "refusals": 56,
+  "legacy_parity_rows": 8,
+  "graph_incremental_edit_restore_sequences": 2,
+  "managed_upgrade_rollback_reselection": "passed",
+  "independent_heldout": {
+    "scope": "Separate pre-frozen BOM application; private fixture not published",
+    "native_ordinary_rows": 4,
+    "tracked_rows": 4,
+    "status": "passed on exact candidate source before packaging"
+  },
+  "limitations": [
+    "Existing Linux GNU GCC/Clang target only; local typed/graph immutable boxes, one checked result layer. No foreign ABI, classic, mutable box reference, unsupported wrapper, generic/callable/worker/native/retained/policy coexistence expansion.",
+    "No performance claim."
+  ],
+  "evidence_sha256": {
+    "immutable-boxes/assembly-result.portal": "0544c138f89a6c50d2ce2ba9469677566f9a33bd211e8824b29973d620f10bea",
+    "immutable-boxes/directory-A.portal": "808aa309fda08e8d5c15691ed344dbb1fc5a2ff1c019615f9cd51668f756bc77",
+    "immutable-boxes/image/incremental.json": "e3f50a73d046fbed1ab498c3304f3138b055172e6792cdb001624334c9d93ae2",
+    "immutable-boxes/image/qualification.json": "10e0fe40cf399a4eb8b63e392072454436422fd9090d4c6294c91c3a05b0f0da",
+    "immutable-boxes/installed-lifecycle.json": "083e9239ea145b7855abd3c7363e5bb7958319345e48a23dbe981967841a8bda",
+    "immutable-boxes/installed-native.py": "b29a78d6ceda4d1866cd5bbba00ae279e5535c1d77b701c8e7f1014647ed8165",
+    "immutable-boxes/pricing-A.portal": "1eb2d1ad7e957208deb84c7bdc7a09259da21ee03d229a88e1c4c76f89c93f29",
+    "immutable-boxes/snapshot-ordinary-negative.portal": "52da320088b1d9c0a188572b449d1df346366b42a49b190c6554414feabeee67",
+    "immutable-boxes/source/incremental.json": "e3f50a73d046fbed1ab498c3304f3138b055172e6792cdb001624334c9d93ae2",
+    "immutable-boxes/source/qualification.json": "e8fc396881e75a3951bb2b266b6ace0c5b90fff8fddb5184d329e1e7426e07fb"
+  }
+}

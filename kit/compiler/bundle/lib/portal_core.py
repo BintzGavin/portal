@@ -28,6 +28,7 @@ import source_locations as hints
 from integer_literals import TOKEN as INT_TOKEN, normalize as normalize_integer
 import fixed_widths as fw
 import portal_callable_widths
+import box_codegen
 import float32_codegen as fp32
 import float_wire_codegen
 import vector_edits
@@ -174,7 +175,7 @@ class Parser:
     def presence_payload(self):
         t=self.ident()
         if self.at('::'):self.take();t+='::'+self.ident()
-        if t in ('vec','result','map'):
+        if t in ('vec','result','map','box'):
             self.take('<');elem=self.ty();key=None
             if t=='map' and self.at(','):
                 self.take(',');key=elem;elem=self.ty()
@@ -371,7 +372,7 @@ class Parser:
                     self.take(',');key=generic;generic=self.ty();mt=int_map_codegen.parse(key,generic,Error)
                     if int_map_codegen.integer(mt):name=int_map_codegen.NAME
                 self.take('>')
-            elif type_args is None and (name in ('vec_filled','vec_reuse') or name in json_codec.OPS or name in presence.OPS or name in arrays.OPS or name in wire_vectors.OPS) and self.at('<'):
+            elif type_args is None and (name in ('vec_filled','vec_reuse') or name in json_codec.OPS or name in presence.OPS or name in arrays.OPS or name in wire_vectors.OPS or name in box_codegen.OPS) and self.at('<'):
                 # Only the complete intrinsic call form claims this identifier.
                 # Type parsing can split >=, so restore tokens as well as cursor.
                 before=self.i;tokens=self.t.copy()
@@ -515,6 +516,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
             if t in portal_signatures:
                 args,r=portal_signatures[t]
                 return portal_intern([ty(x,origin) for x in args],ty(r,origin))
+            if t.startswith('box<') and 'box' not in local:return 'box<'+ty(t[4:-1],origin)+'>'
             if t.startswith('vec<'):return 'vec<'+ty(t[4:-1],origin)+'>'
             if t.startswith('map<'):return 'map<'+ty(t[4:-1],origin)+'>'
             if int_map_codegen.integer(t):return int_map_codegen.typed(ty(int_map_codegen.value(t),origin))
@@ -539,6 +541,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 args,r=portal_signatures[t]
                 for x in (*args,r):public_type(x)
                 return
+            if t.startswith('box<') and 'box' not in local:return public_type(t[4:-1])
             if t.startswith('vec<'):return public_type(t[4:-1])
             if t.startswith('map<'):return public_type(t[4:-1])
             if int_map_codegen.integer(t):return public_type(int_map_codegen.value(t))
@@ -646,6 +649,11 @@ class Emit:
         self.portal_frozen=TYPES.get("frozen_i64")=="PCFrozenI64 *"
         self.debug=debug;self.diagnostics=diagnostics
         foreign=foreign or {}
+        self.box_plan=None
+        box_active=box_codegen.active(program)
+        if box_active:
+            if TYPES.get('__pc_env')!='PCNode *':raise Error('typed boxes require the local typed or graph-v1 frontend')
+            box_codegen.precheck(program,Error,native=bool(foreign or policy_module or self.opaque_resources))
         namespace_codegen.clear_patch_type(TYPES)
         byte_ring_codegen.clear_type(TYPES)
         gzip_encoder_codegen.clear_type(TYPES)
@@ -653,7 +661,11 @@ class Emit:
         (records,fs),self.generic_labels=specialize(program,TYPES,{**BUILTINS,**{n:(ffi_local.signature(key) if key[0]=='local' else FOREIGN_ABI[key]) for n,key in foreign.items()}},Error)
         records=presence.materialize(records,fs,Error)
         self.payload_record_types=payload_enums.record_payload_types(records)
-        records=payload_enums.declaration_order(records,Error)
+        if box_active:
+            self.box_plan=box_codegen.Plan((records,fs),Error)
+            self.box_plan.register(TYPES)
+            records=self.box_plan.ordered(records)
+        else:records=payload_enums.declaration_order(records,Error)
         self.array_ops=set()
         self.erased_maps=set()
         self.share_values=False
@@ -684,7 +696,7 @@ class Emit:
                 continue
             if len({x for x,_ in m})!=len(m):raise Error("duplicate record field")
             for _,t in m:
-                if t in self.native_records or t not in TYPES or t not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','__pc_env') and not (self.portal_frozen and t=='frozen_i64') and t not in self.records and t not in self.enums:raise Error("record field must be a scalar or earlier record/enum")
+                if t in self.native_records or t not in TYPES or t not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','__pc_env') and not (self.portal_frozen and t=='frozen_i64') and t not in self.records and t not in self.enums and not (self.box_plan and self.box_plan.direct(t)):raise Error("record field must be a scalar or earlier record/enum")
             self.records[n]=dict(m);TYPES[n]='R_'+n
             self.sig[n]=([t for _,t in m],n)
         payload_enums.validate(self,Error)
@@ -735,6 +747,14 @@ class Emit:
     def batch_result(self,t):
         return t.startswith('vec<') and t.endswith('>') and (t[4:-1] in self.payload_enums or (t[4:-1] in self.records and self.batch_plain(t[4:-1])))
     def typecheck(self,t,void=True):
+        if self.box_plan:
+            self.box_plan.guard(t)
+            if self.box_plan.direct(t):return t
+            if self.box_plan.checked_result(t):
+                payload=t[7:-1]
+                self.typecheck(payload,False)
+                self.results.add(payload);TYPES[t]=self.box_plan.result_name(t)
+                return t
         payload_enums.check_type(self,t,Error)
         if fp32.contains(t,self.records):self.f32_used=True
         if t in ('staged_writer','result<staged_writer>'):self.stage_used=True
@@ -796,6 +816,7 @@ class Emit:
         if t in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str') or t in self.enums:return True
         return t in self.records and t not in self.native_records and all(self.plain_owned_record(x) for x in self.records[t].values())
     def check_worker(self,name,read=False,scoped=False):
+        if self.box_plan:raise Error('typed box profile excludes named worker dispatch')
         # No callbacks, globals, or first-class function values exist. All reachable
         # native calls are constrained to this audited local-only primitive set.
         safe={*byte_codec_codegen.OPS,*byte_codec_codegen.QUALIFIED,buffer_patch_codegen.NAME,buffer_patch_codegen.QUALIFIED,*fw.SIGNATURES,*fp32.SIGNATURES,'__g_fault_number','__g_fault_tag',*unicode_codegen.BUILTINS,'read_u8','read_u16_le','read_u16_be','read_u32_le','read_u32_be','read_i64_le','read_i64_be','read_u64_le','read_u64_be','len','byte','slice','eq','cmp','find_byte','concat','vec_i64','vec_str','push_i64','push_str','get_i64','get_str','set_i64','len_i64','len_str','sort_str','map_str_i64','map_put','map_get','buffer_new','buffer_append','buffer_clear','buffer_integer','buffer_write_int','buffer_write_u64','buffer_value','buffer_take','buffer_byte','valid_utf8','parse_i64','i64_text','parse_f64','i64_to_f64','f64_to_i64','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','try_f64_add','try_f64_sub','try_f64_mul','try_f64_div','f64_text','f64_signbit','is_ok','value','error','push','get','set','length','same_vec','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','csv_encode','jdoc_first','jdoc_next','jdoc_name','jdoc_parse','jdoc_new','jdoc_kind','jdoc_text','jdoc_size','jdoc_at','jdoc_key','jdoc_get','jdoc_set','jdoc_add','jdoc_remove','jdoc_serialize'}
@@ -885,6 +906,9 @@ class Emit:
             return t[7:-1],v+'.value',pre
         if k=='gcall':
             n,e,a=e[1:]
+            if n in box_codegen.OPS:
+                if not self.box_plan:raise Error('typed boxes require the local typed or graph-v1 frontend')
+                return self.box_plan.lower(self,n,e,a,TYPES,Error)
             if n in wire_vectors.OPS:return wire_vectors.lower(self,n,e,a,TYPES,Error)
             if n in arrays.OPS:return arrays.lower(self,n,e,a,TYPES,Error)
             if n in presence.OPS:return presence.lower(self,n,e,a,TYPES,Error)
@@ -1234,6 +1258,7 @@ class Emit:
             return 'bool',f'({a} {op} {b})',p
         raise Error("unsupported expression")
     def scope_return_copy(self,t,v,dest):
+        if self.box_plan and self.box_plan.direct(t):return self.box_plan.return_copy(t,v,dest)
         if t in self.payload_enums:return payload_enums.escape(self,t,v,dest,enum_symbol)
         # Only plain data may cross lexical cleanup. Copy all recursive strings
         # (including live borrowed slices and typed error text) into caller arena.
@@ -1458,11 +1483,14 @@ class Emit:
             name=TYPES['result<'+e+'>']
             c.append(f'typedef struct {name} {name};')
         record_decls=self.local_record_order() if hasattr(self,'local_record_order') else self.records.items()
-        for n,m in payload_enums.layout_order(self,record_decls,Error):
+        if self.box_plan:c.extend(self.box_plan.typedefs())
+        layouts=self.box_plan.layout(self) if self.box_plan else payload_enums.layout_order(self,record_decls,Error)
+        for n,m in layouts:
             if n in self.native_records:continue
             if n in self.payload_enums:c+=payload_enums.declarations(self,TYPES,enum_symbol,(n,));continue
             special=self.local_record_decl(n) if hasattr(self,'local_record_decl') else None
             c.append(special or 'typedef struct {'+''.join(f'{TYPES[t]} m_{f};' for f,t in m.items())+'} '+TYPES[n]+';')
+        if self.box_plan:c.extend(self.box_plan.emit(self,TYPES,enum_symbol))
         for n,k in self.local_foreign.items():
             wrapper=self.native_wrapper(k,n)
             if bridge:

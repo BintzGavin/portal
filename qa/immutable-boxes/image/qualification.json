@@ -1,0 +1,304 @@
+{
+  "source_hashes": {
+    "portal_core.py": "a4546b935550ac794a4349a87a8090050a90eb890041a92537d935cf0d5cb3df",
+    "portal_frontend.py": "ce1393bb0e3bf167387f1dc57bc1c3039354828a8639bfb65a3d6128a5614b62",
+    "payload_enums.py": "616dbaf0f59c823d09dbc4bef3540891590fe54dcadcf31252e7d513636623af",
+    "effect_report.py": "c96389fd287b06b05605868c5ae5413e3198c38968ff8204edc9a3975f9c1f43",
+    "box_codegen.py": "126eb0e2edb83b9da15872e02523c2f04367ae64edf74eb6197c38a1832a1b9a",
+    "portal.py": "919c76dc9785971b04c399df4aa0b2f33c2d3fe5ee31153fc5d8fbb2db687b53"
+  },
+  "native_exact_app_rows": [
+    {
+      "driver": "clang-19",
+      "mode": "typed",
+      "case": "pricing-A.portal",
+      "stdout_sha256": "5be0d8b00bfc652f775e318190a87f5c083856cb60353f62ea9ed2df5b064ba2",
+      "exit": 0
+    },
+    {
+      "driver": "clang-19",
+      "mode": "typed",
+      "case": "directory-A.portal",
+      "stdout_sha256": "5629317d26f45608af661fde2ffa2d5b61c4c233a032fef78a7e5ad53b350f19",
+      "exit": 0
+    },
+    {
+      "driver": "clang-19",
+      "mode": "typed",
+      "case": "assembly-result.portal",
+      "stdout_sha256": "63d70a5d6c94b141a6345a612f6d976eff918640a12e5cdb102ed6302393e33f",
+      "exit": 0
+    },
+    {
+      "driver": "clang-19",
+      "mode": "graph",
+      "case": "pricing-A.portal",
+      "stdout_sha256": "5be0d8b00bfc652f775e318190a87f5c083856cb60353f62ea9ed2df5b064ba2",
+      "exit": 0
+    },
+    {
+      "driver": "clang-19",
+      "mode": "graph",
+      "case": "directory-A.portal",
+      "stdout_sha256": "5629317d26f45608af661fde2ffa2d5b61c4c233a032fef78a7e5ad53b350f19",
+      "exit": 0
+    },
+    {
+      "driver": "clang-19",
+      "mode": "graph",
+      "case": "assembly-result.portal",
+      "stdout_sha256": "63d70a5d6c94b141a6345a612f6d976eff918640a12e5cdb102ed6302393e33f",
+      "exit": 0
+    }
+  ],
+  "lifetime": [
+    {
+      "driver": "clang-19",
+      "mode": "typed",
+      "case": "pricing-A.portal",
+      "tracked": "tracked blocks=0 readers=0 peak_blocks=18 allocation_calls=36"
+    },
+    {
+      "driver": "clang-19",
+      "mode": "typed",
+      "case": "directory-A.portal",
+      "tracked": "tracked blocks=0 readers=0 peak_blocks=19 allocation_calls=19"
+    },
+    {
+      "driver": "clang-19",
+      "mode": "typed",
+      "case": "assembly-result.portal",
+      "tracked": "tracked blocks=0 readers=0 peak_blocks=11 allocation_calls=34"
+    },
+    {
+      "driver": "clang-19",
+      "mode": "graph",
+      "case": "pricing-A.portal",
+      "tracked": "tracked blocks=0 readers=0 peak_blocks=18 allocation_calls=36"
+    },
+    {
+      "driver": "clang-19",
+      "mode": "graph",
+      "case": "directory-A.portal",
+      "tracked": "tracked blocks=0 readers=0 peak_blocks=19 allocation_calls=19"
+    },
+    {
+      "driver": "clang-19",
+      "mode": "graph",
+      "case": "assembly-result.portal",
+      "tracked": "tracked blocks=0 readers=0 peak_blocks=11 allocation_calls=34"
+    },
+    {
+      "driver": "clang-19",
+      "mode": "typed",
+      "case": "deep-20000-boxes",
+      "tracked": "tracked blocks=0 readers=0 peak_blocks=40002 allocation_calls=40002"
+    },
+    {
+      "driver": "clang-19",
+      "mode": "graph",
+      "case": "deep-20000-boxes",
+      "tracked": "tracked blocks=0 readers=0 peak_blocks=40002 allocation_calls=40002"
+    }
+  ],
+  "legacy_parity": [
+    {
+      "mode": "typed",
+      "case": "legacy.portal",
+      "prior_exit": 0,
+      "source_sha256": "fcd52ed06b59621c8ac4597b264761939b91562de88db4b99499d545eabb610b"
+    },
+    {
+      "mode": "typed",
+      "case": "oldgeneric.portal",
+      "prior_exit": 0,
+      "source_sha256": "cf1cefe53655dc89eb7af43c43afdc7f632e7c1ab6a6033ccdc3ff61f2e952d6"
+    },
+    {
+      "mode": "graph",
+      "case": "legacy.portal",
+      "prior_exit": 0,
+      "source_sha256": "0b923b2e3bc7d55a2300653e2b88af835b83e5c0216832f379357b5d600133e3"
+    },
+    {
+      "mode": "graph",
+      "case": "oldgeneric.portal",
+      "prior_exit": 0,
+      "source_sha256": "858ff0f184fd02785d08cbdff7e4504feb18d6fa8cd69d4ae67487d45a29fc05"
+    }
+  ],
+  "refusals": [
+    {
+      "mode": "typed",
+      "case": "inline-cycle",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "unknown-target",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "wrong-nominal",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "outer-escape",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "mutable-proxy",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "box-vector",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "nominal-vector",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "nominal-map",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "nested-result",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "generic-mix",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "callable-mix",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "native-mix",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "worker-mix",
+      "refused": true
+    },
+    {
+      "mode": "typed",
+      "case": "optional-mix",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "inline-cycle",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "unknown-target",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "wrong-nominal",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "outer-escape",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "mutable-proxy",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "box-vector",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "nominal-vector",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "nominal-map",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "nested-result",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "generic-mix",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "callable-mix",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "native-mix",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "worker-mix",
+      "refused": true
+    },
+    {
+      "mode": "graph",
+      "case": "optional-mix",
+      "refused": true
+    }
+  ],
+  "graph_module_incremental": [
+    {
+      "compiled": [
+        "chain.portal",
+        "main.portal"
+      ],
+      "reused": []
+    },
+    {
+      "compiled": [
+        "chain.portal"
+      ],
+      "reused": [
+        "main.portal"
+      ]
+    },
+    {
+      "compiled": [],
+      "reused": [
+        "chain.portal",
+        "main.portal"
+      ]
+    },
+    {
+      "compiled": [],
+      "reused": [
+        "chain.portal",
+        "main.portal"
+      ]
+    }
+  ],
+  "private_holdout": "not accessed or executed"
+}

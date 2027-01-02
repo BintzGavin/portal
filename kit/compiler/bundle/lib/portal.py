@@ -132,6 +132,7 @@ def cli(argv=None, *, read_source=None, check_dependencies=None, session_receipt
             if any(t.value=='fn' and tokens[i+1].value=='(' for i,t in enumerate(tokens[:-1])):return True
             if any([t.value for t in tokens[i:i+4]]==['result','<','vec','<'] for i in range(len(tokens)-3)):return True
             if any(t.kind=='id' and t.value in ('freeze_i64','frozen_i64_empty','frozen_i64_get','frozen_i64_length') for t in tokens):return True
+            if any(t.kind=='id' and t.value in ('box','box_new','box_value') and tokens[i+1].value=='<' for i,t in enumerate(tokens[:-1])):return True
             if any(t.value=='record' and tokens[i+1].kind=='id' and tokens[i+2].value=='<' for i,t in enumerate(tokens[:-2])):return True
             # Inspect only leading declared local imports for opt-in discovery.
             # Canonical resolver still owns validation and package semantics.

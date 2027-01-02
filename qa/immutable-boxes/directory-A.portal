@@ -1,0 +1,45 @@
+record FileMeta { name:str; bytes:i64; }
+record DirectoryNode { name:str; left:box<Entry>; right:box<Entry>; }
+enum Entry { Empty; File(FileMeta); Directory(DirectoryNode); }
+record Totals { bytes:i64; files:i64; dirs:i64; }
+fn empty()->box<Entry>{
+ return box_new<Entry>(Entry::Empty);
+}
+fn file(name:str,bytes:i64)->box<Entry>{
+ return box_new<Entry>(Entry::File(FileMeta(name,bytes)));
+}
+fn folder(name:str,left:box<Entry>,right:box<Entry>)->box<Entry>{
+ return box_new<Entry>(Entry::Directory(DirectoryNode(name,left,right)));
+}
+fn build()->box<Entry>{
+ arena{
+  let none:box<Entry>=empty();
+  let report0:box<Entry>=file(concat("report",".csv"),120);
+  let notes:box<Entry>=file(concat("notes",".txt"),80);
+  let icon:box<Entry>=file(concat("icon",".png"),48);
+  let docs:box<Entry>=folder(concat("do","cs"),report0,notes);
+  let empty0:box<Entry>=folder(concat("emp","ty"),none,none);
+  let assets:box<Entry>=folder(concat("ass","ets"),icon,empty0);
+  return folder(concat("work","space"),docs,assets);
+ }
+}
+fn walk(node:box<Entry>,prefix:str)->Totals{
+ match box_value<Entry>(node){
+  Entry::Empty{return Totals(0,0,0);}
+  Entry::File(meta){
+   let path:str=concat(concat(prefix,"/"),meta.name);
+   print(path);print("\t");print_i64(meta.bytes);print("\n");
+   return Totals(meta.bytes,1,0);
+  }
+  Entry::Directory(dir){
+   let path:str=concat(concat(prefix,"/"),dir.name);
+   let a:Totals=walk(dir.left,path);let b:Totals=walk(dir.right,path);
+   return Totals(a.bytes+b.bytes,a.files+b.files,a.dirs+b.dirs+1);
+  }
+ }
+}
+fn main()->i64{
+ let root:box<Entry>=build();
+ let result0:Totals=walk(root,"");
+ print("TOTAL\t");print_i64(result0.bytes);print("\t");print_i64(result0.files);print("\t");print_i64(result0.dirs);print("\n");return 0;
+}

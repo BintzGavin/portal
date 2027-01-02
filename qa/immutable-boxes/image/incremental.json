@@ -1,0 +1,31 @@
+[
+  {
+    "compiled": [
+      "chain.portal",
+      "main.portal"
+    ],
+    "reused": []
+  },
+  {
+    "compiled": [
+      "chain.portal"
+    ],
+    "reused": [
+      "main.portal"
+    ]
+  },
+  {
+    "compiled": [],
+    "reused": [
+      "chain.portal",
+      "main.portal"
+    ]
+  },
+  {
+    "compiled": [],
+    "reused": [
+      "chain.portal",
+      "main.portal"
+    ]
+  }
+]

@@ -98,3 +98,35 @@ Local typed and graph-v1 first-class callable signatures and immutable scalar/pl
 Use portal compiler --callables build or portal compiler --edition graph-v1 build. Existing generic collection algorithms, for example collections::stable_sorted<T>, can use concrete numeric-record comparators without widening values. The region-owned callable environment stores native scalar values in explicitly tagged slots and retains the original region promotion/cleanup rules. Full-range unsigned integers, signed zeros, and finite subnormal values retain their native bits.
 
 The earlier local capture and return restrictions remain. No new native-bound or retained callback signatures/captures, named-worker callable effects, mutable/reference captures, width-bearing vector result callbacks, generic-record type argument or wrapper extensions are introduced. No new foreign ABI or target is promised.
+
+## Immutable nominal boxes and checked recursive results
+
+The local typed and graph-v1 profiles support explicit immutable `box<T>`
+references to concrete ordinary nominal records and enums, breaking otherwise
+infinite inline declaration layouts. `box_new<T>(value)` constructs a snapshot,
+and `box_value<T>(box)` returns its value rather than a mutable proxy.
+A single checked result layer can contain a box or a box-containing nominal
+record or enum, with ordinary `ok`, `err`, `?`, `is_ok`, `value`, and
+`error` operations. Region promotion preserves immutable sharing and uses
+iterative promotion for deep acyclic box graphs.
+
+For example:
+
+    enum Chain { End; Next(box<Chain>); }
+    fn build(valid:bool)->result<box<Chain>> {
+        arena {
+            if !valid{return err<box<Chain>>("disabled");}
+            let end:box<Chain>=box_new<Chain>(Chain::End);
+            return ok<box<Chain>>(box_new<Chain>(Chain::Next(end)));
+        }
+    }
+
+Use `portal compiler --callables build` or
+`portal compiler --edition graph-v1 build`. The ordinary classic profile
+does not enable this feature. Only explicit box edges break recursive layouts;
+inline cycles and nonnominal targets are rejected. No mutable box dereference,
+assignment of a shorter-lived reference into an outer arena, nested result
+wrappers, box-containing vectors/maps, optional/frozen-array wrappers, generic
+declarations/specializations, first-class callable values, named workers,
+native/retained bindings or policy coexistence is introduced in the box profile.
+This is not a new foreign ABI or general garbage collector.

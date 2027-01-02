@@ -1,0 +1,2 @@
+record Value { n:i64; }
+fn main()->i64{let b:box<Value>=box_new<Value>(Value(1));var v:Value=box_value<Value>(b);v.n=2;print_i64(box_value<Value>(b).n);return 0;}

@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.103 · source release scope
+# Portal 1.22.0-rc.104 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -167,3 +167,14 @@ ABI 4 explicitly exports finite f32/f64 scalar results and recursively composed 
 ## Local native-width callables
 
 Typed and graph-v1 local callable signatures, checked scalar/plain-record results and immutable scalar/plain-record captures admit the seven fixed-width integer types and finite f32. Native tagged environment slots use existing region ownership; legacy programs that do not use the new slots retain their emitted C. Qualification is for the existing Linux GNU GCC/Clang paths. See [native-width local callable values](FRONTEND.md#native-width-local-callable-values). No new native-bound or retained callback, worker callable effect, mutable/reference capture, width-bearing vector-result callback, generic-record type argument, foreign ABI or target expansion is introduced.
+
+## Immutable nominal boxes
+
+Local typed and graph-v1 profiles support immutable `box<T>` snapshots for
+concrete ordinary nominal records/enums and one checked result layer containing
+a box or a box-containing nominal value. Region promotion and tracked cleanup
+are retained, including deep acyclic structures. See
+[immutable nominal boxes and checked recursive results](FRONTEND.md#immutable-nominal-boxes-and-checked-recursive-results).
+Classic, mutable or unsupported wrapper forms, generic/callable, named worker
+and native/retained/policy coexistence remain excluded from this box profile.
+No new foreign ABI or target.

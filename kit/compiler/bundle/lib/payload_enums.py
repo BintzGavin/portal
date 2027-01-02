@@ -51,6 +51,7 @@ def declaration_order(records,Error):
 
 def validate_record_fields(em,Error):
     def plain(t,seen=()):
+        if getattr(em,'box_plan',None) and em.box_plan.direct(t):return True
         if t in SCALARS or t in em.enums:return True
         if t in seen or t not in em.records or t in em.native_records or t.startswith(('__g_','__pc_')):return False
         return all(plain(x,seen+(t,)) for x in em.records[t].values())
@@ -82,6 +83,7 @@ def layout_order(em,record_decls,Error):
 
 def validate(em,Error):
     def plain(t,seen=()):
+        if getattr(em,'box_plan',None) and em.box_plan.direct(t):return True
         if t in SCALARS:return True
         if t in em.enums:return t not in em.payload_enums
         if t in seen or t not in em.records or t in em.native_records or t.startswith(('__g_','__pc_')):return False

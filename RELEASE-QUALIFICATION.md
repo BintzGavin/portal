@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.103.** [Qualification](qa/release-qualification-rc103.json) and [native-width callable evidence](qa/native-width-callables/EVIDENCE.md) cover local exact numeric callable signatures and immutable captures. Reconstructed and verified source bundle manifest SHA-256: 9a77e413a6f7e3d2a932ae128790dbbdaa93136261fcbf38ed93cce81a6b8108.
+**Current recorded release: 1.22.0-rc.104.** [Qualification](qa/release-qualification-rc104.json) and [immutable nominal box evidence](qa/immutable-boxes/EVIDENCE.md) cover local typed/graph immutable recursive values and checked results. Verified source bundle manifest SHA-256: 1c1cf8d540bb2aaf2e1996838ac8498e6c8eb50053809239ac9f23e8a2052ec6.
 <!-- END CURRENT RELEASE PROOF -->
+
+Both extracted managed source/GCC and image/Clang passed 12 native application rows, 16 tracked lifetime rows, 56 refusal rows, eight legacy parity checks, graph incremental edit/restore and upgrade, rollback and reselection. The separately frozen independent BOM application passed four native and four tracked rows on exact candidate source. Two deterministic unsigned archives matched SHA-256 7ecd3dfd7e26833154c968d0cb2df84b9090f00b42e2b01b6ac19a50b55ccc87. No new foreign ABI or general performance claim.
+
+### Previous RC103 qualification
+
+**Previous recorded release: 1.22.0-rc.103.** [Qualification](qa/release-qualification-rc103.json) and [native-width callable evidence](qa/native-width-callables/EVIDENCE.md) cover local exact numeric callable signatures and immutable captures. Reconstructed and verified source bundle manifest SHA-256: 9a77e413a6f7e3d2a932ae128790dbbdaa93136261fcbf38ed93cce81a6b8108.
 
 Recovered exact selected four-file source passed fresh extracted managed source/GCC and image/Clang native applications, finite bits, negative boundaries, prior generated-C/ABI4 parity, actual pinned package identity and old/new consumers, native cleanup, graph edit/reuse, and upgrade/rollback/reselection. Both freshly built unsigned archives matched SHA-256 e73b16505eb79d37c87a17f7b801a6fb27959ec898912159fe2b1ba2c255061f. No new target, native-bound or retained callback, worker callable or foreign ABI expansion and no throughput claim.
 

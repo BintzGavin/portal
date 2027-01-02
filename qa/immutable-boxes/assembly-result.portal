@@ -1,0 +1,31 @@
+record Part { name:str; qty:i64; }
+record Branch { left:box<Assembly>; right:box<Assembly>; }
+enum Assembly { Item(Part); Pair(Branch); }
+record Manifest { root:box<Assembly>; count:i64; }
+fn item(name:str,qty:i64)->result<box<Assembly>>{
+ arena{
+  let label:str=concat("",name);
+  if qty<0{return err<box<Assembly>>(concat("negative: ",label));}
+  return ok<box<Assembly>>(box_new<Assembly>(Assembly::Item(Part(label,qty))));
+ }
+}
+fn manifest(qty:i64)->result<Manifest>{
+ arena{
+  let a:box<Assembly>=item("bolt",10)?;
+  let b:box<Assembly>=item("hinge",qty)?;
+  return ok<Manifest>(Manifest(box_new<Assembly>(Assembly::Pair(Branch(a,b))),2));
+ }
+}
+fn total(root:box<Assembly>)->i64{
+ match box_value<Assembly>(root){
+  Assembly::Item(p){return p.qty;}
+  Assembly::Pair(b){return total(b.left)+total(b.right);}
+ }
+}
+fn report(qty:i64)->void{
+ let r:result<Manifest>=manifest(qty);
+ if is_ok(r){let m:Manifest=value(r);print_i64(total(m.root));print(",");print_i64(m.count);}
+ else{print(error(r));}
+ print("\n");
+}
+fn main()->i64{report(5);report(-1);report(0);return 0;}
