@@ -1,0 +1,1557 @@
+[
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=.txt",
+      "docs.txt:20",
+      "app.exe:200",
+      "memo.txt:5"
+    ],
+    "rc": 0,
+    "stdout": "docs.txt:20\nmemo.txt:5\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix",
+      ".txt",
+      "memo.txt:5",
+      "--min",
+      "10",
+      "docs.txt:20",
+      "--total"
+    ],
+    "rc": 0,
+    "stdout": "1 20\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "--exclude",
+      "app",
+      "--exclude=readme",
+      "app:3",
+      "memo:9",
+      "readme:4"
+    ],
+    "rc": 0,
+    "stdout": "memo:9\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "--",
+      "--total:3",
+      "-x:4"
+    ],
+    "rc": 0,
+    "stdout": "--total:3\n-x:4\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=--foo",
+      "name--foo:1",
+      "x:2"
+    ],
+    "rc": 0,
+    "stdout": "name--foo:1\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix",
+      "--foo",
+      "name:1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=a",
+      "--suffix=b",
+      "a:1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix",
+      "a",
+      "--unknown",
+      "a:2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "--total=",
+      "a:2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "--total",
+      "--total",
+      "a:2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "--min=-1",
+      "a:0"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "--min",
+      "-1",
+      "a:0"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "a:bad"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "a:1",
+      "bad"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "--total",
+      "a:9223372036854775807",
+      "b:1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "a:-1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix="
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "a:1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "a:1",
+      "--exclude="
+    ],
+    "rc": 0,
+    "stdout": "a:1\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      ".hidden:0",
+      "é:2"
+    ],
+    "rc": 0,
+    "stdout": ".hidden:0\né:2\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0",
+      "x:0"
+    ],
+    "rc": 0,
+    "stdout": "x:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\nx:0\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=2",
+      "north=3",
+      "south=-4"
+    ],
+    "rc": 0,
+    "stdout": "north=6\nsouth=-8\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "north=-4",
+      "--scale",
+      "3",
+      "--offset=-2",
+      "south=7",
+      "--mean"
+    ],
+    "rc": 0,
+    "stdout": "2\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale",
+      "0",
+      "--drop",
+      "north",
+      "--drop=south",
+      "north=1",
+      "east=-1",
+      "south=2"
+    ],
+    "rc": 0,
+    "stdout": "east=0\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--",
+      "--mean=5",
+      "-x=-7"
+    ],
+    "rc": 0,
+    "stdout": "--mean=5\n-x=-7\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale",
+      "-1",
+      "a=1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--offset",
+      "-4",
+      "a=-3"
+    ],
+    "rc": 0,
+    "stdout": "a=-7\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--offset=",
+      "a=2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--drop=--mean",
+      "--",
+      "--mean=5"
+    ],
+    "rc": 0,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--drop",
+      "--mean",
+      "a=2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--scale=2",
+      "a=1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--mean=1",
+      "a=2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--x",
+      "a=2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--mean",
+      "--drop=a",
+      "a=2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=9223372036854775807",
+      "a=2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--offset=1",
+      "a=9223372036854775807"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "--mean",
+      "a=9223372036854775807",
+      "b=1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "a=2",
+      "broken"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "é=4"
+    ],
+    "rc": 0,
+    "stdout": "é=4\n"
+  },
+  {
+    "app": "measurement",
+    "args": [],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa=2"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1",
+      "x=1"
+    ],
+    "rc": 2,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--min=13",
+      "z.log:23",
+      "x.log:137",
+      "z.log:140",
+      "x.log:26",
+      "x.log:168",
+      "z.log:125",
+      "--suffix=.log",
+      "x.log:102",
+      "é.log:198",
+      "--total"
+    ],
+    "rc": 0,
+    "stdout": "8 919\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "z.log:141",
+      "--suffix=.log",
+      "y.dat:151",
+      "é.log:21",
+      "y.dat:124",
+      "é.log:190",
+      "--exclude=x.log",
+      "é.log:44",
+      "--min=20",
+      "y.dat:80",
+      "z.log:192"
+    ],
+    "rc": 0,
+    "stdout": "z.log:141\né.log:21\né.log:190\né.log:44\nz.log:192\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "é.log:144",
+      "x.log:198",
+      "z.log:119",
+      "x.log:175",
+      "z.log:70",
+      "y.dat:58",
+      "x.log:60",
+      "x.log:177",
+      "x.log:99",
+      "x.log:70",
+      "x.log:69",
+      "x.log:67",
+      "x.log:67",
+      "y.dat:150",
+      "z.log:116",
+      "y.dat:181",
+      "x.log:48",
+      "--min=17",
+      "--suffix=.log",
+      "y.dat:185"
+    ],
+    "rc": 0,
+    "stdout": "é.log:144\nx.log:198\nz.log:119\nx.log:175\nz.log:70\nx.log:60\nx.log:177\nx.log:99\nx.log:70\nx.log:69\nx.log:67\nx.log:67\nz.log:116\nx.log:48\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--offset=1",
+      "x=-10",
+      "x=47",
+      "s=8",
+      "s=-46",
+      "x=21",
+      "--mean",
+      "--scale=4",
+      "y=-36",
+      "s=37"
+    ],
+    "rc": 0,
+    "stdout": "13\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--exclude=x.log",
+      "--min=8",
+      "y.dat:17",
+      "--suffix=.log"
+    ],
+    "rc": 0,
+    "stdout": ""
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "é.log:48",
+      "--exclude=y.dat",
+      "--min=35",
+      "x.log:148",
+      "--exclude=x.log",
+      "--suffix=.log"
+    ],
+    "rc": 0,
+    "stdout": "é.log:48\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "z.log:125",
+      "é.log:123",
+      "é.log:40",
+      "z.log:139",
+      "y.dat:95",
+      "y.dat:199",
+      "y.dat:116",
+      "x.log:31",
+      "x.log:149",
+      "x.log:154",
+      "--suffix=.log",
+      "x.log:127",
+      "--exclude=y.dat",
+      "--min=11",
+      "--exclude=y.dat",
+      "z.log:155",
+      "y.dat:25",
+      "y.dat:52"
+    ],
+    "rc": 0,
+    "stdout": "z.log:125\né.log:123\né.log:40\nz.log:139\nx.log:31\nx.log:149\nx.log:154\nx.log:127\nz.log:155\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--exclude=y.dat",
+      "--exclude=y.dat",
+      "é.log:113",
+      "é.log:54",
+      "--suffix=.log",
+      "é.log:120",
+      "--min=38",
+      "x.log:118"
+    ],
+    "rc": 0,
+    "stdout": "é.log:113\né.log:54\né.log:120\nx.log:118\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "y.dat:25",
+      "é.log:112",
+      "--min=24",
+      "--suffix=.log",
+      "--total"
+    ],
+    "rc": 0,
+    "stdout": "1 112\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "x=-35",
+      "--drop=x",
+      "z=4",
+      "x=19",
+      "y=27",
+      "--scale=1",
+      "y=-41",
+      "--offset=-1"
+    ],
+    "rc": 0,
+    "stdout": "z=3\ny=26\ny=-42\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "é.log:116",
+      "--exclude=x.log",
+      "--total",
+      "--exclude=y.dat",
+      "y.dat:80",
+      "--suffix=.log",
+      "z.log:190",
+      "y.dat:170",
+      "--min=6"
+    ],
+    "rc": 0,
+    "stdout": "2 306\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "z.log:130",
+      "--exclude=x.log",
+      "x.log:44",
+      "y.dat:196",
+      "y.dat:184",
+      "z.log:39",
+      "é.log:10",
+      "x.log:115",
+      "y.dat:153",
+      "--min=39",
+      "--suffix=.log",
+      "x.log:147",
+      "y.dat:99",
+      "é.log:197"
+    ],
+    "rc": 0,
+    "stdout": "z.log:130\nz.log:39\né.log:197\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "z=-33",
+      "--drop=y",
+      "x=-26",
+      "z=-20",
+      "y=-4",
+      "--drop=x",
+      "--scale=4",
+      "--offset=-1",
+      "--mean"
+    ],
+    "rc": 0,
+    "stdout": "-107\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "z.log:150",
+      "--suffix=.log",
+      "z.log:38",
+      "--exclude=x.log",
+      "--total",
+      "x.log:182",
+      "y.dat:112",
+      "--min=32",
+      "--exclude=y.dat",
+      "y.dat:109",
+      "x.log:34",
+      "z.log:95"
+    ],
+    "rc": 0,
+    "stdout": "3 283\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--exclude=y.dat",
+      "x.log:107",
+      "z.log:173",
+      "y.dat:152",
+      "z.log:52",
+      "z.log:8",
+      "é.log:43",
+      "--suffix=.log",
+      "z.log:19",
+      "z.log:197",
+      "y.dat:171",
+      "--min=43",
+      "é.log:4",
+      "x.log:49",
+      "é.log:17",
+      "y.dat:174",
+      "x.log:75",
+      "z.log:82"
+    ],
+    "rc": 0,
+    "stdout": "x.log:107\nz.log:173\nz.log:52\né.log:43\nz.log:197\nx.log:49\nx.log:75\nz.log:82\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--min=45",
+      "y.dat:22",
+      "y.dat:41",
+      "--suffix=.log",
+      "é.log:157",
+      "z.log:122",
+      "x.log:77",
+      "y.dat:1",
+      "z.log:75",
+      "y.dat:98",
+      "z.log:39",
+      "x.log:123",
+      "z.log:133",
+      "z.log:23",
+      "y.dat:124"
+    ],
+    "rc": 0,
+    "stdout": "é.log:157\nz.log:122\nx.log:77\nz.log:75\nx.log:123\nz.log:133\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "y=-15",
+      "--mean",
+      "--drop=y",
+      "--drop=y",
+      "s=39",
+      "--offset=2",
+      "--scale=4",
+      "y=46",
+      "z=45"
+    ],
+    "rc": 0,
+    "stdout": "170\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "y=-28",
+      "--drop=y",
+      "z=-9",
+      "y=-18",
+      "z=-31",
+      "x=-20",
+      "y=15",
+      "s=49",
+      "z=-34",
+      "--offset=3",
+      "y=15",
+      "--scale=3"
+    ],
+    "rc": 0,
+    "stdout": "z=-24\nz=-90\nx=-57\ns=150\nz=-99\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--drop=y",
+      "--scale=1",
+      "--offset=-5",
+      "x=-2"
+    ],
+    "rc": 0,
+    "stdout": "x=-7\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--offset=1",
+      "s=-16",
+      "s=-9",
+      "y=-8",
+      "s=20",
+      "x=43",
+      "y=31",
+      "x=31",
+      "y=-35",
+      "s=31",
+      "--scale=3"
+    ],
+    "rc": 0,
+    "stdout": "s=-47\ns=-26\ny=-23\ns=61\nx=130\ny=94\nx=94\ny=-104\ns=94\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--drop=y",
+      "--offset=-3",
+      "z=39",
+      "--drop=y",
+      "--scale=3"
+    ],
+    "rc": 0,
+    "stdout": "z=114\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--suffix=.log",
+      "z.log:82",
+      "y.dat:131",
+      "x.log:107",
+      "x.log:153",
+      "é.log:119",
+      "y.dat:187",
+      "--min=13",
+      "z.log:109",
+      "--total",
+      "é.log:191",
+      "z.log:89",
+      "y.dat:132"
+    ],
+    "rc": 0,
+    "stdout": "7 850\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "x=33",
+      "y=-40",
+      "y=14",
+      "--scale=4",
+      "--offset=1",
+      "s=13",
+      "s=49",
+      "s=38"
+    ],
+    "rc": 0,
+    "stdout": "x=133\ny=-159\ny=57\ns=53\ns=197\ns=153\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "x=42",
+      "y=10",
+      "--drop=y",
+      "x=15",
+      "s=41",
+      "--offset=4",
+      "y=30",
+      "--drop=y",
+      "x=35",
+      "--scale=2",
+      "x=-37"
+    ],
+    "rc": 0,
+    "stdout": "x=88\nx=34\ns=86\nx=74\nx=-70\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "é.log:101",
+      "é.log:57",
+      "y.dat:185",
+      "y.dat:13",
+      "--total",
+      "y.dat:148",
+      "z.log:141",
+      "x.log:178",
+      "--min=22",
+      "é.log:129",
+      "z.log:150",
+      "y.dat:135",
+      "x.log:117",
+      "é.log:119",
+      "--suffix=.log",
+      "é.log:7",
+      "z.log:26",
+      "é.log:68",
+      "--exclude=x.log",
+      "--exclude=x.log",
+      "z.log:93",
+      "é.log:179",
+      "z.log:131",
+      "z.log:95"
+    ],
+    "rc": 0,
+    "stdout": "12 1289\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--offset=2",
+      "x=-6",
+      "y=36",
+      "x=-15",
+      "x=-11",
+      "z=-35",
+      "--drop=y",
+      "x=-44",
+      "s=-7",
+      "z=-12",
+      "y=20",
+      "--drop=x",
+      "s=47",
+      "--scale=4",
+      "y=-26"
+    ],
+    "rc": 0,
+    "stdout": "z=-138\ns=-26\nz=-46\ns=190\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--drop=x",
+      "x=-20",
+      "z=13",
+      "s=42",
+      "--offset=0",
+      "s=-16",
+      "--scale=3",
+      "z=-29",
+      "x=15",
+      "x=21"
+    ],
+    "rc": 0,
+    "stdout": "z=39\ns=126\ns=-48\nz=-87\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "y=-46",
+      "s=-12",
+      "y=25",
+      "y=-2",
+      "x=1",
+      "x=12",
+      "s=21",
+      "x=1",
+      "z=-35",
+      "x=42",
+      "--scale=3",
+      "--offset=-2",
+      "y=-33",
+      "x=-1",
+      "s=40",
+      "x=45",
+      "x=-26"
+    ],
+    "rc": 0,
+    "stdout": "y=-140\ns=-38\ny=73\ny=-8\nx=1\nx=34\ns=61\nx=1\nz=-107\nx=124\ny=-101\nx=-5\ns=118\nx=133\nx=-80\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "x.log:192",
+      "é.log:67",
+      "--min=22",
+      "y.dat:120",
+      "y.dat:153",
+      "--suffix=.log",
+      "é.log:150"
+    ],
+    "rc": 0,
+    "stdout": "x.log:192\né.log:67\né.log:150\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--drop=x",
+      "s=28",
+      "--drop=y",
+      "--offset=3",
+      "y=40",
+      "--scale=4",
+      "x=-46",
+      "s=44",
+      "s=-38",
+      "x=31",
+      "z=-19",
+      "s=17",
+      "z=-10",
+      "z=-6",
+      "z=29",
+      "x=-31",
+      "z=16",
+      "y=34",
+      "x=41"
+    ],
+    "rc": 0,
+    "stdout": "s=115\ns=179\ns=-149\nz=-73\ns=71\nz=-37\nz=-21\nz=119\nz=67\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "z.log:156",
+      "x.log:158",
+      "x.log:157",
+      "é.log:13",
+      "y.dat:168",
+      "z.log:3",
+      "é.log:92",
+      "--total",
+      "--suffix=.log",
+      "z.log:129",
+      "--exclude=x.log",
+      "y.dat:13",
+      "--min=8"
+    ],
+    "rc": 0,
+    "stdout": "4 390\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--offset=-3",
+      "y=29",
+      "--scale=1"
+    ],
+    "rc": 0,
+    "stdout": "y=26\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "x=-31",
+      "--scale=2",
+      "--offset=-5"
+    ],
+    "rc": 0,
+    "stdout": "x=-67\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "z.log:18",
+      "--min=39",
+      "--total",
+      "é.log:70",
+      "--suffix=.log"
+    ],
+    "rc": 0,
+    "stdout": "1 70\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--exclude=x.log",
+      "--min=12",
+      "y.dat:158",
+      "y.dat:6",
+      "--suffix=.log",
+      "y.dat:167",
+      "é.log:4",
+      "--total"
+    ],
+    "rc": 0,
+    "stdout": "0 0\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--drop=y",
+      "x=-5",
+      "x=11",
+      "z=34",
+      "z=-12",
+      "s=-1",
+      "--drop=x",
+      "--offset=0",
+      "z=1",
+      "--scale=3",
+      "s=12",
+      "y=18"
+    ],
+    "rc": 0,
+    "stdout": "z=102\nz=-36\ns=-3\nz=3\ns=36\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "z.log:78",
+      "--total",
+      "--min=15",
+      "--suffix=.log"
+    ],
+    "rc": 0,
+    "stdout": "1 78\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "s=38",
+      "z=5",
+      "x=30",
+      "z=14",
+      "--offset=2",
+      "--scale=3",
+      "--drop=x",
+      "s=13",
+      "y=-29",
+      "z=-43",
+      "y=-21",
+      "--drop=y",
+      "y=40",
+      "s=33"
+    ],
+    "rc": 0,
+    "stdout": "s=116\nz=17\nz=44\ns=41\nz=-127\ns=101\n"
+  },
+  {
+    "app": "inventory",
+    "args": [
+      "--total",
+      "z.log:85",
+      "--suffix=.log",
+      "y.dat:191",
+      "y.dat:143",
+      "z.log:106",
+      "y.dat:58",
+      "z.log:181",
+      "y.dat:47",
+      "z.log:168",
+      "x.log:98",
+      "--exclude=x.log",
+      "--min=29",
+      "x.log:51"
+    ],
+    "rc": 0,
+    "stdout": "4 540\n"
+  },
+  {
+    "app": "measurement",
+    "args": [
+      "--scale=2",
+      "--drop=x",
+      "--drop=y",
+      "y=40",
+      "z=-50",
+      "y=-46",
+      "z=42",
+      "z=-4",
+      "y=-20",
+      "--offset=-4",
+      "y=49"
+    ],
+    "rc": 0,
+    "stdout": "z=-104\nz=80\nz=-12\n"
+  }
+]

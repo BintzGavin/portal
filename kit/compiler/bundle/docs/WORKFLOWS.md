@@ -108,3 +108,63 @@ already, using a version-pinned libcrypto pkg-config specification and the
 documented 64 KiB bounded output ABI; the prepared shared path stays GNU
 GCC-only. This does not make Portal a portable static cryptographic provider
 or change the graph preparation trust boundary.
+
+## Parse command-line arguments
+
+Pin the optional source-only package with
+`portal add-stdlib cli@0.1.0 --alias cli`. It handles explicit long options
+and positionals, without shell evaluation or implicit type conversion.
+
+    use "pkg:cli" as cli;
+    fn main()->i64{
+      let rules:vec<cli::Rule>=vec_new<cli::Rule>();
+      push(rules,cli::Rule("output",true,false));
+      push(rules,cli::Rule("verbose",false,false));
+      push(rules,cli::Rule("tag",true,true));
+      let parsed:result<vec<cli::Item>>=cli::parse_cli(rules);
+      if !is_ok(parsed){eprint(error(parsed));return 2;}
+      let items:vec<cli::Item>=value(parsed);
+      let output:result<str>=cli::option(items,"output");
+      if !is_ok(output){eprint("output required");return 2;}
+      print(value(output));print("\n");
+      return 0;
+    }
+
+A rule contains `name`, `takes_value` and `repeatable`. The name excludes
+the leading dashes: 1–64 ASCII bytes, beginning with a lowercase letter and
+thereafter lowercase letters, digits or hyphen. At most 64 unique rules.
+The parser accepts up to 128 argument tokens of at most 4096 bytes each
+(excluding the executable name). Use `--output path` or `--output=path`.
+A value in the next token may start with one dash (including negative
+numbers) but cannot start with two; use `--output=--literal` for that value.
+An empty value, including `--output=`, is valid. Bare `--` ends option
+interpretation and is not emitted; all later tokens are positionals.
+A single dash or single-dash-prefixed token is a positional, not a short
+option. Unknown options, flags with an equals sign and duplicate
+nonrepeatable options are errors. There is no guessing, automatic help,
+required/default value policy, short-option bundling or type conversion.
+
+`parse_cli(rules)` reads the current process arguments excluding argv[0].
+`parse(args:vec<str>,rules:vec<Rule>)` accepts explicitly supplied byte
+strings, including embedded NUL where the process argv itself cannot.
+Both return `result<vec<Item>>`, in original occurrence order.
+Each item has `name`, `value`, and `kind`: 0 is a positional with empty
+name, 1 a flag with empty value, 2 an option with a supplied value.
+Inputs and schemas remain unchanged, and the output owns its data even
+across inner arena exit. No partial output is returned on a failed parse.
+Schema validation precedes argument count and token length checks, which
+precede token interpretation. For an option occurrence unknown name is
+checked first, then repetition, then flag/value spelling. Errors:
+`cli schema limit`, `cli schema name`, `cli schema duplicate`,
+`cli argument limit`, `cli token limit`, `cli unknown option`,
+`cli duplicate option`, `cli flag value`, and `cli missing value`.
+
+Use `positionals(items)` and `values(items,name)` for fresh ordered
+vectors of positional or named value occurrences. `has(items,name)`
+checks for an option or flag occurrence. `option(items,name)` returns
+its single value or `cli absent value` / `cli multiple values`; flags
+are not values. These helpers consume no process input. The package
+does not execute commands, inspect the filesystem, read environment
+variables, expand globs or grant authorization. Implement application
+validation (including required options, numeric parsing, ranges and
+mutually exclusive choices) separately.

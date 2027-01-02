@@ -1,0 +1,37 @@
+use "pkg:cli" as cli;
+fn run(suffix:str,minimum:i64,total:bool,excluded:vec<str>,rows:vec<str>)->i64{
+ if minimum<0||length(rows)==0{return 2;}
+ let out:buffer=buffer_new();var sum:i64=0;var count:i64=0;
+ for i in range(0,length(rows)){
+  let row:str=get(rows,i);let at:i64=find_byte(row,0,len(row),58);
+  if at==0||at==len(row){return 2;}
+  let name:str=slice(row,0,at);let sized:result<i64>=parse_i64(slice(row,at+1,len(row)));
+  if !is_ok(sized)||value(sized)<0{return 2;}
+  let n:i64=value(sized);var skip:bool=false;
+  for j in range(0,length(excluded)){if eq(name,get(excluded,j)){skip=true;break;}}
+  if !skip&&n>=minimum&&len(name)>=len(suffix)&&eq(slice(name,len(name)-len(suffix),len(name)),suffix){
+   if total{
+    let s:result<i64>=try_i64_add(sum,n);if !is_ok(s){return 2;}
+    sum=value(s);count=count+1;
+   }else{
+    buffer_append(out,name);buffer_append(out,":");buffer_integer(out,n);buffer_append(out,"\n");
+   }
+  }
+ }
+ if total{buffer_integer(out,count);buffer_append(out," ");buffer_integer(out,sum);buffer_append(out,"\n");}
+ if !is_ok(buffer_stdout_write(out)){return 2;}
+ return 0;
+}
+fn main()->i64{
+ let rules:vec<cli::Rule>=vec_new<cli::Rule>();
+ push(rules,cli::Rule("suffix",true,false));push(rules,cli::Rule("min",true,false));
+ push(rules,cli::Rule("total",false,false));push(rules,cli::Rule("exclude",true,true));
+ let parsed:result<vec<cli::Item>>=cli::parse_cli(rules);if !is_ok(parsed){return 2;}
+ let items:vec<cli::Item>=value(parsed);
+ let suffix:result<str>=cli::option(items,"suffix");if !is_ok(suffix){return 2;}
+ var minimum:i64=0;
+ if cli::has(items,"min"){
+  let n:result<i64>=parse_i64(value(cli::option(items,"min")));if !is_ok(n){return 2;}minimum=value(n);
+ }
+ return run(value(suffix),minimum,cli::has(items,"total"),cli::values(items,"exclude"),cli::positionals(items));
+}

@@ -1,0 +1,40 @@
+use "pkg:cli" as cli;
+fn run(scale:i64,offset:i64,mean:bool,drops:vec<str>,rows:vec<str>)->i64{
+ if scale<0||length(rows)==0{return 2;}
+ let out:buffer=buffer_new();var sum:i64=0;var count:i64=0;
+ for i in range(0,length(rows)){
+  let row:str=get(rows,i);let at:i64=find_byte(row,0,len(row),61);
+  if at==0||at==len(row){return 2;}
+  let name:str=slice(row,0,at);let reading:result<i64>=parse_i64(slice(row,at+1,len(row)));
+  if !is_ok(reading){return 2;}
+  var skip:bool=false;
+  for j in range(0,length(drops)){if eq(name,get(drops,j)){skip=true;break;}}
+  if !skip{
+   let scaled:result<i64>=try_i64_mul(value(reading),scale);if !is_ok(scaled){return 2;}
+   let adjusted:result<i64>=try_i64_add(value(scaled),offset);if !is_ok(adjusted){return 2;}
+   if mean{
+    let s:result<i64>=try_i64_add(sum,value(adjusted));if !is_ok(s){return 2;}
+    sum=value(s);count=count+1;
+   }else{
+    buffer_append(out,name);buffer_append(out,"=");buffer_integer(out,value(adjusted));buffer_append(out,"\n");
+   }
+  }
+ }
+ if mean{if count==0{return 2;}buffer_integer(out,sum/count);buffer_append(out,"\n");}
+ if !is_ok(buffer_stdout_write(out)){return 2;}
+ return 0;
+}
+fn main()->i64{
+ let rules:vec<cli::Rule>=vec_new<cli::Rule>();
+ push(rules,cli::Rule("scale",true,false));push(rules,cli::Rule("offset",true,false));
+ push(rules,cli::Rule("mean",false,false));push(rules,cli::Rule("drop",true,true));
+ let parsed:result<vec<cli::Item>>=cli::parse_cli(rules);if !is_ok(parsed){return 2;}
+ let items:vec<cli::Item>=value(parsed);
+ let scale:result<str>=cli::option(items,"scale");if !is_ok(scale){return 2;}
+ let factor:result<i64>=parse_i64(value(scale));if !is_ok(factor){return 2;}
+ var offset:i64=0;
+ if cli::has(items,"offset"){
+  let n:result<i64>=parse_i64(value(cli::option(items,"offset")));if !is_ok(n){return 2;}offset=value(n);
+ }
+ return run(value(factor),offset,cli::has(items,"mean"),cli::values(items,"drop"),cli::positionals(items));
+}

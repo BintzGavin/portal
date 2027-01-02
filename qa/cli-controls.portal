@@ -1,0 +1,42 @@
+use "pkg:cli" as cli;
+fn want_error(r:result<vec<cli::Item>>,s:str)->bool{return !is_ok(r)&&eq(error(r),s);}
+fn owned()->result<vec<cli::Item>>{
+ arena{
+  let rules:vec<cli::Rule>=vec_new<cli::Rule>();push(rules,cli::Rule("name",true,false));
+  let args:vec<str>=vec_new<str>();push(args,"--name=original");push(args,"pos");
+  let items:vec<cli::Item>=cli::parse(args,rules)?;
+  set(args,0,"--name=changed");set(rules,0,cli::Rule("other",false,false));
+  return ok<vec<cli::Item>>(items);
+ }
+}
+fn main()->i64{
+ let rules:vec<cli::Rule>=vec_new<cli::Rule>();let args:vec<str>=vec_new<str>();
+ push(rules,cli::Rule("name",true,false));push(rules,cli::Rule("tag",true,true));push(rules,cli::Rule("flag",false,true));
+ push(args,"--name");push(args,"-9");push(args,"p0");push(args,"--flag");push(args,"--flag");push(args,"--tag=");push(args,"--tag=--x");push(args,"--");push(args,"--tag=literal");
+ let parsed:result<vec<cli::Item>>=cli::parse(args,rules);if !is_ok(parsed){return 1;}
+ let items:vec<cli::Item>=value(parsed);if length(items)!=7{return 2;}
+ if !eq(value(cli::option(items,"name")),"-9")||!cli::has(items,"flag")||cli::has(items,"other"){return 3;}
+ let tags:vec<str>=cli::values(items,"tag");let pos:vec<str>=cli::positionals(items);
+ if length(tags)!=2||!eq(get(tags,0),"")||!eq(get(tags,1),"--x"){return 4;}
+ if length(pos)!=2||!eq(get(pos,0),"p0")||!eq(get(pos,1),"--tag=literal"){return 5;}
+ let duplicate:result<str>=cli::option(items,"tag");let absent:result<str>=cli::option(items,"flag");
+ if is_ok(duplicate)||!eq(error(duplicate),"cli multiple values")||is_ok(absent)||!eq(error(absent),"cli absent value"){return 6;}
+ set(items,5,cli::Item("tag","changed",2));set(args,1,"changed");set(rules,0,cli::Rule("other",true,false));
+ if !eq(get(tags,1),"--x")||!eq(value(cli::option(items,"name")),"-9"){return 7;}
+ let preserved:result<vec<cli::Item>>=owned();if !is_ok(preserved)||!eq(value(cli::option(value(preserved),"name")),"original"){return 8;}
+ let empty:vec<str>=vec_new<str>();let bad:vec<cli::Rule>=vec_new<cli::Rule>();push(bad,cli::Rule("",true,false));
+ if !want_error(cli::parse(empty,bad),"cli schema name"){return 9;}
+ set(bad,0,cli::Rule("UP",false,false));if !want_error(cli::parse(empty,bad),"cli schema name"){return 10;}
+ set(bad,0,cli::Rule("x",true,false));push(bad,cli::Rule("x",false,true));if !want_error(cli::parse(empty,bad),"cli schema duplicate"){return 11;}
+ let huge:vec<cli::Rule>=vec_new<cli::Rule>();for i in range(0,65){push(huge,cli::Rule("r",true,false));}
+ if !want_error(cli::parse(empty,huge),"cli schema limit"){return 12;}
+ let hugeargs:vec<str>=vec_new<str>();for i in range(0,129){push(hugeargs,"x");}
+ if !want_error(cli::parse(hugeargs,bad),"cli schema duplicate"){return 13;}
+ if !want_error(cli::parse(hugeargs,rules),"cli argument limit"){return 14;}
+ let good:vec<cli::Rule>=vec_new<cli::Rule>();for i in range(0,64){let b:buffer=buffer_new();buffer_append(b,"r");buffer_integer(b,i);push(good,cli::Rule(buffer_value(b),false,false));}
+ let limit:result<vec<cli::Item>>=cli::parse(empty,good);if !is_ok(limit)||length(value(limit))!=0{return 15;}
+ let name:buffer=buffer_new();for i in range(0,64){buffer_byte(name,97);}
+ set(good,0,cli::Rule(buffer_value(name),false,false));if !is_ok(cli::parse(empty,good)){return 16;}
+ buffer_byte(name,97);set(good,0,cli::Rule(buffer_value(name),false,false));if !want_error(cli::parse(empty,good),"cli schema name"){return 17;}
+ print("ok\n");return 0;
+}

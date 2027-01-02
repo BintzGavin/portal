@@ -1,0 +1,102 @@
+// Explicit long option schema and ordered, independently owned parse output.
+pub record Rule{name:str;takes_value:bool;repeatable:bool;}
+pub record Item{name:str;value:str;kind:i64;}
+fn long_option(s:str)->bool{return len(s)>=2&&byte(s,0)==45&&byte(s,1)==45;}
+fn valid_name(s:str)->bool{
+ if len(s)==0||len(s)>64{return false;}
+ if byte(s,0)<97||byte(s,0)>122{return false;}
+ for i in range(1,len(s)){
+  let c:i64=byte(s,i);
+  if !(c>=97&&c<=122)&&!(c>=48&&c<=57)&&c!=45{return false;}
+ }
+ return true;
+}
+fn validate_rules(rules:vec<Rule>)->result<bool>{
+ if length(rules)>64{return err<bool>("cli schema limit");}
+ for i in range(0,length(rules)){
+  let name:str=get(rules,i).name;
+  if !valid_name(name){return err<bool>("cli schema name");}
+  for j in range(0,i){if eq(get(rules,j).name,name){return err<bool>("cli schema duplicate");}}
+ }
+ return ok<bool>(true);
+}
+fn parse_checked(args:vec<str>,rules:vec<Rule>)->result<vec<Item>>{
+ if length(args)>128{return err<vec<Item>>("cli argument limit");}
+ for i in range(0,length(args)){if len(get(args,i))>4096{return err<vec<Item>>("cli token limit");}}
+ arena{
+  let out:vec<Item>=vec_new<Item>();let seen:vec<bool>=vec_new<bool>();
+  for j in range(0,length(rules)){push(seen,false);}
+  var i:i64=0;var stopped:bool=false;
+  while i<length(args){
+   let token:str=get(args,i);i=i+1;
+   if !stopped&&eq(token,"--"){stopped=true;continue;}
+   if stopped||!long_option(token){push(out,Item("",token,0));continue;}
+   let end:i64=find_byte(token,2,len(token),61);
+   let name:str=slice(token,2,end);
+   var index:i64=-1;
+   for j in range(0,length(rules)){
+    if eq(name,get(rules,j).name){index=j;break;}
+   }
+   if index<0{return err<vec<Item>>("cli unknown option");}
+   let rule:Rule=get(rules,index);
+   if get(seen,index)&&!rule.repeatable{return err<vec<Item>>("cli duplicate option");}
+   set(seen,index,true);
+   let has_equals:bool=end<len(token);
+   if !rule.takes_value{
+    if has_equals{return err<vec<Item>>("cli flag value");}
+    push(out,Item(rule.name,"",1));continue;
+   }
+   var text:str="";
+   if has_equals{text=slice(token,end+1,len(token));}
+   else{
+    if i>=length(args)||long_option(get(args,i)){return err<vec<Item>>("cli missing value");}
+    text=get(args,i);i=i+1;
+   }
+   push(out,Item(rule.name,text,2));
+  }
+  return ok<vec<Item>>(out);
+ }
+}
+pub fn parse(args:vec<str>,rules:vec<Rule>)->result<vec<Item>>{
+ let valid:bool=validate_rules(rules)?;
+ return parse_checked(args,rules);
+}
+pub fn parse_cli(rules:vec<Rule>)->result<vec<Item>>{
+ let valid:bool=validate_rules(rules)?;
+ if argc()>129{return err<vec<Item>>("cli argument limit");}
+ arena{
+  let args:vec<str>=vec_new<str>();
+  for i in range(1,argc()){
+   let token:str=arg(i);
+   if len(token)>4096{return err<vec<Item>>("cli token limit");}
+   push(args,token);
+  }
+  return parse_checked(args,rules);
+ }
+}
+pub fn positionals(items:vec<Item>)->vec<str>{
+ let out:vec<str>=vec_new<str>();
+ for i in range(0,length(items)){let row:Item=get(items,i);if row.kind==0{push(out,row.value);}}
+ return out;
+}
+pub fn has(items:vec<Item>,name:str)->bool{
+ for i in range(0,length(items)){let row:Item=get(items,i);if row.kind!=0&&eq(row.name,name){return true;}}
+ return false;
+}
+pub fn values(items:vec<Item>,name:str)->vec<str>{
+ let out:vec<str>=vec_new<str>();
+ for i in range(0,length(items)){let row:Item=get(items,i);if row.kind==2&&eq(row.name,name){push(out,row.value);}}
+ return out;
+}
+pub fn option(items:vec<Item>,name:str)->result<str>{
+ var found:bool=false;var text:str="";
+ for i in range(0,length(items)){
+  let row:Item=get(items,i);
+  if row.kind==2&&eq(row.name,name){
+   if found{return err<str>("cli multiple values");}
+   found=true;text=row.value;
+  }
+ }
+ if !found{return err<str>("cli absent value");}
+ return ok<str>(text);
+}
