@@ -7,7 +7,7 @@ def header(coded=False):
     return Path(__file__).with_name('fault_tasks.h' if coded else 'task_text.h').read_text()
 
 
-def generate(h,e,r,cb,types,records,reuse,coded=False,shape=None):
+def generate(h,e,r,cb,types,records,reuse,coded=False,shape=None,short_span_reuse=False):
     from task_codegen import TaskArgs
     spec=TaskArgs(e,types,shape)
     paths=leaves(records,r)
@@ -37,6 +37,8 @@ def generate(h,e,r,cb,types,records,reuse,coded=False,shape=None):
    c=next;
   }
  }'''
+    if short_span_reuse:
+        cleanup=cleanup.replace('c->next=out->owner->strings;out->owner->strings=c;','lt_string_link(out->owner,c);')
     return f'''typedef struct {{
  {spec.field}{ct} *values;size_t first,last;LTTextGroup *group;Region saved;
 }} LTTextJob_{h};

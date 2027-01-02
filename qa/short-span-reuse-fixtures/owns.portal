@@ -1,0 +1,32 @@
+record Row{tag:str;body:str;}
+enum Outcome{Ready;Failed(str);Parsed(Row);}
+fn snapshot()->result<vec<Outcome>>{
+ arena{
+  let v:vec<Outcome>=vec_new<Outcome>();
+  let map:map<Outcome>=map_new<Outcome>();
+  let m:map<Row>=map_new<Row>();
+  let read:str=concat("existing"," immutable");
+  map_store(map,"id",Outcome::Failed(read));
+  map_store(m,"id",Row("first",read));
+  let old:Outcome=value(map_find(map,"id"));let oldr:Row=value(map_find(m,"id"));
+  arena{
+   let local:buffer=buffer_new();buffer_append(local,"nested");buffer_byte(local,0);buffer_append(local,"bytes");
+   let snapshot:str=buffer_value(local);
+   map_store(map,"id",Outcome::Parsed(Row("short",snapshot)));map_store(m,"id",Row("next",snapshot));
+   buffer_clear(local);buffer_append(local,"mutated");
+  }
+  let newer:Outcome=value(map_find(map,"id"));let newr:Row=value(map_find(m,"id"));
+  let erased:bool=map_erase(map,"id");let erasedr:bool=map_erase(m,"id");
+  for i in range(0,300){map_store(map,i64_text(i),Outcome::Ready);map_store(m,i64_text(i),Row("new","item"));}
+  if !eq(oldr.body,"existing immutable")||!eq(newr.body,"nested\u0000bytes"){return err<vec<Outcome>>("record ownership");}
+  push(v,old);push(v,newer);
+  return ok<vec<Outcome>>(v);
+ }
+}
+fn main()->i64{
+ let r:result<vec<Outcome>>=snapshot();if !is_ok(r){return 1;}
+ let v:vec<Outcome>=value(r);if length(v)!=2{return 2;}
+ match get(v,0){Outcome::Ready{return 3;}Outcome::Failed(txt){if !eq(txt,"existing immutable"){return 4;}}Outcome::Parsed(no){return 5;}}
+ match get(v,1){Outcome::Ready{return 6;}Outcome::Failed(no){return 7;}Outcome::Parsed(row){if !eq(row.body,"nested\u0000bytes"){return 8;}}}
+ print("ownership ok\n");return 0;
+}

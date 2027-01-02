@@ -26,7 +26,15 @@ typedef struct Region Region;
 typedef struct Reader Reader;
 typedef union Block Block;
 typedef struct StringChunk StringChunk;
-struct StringChunk {StringChunk *next;size_t used,cap;unsigned char bytes[];};
+#if defined(LT_SHORT_SPAN_REUSE) && defined(__linux__) && defined(__x86_64__) && defined(UINTPTR_MAX) && !defined(PORTAL_COPY_VALUES)
+#define LT_SLAB_RANGES 1
+#endif
+struct StringChunk {StringChunk *next;size_t used,cap;
+#ifdef LT_SLAB_RANGES
+ uintptr_t range_low,range_high;
+#endif
+ unsigned char bytes[];
+};
 struct Region {Block *head; Region *parent; Reader *borrowed_reader; StringChunk *strings;
 #ifdef LT_CELL_BORROW
  uint64_t generation;
@@ -105,6 +113,18 @@ static void lt_arena_begin(Region *r){r->head=NULL;r->parent=lt_region;r->borrow
 #endif
  lt_region=r;}
 static void lt_arena_end(Region *r){if(r!=lt_region)lt_panic("arena order");if(r->borrowed_reader)r->borrowed_reader->borrowed_by=NULL;while(r->head)lt_release(r->head+1);while(r->strings){StringChunk *c=r->strings;r->strings=c->next;LT_BLOCK_DROP();free(c);}lt_region=r->parent;}
+/* Cumulative address envelope of this linked suffix, conservative after
+   unlinking. It can only reject impossible membership; it never proves a
+   positive alias or dereferences a candidate address. No external cache. */
+static inline void lt_string_link(Region *r,StringChunk *c){
+#ifdef LT_SLAB_RANGES
+ uintptr_t low=(uintptr_t)c->bytes,high=c->cap>UINTPTR_MAX-low?UINTPTR_MAX:low+c->cap;
+ StringChunk *old=r->strings;
+ if(old){if(old->range_low<low)low=old->range_low;if(old->range_high>high)high=old->range_high;}
+ c->range_low=low;c->range_high=high;
+#endif
+ c->next=r->strings;r->strings=c;
+}
 /* Strings copied to a region are immutable and never individually released.
    A separate bump slab avoids one allocator call and block header per string. */
 static unsigned char *lt_string_space_in(Region *r,size_t n){
@@ -113,7 +133,11 @@ static unsigned char *lt_string_space_in(Region *r,size_t n){
   size_t cap=n>16384?n:16384;
   if(cap>SIZE_MAX-sizeof(*c))lt_panic("allocation overflow");
   c=malloc(sizeof(*c)+cap);if(!c)lt_panic("out of memory");
+  #ifdef LT_SHORT_SPAN_REUSE
+  *c=(StringChunk){.cap=cap};lt_string_link(r,c);LT_BLOCK_ADD();
+#else
   *c=(StringChunk){.next=r->strings,.cap=cap};r->strings=c;LT_BLOCK_ADD();
+#endif
  }
  unsigned char *p=c->bytes+c->used;c->used+=n;return p;
 }
@@ -349,8 +373,13 @@ static bool lt_try_read_file(S path,S *out,S *err){
     capacity at n even if realloc cannot shrink. Exact sole-value slabs
     can be rehomed into an active ancestor by the existing proof. */
  if(c!=n){StringChunk *small=realloc(chunk,sizeof(*chunk)+n);if(small)chunk=small;}
+ #ifdef LT_SHORT_SPAN_REUSE
+ *chunk=(StringChunk){.used=n,.cap=n};
+ lt_string_link(lt_region,chunk);*out=(S){chunk->bytes,n};return true;
+#else
  *chunk=(StringChunk){.next=lt_region->strings,.used=n,.cap=n};
  lt_region->strings=chunk;*out=(S){chunk->bytes,n};return true;
+#endif
 #else
  size_t n=0,c=65536;unsigned char *p=lt_alloc(c);
  for(;;){if(n==c){if(c>SIZE_MAX/2){lt_release(p);fclose(f);*err=lt_s("file too large",14);return false;}c*=2;p=lt_resize(p,c,1);}

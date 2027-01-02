@@ -1,0 +1,16 @@
+record Work{title:str;code:i64;}
+fn run(n:i64)->result<Work>{
+ arena{
+  let title:str=concat("job ",i64_text(n));
+  return ok<Work>(Work(title,n));
+ }
+}
+fn main()->i64{
+ let inputs:vec<i64>=vec_new<i64>();for i in range(0,4000){push(inputs,i);}
+ let out:vec<Work>=vec_new<Work>();let result:result<i64>=parallel_try_map(inputs,run,4,0,out);
+ if !is_ok(result)||value(result)!=4000||length(out)!=4000{return 1;}
+ let copied:vec<Work>=vec_new<Work>();
+ for i in range(0,length(out)){let row:Work=get(out,i);if row.code!=i||!eq(row.title,concat("job ",i64_text(i))){return 2;}push(copied,row);}
+ for i in range(0,length(copied)){let row:Work=get(copied,i);if !eq(row.title,concat("job ",i64_text(i))){return 3;}}
+ print("workers ok\n");return 0;
+}

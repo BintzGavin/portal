@@ -44,3 +44,46 @@ string slab retains individual allocations rather than allocating a full slab
 for a possibly single small result. This can reduce allocator work and metadata
 for retained collections of constructed strings. It is not a guarantee of a
 runtime or memory win for streaming, I/O-dominated or tiny programs.
+
+### Short immutable ownership reuse
+
+The experimental monolithic profile is explicit and ordinary default
+code keeps the previous ownership path and layout:
+
+    portal compiler build app.portal --short-span-reuse -o app
+
+On the qualified Linux x86-64 GNU GCC/Clang build, this profile can
+retain short nonempty spans that are
+already inside a live destination (or ancestor) immutable string
+slab. The proof examines no more than four owner regions and eight
+actual slab ranges. A conservative address envelope on each linked
+slab suffix can rule out impossible membership before inspecting the
+list; it is not an ownership proof. The exact allocated-and-used span
+and its independently longer-lived region must match before sharing.
+Unlinked or younger spans, mutable builders, individually retired map
+cells and reader buffers still copy unless covered by an existing
+independent proven path. Whole dedicated slab transfer retains the
+existing long-value proof and updates the new link's envelope.
+
+Typed map field storage uses the same short-span proof when the
+backing immutable slab independently outlives the entry; replacement,
+erasure and outstanding old readers retain their existing rules.
+There are no new borrowed values, public layout, mutable cache or
+cross-thread sharing permissions. The compiler's copy-only comparison
+mode and default paths retain their former slab layout and copy policy.
+Direct ordinary, typed and graph-v1 monolithic build/check/emit-c
+are supported; partitioned/incremental, live-policy, prepared/local
+native, debug, retained-session, project/cache and distribution routes
+are not qualified with this option. Build/check on other target triples
+reject the profile. Use the matching source kit for generated C. This
+is not a new stable ABI or public binary format. Misses still copy. The bounded proof reduces redundant
+copies for some immutable data pipelines; it does not imply a uniform
+speedup for short-lived/generated strings or I/O-bound applications.
+
+In the exercised local suite of six ordinary application shapes, three
+text ingestion/collection applications showed repeatable CPU and
+peak resident memory reductions with both GCC and Clang. A sequential
+typed JSON importer showed a small GCC slowdown (and Clang parity);
+literal-heavy generated output and numeric parsing were near parity
+with the final range rejection guard. Measure your own workload;
+this is why the option is not the default.

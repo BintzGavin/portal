@@ -68,8 +68,14 @@ def lower(em,name,args,types,error):
     if patching:return result,r,pre+[f'{types[result]} {r}={{0}};',f'lt_ns_{op}({",".join(vals)},&{r});']
     return result,r,pre+[f'{types[result]} {r}={{0}};',f'{r}.ok=lt_ns_{op}({",".join(vals)},&{r}.value,&{r}.error);']
 
-def runtime(read=False,patch=False):
+def runtime(read=False,patch=False,short_span_reuse=False):
     base=Path(__file__).with_name('namespace_runtime.h').read_text()
-    if read:base+='\n'+Path(__file__).with_name('bounded_entry_runtime.h').read_text()
+    if read:
+        bounded=Path(__file__).with_name('bounded_entry_runtime.h').read_text()
+        if short_span_reuse:
+            old='*chunk=(StringChunk){.next=lt_region->strings,.used=n,.cap=n};lt_region->strings=chunk;'
+            if bounded.count(old)!=1:raise RuntimeError('unexpected bounded-entry slab link')
+            bounded=bounded.replace(old,'*chunk=(StringChunk){.used=n,.cap=n};lt_string_link(lt_region,chunk);')
+        base+='\n'+bounded
     if patch:base+='\n'+Path(__file__).with_name('entry_patch_runtime.h').read_text()
     return base

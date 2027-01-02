@@ -95,3 +95,5 @@ static void lt_map_drop(LTCell *old){
  else lt_release(old);
 }
 """
+
+POLICY_SHORT=POLICY.replace('static bool lt_map_stable(Region *owner,S s){\n#ifdef LT_SLAB_VIEWS','static bool lt_map_stable(Region *owner,S s){\n#ifdef LT_SLAB_VIEWS\n if(s.n<256)return lt_short_stable(owner,s);')

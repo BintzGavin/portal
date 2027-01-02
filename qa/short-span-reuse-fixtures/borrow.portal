@@ -1,0 +1,7 @@
+fn main()->i64{
+ if argc()!=2{return 1;}let opened:result<reader>=try_open(arg(1));if !is_ok(opened){return 2;}let r:reader=value(opened);
+ let out:vec<str>=vec_new<str>();arena{let line:result<str>=read_line_view(r);if !is_ok(line){return 3;}push(out,value(line));}
+ arena{let line:result<str>=read_line_view(r);if !is_ok(line){return 4;}push(out,value(line));}
+ let closed:result<i64>=reader_close(r);if !is_ok(closed){return 5;}
+ if !eq(get(out,0),"first\n")||!eq(get(out,1),"second\n"){return 6;}print("borrow ok\n");return 0;
+}

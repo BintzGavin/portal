@@ -1371,6 +1371,10 @@ class Emit:
         self.fault_load=False
         fault_field=' I code;' if self.faults else ''
         c=['#include "runtime.h"']
+        short_span_reuse=getattr(self,'short_span_reuse',False)
+        if short_span_reuse:
+            if partition or self.foreign or getattr(self,'policy_module',False) or getattr(self,'opaque_resources',None):raise Error('--short-span-reuse excludes partitioned, policy and native-bound programs')
+            # Profile macro is placed immediately before runtime include after all generators finish.
         if self.local_foreign:(self.native_unit if bridge else c).append('#include "lt_local_binding.h"')
         if self.opaque_resources:
             from portal_opaque import declarations
@@ -1437,7 +1441,7 @@ class Emit:
         if getattr(self,'entropy_used',False):c.insert(1,entropy_codegen.runtime())
         if getattr(self,'buffer_patch_used',False):c.insert(1,buffer_patch_codegen.runtime())
         if getattr(self,'buffer_stdout_used',False):c.insert(1,buffer_stdout_codegen.runtime())
-        if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False),getattr(self,'namespace_patch_used',False)))
+        if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False),getattr(self,'namespace_patch_used',False),short_span_reuse))
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records) or any(x=='f32' for m in self.payload_enums.values() for x in m.values()):
             c.insert(1,'#include "float32_runtime.h"')
         if self.process_used:
@@ -1468,7 +1472,7 @@ class Emit:
         cell_maps=any(map_fields.values()) or any(intmap_fields.values())
         if self.reuse or cell_maps:reuse_codegen.header(c)
         if self.erased_maps:c.append(map_storage.KEY)
-        if cell_maps:c.append(map_storage.POLICY)
+        if cell_maps:c.append(map_storage.POLICY_SHORT if short_span_reuse else map_storage.POLICY)
         owned_vecs={e[4:-1] for e in self.results if self.scalar_vector_result(e)}
         # Forward declare only used result vector structs; unrelated C output is unchanged.
         for e in sorted(owned_vecs):c.append(f'typedef struct GVec_{e} GVec_{e};')
@@ -1540,7 +1544,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
         for e in sorted(getattr(self,'intmaps',())):
             c.extend(int_map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),intmap_fields[e],e in self.erased_intmaps,e in getattr(self,'range_intmaps',set()),e in getattr(self,'unordered_intmaps',set())))
         if self.share_values or any(op=='freeze' for op,_ in self.array_ops):
-            c.insert(c.index('#include "runtime.h"')+1,SOURCE_CORE.joinpath('value_storage.h').read_text())
+            c.insert(c.index('#include "runtime.h"')+1,SOURCE_CORE.joinpath('value_storage_short.h' if short_span_reuse else 'value_storage.h').read_text())
         if self.array_ops:c.append(arrays.runtime(self,TYPES,Error))
         if self.json_ops:c.append(json_codec.header(self,TYPES) if partition else json_codec.runtime(self,TYPES,False))
         if self.sqlite_used:
@@ -1619,7 +1623,7 @@ static GVec_{r} *lt_parallel_{helper}(GVec_{e} *in,I workers){{
             c.append(task_text.header(self.faults))
         for h,(e,r,cb) in self.scoped.items():
             shape=getattr(self,'shared_tasks',{}).get(h)
-            if self.faults or self.reference(r):c.append(task_text.generate(h,e,r,cb,TYPES,self.records,self.reuse,self.faults,shape))
+            if self.faults or self.reference(r):c.append(task_text.generate(h,e,r,cb,TYPES,self.records,self.reuse,self.faults,shape,short_span_reuse))
             else:c.append(task_codegen.generate(h,e,r,cb,TYPES,shape))
         if partition:
             entry='int main(int argc,char **argv){lt_thread_init();lt_argc_=argc;lt_argv_=argv; I r=f_main(); if(fflush(stdout))lt_panic("flush failed"); if(r<0||r>255)lt_panic("invalid exit status"); lt_arena_end(&lt_root); lt_memory_audit(); return (int)r;}'
@@ -1646,6 +1650,10 @@ static GVec_{r} *lt_parallel_{helper}(GVec_{e} *in,I workers){{
                 c.insert(index+1,(PORTAL_DIR/'portal_dag_runtime.h').read_text().removesuffix('\n'))
         elif self.portal_callables or self.portal_frozen:
             c.insert(c.index('#include "runtime.h"')+1,(PORTAL_DIR/'portal_dag_runtime.h').read_text().removesuffix('\n'))
+        if short_span_reuse:
+            if getattr(self,'policy_used',False):raise Error('--short-span-reuse excludes live policy hosts')
+            index=next(i for i,line in enumerate(c) if line in ('#include "runtime.h"','#include "runtime_base.h"'))
+            c.insert(index,'#define LT_SHORT_SPAN_REUSE 1')
         return '\n'.join(c)+'\n' 
 REQUIRED_C11=('-std=c11','-Werror=return-type','-Werror=implicit-function-declaration',)
 
@@ -1654,12 +1662,14 @@ def system_links(emitter,foreign,darwin=False):
     return (['-lm'] if getattr(emitter,'math_used',False) else [])+(['-lz'] if emitter.gzip_used else [])+ffi_native.links({n:k for n,k in foreign.items() if k[0]!='local'})+((['-lsqlite3'] if darwin else ['-l:libsqlite3.so.0']) if emitter.sqlite_used else [])+(['-ldl'] if emitter.policy_used else [])
 
 def main(load_program=None, *, check_dependencies=None, native_bundle=None, emitter_type=None, jobs=1, full_driver=None, source_guard=None):
-    p=argparse.ArgumentParser(prog='portal compiler');p.add_argument('command',choices=['build','check','emit-c','build-policy','effects']);p.add_argument('source',type=pathlib.Path);p.add_argument('-o',type=pathlib.Path);p.add_argument('--opt',choices=['O0','O1','O2','O3','Os'],default='O2');p.add_argument('--cc',default='gcc');p.add_argument('--incremental-dir',type=pathlib.Path);p.add_argument('--debug',action='store_true',help='native Linux debug symbols and statement source map (monolithic only)');p.add_argument('--source-root',type=pathlib.Path,help='opt-in local module root (defaults to entry directory)');p.add_argument('--fast-policy',action='store_true',help='opt-in compact scalar native policy lowering, fallback to ordinary runtime');p.add_argument('--allow-effects',help='optional comma-separated entry effect categories (or none)');p.add_argument('--local-header',type=pathlib.Path);p.add_argument('--local-object',type=pathlib.Path);p.add_argument('--local-library',choices=['curl'],action='append',default=[]);p.add_argument('--effects-report-out',type=pathlib.Path,help='emit-c only: atomically write the checked per-function effects JSON report to a NEW path');a=p.parse_args()
+    p=argparse.ArgumentParser(prog='portal compiler');p.add_argument('command',choices=['build','check','emit-c','build-policy','effects']);p.add_argument('source',type=pathlib.Path);p.add_argument('-o',type=pathlib.Path);p.add_argument('--opt',choices=['O0','O1','O2','O3','Os'],default='O2');p.add_argument('--cc',default='gcc');p.add_argument('--incremental-dir',type=pathlib.Path);p.add_argument('--short-span-reuse',action='store_true',help='experimental Linux x86_64 GNU monolithic immutable span profile');p.add_argument('--debug',action='store_true',help='native Linux debug symbols and statement source map (monolithic only)');p.add_argument('--source-root',type=pathlib.Path,help='opt-in local module root (defaults to entry directory)');p.add_argument('--fast-policy',action='store_true',help='opt-in compact scalar native policy lowering, fallback to ordinary runtime');p.add_argument('--allow-effects',help='optional comma-separated entry effect categories (or none)');p.add_argument('--local-header',type=pathlib.Path);p.add_argument('--local-object',type=pathlib.Path);p.add_argument('--local-library',choices=['curl'],action='append',default=[]);p.add_argument('--effects-report-out',type=pathlib.Path,help='emit-c only: atomically write the checked per-function effects JSON report to a NEW path');a=p.parse_args()
     try:
         src=a.source.resolve()
         root=a.source_root.resolve() if a.source_root is not None else src.parent
         if not root.is_dir() or not src.is_relative_to(root):
             raise Error("entry must be inside an existing source root")
+        if a.short_span_reuse and (a.command not in ('build','check','emit-c') or a.incremental_dir is not None or a.debug or a.local_header or a.local_object or a.local_library):
+            raise Error('--short-span-reuse requires direct monolithic build/check/emit-c without local native bindings or debug')
         if a.effects_report_out is not None and a.command!='emit-c':raise Error('--effects-report-out requires emit-c')
         if a.opt=='O1' and (a.command!='build' or a.incremental_dir is not None or a.debug):raise Error('O1 profile requires ordinary monolithic build')
         if a.fast_policy and a.command!='build-policy':raise Error('--fast-policy requires build-policy')
@@ -1694,7 +1704,8 @@ def main(load_program=None, *, check_dependencies=None, native_bundle=None, emit
                   native_unit='\n'.join(emitter.native_unit),jobs=jobs,
                   entry_module=src.relative_to(root).as_posix(),prototypes=emitter.partition_prototypes,source_guard=source_guard)
             return
-        foreign={};emitter=(emitter_type or Emit)((load_program or load_project)(src,root,foreign),foreign,debug=a.debug,policy_module=a.command=='build-policy',diagnostics=a.command in ('check','build'),opaque_resources=native_bundle.resources if native_bundle is not None else None);text=emitter.compile()
+        if a.short_span_reuse and native_bundle is not None:raise Error('--short-span-reuse excludes prepared native bundles')
+        foreign={};emitter=(emitter_type or Emit)((load_program or load_project)(src,root,foreign),foreign,debug=a.debug,policy_module=a.command=='build-policy',diagnostics=a.command in ('check','build'),opaque_resources=native_bundle.resources if native_bundle is not None else None);emitter.short_span_reuse=a.short_span_reuse;text=emitter.compile()
         prepared=getattr(native_bundle,'prepared',False)
         if prepared:native_bundle.finalize()
         if a.command=='effects' or a.allow_effects is not None or a.effects_report_out is not None:
@@ -1725,6 +1736,7 @@ def main(load_program=None, *, check_dependencies=None, native_bundle=None, emit
             if a.cc not in ('gcc','/usr/bin/gcc') or a.command=='build-policy':raise Error('shared native pilot supports installed GCC ordinary check/build only')
             a.cc='/usr/bin/gcc'
         target=detect_target(a.cc);features=target_features(emitter.fs)
+        if a.short_span_reuse and target.triple not in ('x86_64-linux-gnu','x86_64-pc-linux-gnu'):raise Error('--short-span-reuse requires x86_64 Linux GNU target')
         if getattr(emitter,'position_buffer_read',False):features.add('regular-read')
         if prepared:native_bundle.target(target)
         if shared is not None and target.triple!='x86_64-linux-gnu':raise Error('shared native pilot supports Linux x86_64 GNU only')

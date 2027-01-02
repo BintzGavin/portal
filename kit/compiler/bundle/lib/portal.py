@@ -64,6 +64,7 @@ def cli(argv=None, *, read_source=None, check_dependencies=None, session_receipt
         p.add_argument('--cc',default='gcc')
         p.add_argument('--incremental-dir',type=pathlib.Path)
         p.add_argument('--debug',action='store_true')
+        p.add_argument('--short-span-reuse',action='store_true')
         p.add_argument('--source-root',type=pathlib.Path)
         p.add_argument('--fast-policy',action='store_true')
         p.add_argument('--allow-effects')
@@ -74,6 +75,8 @@ def cli(argv=None, *, read_source=None, check_dependencies=None, session_receipt
         p.add_argument('--native-manifest',type=pathlib.Path)
         if graph:p.add_argument('--native-receipt')
         a=p.parse_args(args)
+        if a.short_span_reuse and (a.command not in ('build','check','emit-c') or a.incremental_dir is not None or a.debug or a.native_manifest is not None or (graph and a.native_receipt is not None) or read_source is not None or full_driver is not None):
+            raise canonical.Error('--short-span-reuse requires direct monolithic build/check/emit-c without native or retained session')
         source=a.source.resolve()
         reader=read_source or (lambda path:path.read_text(encoding='utf8'))
         project_root=a.source_root.resolve() if a.source_root else source.parent
