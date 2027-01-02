@@ -665,5 +665,30 @@
       }
     },
     "scope": "Checked owned concrete map returns and opt-in deterministic native named-test seed ranges and revision-bound replay. Selected module snapshots compile before execution. Native local tests only; no new host, sandbox, or broad speed claim."
+  },
+  "rc93_native_observations": {
+    "paths": {
+      "lib/portal_observe.py": {
+        "before": null,
+        "after": "f427d493fd442a0f72c7f7fcc2d6fe7019f2f97115bb9109584229ae360252eb"
+      },
+      "lib/portal_project.py": {
+        "before": "ce3a4d6cf4aee38efc5ccfc62e8189cfc72cad5202233e8bafaacf3ed3ae086a",
+        "after": "0ea56db7ddd5e331feac61ef0d4b7c2e57844913021a20cc37ea18e5ee924990"
+      },
+      "bin/portal": {
+        "before": "572eca849760306463708a85a73fd4390d4cff89ae4e084f7bf6ecb840882f7e",
+        "after": "9da1310a79416d1879c37626a7e0292cc314859afe6000acd92df9f177111263"
+      },
+      "docs/OBSERVE.md": {
+        "before": null,
+        "after": "9d2b03702dd497196a3aa53e2b00c9759414f381c35fc5bc5d75d9cfbe027b9d"
+      },
+      "docs/PORTAL-GETTING-STARTED.md": {
+        "before": "6dbb4365e61010070a3a07eb5185f9727467528db40ac0a0eccc55cf44e62b29",
+        "after": "9994d0bf2bda2b67ddeea77bdcd318956a564212354fab0322be84813b1e26bf"
+      }
+    },
+    "scope": "Explicit monolithic native authored concrete function entry observations; checked source snapshots, exact case and SDK and driver identity, optional transport, incomplete abnormal execution. No statement/branch completeness, sandbox, default execution or performance claim."
   }
 }

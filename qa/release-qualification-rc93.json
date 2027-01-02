@@ -1,0 +1,19 @@
+{
+  "release": "1.22.0-rc.93",
+  "baseline": "9b0871afe9d90e4cf5bd751d263d14e83736d480",
+  "scope": "Opt-in monolithic native authored concrete function-entry observations, exact revision and verified SDK identity. No branch coverage or sandbox claim.",
+  "source_manifest_sha256": "8346deab6851b6b05f4c0d31367c79ae2f50f99260176f755594728e1dde778c",
+  "kit_manifest_sha256": "b5d2bc8f3c8c2f57611d1f64816464acf8a806f2375402277220a138db6c5a5c",
+  "unsigned_source_archive_sha256": "c7c067cdc125a82880cf632999fdd7ad69490709aad0e3b9f41abb6b1800245c",
+  "qualification": "21 exact actual native stock/output/count comparisons on GCC source and installed GCC source/Clang19 image, ordinary/typed/graph, two unrelated applications, recursion/named callable/generic specializations and ordinary authored prefix. Three changed-source rerun outcomes and three normal nonzero/panic/timeout controls. Stock generated C unchanged.",
+  "installed": {
+    "source": "Upgrade RC92\u219293, doctor, 21 native pairs plus six controls, inventory, rollback and reselection.",
+    "image": "Same using Clang 19 and installed frontend image; observation uses source emitter.",
+    "log_sha256": {
+      "source.log": "fcbd6aafaa5686e9fb9bc2bb91af9f47cd744cbf3d4d99e5a6a289a0f5c94f6a",
+      "image.log": "3353002a58fbb028fc3404f35c156cfb17053cd64c20f98a635152e4986d777d"
+    }
+  },
+  "independent_review": "Original HOLD: valid ordinary __pc_user incorrectly excluded as generated. Corrected omission to typed/graph only. Independent actual GCC rerun confirms both authored rows and counts [1,1], exact output42; GO.",
+  "limitations": "Trusted local Linux x86-64 GNU monolithic programs, no foreign bindings or policy modules. Missing transport/panic/timeout incomplete. No runtime performance or automatic safe pruning claim."
+}

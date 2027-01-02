@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.92.** [Qualification](qa/release-qualification-rc92.json) covers checked owned concrete map returns and [deterministic native seeded tests](qa/seeded-native-tests/run.py). Source bundle manifest SHA-256: `ae4340f6135327cb69b507393fc7f6a6b7c7624e11d68b9092855993e957a999`.
+**Current recorded release: 1.22.0-rc.93.** [Qualification](qa/release-qualification-rc93.json) and [native observation tests](qa/native-observe/run.py) cover explicit authored concrete function-entry counts. Source bundle manifest SHA-256: `8346deab6851b6b05f4c0d31367c79ae2f50f99260176f755594728e1dde778c`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Actual ordinary, typed and graph native executions matched 21 stock output/count cases, six additional mutation and incomplete/nonzero controls, and exact normal generated C. Independent review found and resolved an authored-name omission in ordinary mode. Both installed source and image profiles passed doctor, native cases, upgrade, rollback and reselection. Two independently built unsigned source archives matched SHA-256 `c7c067cdc125a82880cf632999fdd7ad69490709aad0e3b9f41abb6b1800245c`. No branch completeness, sandbox or performance claim.
+
+### Previous RC92 qualification
+
+**Previous recorded release: 1.22.0-rc.92.** [Qualification](qa/release-qualification-rc92.json) covers checked owned concrete map returns and [deterministic native seeded tests](qa/seeded-native-tests/run.py). Source bundle manifest SHA-256: `ae4340f6135327cb69b507393fc7f6a6b7c7624e11d68b9092855993e957a999`.
 
 Two real native applications passed 16 map outcomes per driver, with 15 independent growth and erase controls. The corrected seed runner passed 43 CLI invocations and 219 native cases, including deterministic replay after a deliberately failing multi-module case. Both installed source and image profiles passed focused native controls, managed upgrade, rollback and reselection. Two independently built unsigned source archives matched SHA-256 `411cb5ca8a5c62d31c938138646568909f28ec1cebe57c3d535c745cc3a6e4f8`. No new platform, sandbox or overall speed claim.
 

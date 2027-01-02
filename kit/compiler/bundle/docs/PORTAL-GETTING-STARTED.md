@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.92
+# Portal source kit · 1.22.0-rc.93
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -212,3 +212,7 @@ exactly that test on the unchanged project. On changed source, explicitly use
 `--seeds SEED:1 --filter QUALIFIED_NAME` instead. A token is not a signed proof,
 compiler/environment fingerprint or a guarantee that an externally stateful
 test behaves deterministically.
+
+### Observe an actual native run
+
+Use [native function-entry observations](OBSERVE.md) with an explicit case manifest to see which authored named concrete functions entered, bound to the exact source and compiler SDK.

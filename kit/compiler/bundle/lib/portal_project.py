@@ -92,20 +92,20 @@ def read_cases(root,path):
   except UnicodeError:err('invalid case Unicode: '+name)
   out.append((name,args,c['exit'],ms,*texts))
  return out
-def run_case(root,exe,case,*,capture=False):
+def run_case(root,exe,case,*,capture=False,env=None,pass_fds=()):
  # Linux-only scoped subreaper for trusted case descendants. Restore the
  # prior flag, and never wait for an unrelated process group.
  libc=ctypes.CDLL(None,use_errno=True);previous=ctypes.c_int()
  if libc.prctl(37,ctypes.byref(previous),0,0,0) or libc.prctl(36,1,0,0,0):
   err('case supervisor could not establish Linux child reaper')
- try:return run_case_supervised(root,exe,case,capture=capture)
+ try:return run_case_supervised(root,exe,case,capture=capture,env=env,pass_fds=pass_fds)
  finally:
   if libc.prctl(36,previous.value,0,0,0):err('case supervisor could not restore child reaper')
-def run_case_supervised(root,exe,case,*,capture=False):
+def run_case_supervised(root,exe,case,*,capture=False,env=None,pass_fds=()):
  name,args,expected,ms,stdin,want_out,want_err=case
  with tempfile.TemporaryFile() as inp:
   inp.write(stdin);inp.seek(0)
-  p=subprocess.Popen([str(exe),*args],cwd=root,stdin=inp,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
+  p=subprocess.Popen([str(exe),*args],cwd=root,stdin=inp,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True,env=env,pass_fds=pass_fds)
   streams=[bytearray(),bytearray()];deadline=time.monotonic()+ms/1000;problem=None;leader_owned=True
   try:
    with selectors.DefaultSelector() as sel:
