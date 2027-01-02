@@ -1,0 +1,14 @@
+enum Node{End(str);Next(box<Node>);}
+fn build()->vec<Node>{
+ arena{
+  let x:box<Node>=box_new<Node>(Node::End(concat("old","!")));
+  let v:vec<Node>=vec_new<Node>();push(v,Node::Next(x));return v;
+ }
+}
+fn main()->i64{
+ let v:vec<Node>=build();let n:Node=get(v,0);
+ arena{set(v,0,Node::End(concat("new","!")));}
+ match n{Node::End(s){print("bad");}Node::Next(x){match box_value<Node>(x){Node::End(s){print(s);}Node::Next(q){print("bad");}}}}
+ match get(v,0){Node::End(s){print(s);}Node::Next(q){print("bad");}}
+ return 0;
+}

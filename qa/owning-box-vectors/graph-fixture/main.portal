@@ -1,0 +1,2 @@
+use "nodes.portal" as nodes;
+fn main()->i64{let v:vec<box<nodes::Node>>=value(nodes::make());match box_value<nodes::Node>(get(v,0)){nodes::Node::End(n){print_i64(n);}nodes::Node::More(x){print("wrong");}}return 0;}

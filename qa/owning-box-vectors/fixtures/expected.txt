@@ -1,0 +1,5 @@
+2,3,8,7
+second stop:doorbellfirealarm
+third stop:panel check
+vector index
+not approved

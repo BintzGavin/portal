@@ -1,0 +1,23 @@
+record Value { label:str; }
+record Entry { label:str; x:box<Value>; }
+fn val(s:str)->box<Value>{arena{return box_new<Value>(Value(concat(s,"!")));}}
+fn b(v:box<Value>)->str{return box_value<Value>(v).label;}
+fn main()->i64{
+ let v:vec<box<Value>>=vec_new<box<Value>>();
+ push(v,val("a"));push(v,val("c"));
+ let old:box<Value>=get(v,0);
+ arena{
+  let x:box<Value>=val("b");
+  let pos:i64=value(try_insert(v,1,x));
+  print_i64(pos);print(",");
+ }
+ let r:box<Value>=value(try_remove(v,1));print(b(r));print(",");
+ let added:i64=value(try_extend(v,v));print_i64(added);print(",");
+ vec_swap(v,0,1);
+ let s:box<Value>=value(try_swap_remove(v,0));print(b(s));print(",");
+ let tail:box<Value>=value(try_pop(v));print(b(tail));print(",");
+ print(b(old));print(",");print(error(try_insert(v,99,val("bad"))));print("\n");
+ let entries:vec<Entry>=vec_new<Entry>();
+ push(entries,Entry("one",old));let x:Entry=value(try_pop(entries));print(x.label);print(":");print(b(x.x));print(",");print(error(try_pop(entries)));print("\n");
+ return 0;
+}

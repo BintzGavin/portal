@@ -126,6 +126,11 @@ class Plan:
             more={n for n,fields in records if any(self.contains(unmark(t)) for _,t in fields)}-self.affected
             if not more:break
             self.affected.update(more)
+        for _,fields in records:
+            for _,raw in fields:
+                if self.vector(unmark(raw)) or (self.checked_result(unmark(raw)) and self.vector(unmark(raw)[7:-1])):
+                    raise Error('mutable box vectors cannot be nominal fields')
+        self.vectors=set()
         for t in self.types:self.guard(t)
 
     def direct(self,t):return is_box(t) and inner(t) in self.names
@@ -136,15 +141,29 @@ class Plan:
         if '<' in t and t.endswith('>'):
             return any(self.contains(a) for a in split_type_app(t)[1])
         return False
+    def vector(self,t):
+        return t.startswith('vec<') and t.endswith('>') and (self.direct(t[4:-1]) or t[4:-1] in self.affected)
+    def vector_id(self,t):
+        return hashlib.sha256(t.encode()).hexdigest()[:24]
+    def vector_type(self,t):
+        return 'LTBoxVector_'+self.vector_id(t)
+    def vector_func(self,t,op):
+        return 'lt_box_vec_'+op+'_'+self.vector_id(t)
+    def register_vector(self,t,TYPES):
+        if t not in self.vectors and any(self.vector_id(t)==self.vector_id(old) for old in self.vectors):raise self.Error("box vector nominal identity collision")
+        self.vectors.add(t)
+        TYPES[t]=self.vector_type(t)+' *'
+        return t
     def checked_result(self,t):
         if not (t.startswith('result<') and t.endswith('>')):return False
         payload=t[7:-1]
-        return self.direct(payload) or payload in self.affected
+        return self.direct(payload) or payload in self.affected or self.vector(payload)
     def result_name(self,t):
         payload=t[7:-1]
+        if self.vector(payload):return 'Result___box_vec_'+self.vector_id(payload)
         return 'Result___box_'+self.names[inner(payload)] if self.direct(payload) else 'Result_'+payload
     def guard(self,t):
-        if self.direct(t) or t in self.affected or self.checked_result(t):return
+        if self.direct(t) or t in self.affected or self.vector(t) or self.checked_result(t):return
         if self.contains(t):raise self.Error('box-containing wrapper or collection is not supported: '+t)
     def register(self,TYPES):
         for t,n in self.names.items():
@@ -168,6 +187,21 @@ class Plan:
         em.need(at,t if op=='box_new' else bt)
         rt=bt if op=='box_new' else t
         return rt,self.func(t,'new' if op=='box_new' else 'value')+'('+v+')',p
+    def copy_value(self,em,t,v,dest,q,symbol):
+        if t=='str':return [f'{v}=lt_copy_in({dest},{v});']
+        if self.direct(t):return [f'{v}={self.func(inner(t),"ref")}({dest},{v},{q});']
+        if t in SCALARS or (t in em.enums and t not in em.payload_enums):return []
+        if t in em.payload_enums:
+            lines=['switch('+v+'.tag){']
+            for var,pt in em.payload_enums[t].items():
+                lines.append('case '+symbol(t,var)+':')
+                if pt is not None:lines.extend(self.copy_value(em,pt,v+'.data.v_'+var,dest,q,symbol))
+                lines.append('break;')
+            lines.extend(['default: lt_panic("invalid boxed enum tag");','}'])
+            return lines
+        if t in em.records and t not in em.native_records:
+            return [line for name,ft in em.records[t].items() for line in self.copy_value(em,ft,v+'.m_'+name,dest,q,symbol)]
+        raise self.Error('invalid box copy field '+t)
     def emit(self,em,TYPES,symbol):
         # Only compiler-created typed box pointers may enter this runtime.
         c=[RUNTIME]
@@ -176,24 +210,9 @@ class Plan:
         for t,n in self.names.items():
             c.append(f'static {n} *{self.func(t,"ref")}(Region *dest,{n} *p,LTBoxQueue *q);')
             c.append(f'static void {self.func(t,"visit")}(LTBoxHead *h,Region *dest,LTBoxQueue *q);')
-        def copy(t,v):
-            if t=='str':return [f'{v}=lt_copy_in(dest,{v});']
-            if self.direct(t):return [f'{v}={self.func(inner(t),"ref")}(dest,{v},q);']
-            if t in SCALARS or (t in em.enums and t not in em.payload_enums):return []
-            if t in em.payload_enums:
-                lines=['switch('+v+'.tag){']
-                for var,pt in em.payload_enums[t].items():
-                    lines.append('case '+symbol(t,var)+':')
-                    if pt is not None:lines.extend(copy(pt,v+'.data.v_'+var))
-                    lines.append('break;')
-                lines.extend(['default: lt_panic("invalid boxed enum tag");','}'])
-                return lines
-            if t in em.records and t not in em.native_records:
-                return [line for name,ft in em.records[t].items()for line in copy(ft,v+'.m_'+name)]
-            raise self.Error('invalid box copy field '+t)
         for t,n in self.names.items():
             v=self.func(t,'visit');r=self.func(t,'ref');p=self.func(t,'promote');ctor=self.func(t,'new');get=self.func(t,'value')
-            body=''.join(copy(t,'b->value'))
+            body=''.join(self.copy_value(em,t,'b->value','dest','q',symbol))
             c.append(f'static void {v}(LTBoxHead *h,Region *dest,LTBoxQueue *q){{{n} *b=({n}*)h;{body}}}')
             c.append(f'''static {n} *{r}(Region *dest,{n} *p,LTBoxQueue *q){{
  if(!p||!lt_box_active(dest))lt_panic("invalid box promotion");

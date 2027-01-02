@@ -750,6 +750,7 @@ class Emit:
         if self.box_plan:
             self.box_plan.guard(t)
             if self.box_plan.direct(t):return t
+            if self.box_plan.vector(t):return self.box_plan.register_vector(t,TYPES)
             if self.box_plan.checked_result(t):
                 payload=t[7:-1]
                 self.typecheck(payload,False)
@@ -916,6 +917,7 @@ class Emit:
             if n=='vec_new':
                 t='vec<'+e+'>';self.typecheck(t,False)
                 if a:raise Error("vec_new<T>() takes no arguments")
+                if self.box_plan and self.box_plan.vector(t):return t,self.box_plan.vector_func(t,'new')+'()',[]
                 return t,f'lt_vec_new_{e}()',[]
             if n=='vec_reuse':
                 t='vec<'+e+'>';self.typecheck(t,False)
@@ -1145,6 +1147,9 @@ class Emit:
                 if not legacy and not vt.startswith('vec<'):raise Error("expected vector")
                 e=vt[4:] if legacy else vt[4:-1]
                 self.typecheck(vt,False)
+                if self.box_plan and self.box_plan.vector(vt):
+                    import box_vectors
+                    return box_vectors.lower(self,n,a,vt,vc,e,pre,TYPES,Error)
                 stem='lt_' if legacy else 'lt_vec_'
                 length='len' if legacy else 'length'
                 if n=='length':return 'i64',f'{stem}{length}_{e}({vc})',pre
@@ -1259,6 +1264,7 @@ class Emit:
         raise Error("unsupported expression")
     def scope_return_copy(self,t,v,dest):
         if self.box_plan and self.box_plan.direct(t):return self.box_plan.return_copy(t,v,dest)
+        if self.box_plan and self.box_plan.vector(t):return [f'{v}={self.box_plan.vector_func(t,"promote")}({dest},{v});']
         if t in self.payload_enums:return payload_enums.escape(self,t,v,dest,enum_symbol)
         # Only plain data may cross lexical cleanup. Copy all recursive strings
         # (including live borrowed slices and typed error text) into caller arena.
@@ -1270,7 +1276,8 @@ class Emit:
             return [f'{v}=lt_value_in({dest},{v});']
         if t.startswith('result<'):
             payload=t[7:-1]
-            if self.scalar_vector_result(payload):
+            if self.box_plan and self.box_plan.vector(payload):copy=self.scope_return_copy(payload,v+'.value',dest)
+            elif self.scalar_vector_result(payload):
                 copy=[f'{v}.value=lt_result_vec_return_{payload[4:-1]}({dest},{v}.value);']
             elif self.batch_result(payload) or (self.portal_frozen and payload.startswith('vec<')):
                 item=payload[4:-1]
@@ -1591,6 +1598,9 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
         for e in sorted(self.results):
             if map_storage.owned_shape(e):continue
             if not e.startswith('vec<') or e[4:-1] in owned_vecs:c.append(result_decl(e))
+        if self.box_plan and self.box_plan.vectors:
+            import box_vectors
+            c.extend(box_vectors.generate(self,TYPES,enum_symbol,result_decl))
         for e in sorted(self.vecs):
             ct=TYPES[e];v='GVec_'+e
             def copies(t,z):

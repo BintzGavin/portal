@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.105.** [Qualification](qa/release-qualification-rc105.json) and [named generic immutable box evidence](qa/generic-immutable-boxes/EVIDENCE.md) cover local typed/graph reusable named functions over immutable nominal boxes and checked results. Verified source bundle manifest SHA-256: c993440231a3b3bfd4819d96b8fc1a6a82a9bece2aba31973da724bcb64b8939.
+**Current recorded release: 1.22.0-rc.106.** [Qualification](qa/release-qualification-rc106.json) and [owning immutable box-vector evidence](qa/owning-box-vectors/EVIDENCE.md) cover local typed/graph owning vectors, ordinary edits and checked results. Verified source bundle manifest SHA-256: 07cae8ca6cf8797c304999f491f9e67c757105e13ab0517abe0e9e8eddda370a.
 <!-- END CURRENT RELEASE PROOF -->
+
+Both extracted managed source/GCC and image/Clang passed 20 native candidate app rows, 20 tracked rows, twelve stock/current ordinary vector native rows, 48 refusal rows, 22 generated-C parity checks, graph incremental edit/restore and upgrade, rollback and reselection. The separately frozen museum accession application passed four native and four tracked rows plus twelve negative controls on exact candidate source. Both installed profiles also reran the independently frozen native and tracked application plus optional swap. Two deterministic unsigned archives matched SHA-256 98f9dac61434d903108a23ba776e3e15634eba2fa7fd078427f1c0b7a57decec. No new foreign ABI or performance claim.
+
+### Previous RC105 qualification
+
+**Previous recorded release: 1.22.0-rc.105.** [Qualification](qa/release-qualification-rc105.json) and [named generic immutable box evidence](qa/generic-immutable-boxes/EVIDENCE.md) cover local typed/graph reusable named functions over immutable nominal boxes and checked results. Verified source bundle manifest SHA-256: c993440231a3b3bfd4819d96b8fc1a6a82a9bece2aba31973da724bcb64b8939.
 
 Both extracted managed source/GCC and image/Clang passed 12 native candidate app rows, four stock RC104 baseline rows, eight tracked lifetime rows, 32 refusal rows, 16 generated-C parity checks, graph incremental edit/restore and upgrade, rollback and reselection. The separately frozen invoice/audit application passed four native and four tracked rows plus ten negative controls on exact candidate source. Two deterministic unsigned archives matched SHA-256 820c1b30b4d121d6f257e7ad6141546a84ad830f6af53fdbb20dca88ed1cb5c2. No new foreign ABI or performance claim.
 

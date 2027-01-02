@@ -1,0 +1,12 @@
+enum Chain { End; Next(box<Chain>); }
+fn make()->result<vec<box<Chain>>>{
+ arena{
+  let v:vec<box<Chain>>=vec_new<box<Chain>>();
+  var p:box<Chain>=box_new<Chain>(Chain::End);
+  var i:i64=0;
+  while i<20000{p=box_new<Chain>(Chain::Next(p));i=i+1;}
+  push(v,p);push(v,p);return ok<vec<box<Chain>>>(v);
+ }
+}
+fn count(p:box<Chain>)->i64{var q:box<Chain>=p;var n:i64=0;var done:bool=false;while !done{match box_value<Chain>(q){Chain::End{done=true;} Chain::Next(x){q=x;n=n+1;}}}return n;}
+fn main()->i64{let v:vec<box<Chain>>=value(make());print_i64(count(get(v,0)));print(",");print_i64(count(get(v,1)));return 0;}

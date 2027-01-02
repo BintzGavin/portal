@@ -1,0 +1,2 @@
+enum Node{End;Next(box<Node>);}
+fn main()->i64{let x:result<result<vec<box<Node>>>>=err<result<vec<box<Node>>>>("bad");return 0;}

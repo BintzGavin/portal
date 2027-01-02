@@ -1,0 +1,2 @@
+enum Node{End;Next(box<Node>);}
+fn main()->i64{let x:result<vec<box<Node>>>=vec_filled<box<Node>>(2,box_new<Node>(Node::End));return 0;}

@@ -126,7 +126,7 @@ Use `portal compiler --callables build` or
 does not enable this feature. Only explicit box edges break recursive layouts;
 inline cycles and nonnominal targets are rejected. No mutable box dereference,
 assignment of a shorter-lived reference into an outer arena, nested result
-wrappers, box-containing vectors/maps, optional/frozen-array wrappers, generic
+wrappers, box-containing maps or nested collections, optional/frozen-array wrappers, generic
 record declarations, first-class callable values, named workers, or
 native/retained bindings or policy coexistence is introduced in the box profile.
 This is not a new foreign ABI or general garbage collector.
@@ -147,5 +147,40 @@ Use explicit `snapshot::<Chain>(Chain::End)` or argument-only inference
 ordinary concrete box and region checks. Type parameters do not become runtime
 tags, erased pointers or new C layouts. A specialization must still have a
 concrete ordinary nominal box target, satisfy all region/lifetime rules and
-respect the one-result-layer boundary. Generic records and box-containing
-collections are not supported. Existing monomorphic box code does not change.
+respect the one-result-layer boundary. Generic records remain unsupported.
+Existing monomorphic box code does not change.
+
+### Owning vectors of immutable boxed values
+
+Local typed and graph-v1 code supports mutable owning `vec<box<T>>` for a
+concrete ordinary nominal target and `vec<T>` for concrete ordinary records or
+enums containing immutable boxes. A vector can return directly or through one
+checked result layer, and named generic functions can manipulate these vectors.
+
+    fn catalog<T>(item:T)->vec<T> {
+        arena {
+            let items:vec<T>=vec_new<T>();
+            push(items,item);
+            return items;
+        }
+    }
+    fn find<T>(items:vec<T>,index:i64)->result<T> {
+        return try_get(items,index);
+    }
+
+For example, `catalog(box_new<Chain>(Chain::End))` returns a vector holding an
+immutable box; callers can add, replace and read slots. Standard `push`, `set`,
+`get`, `try_get`, `length`, `same_vec`, `vec_swap`, `try_insert`,
+`try_remove`, `try_swap_remove`, `try_pop`, and `try_extend` are available.
+Slots own their contained immutable values in the vector's region. Inserting
+a value from a shorter-lived region promotes the entire reachable immutable
+graph; replacing or removing a slot cannot mutate a previously read snapshot.
+A vector can promote into a caller's arena without changing its identity,
+including aliases retained by a deferred call. Directly assigning a new child
+owned vector to an outer binding remains forbidden.
+
+These owning vectors cannot themselves be nominal fields or inside nested
+collections, and are not admitted to maps, reusable text-cell storage, vector
+fill, sorting or serialization, first-class callables, named workers,
+native/retained bindings or policy. No new foreign ABI or target is introduced.
+Existing ordinary vector and monomorphic box behavior does not change.

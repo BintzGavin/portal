@@ -1,0 +1,2 @@
+enum Node{End;Next(box<Node>);}
+record R<T>{x:T;} fn main()->i64{let x:vec<box<Node>>=vec_new<box<Node>>();return 0;}

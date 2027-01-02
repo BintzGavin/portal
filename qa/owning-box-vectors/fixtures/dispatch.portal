@@ -1,0 +1,51 @@
+record Leaf { name:str; hours:i64; }
+record Bundle { left:box<Task>; right:box<Task>; }
+enum Task { Work(Leaf); Group(Bundle); }
+record Ticket { label:str; task:box<Task>; }
+fn pick<T>(rows:vec<T>,index:i64)->result<T>{return try_get(rows,index);}
+fn one<T>(x:T)->vec<T>{arena{let v:vec<T>=vec_new<T>();push(v,x);return v;}}
+fn identity<T>(x:T)->T{arena{return x;}}
+fn plan(valid:bool)->result<vec<box<Task>>>{
+ arena{
+  if !valid {return err<vec<box<Task>>>(concat("not ","approved"));}
+  let shared:box<Task>=box_new<Task>(Task::Work(Leaf(concat("door","bell"),3)));
+  let a:vec<box<Task>>=one(shared);
+  let alias:vec<box<Task>>=a;
+  arena {
+   let local:box<Task>=box_new<Task>(Task::Work(Leaf(concat("fire","alarm"),4)));
+   push(alias,box_new<Task>(Task::Group(Bundle(shared,local))));
+  }
+  if !same_vec(a,alias){return err<vec<box<Task>>>("alias");}
+  return ok<vec<box<Task>>>(identity(a));
+ }
+}
+fn hours(x:box<Task>)->i64{
+ match box_value<Task>(x){Task::Work(l){return l.hours;} Task::Group(g){return hours(g.left)+hours(g.right);}}
+}
+fn describe(x:box<Task>)->str{
+ match box_value<Task>(x){Task::Work(l){return l.name;} Task::Group(g){return concat(describe(g.left),describe(g.right));}}
+}
+fn tickets(v:vec<box<Task>>)->vec<Ticket>{
+ arena{
+  let result:vec<Ticket>=one(Ticket(concat("first"," stop"),value(pick(v,0))));
+  let both:Ticket=Ticket(concat("second"," stop"),value(pick(v,1)));
+  push(result,both);
+  return result;
+ }
+}
+fn main()->i64{
+ let p:vec<box<Task>>=value(plan(true));
+ let alias:vec<box<Task>>=identity(p);
+ let old:box<Task>=value(pick(p,0));
+ let list:vec<Ticket>=tickets(p);
+ let prior:Ticket=get(list,1);
+ arena{
+  set(alias,0,box_new<Task>(Task::Work(Leaf(concat("panel"," check"),8))));
+  set(list,1,Ticket(concat("third"," stop"),get(alias,0)));
+ }
+ print_i64(length(p));print(",");print_i64(hours(old));print(",");print_i64(hours(get(p,0)));print(",");print_i64(hours(prior.task));print("\n");
+ print(prior.label);print(":");print(describe(prior.task));print("\n");
+ let after:Ticket=get(list,1);print(after.label);print(":");print(describe(after.task));print("\n");
+ print(error(pick(list,5)));print("\n");print(error(plan(false)));print("\n");
+ return 0;
+}

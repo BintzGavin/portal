@@ -93,7 +93,7 @@
       "version": "15.1.0"
     }
   ],
-  "kit": "1.22.0-rc.105",
+  "kit": "1.22.0-rc.106",
   "packages": [
     {
       "manifest_sha256": "2789a3edcfbaabc201df1e110b3dd92d973b4ac918b25fa5fbd73d3326a9ff8a",

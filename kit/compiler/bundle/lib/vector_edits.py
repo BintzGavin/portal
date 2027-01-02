@@ -12,6 +12,10 @@ def resolve(name, local):
         return '__m_intrinsic_' + name
 
 
+def box_owned(em,vt):
+    plan=getattr(em,'box_plan',None)
+    return plan if plan and plan.vector(vt) else None
+
 def lower(emitter, name, args, types, error):
     op = QUALIFIED.get(name, name)
     if op == 'try_extend':
@@ -35,7 +39,8 @@ def lower(emitter, name, args, types, error):
     else:
         raise error(op + ': expected vector')
     plain = getattr(emitter, 'plain_owned_record', emitter.immutable_value)
-    if not plain(element) and not (op=='try_pop' and element in emitter.payload_enums):
+    box=box_owned(emitter,vt)
+    if not box and not plain(element) and not (op=='try_pop' and element in emitter.payload_enums):
         raise error(op + ': expected plain data elements')
     emitter.typecheck(vt, False)
     temp = emitter.fresh()
@@ -85,7 +90,8 @@ def indexed_lower(emitter, op, args, types, error):
     else:
         raise error(op + ': expected vector')
     plain = getattr(emitter, 'plain_owned_record', emitter.immutable_value)
-    if not plain(element) and element not in emitter.payload_enums:
+    box=box_owned(emitter,vt)
+    if not box and not plain(element) and element not in emitter.payload_enums:
         raise error(op + ': expected plain data elements')
     emitter.typecheck(vt,False)
     t, idx, lines = emitter.materialize(emitter.expr(args[1]))
@@ -99,6 +105,7 @@ def indexed_lower(emitter, op, args, types, error):
     pos, last, count, saved = (emitter.fresh() for _ in range(4))
     managed = not legacy and element in getattr(emitter,'reuse',())
     stem = 'lt_' if legacy else 'lt_vec_'
+    push=box.vector_func(vt,'push') if box else stem+'push_'+element
     ct = types[element]
     relation = '>' if insert else '>='
     pre += [f'{types[rt]} {result}={{0}};',
@@ -114,7 +121,7 @@ def indexed_lower(emitter, op, args, types, error):
                 f'if ({vec}->n=={vec}->c && {cap}<=SIZE_MAX/2) {cap}={cap}?{cap}*2:16;',
                 f'if ({vec}->n>=INT64_MAX || ({vec}->n=={vec}->c && ({vec}->c>SIZE_MAX/2 || {cap}>(SIZE_MAX-sizeof(Block))/sizeof(*{vec}->p){cells_overflow}))) {{ {result}.error=lt_s("vector allocation overflow",26); }} else {{',
                 f'size_t {last}={vec}->n;',
-                f'{stem}push_{element}({vec},{item});',
+                f'{push}({vec},{item});',
                 f'if ({pos}<{last}) {{',
                 f'size_t {count}={last}-{pos};',
                 f'{ct} {saved}={vec}->p[{last}];',
@@ -173,11 +180,13 @@ def extend_lower(em, args, types, error):
             memo[t]=(t in em.records and t not in em.native_records
                      and all(plain(x) for x in em.records[t].values()))
         return memo[t]
-    if not plain(element) and element not in em.payload_enums:raise error('try_extend: expected plain scalar, text, enum or nominal record elements, or a direct payload enum')
+    box=box_owned(em,vt)
+    if not box and not plain(element) and element not in em.payload_enums:raise error('try_extend: expected plain scalar, text, enum or nominal record elements, or a direct payload enum')
     em.typecheck(vt,False);rt='result<i64>';em.typecheck(rt,False)
     managed=not legacy and element in getattr(em,'reuse',())
     result,old,count,limit,needed,cap,i=(em.fresh()for _ in range(7))
     stem='lt_' if legacy else 'lt_vec_'
+    push=box.vector_func(vt,'push') if box else stem+'push_'+element
     pre += [f'{types[rt]} {result}={{0}};',
             f'size_t {old}={dst}->n,{count}={src}->n;',
             f'size_t {limit}=(SIZE_MAX-sizeof(Block))/sizeof(*{dst}->p);',
@@ -206,6 +215,6 @@ def extend_lower(em, args, types, error):
     else:
         # The original prefix is not retired or modified even for self
         # append. Ordinary insertion copies/promotes each immediate value.
-        pre += [f'for(size_t {i}=0;{i}<{count};{i}++){stem}push_{element}({dst},{src}->p[{i}]);']
+        pre += [f'for(size_t {i}=0;{i}<{count};{i}++){push}({dst},{src}->p[{i}]);']
     pre += [f'{result}.ok=true;{result}.value=(I){count};','}']
     return rt,result,pre

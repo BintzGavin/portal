@@ -1552,5 +1552,110 @@
         "after": "02fd90922bd7d2bbd7a59c1f0466d2e62f5e308fba0d38ccf6ccfab7320fa539"
       }
     }
+  },
+  "rc106_owning_immutable_box_vectors": {
+    "baseline": "69d317c465098d097457f1fe5fbb1b6a74a6a065",
+    "base_sdk_manifest_sha256": "c993440231a3b3bfd4819d96b8fc1a6a82a9bece2aba31973da724bcb64b8939",
+    "base_kit_manifest_sha256": "119500c87139e5483fed5d2ba35200f05919458d034b42a637566a9e465267a2",
+    "exact_candidate_source_sha256": {
+      "compiler/bundle/lib/box_codegen.py": "fac04300ceb13810c854ce92dd49b1018aec576a6dc6465c7b643359751d1f1f",
+      "compiler/bundle/lib/portal_core.py": "a66550b193ec82d2d4c95cb75854c2b1b0ca087760c0d054523a229705d33297",
+      "compiler/bundle/lib/portal_generic_core.py": "0a9cbfc465bea5167696b7252518ab9b581f0d1eca1b8592794c77e49ba85961",
+      "compiler/bundle/lib/vector_edits.py": "0939c7e93e888d941843621768f638bf7bb0cffe67c1371fc1e46353a2829155",
+      "compiler/bundle/lib/box_vectors.py": "291a836da2b177272c85a399c99e0b701e3e7806ffcbe91c81f8912c716760c2"
+    },
+    "public_fixture_sha256": {
+      "controls/callable.portal": "59f6c80f0a94b6e1c6182564566ee845f95ab57cc0a7a30968b1592ddad299cc",
+      "controls/codec.portal": "179b1f93ab7a7057976e26432306dd5ff1f458591ffb77f2980bc7632ec7a2bd",
+      "controls/escape.portal": "fbf7e10b555a4423f09ff9355851abafed3ef3f89f1cf5ca85a9e8a97c57c632",
+      "controls/field.portal": "eb62df0de76f00ad473ca3983ace5eda84c698396d141cda43da1df72dd9c859",
+      "controls/filled.portal": "8a4e47ff994773d3972fe22e0f6f883015e6856c1f3f81171af68833f07c2765",
+      "controls/generic-record.portal": "b040e612f424258eb897b621f5bc641606a13dc74ff6324cbb1e07d9c26bc835",
+      "controls/map.portal": "aa62da4adcd9554c715472a07ad4532b516f9b8d4913544aadee243675354f42",
+      "controls/nested-result.portal": "f17445539b43cca084ab981103b7f411345913074ab00a3d915abd05583ddbe5",
+      "controls/nested.portal": "a6db5c30da81c2005be648be5ff7e3455d7cdaf96e7b337f338da8b2be5b2a06",
+      "controls/reuse.portal": "ff617f1b1c03e4f23d5fa2b6184fc80b9dc15f5982fdb84176b9de1f61dc58b3",
+      "controls/sort.portal": "6676e6fb39f422a5fc2af1accc6e105cb6f3e52f63ecae2776b5f44774a1dc42",
+      "controls/worker.portal": "a6a9e017f523961fee5c4dd4fdac078d43e5c6ace6831de7a4a30ee3404dc321",
+      "fixtures/deep.portal": "d758447de96388a167454dbebd73dc2752c1549e4de4405802cebce74ea765ba",
+      "fixtures/defer-alias.portal": "053de939499546966833f9e861d55ad8c31b5b9d47be5d612fe79d2d05f2786c",
+      "fixtures/dispatch.portal": "63988692a95ff3392d1b95e6f49473e70e2a9e8b0b516b7daa60cebb8ebf3104",
+      "fixtures/edits.portal": "26ceeeeba6be37721385a4bc98ccac5b4adc56751ed231f2f805b90d88d02d3b",
+      "fixtures/enums.portal": "b0b5dfbaee8abd701bfac52e8f1698c55d61ceab961bee99ae2db581506884ad",
+      "fixtures/expected.txt": "0b046acb139919fbe20b8e72db387e764d8ae10382efcacdac1d3741da58d5d3",
+      "graph-fixture/main.portal": "6ae41c4c0c0a7f33efa2afa95302b12aabed479d6a540aa4637e0c287605fa1b",
+      "graph-fixture/nodes.portal": "4e4590c93d72ffcdb73379d8407800a6242081a1b36f4555303ea48a26b41280"
+    },
+    "scope": "Owning mutable vectors of immutable concrete boxes or box-containing nominal values in local typed/graph profiles. Ordinary reads and edits, alias-preserving vector promotion, direct and single checked result return. Existing allocator and foreign ABI unchanged; no nested container or other unsupported boundary.",
+    "kit_paths": {
+      "DEPENDENCIES.json": {
+        "before": "13ceace25ae804d1b06041018215a3750e5257a162277cdf0da899b8a18d1c0e",
+        "after": "90e53daaec273719ef1f351bca5c164cac336896240cdc6b06f8493775b1b84e"
+      },
+      "README.md": {
+        "before": "f0889acd8e427c75aa18972ae79823551c7ab97d268ae314c80a1d01e111c709",
+        "after": "770f2b00f8b22fddc26d48787c3aa31002ca54bbd63e1bf029d166463b871bb4"
+      },
+      "compiler/bundle/bin/portal": {
+        "before": "adb8d67ef64a90343879464922eca0638f6fb985a4c6b0918c6ec922da908cf2",
+        "after": "4c2cbc426611f1bd1ccd1b145840327c542ad3382cbdb2ef0c13c38afd5aaebe"
+      },
+      "compiler/bundle/bin/portal-classic": {
+        "before": "efca01489ef1581087913749c9d3bb4120a71d379081dc515893901984c0cc72",
+        "after": "c65500d88f2d1e75b78515bec7d95623fa33912079d0434c82ac2909c184c3a3"
+      },
+      "compiler/bundle/bin/portal-notices": {
+        "before": "f5757931f11469c8c01d66310e64b93559bc297f30ea764cdb2f661da9075c31",
+        "after": "408085a44e0d8b0a9a5aa7d0755c13ae6c49f4509e85250a1cf1f39ef19e71f7"
+      },
+      "compiler/bundle/docs/FRONTEND.md": {
+        "before": "2e99bf1bb169f3afedde2c6003e880e7a3c2eeca047e1bd07a6e7869ead28621",
+        "after": "76ecaee7433c9fab730759a4d58e82d76f31af6e1a34b783a8d00acc590be7a3"
+      },
+      "compiler/bundle/docs/PORTAL-GETTING-STARTED.md": {
+        "before": "b97beb123dc8863edaec9f1d79760503e6f6db0fb159ea7bb6bac56332bb5b03",
+        "after": "851da02a9db2995a3f6c9862f49efdcf1199d9d4972b77433ae4c28787c32aab"
+      },
+      "compiler/bundle/docs/SUPPORT.md": {
+        "before": "85308238d0da04ef3e72d3f2461891af10a6f7f1704cc06ca7b66d62b93f7e62",
+        "after": "163d1ea6a8a381072617ec9364e4f399096a8a71421955075f2ffa39f225fa87"
+      },
+      "compiler/bundle/lib/box_codegen.py": {
+        "before": "4e75388d9e24bc19738ebad879b823128080750a47afe086b702a63b527ef95a",
+        "after": "fac04300ceb13810c854ce92dd49b1018aec576a6dc6465c7b643359751d1f1f"
+      },
+      "compiler/bundle/lib/box_vectors.py": {
+        "before": null,
+        "after": "291a836da2b177272c85a399c99e0b701e3e7806ffcbe91c81f8912c716760c2"
+      },
+      "compiler/bundle/lib/portal_core.py": {
+        "before": "a4546b935550ac794a4349a87a8090050a90eb890041a92537d935cf0d5cb3df",
+        "after": "a66550b193ec82d2d4c95cb75854c2b1b0ca087760c0d054523a229705d33297"
+      },
+      "compiler/bundle/lib/portal_generic_core.py": {
+        "before": "dd2ccce50117fd152d1a1af1f213dacb782221d05d1974d9b6ee62595a16adfa",
+        "after": "0a9cbfc465bea5167696b7252518ab9b581f0d1eca1b8592794c77e49ba85961"
+      },
+      "compiler/bundle/lib/portal_lsp.py": {
+        "before": "feb1b1e867e7a5bfe8505910f840fc0e7152bf34b5e7812957dbfa86378e6d7d",
+        "after": "1cbb354456d5b9d784e3d8854bd49066be8f2807f3ce60f232ebe1baefdcb2d8"
+      },
+      "compiler/bundle/lib/vector_edits.py": {
+        "before": "7d32abd2832c5b706aa856ab465729b416877ae27fead9889047b52273315d5e",
+        "after": "0939c7e93e888d941843621768f638bf7bb0cffe67c1371fc1e46353a2829155"
+      },
+      "compiler/bundle/support.json": {
+        "before": "be5a5313bb0dd09f3e660c0f96d5b6281f0de8a8d777b7c566b16d5f43bbfe01",
+        "after": "20e76f3810d511ed7132d44d547dfd9e65134e7489d61f223f9bb8bd29f8da00"
+      },
+      "compiler/install.py": {
+        "before": "2c4b0aeaea5e7cf77b29f35c2f76d422fbed361dc6ef1dc6e59ea0d97c92ce2a",
+        "after": "d8da928b24c7dbf9155a6339398ac69752c3b089834bdad0dfc67d84a341b2dd"
+      },
+      "release.py": {
+        "before": "02fd90922bd7d2bbd7a59c1f0466d2e62f5e308fba0d38ccf6ccfab7320fa539",
+        "after": "184ae4196b8b1561d84b2ca976b79edea384562466d62a9cd7e658fe7e565e09"
+      }
+    }
   }
 }

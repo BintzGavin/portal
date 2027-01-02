@@ -1,0 +1,83 @@
+{
+  "release": "1.22.0-rc.106",
+  "baseline": "69d317c465098d097457f1fe5fbb1b6a74a6a065",
+  "source_manifest_sha256": "07cae8ca6cf8797c304999f491f9e67c757105e13ab0517abe0e9e8eddda370a",
+  "kit_manifest_sha256": "093353464345c21e4be53da121813bf70a02491c53fdac5d3d23dbf77abc5e2c",
+  "archive_sha256": "98f9dac61434d903108a23ba776e3e15634eba2fa7fd078427f1c0b7a57decec",
+  "source_hashes": {
+    "box_codegen.py": "fac04300ceb13810c854ce92dd49b1018aec576a6dc6465c7b643359751d1f1f",
+    "portal_core.py": "a66550b193ec82d2d4c95cb75854c2b1b0ca087760c0d054523a229705d33297",
+    "portal_generic_core.py": "0a9cbfc465bea5167696b7252518ab9b581f0d1eca1b8592794c77e49ba85961",
+    "vector_edits.py": "0939c7e93e888d941843621768f638bf7bb0cffe67c1371fc1e46353a2829155",
+    "box_vectors.py": "291a836da2b177272c85a399c99e0b701e3e7806ffcbe91c81f8912c716760c2"
+  },
+  "public_fixture_sha256": {
+    "controls/callable.portal": "59f6c80f0a94b6e1c6182564566ee845f95ab57cc0a7a30968b1592ddad299cc",
+    "controls/codec.portal": "179b1f93ab7a7057976e26432306dd5ff1f458591ffb77f2980bc7632ec7a2bd",
+    "controls/escape.portal": "fbf7e10b555a4423f09ff9355851abafed3ef3f89f1cf5ca85a9e8a97c57c632",
+    "controls/field.portal": "eb62df0de76f00ad473ca3983ace5eda84c698396d141cda43da1df72dd9c859",
+    "controls/filled.portal": "8a4e47ff994773d3972fe22e0f6f883015e6856c1f3f81171af68833f07c2765",
+    "controls/generic-record.portal": "b040e612f424258eb897b621f5bc641606a13dc74ff6324cbb1e07d9c26bc835",
+    "controls/map.portal": "aa62da4adcd9554c715472a07ad4532b516f9b8d4913544aadee243675354f42",
+    "controls/nested-result.portal": "f17445539b43cca084ab981103b7f411345913074ab00a3d915abd05583ddbe5",
+    "controls/nested.portal": "a6db5c30da81c2005be648be5ff7e3455d7cdaf96e7b337f338da8b2be5b2a06",
+    "controls/reuse.portal": "ff617f1b1c03e4f23d5fa2b6184fc80b9dc15f5982fdb84176b9de1f61dc58b3",
+    "controls/sort.portal": "6676e6fb39f422a5fc2af1accc6e105cb6f3e52f63ecae2776b5f44774a1dc42",
+    "controls/worker.portal": "a6a9e017f523961fee5c4dd4fdac078d43e5c6ace6831de7a4a30ee3404dc321",
+    "fixtures/deep.portal": "d758447de96388a167454dbebd73dc2752c1549e4de4405802cebce74ea765ba",
+    "fixtures/defer-alias.portal": "053de939499546966833f9e861d55ad8c31b5b9d47be5d612fe79d2d05f2786c",
+    "fixtures/dispatch.portal": "63988692a95ff3392d1b95e6f49473e70e2a9e8b0b516b7daa60cebb8ebf3104",
+    "fixtures/edits.portal": "26ceeeeba6be37721385a4bc98ccac5b4adc56751ed231f2f805b90d88d02d3b",
+    "fixtures/enums.portal": "b0b5dfbaee8abd701bfac52e8f1698c55d61ceab961bee99ae2db581506884ad",
+    "fixtures/expected.txt": "0b046acb139919fbe20b8e72db387e764d8ae10382efcacdac1d3741da58d5d3",
+    "graph-fixture/main.portal": "6ae41c4c0c0a7f33efa2afa95302b12aabed479d6a540aa4637e0c287605fa1b",
+    "graph-fixture/nodes.portal": "4e4590c93d72ffcdb73379d8407800a6242081a1b36f4555303ea48a26b41280"
+  },
+  "actual_installed_profiles": [
+    "source/GCC",
+    "image/Clang"
+  ],
+  "native_app_rows": 20,
+  "ordinary_stock_and_current_native_rows": 12,
+  "tracked_lifetime_rows": 20,
+  "refusals": 48,
+  "legacy_parity_rows": 22,
+  "graph_incremental_edit_restore_sequences": 2,
+  "managed_upgrade_rollback_reselection": "passed",
+  "independent_heldout": {
+    "scope": "Separately frozen museum accession/provenance application; private fixture not published",
+    "native_ordinary_rows": 4,
+    "tracked_rows": 4,
+    "negative_controls": 12,
+    "status": "passed on exact candidate before packaging",
+    "installed_native_and_tracked_rows": 8
+  },
+  "limitations": [
+    "Existing Linux GNU GCC/Clang targets only; local typed/graph owning mutable vectors of immutable concrete boxes or box-containing ordinary nominal values, normal reads and edits and direct or one-layer checked results. No nested or nominal-field vectors, maps, sorting, fill/reuse, serialization, generic records, foreign ABI, classic, mutable box reference, callable/worker/native/retained/policy coexistence expansion.",
+    "No performance claim."
+  ],
+  "evidence_sha256": {
+    "owning-box-vectors/controls/callable.portal": "59f6c80f0a94b6e1c6182564566ee845f95ab57cc0a7a30968b1592ddad299cc",
+    "owning-box-vectors/controls/codec.portal": "179b1f93ab7a7057976e26432306dd5ff1f458591ffb77f2980bc7632ec7a2bd",
+    "owning-box-vectors/controls/escape.portal": "fbf7e10b555a4423f09ff9355851abafed3ef3f89f1cf5ca85a9e8a97c57c632",
+    "owning-box-vectors/controls/field.portal": "eb62df0de76f00ad473ca3983ace5eda84c698396d141cda43da1df72dd9c859",
+    "owning-box-vectors/controls/filled.portal": "8a4e47ff994773d3972fe22e0f6f883015e6856c1f3f81171af68833f07c2765",
+    "owning-box-vectors/controls/generic-record.portal": "b040e612f424258eb897b621f5bc641606a13dc74ff6324cbb1e07d9c26bc835",
+    "owning-box-vectors/controls/map.portal": "aa62da4adcd9554c715472a07ad4532b516f9b8d4913544aadee243675354f42",
+    "owning-box-vectors/controls/nested-result.portal": "f17445539b43cca084ab981103b7f411345913074ab00a3d915abd05583ddbe5",
+    "owning-box-vectors/controls/nested.portal": "a6db5c30da81c2005be648be5ff7e3455d7cdaf96e7b337f338da8b2be5b2a06",
+    "owning-box-vectors/controls/reuse.portal": "ff617f1b1c03e4f23d5fa2b6184fc80b9dc15f5982fdb84176b9de1f61dc58b3",
+    "owning-box-vectors/controls/sort.portal": "6676e6fb39f422a5fc2af1accc6e105cb6f3e52f63ecae2776b5f44774a1dc42",
+    "owning-box-vectors/controls/worker.portal": "a6a9e017f523961fee5c4dd4fdac078d43e5c6ace6831de7a4a30ee3404dc321",
+    "owning-box-vectors/fixtures/deep.portal": "d758447de96388a167454dbebd73dc2752c1549e4de4405802cebce74ea765ba",
+    "owning-box-vectors/fixtures/defer-alias.portal": "053de939499546966833f9e861d55ad8c31b5b9d47be5d612fe79d2d05f2786c",
+    "owning-box-vectors/fixtures/dispatch.portal": "63988692a95ff3392d1b95e6f49473e70e2a9e8b0b516b7daa60cebb8ebf3104",
+    "owning-box-vectors/fixtures/edits.portal": "26ceeeeba6be37721385a4bc98ccac5b4adc56751ed231f2f805b90d88d02d3b",
+    "owning-box-vectors/fixtures/enums.portal": "b0b5dfbaee8abd701bfac52e8f1698c55d61ceab961bee99ae2db581506884ad",
+    "owning-box-vectors/fixtures/expected.txt": "0b046acb139919fbe20b8e72db387e764d8ae10382efcacdac1d3741da58d5d3",
+    "owning-box-vectors/graph-fixture/main.portal": "6ae41c4c0c0a7f33efa2afa95302b12aabed479d6a540aa4637e0c287605fa1b",
+    "owning-box-vectors/graph-fixture/nodes.portal": "4e4590c93d72ffcdb73379d8407800a6242081a1b36f4555303ea48a26b41280",
+    "owning-box-vectors/installed-lifecycle.json": "8f1c27a6809b0869d9a414ce7df861252a3509a97a4a838b177d918b94cc45ee",
+    "owning-box-vectors/qualify.py": "5bad6421ead5d0030c75b74d4f103f61381932e4c5ad64009d8182e98ba2fae1"
+  }
+}

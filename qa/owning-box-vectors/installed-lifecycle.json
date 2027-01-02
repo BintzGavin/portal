@@ -1,0 +1,722 @@
+[
+  {
+    "profile": "source",
+    "driver": "gcc",
+    "old_slot": "c993440231a3b3bfd4819d96b8fc1a6a82a9bece2aba31973da724bcb64b8939",
+    "new_slot": "07cae8ca6cf8797c304999f491f9e67c757105e13ab0517abe0e9e8eddda370a",
+    "old_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true,
+    "ordinary_stock_and_current_native_rows": 6,
+    "native_exact_app_rows": [
+      {
+        "mode": "typed",
+        "case": "dispatch",
+        "stdout_sha256": "0b046acb139919fbe20b8e72db387e764d8ae10382efcacdac1d3741da58d5d3"
+      },
+      {
+        "mode": "typed",
+        "case": "edits",
+        "stdout_sha256": "c449b07e5517e75feef4ea94598071cbf0804e9b5e1dba0ff2560273ca96f514"
+      },
+      {
+        "mode": "typed",
+        "case": "defer-alias",
+        "stdout_sha256": "a0cf7342a441ac338303ae9e5e7dc17ad3ed37c6bf225fd687a36d038ec753a1"
+      },
+      {
+        "mode": "typed",
+        "case": "deep",
+        "stdout_sha256": "9e02c54c3516819f92a6e6aeb2e27882280cbe02c4d4461c476dac0e7cf88d0c"
+      },
+      {
+        "mode": "typed",
+        "case": "enums",
+        "stdout_sha256": "58da7bc0ea6072a4b2d1e4d99fcc5ae27065d07770f33f42fff3f8b5b8108a88"
+      },
+      {
+        "mode": "graph",
+        "case": "dispatch",
+        "stdout_sha256": "0b046acb139919fbe20b8e72db387e764d8ae10382efcacdac1d3741da58d5d3"
+      },
+      {
+        "mode": "graph",
+        "case": "edits",
+        "stdout_sha256": "c449b07e5517e75feef4ea94598071cbf0804e9b5e1dba0ff2560273ca96f514"
+      },
+      {
+        "mode": "graph",
+        "case": "defer-alias",
+        "stdout_sha256": "a0cf7342a441ac338303ae9e5e7dc17ad3ed37c6bf225fd687a36d038ec753a1"
+      },
+      {
+        "mode": "graph",
+        "case": "deep",
+        "stdout_sha256": "9e02c54c3516819f92a6e6aeb2e27882280cbe02c4d4461c476dac0e7cf88d0c"
+      },
+      {
+        "mode": "graph",
+        "case": "enums",
+        "stdout_sha256": "58da7bc0ea6072a4b2d1e4d99fcc5ae27065d07770f33f42fff3f8b5b8108a88"
+      }
+    ],
+    "lifetime": [
+      {
+        "mode": "typed",
+        "case": "dispatch",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=12 allocation_calls=25"
+      },
+      {
+        "mode": "typed",
+        "case": "edits",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=10 allocation_calls=23"
+      },
+      {
+        "mode": "typed",
+        "case": "defer-alias",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=14"
+      },
+      {
+        "mode": "typed",
+        "case": "deep",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=40004 allocation_calls=40004"
+      },
+      {
+        "mode": "typed",
+        "case": "enums",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=7 allocation_calls=8"
+      },
+      {
+        "mode": "graph",
+        "case": "dispatch",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=12 allocation_calls=25"
+      },
+      {
+        "mode": "graph",
+        "case": "edits",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=10 allocation_calls=23"
+      },
+      {
+        "mode": "graph",
+        "case": "defer-alias",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=14"
+      },
+      {
+        "mode": "graph",
+        "case": "deep",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=40004 allocation_calls=40004"
+      },
+      {
+        "mode": "graph",
+        "case": "enums",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=7 allocation_calls=8"
+      }
+    ],
+    "legacy_parity": [
+      {
+        "mode": "typed",
+        "case": "main.portal",
+        "source_sha256": "cd6587e1026e5b7cbc538579cfa04a874ee34aa1f8e0cc2478792de50f4d373f"
+      },
+      {
+        "mode": "typed",
+        "case": "monomorphic.portal",
+        "source_sha256": "6da1345a28fe0deb0af733e5b3f2828f352cd0f74f1226160ed48fe54aa538d7"
+      },
+      {
+        "mode": "typed",
+        "case": "old-generic.portal",
+        "source_sha256": "3a2877a0a63958c1cbe68405acb2469f4a60b7ee1b303aba86a0eaf983e271f1"
+      },
+      {
+        "mode": "typed",
+        "case": "old-callback.portal",
+        "source_sha256": "fcd52ed06b59621c8ac4597b264761939b91562de88db4b99499d545eabb610b"
+      },
+      {
+        "mode": "typed",
+        "case": "ordinary-vector.portal",
+        "source_sha256": "021ac8f9b47b74d5f3338873579df680c691e6f67a64558194bddc21ea20c89b"
+      },
+      {
+        "mode": "graph",
+        "case": "main.portal",
+        "source_sha256": "91183a3f5232a81bc418e9e4127bab0eae019c0fa8f3fc422cedd168dbc68f7c"
+      },
+      {
+        "mode": "graph",
+        "case": "monomorphic.portal",
+        "source_sha256": "edfb6a0559431cce421db8027aba6424bc8b3cf8d2acf97bfa7a48d1682aa381"
+      },
+      {
+        "mode": "graph",
+        "case": "old-generic.portal",
+        "source_sha256": "c6a2037bc9dac4b849b0df0030497e71da23e5fac21ae67a57a49010137eb6db"
+      },
+      {
+        "mode": "graph",
+        "case": "old-callback.portal",
+        "source_sha256": "0b923b2e3bc7d55a2300653e2b88af835b83e5c0216832f379357b5d600133e3"
+      },
+      {
+        "mode": "graph",
+        "case": "ordinary-vector.portal",
+        "source_sha256": "29679a80a220c929f399c8a4e8dce0d784a1b34da007f445ca336f861e999714"
+      },
+      {
+        "mode": "classic",
+        "case": "ordinary-vector.portal",
+        "source_sha256": "021ac8f9b47b74d5f3338873579df680c691e6f67a64558194bddc21ea20c89b"
+      }
+    ],
+    "refusals": [
+      {
+        "mode": "typed",
+        "case": "nested",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "field",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "map",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "reuse",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "filled",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "escape",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "nested-result",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "callable",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "sort",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "generic-record",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "codec",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "field",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "map",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "reuse",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "filled",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "escape",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested-result",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "callable",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "sort",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "generic-record",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "codec",
+        "refused": true
+      }
+    ],
+    "graph_incremental_edit_restore": [
+      {
+        "compiled": [
+          "nodes.portal",
+          "main.portal"
+        ],
+        "reused": []
+      },
+      {
+        "compiled": [
+          "nodes.portal"
+        ],
+        "reused": [
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "nodes.portal",
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "nodes.portal",
+          "main.portal"
+        ]
+      }
+    ],
+    "independent_installed": [
+      {
+        "mode": "typed",
+        "case": "main",
+        "stdout_sha256": "757ced33aeaad35aef0dc49c3869d320949259df42f25174c88db7b4303c971b",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=1045 allocation_calls=1092"
+      },
+      {
+        "mode": "typed",
+        "case": "swap-optional",
+        "stdout_sha256": "6db7ad09f7362e16e64c66fc2375a1d7be85021f8086b2422a19d877c72d4ba8",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=4 allocation_calls=4"
+      },
+      {
+        "mode": "graph",
+        "case": "main",
+        "stdout_sha256": "757ced33aeaad35aef0dc49c3869d320949259df42f25174c88db7b4303c971b",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=1045 allocation_calls=1092"
+      },
+      {
+        "mode": "graph",
+        "case": "swap-optional",
+        "stdout_sha256": "6db7ad09f7362e16e64c66fc2375a1d7be85021f8086b2422a19d877c72d4ba8",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=4 allocation_calls=4"
+      }
+    ]
+  },
+  {
+    "profile": "image",
+    "driver": "clang",
+    "old_slot": "0c007a4710d59c9b32817b735042a4eddc646bdb353115886cb408cfd9ed40c1",
+    "new_slot": "85279d66d33c0ce9ac0a450c4ed81b0c83dcbfa0cfc7e174b6c2483544295a3e",
+    "old_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true,
+    "ordinary_stock_and_current_native_rows": 6,
+    "native_exact_app_rows": [
+      {
+        "mode": "typed",
+        "case": "dispatch",
+        "stdout_sha256": "0b046acb139919fbe20b8e72db387e764d8ae10382efcacdac1d3741da58d5d3"
+      },
+      {
+        "mode": "typed",
+        "case": "edits",
+        "stdout_sha256": "c449b07e5517e75feef4ea94598071cbf0804e9b5e1dba0ff2560273ca96f514"
+      },
+      {
+        "mode": "typed",
+        "case": "defer-alias",
+        "stdout_sha256": "a0cf7342a441ac338303ae9e5e7dc17ad3ed37c6bf225fd687a36d038ec753a1"
+      },
+      {
+        "mode": "typed",
+        "case": "deep",
+        "stdout_sha256": "9e02c54c3516819f92a6e6aeb2e27882280cbe02c4d4461c476dac0e7cf88d0c"
+      },
+      {
+        "mode": "typed",
+        "case": "enums",
+        "stdout_sha256": "58da7bc0ea6072a4b2d1e4d99fcc5ae27065d07770f33f42fff3f8b5b8108a88"
+      },
+      {
+        "mode": "graph",
+        "case": "dispatch",
+        "stdout_sha256": "0b046acb139919fbe20b8e72db387e764d8ae10382efcacdac1d3741da58d5d3"
+      },
+      {
+        "mode": "graph",
+        "case": "edits",
+        "stdout_sha256": "c449b07e5517e75feef4ea94598071cbf0804e9b5e1dba0ff2560273ca96f514"
+      },
+      {
+        "mode": "graph",
+        "case": "defer-alias",
+        "stdout_sha256": "a0cf7342a441ac338303ae9e5e7dc17ad3ed37c6bf225fd687a36d038ec753a1"
+      },
+      {
+        "mode": "graph",
+        "case": "deep",
+        "stdout_sha256": "9e02c54c3516819f92a6e6aeb2e27882280cbe02c4d4461c476dac0e7cf88d0c"
+      },
+      {
+        "mode": "graph",
+        "case": "enums",
+        "stdout_sha256": "58da7bc0ea6072a4b2d1e4d99fcc5ae27065d07770f33f42fff3f8b5b8108a88"
+      }
+    ],
+    "lifetime": [
+      {
+        "mode": "typed",
+        "case": "dispatch",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=12 allocation_calls=25"
+      },
+      {
+        "mode": "typed",
+        "case": "edits",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=10 allocation_calls=23"
+      },
+      {
+        "mode": "typed",
+        "case": "defer-alias",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=14"
+      },
+      {
+        "mode": "typed",
+        "case": "deep",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=40004 allocation_calls=40004"
+      },
+      {
+        "mode": "typed",
+        "case": "enums",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=7 allocation_calls=8"
+      },
+      {
+        "mode": "graph",
+        "case": "dispatch",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=12 allocation_calls=25"
+      },
+      {
+        "mode": "graph",
+        "case": "edits",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=10 allocation_calls=23"
+      },
+      {
+        "mode": "graph",
+        "case": "defer-alias",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=8 allocation_calls=14"
+      },
+      {
+        "mode": "graph",
+        "case": "deep",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=40004 allocation_calls=40004"
+      },
+      {
+        "mode": "graph",
+        "case": "enums",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=7 allocation_calls=8"
+      }
+    ],
+    "legacy_parity": [
+      {
+        "mode": "typed",
+        "case": "main.portal",
+        "source_sha256": "cd6587e1026e5b7cbc538579cfa04a874ee34aa1f8e0cc2478792de50f4d373f"
+      },
+      {
+        "mode": "typed",
+        "case": "monomorphic.portal",
+        "source_sha256": "6da1345a28fe0deb0af733e5b3f2828f352cd0f74f1226160ed48fe54aa538d7"
+      },
+      {
+        "mode": "typed",
+        "case": "old-generic.portal",
+        "source_sha256": "3a2877a0a63958c1cbe68405acb2469f4a60b7ee1b303aba86a0eaf983e271f1"
+      },
+      {
+        "mode": "typed",
+        "case": "old-callback.portal",
+        "source_sha256": "fcd52ed06b59621c8ac4597b264761939b91562de88db4b99499d545eabb610b"
+      },
+      {
+        "mode": "typed",
+        "case": "ordinary-vector.portal",
+        "source_sha256": "021ac8f9b47b74d5f3338873579df680c691e6f67a64558194bddc21ea20c89b"
+      },
+      {
+        "mode": "graph",
+        "case": "main.portal",
+        "source_sha256": "91183a3f5232a81bc418e9e4127bab0eae019c0fa8f3fc422cedd168dbc68f7c"
+      },
+      {
+        "mode": "graph",
+        "case": "monomorphic.portal",
+        "source_sha256": "edfb6a0559431cce421db8027aba6424bc8b3cf8d2acf97bfa7a48d1682aa381"
+      },
+      {
+        "mode": "graph",
+        "case": "old-generic.portal",
+        "source_sha256": "c6a2037bc9dac4b849b0df0030497e71da23e5fac21ae67a57a49010137eb6db"
+      },
+      {
+        "mode": "graph",
+        "case": "old-callback.portal",
+        "source_sha256": "0b923b2e3bc7d55a2300653e2b88af835b83e5c0216832f379357b5d600133e3"
+      },
+      {
+        "mode": "graph",
+        "case": "ordinary-vector.portal",
+        "source_sha256": "29679a80a220c929f399c8a4e8dce0d784a1b34da007f445ca336f861e999714"
+      },
+      {
+        "mode": "classic",
+        "case": "ordinary-vector.portal",
+        "source_sha256": "021ac8f9b47b74d5f3338873579df680c691e6f67a64558194bddc21ea20c89b"
+      }
+    ],
+    "refusals": [
+      {
+        "mode": "typed",
+        "case": "nested",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "field",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "map",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "reuse",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "filled",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "escape",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "nested-result",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "callable",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "sort",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "generic-record",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "codec",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "field",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "map",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "reuse",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "filled",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "escape",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested-result",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "callable",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "sort",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "generic-record",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "codec",
+        "refused": true
+      }
+    ],
+    "graph_incremental_edit_restore": [
+      {
+        "compiled": [
+          "nodes.portal",
+          "main.portal"
+        ],
+        "reused": []
+      },
+      {
+        "compiled": [
+          "nodes.portal"
+        ],
+        "reused": [
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "nodes.portal",
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "nodes.portal",
+          "main.portal"
+        ]
+      }
+    ],
+    "independent_installed": [
+      {
+        "mode": "typed",
+        "case": "main",
+        "stdout_sha256": "757ced33aeaad35aef0dc49c3869d320949259df42f25174c88db7b4303c971b",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=1045 allocation_calls=1092"
+      },
+      {
+        "mode": "typed",
+        "case": "swap-optional",
+        "stdout_sha256": "6db7ad09f7362e16e64c66fc2375a1d7be85021f8086b2422a19d877c72d4ba8",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=4 allocation_calls=4"
+      },
+      {
+        "mode": "graph",
+        "case": "main",
+        "stdout_sha256": "757ced33aeaad35aef0dc49c3869d320949259df42f25174c88db7b4303c971b",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=1045 allocation_calls=1092"
+      },
+      {
+        "mode": "graph",
+        "case": "swap-optional",
+        "stdout_sha256": "6db7ad09f7362e16e64c66fc2375a1d7be85021f8086b2422a19d877c72d4ba8",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=4 allocation_calls=4"
+      }
+    ]
+  }
+]

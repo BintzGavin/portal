@@ -1,0 +1,15 @@
+record Value { name:str; }
+fn make_value(s:str)->box<Value>{arena{return box_new<Value>(Value(concat(s,"!")));}}
+fn add(v:vec<box<Value>>,x:box<Value>)->void{push(v,x);}
+fn create()->vec<box<Value>>{
+ arena {
+  let v:vec<box<Value>>=vec_new<box<Value>>();
+  let alias:vec<box<Value>>=v;
+  push(v,make_value("first"));
+  defer add(alias,make_value("deferred"));
+  return v;
+ }
+}
+fn main()->i64{
+ let v:vec<box<Value>>=create();print_i64(length(v));print(",");print(box_value<Value>(get(v,1)).name);print("\n");return 0;
+}

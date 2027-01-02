@@ -1,0 +1,8 @@
+pub enum Node{End(i64);More(box<Node>);}
+pub fn make()->result<vec<box<Node>>>{
+ arena {
+  let v:vec<box<Node>>=vec_new<box<Node>>();
+  push(v,box_new<Node>(Node::End(42)));
+  return ok<vec<box<Node>>>(v);
+ }
+}

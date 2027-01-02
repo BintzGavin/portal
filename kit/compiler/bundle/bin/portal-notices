@@ -4,7 +4,7 @@ import argparse,hashlib,json,sys,tempfile
 from pathlib import Path
 sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[1]
-PROFILE='1.22.0-rc.105'
+PROFILE='1.22.0-rc.106'
 NOTICE_FILES={'UNICODE-LICENSE.txt':'lib/ucd/UNICODE-LICENSE.txt',
               'DEBIAN-UNICODE-COPYRIGHT.txt':'lib/ucd/copyright',
               'UNICODE-PROVENANCE.json':'docs/UNICODE-PROVENANCE.json'}
