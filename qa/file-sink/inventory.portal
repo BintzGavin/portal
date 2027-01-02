@@ -1,0 +1,24 @@
+fn snapshot(src:str,dst:str)->result<i64>{
+ let r:reader=try_open_regular(src)?;
+ let opened:TxnData=txn_open(dst)?;
+ let b:buffer=buffer_new();buffer_append(b,"inventory-v1\n");
+ var done:bool=false;var accepted:i64=0;
+ while !done{arena{
+  let line:str=read_record(r,10,4096)?;
+  if len(line)==0{done=true;}else{
+   if len(line)>=2&&byte(line,0)==65&&byte(line,1)==9{
+    buffer_append(b,"entry ");buffer_append(b,slice(line,2,len(line)));accepted=accepted+1;
+   }
+  }
+ }}
+ let closed:i64=reader_close(r)?;
+ buffer_append(b,"count=");buffer_integer(b,accepted);buffer_append(b,"\n");
+ let committed:i64=txn_write(opened.handle,buffer_value(b))?;
+ let unlocked:i64=txn_close(opened.handle)?;
+ return ok<i64>(accepted);
+}
+fn main()->i64{
+ if argc()!=3{return 2;}
+ let r:result<i64>=snapshot(arg(1),arg(2));if !is_ok(r){eprint(error(r));return 3;}
+ print_i64(value(r));print("\n");return 0;
+}

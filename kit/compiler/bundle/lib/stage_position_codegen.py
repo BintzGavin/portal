@@ -1,6 +1,7 @@
 """Bounded overwrite of an existing unnamed staged file, preserving local symbols."""
 from pathlib import Path
 import source_locations as hints
+from text_lowering import text_argument
 
 NAME='stage_write_at'
 QUALIFIED='__m_intrinsic_'+NAME
@@ -15,7 +16,8 @@ def lower(em,name,args,types,error):
     if len(args)!=len(PARAMS):raise hints.call_arity(error(NAME+': wrong argument count'),name,PARAMS,RESULT,len(args))
     vals=[];pre=[]
     for i,arg in enumerate(args):
-        t,v,lines=em.materialize(em.expr(arg))
+        expr=text_argument(em,NAME,args,i) if i==2 else em.expr(arg)
+        t,v,lines=em.materialize(expr)
         hints.argument_need(em,t,PARAMS[i],name,i,PARAMS,RESULT)
         vals.append(v);pre.extend(lines)
     em.stage_used=True

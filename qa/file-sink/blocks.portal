@@ -1,0 +1,23 @@
+fn export(src:str,dst:str,block:i64)->result<bool>{
+ let r:reader=try_open_regular(src)?;let w:staged_writer=stage_begin(dst)?;
+ let b:buffer=buffer_new();let header:i64=stage_write(w,"BLK1")?;
+ var done:bool=false;var blocks:i64=0;
+ while !done{arena{
+  let data:str=read_chunk(r,block)?;
+  if len(data)==0{done=true;}else{
+   buffer_clear(b);let count:i64=buffer_write_int(b,len(data),4,false,false)?;
+   buffer_append(b,data);
+   let n:i64=stage_write(w,buffer_value(b))?;
+   if n!=len(data)+4{return err<bool>("short block");}
+   blocks=blocks+1;
+  }
+ }}
+ let closed:i64=reader_close(r)?;
+ buffer_clear(b);let x:i64=buffer_write_int(b,blocks,8,false,false)?;
+ let tail:i64=stage_write(w,buffer_value(b))?;
+ return stage_commit(w);
+}
+fn main()->i64{
+ if argc()!=4{return 2;}let n:result<i64>=parse_i64(arg(3));if !is_ok(n){return 2;}
+ let result:result<bool>=export(arg(1),arg(2),value(n));if !is_ok(result){eprint(error(result));return 3;}if !value(result){return 4;}return 0;
+}

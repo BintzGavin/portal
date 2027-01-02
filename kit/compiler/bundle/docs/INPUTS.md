@@ -247,3 +247,14 @@ arena teardown. It is not a plain record field or worker-shared resource,
 and is unavailable in named workers and live policies. Operations report
 mutable_collection. Current qualification is Linux GNU ordinary, typed,
 graph and graph incremental; no additional platform claim.
+
+### Direct nonescaping file sinks
+
+When a buffer snapshot is supplied directly to the synchronous file sinks
+`writer_write`, `stage_write`, `txn_write` or `stage_write_at`, the compiler
+may read the existing buffer bytes without constructing a separate owned
+snapshot. The sink completes its reads before returning and never retains
+the span. Argument evaluation order and existing errors/publication behavior
+are unchanged. A saved `buffer_value` result still owns its independent
+immutable bytes; saved string aliases and user-defined calls do not become borrowed.
+This adds no new API, no HTTP/FFI borrowing, and no concurrency guarantee.

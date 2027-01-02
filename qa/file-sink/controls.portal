@@ -1,0 +1,25 @@
+fn change(b:buffer)->i64{buffer_clear(b);buffer_append(b,"XY");return 1;}
+fn check_files(path1:str,path2:str)->result<bool>{
+ let b:buffer=buffer_new();
+ let w:writer=writer_create(path1)?;
+ buffer_append(b,"old");
+ let saved:str=buffer_value(b);
+ buffer_clear(b);buffer_append(b,"new");
+ let n0:i64=writer_write(w,saved)?;
+ let n1:i64=writer_write(w,buffer_value(b))?;
+ let n2:i64=writer_close(w)?;
+ let closed:result<i64>=writer_write(w,buffer_value(b));
+ if is_ok(closed)||!eq(buffer_value(b),"new"){return err<bool>("closed writer invariant");}
+ let stage:staged_writer=stage_begin(path2)?;
+ buffer_clear(b);buffer_append(b,"abcde");
+ let s0:i64=stage_write(stage,buffer_value(b))?;
+ let s1:i64=stage_write_at(stage,change(b),buffer_value(b))?;
+ if s1!=2||!eq(buffer_value(b),"XY"){return err<bool>("order invariant");}
+ let invalid:result<i64>=stage_write_at(stage,5,buffer_value(b));
+ if is_ok(invalid)||!eq(buffer_value(b),"XY"){return err<bool>("range invariant");}
+ buffer_clear(b);let empty:i64=stage_write_at(stage,5,buffer_value(b))?;
+ if empty!=0{return err<bool>("empty invariant");}
+ let s2:i64=stage_write(stage,saved)?;
+ return stage_commit(stage);
+}
+fn main()->i64{if argc()!=3{return 2;}let r:result<bool>=check_files(arg(1),arg(2));if !is_ok(r){eprint(error(r));return 3;}if !value(r){return 4;}return 0;}

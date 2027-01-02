@@ -1,0 +1,143 @@
+{
+  "release": "1.22.0-rc.80",
+  "baseline": "3b0d96b1c4aa5d030ea6b16e9fbce91ee1b899fc",
+  "scope": "Nonescaping buffer snapshots into synchronous native file sinks; no process or cross-thread borrowing.",
+  "source_manifest_sha256": "c1956776ccc22ed4242c12881e8f18d200531d92b592f76ce6692d1f3aaa7e93",
+  "unsigned_source_archive_sha256": "c1c84a5bbcecd67939c1a5873ad5804198359be20aa196c3e188968b1606abd1",
+  "native_stock_candidate_controls": 408,
+  "installed_application_controls": 198,
+  "installed_previous_stage_controls": 138,
+  "installed_transient_boundary_groups": 102,
+  "allocation_calls": {
+    "blocks": [
+      522,
+      264
+    ],
+    "inventory": [
+      200011,
+      200010
+    ],
+    "controls": [
+      5,
+      5
+    ]
+  },
+  "clean_comparison_runs": 192,
+  "median_ms": [
+    {
+      "driver": "clang-19",
+      "app": "blocks",
+      "block": 1048576,
+      "baseline_ms": 57.984568000051695,
+      "candidate_ms": 25.445952500035673
+    },
+    {
+      "driver": "clang-19",
+      "app": "blocks",
+      "block": 32768,
+      "baseline_ms": 30.037857000024815,
+      "candidate_ms": 24.289461000023493
+    },
+    {
+      "driver": "clang-19",
+      "app": "blocks",
+      "block": 4096,
+      "baseline_ms": 32.08801300002051,
+      "candidate_ms": 30.48340850000386
+    },
+    {
+      "driver": "clang-19",
+      "app": "inventory",
+      "block": null,
+      "baseline_ms": 9.752142500019545,
+      "candidate_ms": 9.0931980000164
+    },
+    {
+      "driver": "gcc",
+      "app": "blocks",
+      "block": 1048576,
+      "baseline_ms": 53.82390500000156,
+      "candidate_ms": 27.39392049994649
+    },
+    {
+      "driver": "gcc",
+      "app": "blocks",
+      "block": 32768,
+      "baseline_ms": 24.649221499942087,
+      "candidate_ms": 23.591128000020944
+    },
+    {
+      "driver": "gcc",
+      "app": "blocks",
+      "block": 4096,
+      "baseline_ms": 35.26476300004333,
+      "candidate_ms": 30.34885300002088
+    },
+    {
+      "driver": "gcc",
+      "app": "inventory",
+      "block": null,
+      "baseline_ms": 11.678434999964793,
+      "candidate_ms": 10.540829500030213
+    }
+  ],
+  "earlier_mixed_gcc_32k_ms": [
+    30.56,
+    32.08
+  ],
+  "rss": "Accounting floor; not a demonstrated RSS reduction.",
+  "binary_sizes": [
+    [
+      "gcc",
+      "blocks",
+      "base",
+      18744
+    ],
+    [
+      "gcc",
+      "blocks",
+      "candidate",
+      18744
+    ],
+    [
+      "gcc",
+      "inventory",
+      "base",
+      18800
+    ],
+    [
+      "gcc",
+      "inventory",
+      "candidate",
+      18800
+    ],
+    [
+      "clang-19",
+      "blocks",
+      "base",
+      18744
+    ],
+    [
+      "clang-19",
+      "blocks",
+      "candidate",
+      18744
+    ],
+    [
+      "clang-19",
+      "inventory",
+      "base",
+      18800
+    ],
+    [
+      "clang-19",
+      "inventory",
+      "candidate",
+      18800
+    ]
+  ],
+  "independent_review": "GO; actual generated C in all modes, shadows, saved values, invalid type, synchronous lifetime.",
+  "installed": "Source/GCC and image/Clang verified; managed upgrade, rollback and reselection passed.",
+  "two_unsigned_packages_byte_identical": true,
+  "perf_receipt_sha256": "7b603b25a34f69c37193767fba9ef75bd137e31a253c83d28fa271e85004b29e"
+}

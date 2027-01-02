@@ -3,8 +3,20 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.79.** [Native qualification](qa/release-qualification-rc79.json) and [exact artifact reuse runner](qa/generated-reuse/run.py) cover explicit validated generated-native artifact reuse in the resident graph-full build session on Linux GNU. Source bundle manifest SHA-256: `67af96af3c1875d54ceb0bc6e3d5499fa00c6c4a77f8b9895ef8c6a4a01aac02`.
+**Current recorded release: 1.22.0-rc.80.** [Native qualification](qa/release-qualification-rc80.json) and [independent application runner](qa/file-sink/run.py) cover nonescaping transient buffers written directly into synchronous Linux GNU file sinks. Source bundle manifest SHA-256: `c1956776ccc22ed4242c12881e8f18d200531d92b592f76ce6692d1f3aaa7e93`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Direct `buffer_value(b)` arguments to `writer_write`, `stage_write`, `txn_write` and `stage_write_at` no longer require a separate owned snapshot. The final byte span is consumed synchronously. Earlier argument expressions execute first, saved snapshots remain independent, and user functions and non-file consumers are not changed. Existing file publication/error semantics are unchanged.
+
+Across the stock and candidate compilers, GCC/Clang and three frontend modes, 408 independent output/error/allocation controls passed. The final installed source/GCC and image/Clang runners passed 198 exact application controls and 138 existing stage-position controls. Both installed frontends passed the existing transient-text/decimal boundary groups. Independent generated-C audit found only the expected snapshot-to-view changes. An 8 MiB staged binary export reduced tracked allocation calls from 522 to 264 with zero live handles; a 200,000-row inventory snapshot removed its one extra full-buffer allocation. Two application executables remained the same byte size.
+
+In a clean-parent alternating 192-run comparison (12 pairs for each driver/workload), 64 MiB staged export median wall time on GCC was 35.26→30.35 ms (4 KiB blocks), 24.65→23.59 ms (32 KiB), and 53.82→27.39 ms (1 MiB); Clang was 32.09→30.48, 30.04→24.29 and 57.98→25.45 ms. Inventory improved 11.68→10.54 ms on GCC and 9.75→9.09 ms on Clang. Earlier 32 KiB mixed-run GCC median regressed 30.56→32.08 ms; I/O wall time is noisy. RSS was below the process accounting floor in the clean comparison. These scoped measurements are not universal speed or memory claims.
+
+Both installed profiles verified and source-managed upgrade, rollback and reselection passed. The two identical unsigned source archives have SHA-256 `c1c84a5bbcecd67939c1a5873ad5804198359be20aa196c3e188968b1606abd1`. No new API or host dependency.
+
+### Previous RC79 qualification
+
+**Previous recorded release: 1.22.0-rc.79.** [Native qualification](qa/release-qualification-rc79.json) and [exact artifact reuse runner](qa/generated-reuse/run.py) cover explicit validated generated-native artifact reuse in the resident graph-full build session on Linux GNU. Source bundle manifest SHA-256: `67af96af3c1875d54ceb0bc6e3d5499fa00c6c4a77f8b9895ef8c6a4a01aac02`.
 
 After a source edit, the complete frontend still validates and emits the program. The opt-in profile reuses a prior local optimized executable only when the generated C, actual preprocessed C, deterministic stock compiler/target/options, environment, native dependencies/search identities and executable content/mode all match. The executable is re-staged through the ordinary atomic publication path. An invalid program never reuses an artifact; changed generated code builds natively. This is not a semantic AST cache or a cross-project artifact cache. Default behavior is unchanged.
 

@@ -16,6 +16,12 @@ _READERS = frozenset({
     'read_u32_le', 'read_u32_be', 'read_i64_le', 'read_i64_be', 'read_u64_le', 'read_u64_be',
 })
 
+# These file sinks consume the final byte span synchronously. They do
+# not retain it, mutate its buffer, invoke user callbacks, or return aliases.
+# Do not add them to pure readers, decimal lowering, or vector view rules.
+_FILE_VIEW_SINKS = frozenset({'writer_write','stage_write','txn_write','stage_write_at'})
+
+
 
 def _inert(expr):
     # Can this later argument mutate or consume a buffer? Arithmetic
@@ -73,7 +79,7 @@ def text_argument(emitter, consumer, args, index):
         # view can, even if the source used two different variable names.
         decimal = producer == 'i64_text' and (
             consumer in _READERS or consumer == 'buffer_append')
-        view = (producer == 'buffer_value' and consumer in _READERS
+        view = (producer == 'buffer_value' and consumer in (_READERS | _FILE_VIEW_SINKS)
                 and all(_inert(x) for x in args[index + 1:]))
         if decimal or view:
             t, val, pre = emitter.materialize(emitter.expr(node[2][0]))
