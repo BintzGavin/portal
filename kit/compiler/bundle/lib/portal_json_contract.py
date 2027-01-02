@@ -155,10 +155,62 @@ def analyze(root,module=None):
         if len(encode(report).encode())>MAX_REPORT_BYTES:raise ValueError('JSON contract report exceeds 2 MiB; select one exact --module')
         return report
 
+def pack_agent(report):
+    """Lossless table representation for agent context, not a standalone schema.
+
+    Numeric references address only this packet's tables. Each schema can be
+    reconstructed exactly before being handed to a standard validator.
+    """
+    if report.get('schema')!='portal-json-contracts-1':
+        raise ValueError('unsupported JSON contract report schema')
+    file_ids={};files=[]
+    node_ids={};nodes=[]
+    contract_ids={};packed_contracts=[]
+
+    def file_id(path,sha):
+        if path in file_ids:
+            i=file_ids[path]
+            if files[i]['sha256']!=sha:raise ValueError('inconsistent JSON contract source identity')
+            return i
+        i=len(files);file_ids[path]=i;files.append({'path':path,'sha256':sha});return i
+
+    def schema_id(schema):
+        key=encode(schema)
+        if key in node_ids:return node_ids[key]
+        row=dict(schema)
+        if 'properties' in row:row['properties']={n:schema_id(s) for n,s in row['properties'].items()}
+        if 'items' in row:row['items']=schema_id(row['items'])
+        if 'anyOf' in row:row['anyOf']=[schema_id(s) for s in row['anyOf']]
+        i=len(nodes);node_ids[key]=i;nodes.append(row);return i
+
+    def contract_id(contract):
+        key=encode(contract)
+        if key in contract_ids:return contract_ids[key]
+        if fingerprint(contract['schema'])!=contract['schemaDigest']:
+            raise ValueError('inconsistent JSON contract schema digest')
+        row={k:v for k,v in contract.items() if k!='schema'}
+        row['schemaNode']=schema_id(contract['schema'])
+        i=len(packed_contracts);contract_ids[key]=i;packed_contracts.append(row);return i
+
+    roots=[]
+    for row in report['roots']:
+        if set(row)!={'root','sha256','inputs','contracts'}:
+            raise ValueError('unsupported JSON contract root representation')
+        roots.append({'root':file_id(row['root'],row['sha256']),
+                      'inputs':[file_id(f['path'],f['sha256']) for f in row['inputs']],
+                      'contracts':[contract_id(c) for c in row['contracts']]})
+    return {'schema':'portal-json-contracts-agent-1',
+            'encoding':'Within schemaNodes, properties values, items and anyOf entries are schema node indices. Reconstruct before validation.',
+            'reportDigest':fingerprint(report),
+            'report':{k:v for k,v in report.items() if k!='roots'},
+            'files':files,'schemaNodes':nodes,'contracts':packed_contracts,'roots':roots}
+
+
 def render(report,style):
     def bounded(text):
         if len(text.encode())>MAX_REPORT_BYTES:raise ValueError('rendered JSON contract exceeds 2 MiB; use compact format or select one exact --module')
         return text
+    if style=='agent':return bounded(encode(pack_agent(report)))
     if style=='compact':return bounded(encode(report))
     if style=='json':return bounded(json.dumps(report,indent=2,ensure_ascii=False))
     from portal_guide import safe_text

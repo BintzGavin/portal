@@ -1,0 +1,60 @@
+{
+  "release": "1.22.0-rc.90",
+  "baseline": "1c292d2050359a85a3e93fe231f58e08c1792077",
+  "scope": "Optional lossless indexed structural JSON contract report; no native codec change or validator-ready packet.",
+  "source_manifest_sha256": "50151afc17166b6153e19a4a15cb654828533a25c6fbd8562afa624fad9926a1",
+  "kit_manifest_sha256": "2c49827484bbdd1cedc2fe92cbf8b73a1b4b5e55f726a02bdb84aa0e3d725d4e",
+  "unsigned_source_archive_sha256": "6b56ef2f30fc223dcb9b56f1813e1753e74651bb6b9bb1fd693f9a3c88209ef2",
+  "source_controls": "Actual GCC CLI on two unrelated checked apps, full and entry-scoped reports, deterministic exact reconstructed compact reports, empty packet, baseline unchanged except manifest digest; independent 59 synthetic identity/exact integer/digest and malformed cases.",
+  "measurements": [
+    {
+      "agentBytes": 6744,
+      "app": "inventory",
+      "compactBytes": 12982,
+      "gzipAgentBytes": 2205,
+      "gzipCompactBytes": 2105,
+      "schemaNodes": 16,
+      "scope": "all"
+    },
+    {
+      "agentBytes": 5965,
+      "app": "inventory",
+      "compactBytes": 6855,
+      "gzipAgentBytes": 2070,
+      "gzipCompactBytes": 1917,
+      "schemaNodes": 15,
+      "scope": "entry"
+    },
+    {
+      "agentBytes": 5320,
+      "app": "telemetry",
+      "compactBytes": 10081,
+      "gzipAgentBytes": 1996,
+      "gzipCompactBytes": 1888,
+      "schemaNodes": 13,
+      "scope": "all"
+    },
+    {
+      "agentBytes": 4732,
+      "app": "telemetry",
+      "compactBytes": 5497,
+      "gzipAgentBytes": 1855,
+      "gzipCompactBytes": 1709,
+      "schemaNodes": 12,
+      "scope": "entry"
+    }
+  ],
+  "installed": {
+    "source_gcc": "passed",
+    "image_gcc": "passed",
+    "native_doctor_verify_upgrade_rollback_reselect": "passed",
+    "log_sha256": {
+      "installed-image.log": "56b4af34a492a8dc4c568e82e30e6c01834a29e1ce3c6debddae661b5f473bd4",
+      "source-lifecycle.log": "16841f4418d0ac07390eff550415b4a4a104e39e4946c74c58c2978c243f477d",
+      "image-lifecycle.log": "37d25aa516c6c7a7b58c3d1dbca47063a0909e225b6e9d01ccf30ff9d3942b3f",
+      "installed-source.log": "041c0a1441ec15a2384cb2c8eb65c16dd906ec7a910a302d5144a6f45e334d16"
+    }
+  },
+  "independent_review": "Scoped source GO; independent exact reconstruction and rejection suite.",
+  "limitations": "Raw output savings on repeated reports, gzip larger in these four measurements, tiny reports can be larger; no token, cognition, general speed or agent productivity claim. Clang not rerun for this Python presentation-only change."
+}

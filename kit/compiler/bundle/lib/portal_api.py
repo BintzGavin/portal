@@ -206,8 +206,8 @@ def main(argv=None):
     a=p.parse_args(argv)
     try:
         if a.json_contracts:
-            if a.callables or a.origin is not None or a.at is not None or a.stdlib is not None or a.builtin or a.intrinsics or a.batch is not None or a.effects or a.contains or a.query is not None or a.format=='agent':
-                raise ApiError('--json-contracts requires graph-v1 project and optional exact manifest --module; excludes other API lookup modes and agent format')
+            if a.callables or a.origin is not None or a.at is not None or a.stdlib is not None or a.builtin or a.intrinsics or a.batch is not None or a.effects or a.contains or a.query is not None:
+                raise ApiError('--json-contracts requires graph-v1 project and optional exact manifest --module; excludes other API lookup modes')
             from portal_json_contract import analyze,render
             report=analyze(portal_workspace.locate(a.project or pathlib.Path.cwd()),a.module)
             print(render(report,a.format));return 0

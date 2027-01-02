@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.89
+# Portal source kit · 1.22.0-rc.90
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -153,3 +153,5 @@ Use `portal callers --outgoing total --module src/inventory.portal --depth 2 --f
 ## Discover checked JSON contracts
 
 Inspect actual checked typed JSON document shapes with `portal api --json-contracts --project . --format compact` and optionally `--module src/main.portal` for one exact manifest root. `contracts[].schema` is a standalone JSON Schema structural projection and `operations` names the observed typed JSON read/write operations; x-portal-* annotations retain nominal identities, exact decimal integer bounds and presence/storage semantics. This does not replace the native decoder or prove a runtime endpoint exists. Native lexical token/duplicate-key, UTF-8, finite conversion and resource limits remain stricter. No data sample is read or program executed.
+
+For repeated multi-root reports, `--format agent` optionally emits `portal-json-contracts-agent-1`, an indexed, lossless packet. Each root references entries in `files` and `contracts`, and each contract references `schemaNodes`. Within a schema node, property values, `items`, and `anyOf` entries are packet-local indices. Expand those references before using a standard JSON Schema validator. `schemaDigest` hashes the reconstructed schema and `reportDigest` hashes the complete reconstructed report; both use SHA-256 over UTF-8 sorted-key compact JSON with ASCII escapes, no trailing newline, and exact integer values. Use a lossless integer parser for 64-bit bounds, not ordinary JavaScript numbers. Compact remains the default, and small or transport-compressed packets may be larger in agent format.

@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.89.** [Native qualification](qa/release-qualification-rc89.json) and [actual checked JSON contract tests](qa/json-contracts/run.py) cover structural JSON contract discovery on Linux x86-64 GNU. Source bundle manifest SHA-256: `a6c4fa5412ba9246ff5399d1b79f4b1267a5b4b9635b78b3ce5eaefc6e33ee94`.
+**Current recorded release: 1.22.0-rc.90.** [Qualification](qa/release-qualification-rc90.json) and [lossless indexed report tests](qa/json-contract-agent/run.py) cover optional compact indexed JSON contract reports. Source bundle manifest SHA-256: `50151afc17166b6153e19a4a15cb654828533a25c6fbd8562afa624fad9926a1`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Exact reconstruction, repeated-root deduplication and legacy compact reports verified on two actual checked projects. Raw report bytes fell 13–48%; gzip output grew. This is an optional representation, not a token, compiler speed or agent productivity claim. Both managed source and image GCC installations, upgrade, rollback and reselection passed. Two identical unsigned source archives SHA-256 `6b56ef2f30fc223dcb9b56f1813e1753e74651bb6b9bb1fd693f9a3c88209ef2`.
+
+### Previous RC89 qualification
+
+**Previous recorded release: 1.22.0-rc.89.** [Native qualification](qa/release-qualification-rc89.json) and [actual checked JSON contract tests](qa/json-contracts/run.py) cover structural JSON contract discovery on Linux x86-64 GNU. Source bundle manifest SHA-256: `a6c4fa5412ba9246ff5399d1b79f4b1267a5b4b9635b78b3ce5eaefc6e33ee94`.
 
 > The structural report reflects concrete checked typed codec instances, including those in checked but pruned code. It does not prove a runtime endpoint is reachable or replace the native decoder's token, encoding, resource-bound or finite-value checks.
 
