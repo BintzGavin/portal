@@ -3,8 +3,18 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.85.** [Native qualification](qa/release-qualification-rc85.json) and [actual C/Python array host tests](qa/native-record-array-export/run.py) cover explicit bounded record-array exports on Linux x86-64 GNU. Source bundle manifest SHA-256: `73c9d58b9483439dc3193f1402f27c6d8e6bac715c2444914ecd3866fa19a986`.
+**Current recorded release: 1.22.0-rc.86.** [Native qualification](qa/release-qualification-rc86.json) and [independent application tests](qa/generic-argument-inference/run.py) cover conservative argument-only generic type inference on Linux x86-64 GNU. Source bundle manifest SHA-256: `b75ea32613e3f598280e7bbd314c6656c7710fedc5551177cdb5853078b7f382`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Generic function calls can infer all type parameters from known argument types, using the same existing monomorphization and checked lowering. Explicit calls remain available. Return context, unknown/conflicting bindings, coercion and polymorphic recursion do not establish new inference behavior.
+
+Two actual multi-module inventory and dispatch programs in ordinary, typed callable, graph and graph-typed compilation passed native GCC and Clang independent outputs. Candidate inferred and explicit generated C were byte-identical to previous explicit programs; inferred source was smaller in these examples, not a general speed claim. Fifteen focused compiler controls and independent source/actual compiler lexical shadowing, recursion, conflict and nested calls passed. Existing native structured control-flow workloads, typed/graph generic callback checks, ownership cleanup and syntax/scope controls passed, as did same-driver legacy ordinary executable comparison.
+
+Both actual installed profiles passed the same independent receipt; managed upgrade, rollback and reselection passed. Two identical unsigned source archives SHA-256 `68403a54d421e45a08243d44d3a4f9b817efa234e326421b2b18ee627f8212d1`.
+
+### Previous RC85 qualification
+
+**Previous recorded release: 1.22.0-rc.85.** [Native qualification](qa/release-qualification-rc85.json) and [actual C/Python array host tests](qa/native-record-array-export/run.py) cover explicit bounded record-array exports on Linux x86-64 GNU. Source bundle manifest SHA-256: `73c9d58b9483439dc3193f1402f27c6d8e6bac715c2444914ecd3866fa19a986`.
 
 ABI3 uses caller-owned fixed-width flat record arrays, bounded 0–8192 rows, and Portal-owned vector copies. Checked results stage member copies and publish after cleanup. More-space writes required count only; shape, app-error, trap and allocation-failure paths preserve outputs. ABI1/2 and shared/static output remain unchanged. Correctly aligned, stable, nonoverlapping trusted buffers are required; no arbitrary host pointer or sandbox guarantee.
 

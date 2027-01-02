@@ -41,3 +41,29 @@ A return value is evaluated before cleanup. A block within an arena runs its reg
 Registration is supported in ordinary named functions, conditional branches, loop bodies, and nested arena blocks. Lambda bodies, named workers, policies, and prepared opaque-resource functions remain unsupported. A cleanup must be a named ordinary Portal void function, not an intrinsic, native callback or ignored checked result. Process termination, traps and external side-effect rollback are not guaranteed.
 
 For example, an ordinary file-processing loop can register cleanup after opening a reader, then use `continue`, `break`, or `?` without duplicating the close path. The cleanup wrapper must handle its own checked result.
+
+
+## Infer generic function arguments
+
+When the declared argument types uniquely determine every type parameter,
+call a generic function without spelling out its type arguments:
+
+```portal
+fn identity<T>(item:T)->T { return item; }
+fn main()->i64{
+ let value:i64=42;
+ let same:i64=identity(value);
+ return same-42;
+}
+```
+
+Here `identity(value)` selects the same specialization as
+`identity::<i64>(value)`. The compiler uses the known argument types,
+including typed local variables, checked call results and supported
+container shapes. The normal checked compiler still validates the call.
+
+Inference is argument-only: it does not infer a type parameter solely
+from the expected result. Use explicit `::<Type>` arguments if a type
+is unknown or cannot be inferred uniquely. Conflicting nominal types
+or integer widths are not silently converted. Existing explicit calls,
+ordinary monomorphization and native execution semantics remain unchanged.

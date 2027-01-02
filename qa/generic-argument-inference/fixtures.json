@@ -1,0 +1,282 @@
+{
+  "apps": [
+    {
+      "name": "inventory",
+      "files": {
+        "lib.portal": "pub record Stock { sku:i64; units:i64; cost:i64; }\npub fn first<T>(rows:vec<T>)->result<T>{return try_get(rows,0);}\npub fn select<T>(a:T,b:T,choose:bool)->T{if choose{return a;}return b;}\npub fn retain<T>(x:T)->T{return x;}\npub fn replenish(row:Stock,n:i64)->Stock{return Stock(row.sku,row.units+n,row.cost);}\n",
+        "main.portal": "use \"lib.portal\" as inv;\nfn calculate(n:i64)->result<i64>{\n arena {\n  let rows:vec<inv::Stock>=vec_new<inv::Stock>();\n  push(rows,inv::Stock(17,n,5));push(rows,inv::Stock(29,4,11));\n  let first:inv::Stock=inv::first(rows)?;\n  let next:inv::Stock=inv::replenish(first,2);\n  let chosen:inv::Stock=inv::select(next,get(rows,1),n>=3);\n  let amount:i64=inv::retain(chosen.units)*inv::retain(chosen.cost);\n  let code:i64=inv::retain(41);\n  if n<3{\n   let code:str=inv::retain(\"small\");\n   print(inv::retain(code));print(\"|\");\n  }\n  print_i64(inv::retain(code));print(\"|\");\n  return ok<i64>(amount);\n }\n}\nfn main()->i64{\n let n:i64=value(parse_i64(arg(1)));\n let r:result<i64>=calculate(n);\n if !is_ok(r){return 2;}\n print_i64(value(r));return 0;\n}\n"
+      },
+      "explicit": {
+        "main.portal": [
+          [
+            "inv::first(rows)",
+            "inv::first::<inv::Stock>(rows)"
+          ],
+          [
+            "inv::select(next,get(rows,1),n>=3)",
+            "inv::select::<inv::Stock>(next,get(rows,1),n>=3)"
+          ],
+          [
+            "inv::retain(chosen.units)",
+            "inv::retain::<i64>(chosen.units)"
+          ],
+          [
+            "inv::retain(chosen.cost)",
+            "inv::retain::<i64>(chosen.cost)"
+          ],
+          [
+            "inv::retain(41)",
+            "inv::retain::<i64>(41)"
+          ],
+          [
+            "inv::retain(\"small\")",
+            "inv::retain::<str>(\"small\")"
+          ],
+          [
+            "print(inv::retain(code))",
+            "print(inv::retain::<str>(code))"
+          ],
+          [
+            "print_i64(inv::retain(code))",
+            "print_i64(inv::retain::<i64>(code))"
+          ]
+        ]
+      },
+      "cases": [
+        [
+          "0",
+          "small|41|44"
+        ],
+        [
+          "2",
+          "small|41|44"
+        ],
+        [
+          "3",
+          "41|25"
+        ],
+        [
+          "17",
+          "41|95"
+        ],
+        [
+          "41",
+          "41|215"
+        ]
+      ],
+      "typed_files": {
+        "lib.portal": "pub record Stock { sku:i64; units:i64; cost:i64; }\npub fn first<T>(rows:vec<T>)->result<T>{return try_get(rows,0);}\npub fn select<T>(a:T,b:T,choose:bool)->T{if choose{return a;}return b;}\npub fn retain<T>(x:T)->T{return x;}\npub fn replenish(row:Stock,n:i64)->Stock{return Stock(row.sku,row.units+n,row.cost);}\npub fn project<T,U>(op:fn(T)->U,row:T)->U{return op(row);}\n",
+        "main.portal": "use \"lib.portal\" as inv;\nfn calculate(n:i64)->result<i64>{\n arena {\n  let rows:vec<inv::Stock>=vec_new<inv::Stock>();\n  push(rows,inv::Stock(17,n,5));push(rows,inv::Stock(29,4,11));\n  let first:inv::Stock=inv::first(rows)?;\n  let next:inv::Stock=inv::replenish(first,2);\n  let chosen:inv::Stock=inv::select(next,get(rows,1),n>=3);\n  let quote:fn(inv::Stock)->i64=lambda()(r:inv::Stock)->i64{return r.units*r.cost;};\n  let amount:i64=inv::project(quote,chosen);\n  let code:i64=inv::retain(41);\n  if n<3{\n   let code:str=inv::retain(\"small\");\n   print(inv::retain(code));print(\"|\");\n  }\n  print_i64(inv::retain(code));print(\"|\");\n  return ok<i64>(amount);\n }\n}\nfn main()->i64{\n let n:i64=value(parse_i64(arg(1)));\n let r:result<i64>=calculate(n);\n if !is_ok(r){return 2;}\n print_i64(value(r));return 0;\n}\n"
+      },
+      "typed_explicit": {
+        "main.portal": [
+          [
+            "inv::first(rows)",
+            "inv::first::<inv::Stock>(rows)"
+          ],
+          [
+            "inv::select(next,get(rows,1),n>=3)",
+            "inv::select::<inv::Stock>(next,get(rows,1),n>=3)"
+          ],
+          [
+            "inv::retain(41)",
+            "inv::retain::<i64>(41)"
+          ],
+          [
+            "inv::retain(\"small\")",
+            "inv::retain::<str>(\"small\")"
+          ],
+          [
+            "print(inv::retain(code))",
+            "print(inv::retain::<str>(code))"
+          ],
+          [
+            "print_i64(inv::retain(code))",
+            "print_i64(inv::retain::<i64>(code))"
+          ],
+          [
+            "inv::project(quote,chosen)",
+            "inv::project::<inv::Stock,i64>(quote,chosen)"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "dispatch",
+      "files": {
+        "rules.portal": "pub fn fallback<T>(x:result<T>,alt:T)->T{if is_ok(x){return value(x);}return alt;}\npub fn relay<T>(x:T)->T{return x;}\npub fn apply<T>(x:T)->T{return relay(x);}\npub fn head<T>(rows:vec<T>)->result<T>{return try_get(rows,0);}\npub fn settle<T>(x:T,remaining:i64)->T{if remaining==0{return x;}return settle(x,remaining-1);}\n",
+        "east.portal": "pub record Task { id:i64; weight:i64; }\npub fn create(n:i64)->Task{return Task(701,n+3);}\n",
+        "west.portal": "pub record Task { id:i64; weight:i64; }\npub fn create(n:i64)->Task{return Task(901,n*2);}\n",
+        "main.portal": "use \"rules.portal\" as rules;\nuse \"east.portal\" as east;\nuse \"west.portal\" as west;\nfn dispatch(n:i64)->i64{\n let east_rows:vec<east::Task>=vec_new<east::Task>();\n if n>=4{push(east_rows,east::create(n));}\n let east_default:east::Task=east::Task(0,2);\n let e:east::Task=rules::fallback(rules::head(east_rows),east_default);\n let w:west::Task=rules::apply(west::create(n));\n let preserved:i64=rules::settle(e.weight+w.weight,3);\n let flags:u16=rules::relay(65535u16);\n print_i64(e.id);print(\"|\");print_i64(w.id);print(\"|\");if flags!=65535u16{return -1;}\n return preserved;\n}\nfn main()->i64{\n let n:i64=value(parse_i64(arg(1)));\n print_i64(dispatch(n));return 0;\n}\n"
+      },
+      "explicit": {
+        "rules.portal": [
+          [
+            "return relay(x);",
+            "return relay::<T>(x);"
+          ],
+          [
+            "return settle(x,remaining-1);",
+            "return settle::<T>(x,remaining-1);"
+          ]
+        ],
+        "main.portal": [
+          [
+            "rules::fallback(rules::head(east_rows),east_default)",
+            "rules::fallback::<east::Task>(rules::head::<east::Task>(east_rows),east_default)"
+          ],
+          [
+            "rules::apply(west::create(n))",
+            "rules::apply::<west::Task>(west::create(n))"
+          ],
+          [
+            "rules::settle(e.weight+w.weight,3)",
+            "rules::settle::<i64>(e.weight+w.weight,3)"
+          ],
+          [
+            "rules::relay(65535u16)",
+            "rules::relay::<u16>(65535u16)"
+          ]
+        ]
+      },
+      "cases": [
+        [
+          "0",
+          "0|901|2"
+        ],
+        [
+          "3",
+          "0|901|8"
+        ],
+        [
+          "4",
+          "701|901|15"
+        ],
+        [
+          "17",
+          "701|901|54"
+        ]
+      ],
+      "typed_files": {
+        "rules.portal": "pub fn fallback<T>(x:result<T>,alt:T)->T{if is_ok(x){return value(x);}return alt;}\npub fn relay<T>(x:T)->T{return x;}\npub fn apply<T>(x:T)->T{return relay(x);}\npub fn head<T>(rows:vec<T>)->result<T>{return try_get(rows,0);}\npub fn settle<T>(x:T,remaining:i64)->T{if remaining==0{return x;}return settle(x,remaining-1);}\npub fn transform<T,U>(op:fn(T)->U,x:T)->U{return op(x);}\n",
+        "east.portal": "pub record Task { id:i64; weight:i64; }\npub fn create(n:i64)->Task{return Task(701,n+3);}\n",
+        "west.portal": "pub record Task { id:i64; weight:i64; }\npub fn create(n:i64)->Task{return Task(901,n*2);}\n",
+        "main.portal": "use \"rules.portal\" as rules;\nuse \"east.portal\" as east;\nuse \"west.portal\" as west;\nfn dispatch(n:i64)->i64{\n let east_rows:vec<east::Task>=vec_new<east::Task>();\n if n>=4{push(east_rows,east::create(n));}\n let east_default:east::Task=east::Task(0,2);\n let e:east::Task=rules::fallback(rules::head(east_rows),east_default);\n let w:west::Task=rules::apply(west::create(n));\n let weight:fn(east::Task)->i64=lambda()(x:east::Task)->i64{return x.weight;};\n let preserved:i64=rules::settle(rules::transform(weight,e)+w.weight,3);\n let flags:u16=rules::relay(65535u16);\n print_i64(e.id);print(\"|\");print_i64(w.id);print(\"|\");if flags!=65535u16{return -1;}\n return preserved;\n}\nfn main()->i64{\n let n:i64=value(parse_i64(arg(1)));\n print_i64(dispatch(n));return 0;\n}\n"
+      },
+      "typed_explicit": {
+        "rules.portal": [
+          [
+            "return relay(x);",
+            "return relay::<T>(x);"
+          ],
+          [
+            "return settle(x,remaining-1);",
+            "return settle::<T>(x,remaining-1);"
+          ]
+        ],
+        "main.portal": [
+          [
+            "rules::fallback(rules::head(east_rows),east_default)",
+            "rules::fallback::<east::Task>(rules::head::<east::Task>(east_rows),east_default)"
+          ],
+          [
+            "rules::apply(west::create(n))",
+            "rules::apply::<west::Task>(west::create(n))"
+          ],
+          [
+            "rules::relay(65535u16)",
+            "rules::relay::<u16>(65535u16)"
+          ],
+          [
+            "rules::settle(rules::transform(weight,e)+w.weight,3)",
+            "rules::settle::<i64>(rules::transform::<east::Task,i64>(weight,e)+w.weight,3)"
+          ]
+        ]
+      }
+    }
+  ],
+  "controls": [
+    {
+      "name": "return_only",
+      "source": "fn create<T>()->result<T>{return err<T>(\"none\");} fn main()->i64{let r:result<i64>=create();return 0;}",
+      "bad": "cannot infer T"
+    },
+    {
+      "name": "conflict",
+      "source": "fn keep<T>(a:T,b:T)->T{return a;} fn main()->i64{return keep(1,1u8);}",
+      "bad": "conflicting argument types"
+    },
+    {
+      "name": "nominal",
+      "source": "record East{v:i64;} record West{v:i64;} fn keep<T>(a:T,b:T)->T{return a;} fn main()->i64{let a:East=East(1);let b:West=West(1);let c:East=keep(a,b);return c.v;}",
+      "bad": "conflicting argument types"
+    },
+    {
+      "name": "shadow",
+      "source": "fn keep<T>(a:T)->T{return a;} fn main()->i64{let keep:i64=1;return keep(1);}",
+      "bad": "shadowed generic function"
+    },
+    {
+      "name": "bad_outer",
+      "source": "fn first<T>(a:vec<T>)->result<T>{return try_get(a,0);} fn main()->i64{let r:result<i64>=first(1);return 0;}",
+      "bad": "incompatible argument type"
+    },
+    {
+      "name": "unsupported",
+      "source": "enum E{A(i64);} fn keep<T>(a:T)->T{return a;} fn main()->i64{let e:E=E::A(1);let q:E=keep(e);return 0;}",
+      "bad": "unsupported concrete type argument"
+    },
+    {
+      "name": "recursion",
+      "source": "fn keep<T>(a:T)->T{if true{let x:u8=keep(1u8);}return a;} fn main()->i64{return keep(1);}",
+      "bad": "polymorphic recursion"
+    },
+    {
+      "name": "bad_declaration",
+      "source": "fn keep<T>(a:T)->T{return a;} fn main()->i64{let x:bool=1;let y:bool=keep(x);return 0;}",
+      "bad": "expected bool, got i64"
+    },
+    {
+      "name": "explicit_return_only",
+      "source": "fn create<T>()->result<T>{return err<T>(\"none\");} fn main()->i64{let r:result<i64>=create::<i64>();if is_ok(r){return 1;}return 0;}",
+      "good": true
+    },
+    {
+      "name": "wrapper",
+      "source": "fn count<T>(rows:map<i64,T>)->i64{return map_length(rows);} fn view<T>(rows:T[])->i64{return count_of<T>(rows);} fn main()->i64{let m:map<i64,str>=map_new<i64,str>();map_store(m,1,\"x\");let v:vec<i64>=vec_new<i64>();push(v,1);let f:i64[]=value(freeze<i64>(v));return count(m)+view(f)-2;}",
+      "good": true
+    },
+    {
+      "name": "payload_binding",
+      "source": "enum E{A(i64);B;} fn keep<T>(x:T)->T{return x;} fn main()->i64{let e:E=E::A(7);match e{E::A(x){return keep(x)-7;} E::B{return 2;}}}",
+      "good": true
+    },
+    {
+      "name": "typed_record",
+      "source": "record Box<T>{value:T;} fn unwrap<T>(x:Box<T>)->T{return x.value;} fn main()->i64{let b:Box<i64>=Box::<i64>(12);return unwrap(b)-12;}",
+      "good": true,
+      "typed": true
+    },
+    {
+      "name": "typed_callable",
+      "source": "fn apply<T,U>(op:fn(T)->U,x:T)->U{return op(x);} fn main()->i64{let op:fn(i64)->str=lambda()(x:i64)->str{return i64_text(x);};let s:str=apply(op,42);if eq(s,\"42\"){return 0;}return 1;}",
+      "good": true,
+      "typed": true
+    },
+    {
+      "name": "effect",
+      "source": "fn noisy<T>(x:T)->T{print(\"side\");return x;} fn main()->i64{return noisy(0);}",
+      "good": true,
+      "effect": true
+    }
+  ],
+  "alias_conflict": {
+    "name": "alias_conflict",
+    "files": {
+      "east.portal": "pub record Task { id:i64; weight:i64; }\npub fn create(n:i64)->Task{return Task(701,n+3);}\n",
+      "west.portal": "pub record Task { id:i64; weight:i64; }\npub fn create(n:i64)->Task{return Task(901,n*2);}\n",
+      "main.portal": "use \"east.portal\" as east;use \"west.portal\" as west;fn choose<T>(a:T,b:T)->T{return a;}fn main()->i64{let e:east::Task=east::create(3);let w:west::Task=west::create(3);let x:east::Task=choose(e,w);return x.id;}"
+    },
+    "bad": "conflicting argument types"
+  }
+}

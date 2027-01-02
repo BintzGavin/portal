@@ -1,0 +1,75 @@
+{
+  "release": "1.22.0-rc.86",
+  "baseline": "72321a5cd6b6e0919229dcaf0306c46d0254c1b3",
+  "scope": "Conservative argument-only generic specialization inference. No inference from result context, unchecked conversion, new runtime dispatch, or polymorphic recursion.",
+  "source_manifest_sha256": "b75ea32613e3f598280e7bbd314c6656c7710fedc5551177cdb5853078b7f382",
+  "unsigned_source_archive_sha256": "68403a54d421e45a08243d44d3a4f9b817efa234e326421b2b18ee627f8212d1",
+  "installed_qualification": {
+    "baseline_compared": true,
+    "controls": 15,
+    "native_applications": [
+      {
+        "app": "inventory",
+        "explicit_source_bytes": 1122,
+        "generated_c_sha256": "6c48862bb94ab87d1c9bf19c2d0b22290406384356e9d88918a338dabfed76a3",
+        "inferred_source_bytes": 1052,
+        "mode": "ordinary"
+      },
+      {
+        "app": "inventory",
+        "explicit_source_bytes": 1246,
+        "generated_c_sha256": "9742aa2cdb822300806d26665e2a374627d2fa919461553e1619e008ef175895",
+        "inferred_source_bytes": 1172,
+        "mode": "typed"
+      },
+      {
+        "app": "inventory",
+        "explicit_source_bytes": 1122,
+        "generated_c_sha256": "ae0e48b01264aeeb88f2df6d8bd650e08afaf4c96086d6029d7a3999ee421b2a",
+        "inferred_source_bytes": 1052,
+        "mode": "graph"
+      },
+      {
+        "app": "inventory",
+        "explicit_source_bytes": 1246,
+        "generated_c_sha256": "d5d84591ceb09cb331053d63ca29eca421105437395e7633d8d7d159d4429247",
+        "inferred_source_bytes": 1172,
+        "mode": "graph-typed"
+      },
+      {
+        "app": "dispatch",
+        "explicit_source_bytes": 1228,
+        "generated_c_sha256": "bee0873fd76b6f548e78bfcdcd644994515e7e2da471b8f92c34fe638370d57b",
+        "inferred_source_bytes": 1162,
+        "mode": "ordinary"
+      },
+      {
+        "app": "dispatch",
+        "explicit_source_bytes": 1400,
+        "generated_c_sha256": "856af4b6be2192d479d53309ab6c3e530a155600de87cfcf4616c401968b9d73",
+        "inferred_source_bytes": 1316,
+        "mode": "typed"
+      },
+      {
+        "app": "dispatch",
+        "explicit_source_bytes": 1228,
+        "generated_c_sha256": "74fe242a278929f7277d56bc7dc705582f9ee3b7cc5a6198ce1a9ca12a4983de",
+        "inferred_source_bytes": 1162,
+        "mode": "graph"
+      },
+      {
+        "app": "dispatch",
+        "explicit_source_bytes": 1400,
+        "generated_c_sha256": "38e61b7fb227a860b7c02f06133ea3f23266d116e94052376c9ae2d1af83fb64",
+        "inferred_source_bytes": 1316,
+        "mode": "graph-typed"
+      }
+    ]
+  },
+  "installed_record_sha256": "ffedf567e184e1ae275bf5bcb83f4334a35c0514a3b1612b980480fe75ae842a",
+  "native_hosts": "Actual GCC/Clang 2 multi-module applications in ordinary, typed callable, graph and graph-typed; independent executable oracles and baseline explicit/candidate explicit/inferred C byte-identical. 15 focused compiler controls, same installed source and image result.",
+  "legacy": "Actual existing structured control flow native tests 13 file-batch workloads across each of ordinary/graph/typed, nested loops and inferred arenas, generic real callbacks, six type/scope negatives each. Same-driver ordinary checked-total executable byte identical.",
+  "independent": "Scoped source GO, actual lexical shadowing, loops, nested calls, checked results, same-type recursion; prior explicit C exact, wrong widths/return-only/polymorphic recursion rejects.",
+  "installed": "Both actual installed profiles pass, upgrade/rollback/reselection and inventory verified.",
+  "deterministic_packages": true
+}

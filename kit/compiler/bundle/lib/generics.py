@@ -74,6 +74,12 @@ def specialize(program, native_types, builtins, Error):
             return 'result<'+subst(t[7:-1],env)+'>'
         return t
 
+    resolved_returns={}
+    inference=None
+    if templates:
+        from generic_inference import ArgumentInference
+        inference=ArgumentInference(records,ordinary,builtins,templates,resolved_returns,subst,Error)
+
     def instantiate(name, args):
         if name not in templates:
             raise Error('explicit type arguments on non-generic function '+name)
@@ -100,47 +106,55 @@ def specialize(program, native_types, builtins, Error):
         instances[key] = tag
         labels[tag] = name+'::<'+','.join(args)+'>'
         env = dict(zip(params,args))
+        concrete_params=[(n,subst(t,env)) for n,t in p];concrete_return=subst(r,env)
+        resolved_returns[tag]=concrete_return
         active.append(key)
         try:
-            concrete = carry(function,(tag,[(n,subst(t,env)) for n,t in p],subst(r,env),walk_block(body,env)))
+            concrete = carry(function,(tag,concrete_params,concrete_return,walk_block(body,env,dict(concrete_params))))
         finally:
             active.pop()
         pending.append(concrete)
         return tag
 
-    def expr(e,env):
+    def expr(e,env,scope):
         if e is None:return None
         k=e[0]
         if k=='call':
             if e[1] in templates:
-                raise Error('generic function '+e[1]+' requires explicit ::<Type> arguments')
-            return (k,e[1],[expr(a,env) for a in e[2]])
+                if e[1] in scope:raise Error('shadowed generic function '+e[1]+' requires explicit ::<Type> arguments')
+                target=instantiate(e[1],inference.infer(e[1],e[2],scope,env))
+                return (k,target,[expr(a,env,scope) for a in e[2]])
+            return (k,e[1],[expr(a,env,scope) for a in e[2]])
         if k=='tcall':
             target=instantiate(e[1],[subst(t,env) for t in e[2]])
-            return ('call',target,[expr(a,env) for a in e[3]])
-        if k=='gcall':return (k,e[1],subst(e[2],env),[expr(a,env) for a in e[3]])
-        if k=='field':return (k,expr(e[1],env),e[2])
-        if k=='try':return (k,expr(e[1],env))
-        if k=='un':return (k,e[1],expr(e[2],env))
-        if k=='bin':return (k,e[1],expr(e[2],env),expr(e[3],env))
+            return ('call',target,[expr(a,env,scope) for a in e[3]])
+        if k=='gcall':return (k,e[1],subst(e[2],env),[expr(a,env,scope) for a in e[3]])
+        if k=='field':return (k,expr(e[1],env,scope),e[2])
+        if k=='try':return (k,expr(e[1],env,scope))
+        if k=='un':return (k,e[1],expr(e[2],env,scope))
+        if k=='bin':return (k,e[1],expr(e[2],env,scope),expr(e[3],env,scope))
         return e
 
-    def walk_block(ss,env):
+    def walk_block(ss,env,scope=None):
+        scope=dict(scope or {}) if templates else {}
         out=[]
         for s in ss:
             k=s[0]
-            if k=='def':out.append((k,s[1],s[2],subst(s[3],env),expr(s[4],env)))
-            elif k=='set':out.append((k,s[1],expr(s[2],env)))
-            elif k=='set_field':out.append((k,s[1],s[2],expr(s[3],env)))
-            elif k=='arena':out.append((k,walk_block(s[1],env)))
-            elif k=='if':out.append((k,expr(s[1],env),walk_block(s[2],env),walk_block(s[3],env)))
-            elif k=='match':out.append((k,expr(s[1],env),[[subst(en,env),v,walk_block(body,env)] for en,v,body in s[2]]))
-            elif k=='while':out.append((k,expr(s[1],env),walk_block(s[2],env)))
-            elif k in ('return','expr','defer'):out.append((k,expr(s[1],env)))
+            if k=='def':
+                t=subst(s[3],env)
+                out.append((k,s[1],s[2],t,expr(s[4],env,scope)))
+                if templates:scope[s[2]]=t
+            elif k=='set':out.append((k,s[1],expr(s[2],env,scope)))
+            elif k=='set_field':out.append((k,s[1],s[2],expr(s[3],env,scope)))
+            elif k=='arena':out.append((k,walk_block(s[1],env,scope)))
+            elif k=='if':out.append((k,expr(s[1],env,scope),walk_block(s[2],env,scope),walk_block(s[3],env,scope)))
+            elif k=='match':out.append((k,expr(s[1],env,scope),[[subst(en,env),v,walk_block(body,env,inference.arm_scope(scope,subst(en,env),v) if inference else scope)] for en,v,body in s[2]]))
+            elif k=='while':out.append((k,expr(s[1],env,scope),walk_block(s[2],env,scope)))
+            elif k in ('return','expr','defer'):out.append((k,expr(s[1],env,scope)))
             else:out.append(s)
         return [carry(original,value) for original,value in zip(ss,out)]
 
     for function in ordinary:
         name,p,r,b=function
-        emitted.append(carry(function,(name,p,r,walk_block(b,{}))))
+        emitted.append(carry(function,(name,p,r,walk_block(b,{},dict(p)))))
     return (records,emitted+pending),labels
