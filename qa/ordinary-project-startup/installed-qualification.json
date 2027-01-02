@@ -1,0 +1,162 @@
+[
+  {
+    "case": "source:isolated-check",
+    "exit": 1,
+    "stdout_sha256": "febb77a3e9baf205cff7c312f16871cf91e5ca50208d82b5e85cc836b7bb5382",
+    "stderr_sha256": "55ec57bfd631f0b66df5b1e9b79acdeca423928ecaa12c05a286d5c7fe650436"
+  },
+  {
+    "case": "source:isolated-test",
+    "exit": 1,
+    "stdout_sha256": "68168c67ffd9f5eb00dad9c3bc67e700094de56bfb7f9b63f4bafd3529d1465f",
+    "stderr_sha256": "55ec57bfd631f0b66df5b1e9b79acdeca423928ecaa12c05a286d5c7fe650436"
+  },
+  {
+    "case": "source:pythonpath",
+    "exit": 0,
+    "stdout_sha256": "d7f2efe2e1850bde40cc6be1a07b6cfb672cda07bbcbec8f9080dc6526c91428",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "case": "source:invalid-build",
+    "exit": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "f7aa69bb0650d7d5eddaf7d8f0fe844a1275e9ac1aac268e9e051de2dc86c459"
+  },
+  {
+    "profile": "source",
+    "compiler_version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+    "old_slot": "b3327f32668f370ebc2613138d93142d0f791e34c28b370bc769c3b54a1d755a",
+    "new_slot": "38ea22457321fc63931ef9c3738858c44ca8e92a983d4be41bc4e53980fe7a6b",
+    "suite": {
+      "catalog-binary": "de8153081949331dcc8099b1951107a63109c7e70bfa5b04f6a118bc9ac4184f",
+      "catalog-27": "b00548428e9cfcd6833971cd0ef2754d1d58885ab90267919e99c99659a4eaca",
+      "catalog-13079": "3082496b3d60c33400f845beb5c6b758322dcccc144046326be9e72f76445dc2",
+      "catalog-duplicate": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-bad-price": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-bad-label": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-extra-column": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-blank": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-bad-key": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-leading-zero": "773a8963086582fcd8b3a1e6263e8ea506537cf040d73cdf8c60010031169642",
+      "catalog-empty": "8896060a37f945955b411bc028e7c74d0869be541e6e2bfc33dc4aac0fb9e6f0",
+      "catalog-oversize": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-missing": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worker-binary": "115b3b083d4ffae63a290eee246e41b68da4a32b3f9f53480afd0295650aad23",
+      "worker-29": "ef8fd9f8dfd8a94a8de1621b64e91755c4716ae1eb8002d03278207f898ad597",
+      "worker-12007": "aa7900a9fbeefed0828d70c06ba49c45d4c0ef40d8e312b804646212b193a4b6",
+      "worker-empty": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "interactive_worker_frames": 29,
+      "warehouse-binary": "00153f7c500fbcb5cc48f97c9daee00833ded5458f1df642ba372997435f617d",
+      "vector-binary": "4cb8a5d9325981400f5d6c22dc8b5f8056cf06492b2a727ab4587d967c41b663"
+    },
+    "driver_operations": [
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax"
+    ],
+    "semantic_edit_binary_sha256": [
+      "00153f7c500fbcb5cc48f97c9daee00833ded5458f1df642ba372997435f617d",
+      "3e91763cde420f7cb293444024a4a4f4ebc266a84cbd64c71c454bd5e9e919e6",
+      "00153f7c500fbcb5cc48f97c9daee00833ded5458f1df642ba372997435f617d"
+    ],
+    "verified_upgrade": true,
+    "verified_rollback": true,
+    "verified_reselection": true
+  },
+  {
+    "case": "image:isolated-check",
+    "exit": 1,
+    "stdout_sha256": "febb77a3e9baf205cff7c312f16871cf91e5ca50208d82b5e85cc836b7bb5382",
+    "stderr_sha256": "55ec57bfd631f0b66df5b1e9b79acdeca423928ecaa12c05a286d5c7fe650436"
+  },
+  {
+    "case": "image:isolated-test",
+    "exit": 1,
+    "stdout_sha256": "68168c67ffd9f5eb00dad9c3bc67e700094de56bfb7f9b63f4bafd3529d1465f",
+    "stderr_sha256": "55ec57bfd631f0b66df5b1e9b79acdeca423928ecaa12c05a286d5c7fe650436"
+  },
+  {
+    "case": "image:pythonpath",
+    "exit": 0,
+    "stdout_sha256": "d7f2efe2e1850bde40cc6be1a07b6cfb672cda07bbcbec8f9080dc6526c91428",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "case": "image:invalid-build",
+    "exit": 1,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "f7aa69bb0650d7d5eddaf7d8f0fe844a1275e9ac1aac268e9e051de2dc86c459"
+  },
+  {
+    "profile": "image",
+    "compiler_version": "Debian clang version 19.1.7 (3+b1)",
+    "old_slot": "3f2a20e940c72fb27c265c5592bceb0451960d44b90b52b23451671bb8d736cb",
+    "new_slot": "2e59df66b23dd7130cd583d7c304672e22ed0c72ee8bd9c8032380537f6a9c09",
+    "suite": {
+      "catalog-binary": "98bed57c8ad6fb0e8dafc14eaa27208cd444baf7498d4b52d0ab1652c6334140",
+      "catalog-27": "b00548428e9cfcd6833971cd0ef2754d1d58885ab90267919e99c99659a4eaca",
+      "catalog-13079": "3082496b3d60c33400f845beb5c6b758322dcccc144046326be9e72f76445dc2",
+      "catalog-duplicate": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-bad-price": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-bad-label": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-extra-column": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-blank": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-bad-key": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-leading-zero": "773a8963086582fcd8b3a1e6263e8ea506537cf040d73cdf8c60010031169642",
+      "catalog-empty": "8896060a37f945955b411bc028e7c74d0869be541e6e2bfc33dc4aac0fb9e6f0",
+      "catalog-oversize": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog-missing": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worker-binary": "f300b12e6ce8eca30809a1f9303df940ca84e5255369714c6c6696fd1e7b6b19",
+      "worker-29": "ef8fd9f8dfd8a94a8de1621b64e91755c4716ae1eb8002d03278207f898ad597",
+      "worker-12007": "aa7900a9fbeefed0828d70c06ba49c45d4c0ef40d8e312b804646212b193a4b6",
+      "worker-empty": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "interactive_worker_frames": 29,
+      "warehouse-binary": "a7cc8069da762f013f77c620791216dc0a58e4a2cc2672dc7b720faa7f4da7a6",
+      "vector-binary": "5db4793f7a5d97ace14165199d6a3bbd177e867081fe4f796196e63d4d181415"
+    },
+    "driver_operations": [
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax",
+      "target",
+      "syntax"
+    ],
+    "semantic_edit_binary_sha256": [
+      "a7cc8069da762f013f77c620791216dc0a58e4a2cc2672dc7b720faa7f4da7a6",
+      "c223686992686c28d1a00072a1fceb98708432b1f52cb2e4cb656947e867880c",
+      "a7cc8069da762f013f77c620791216dc0a58e4a2cc2672dc7b720faa7f4da7a6"
+    ],
+    "verified_upgrade": true,
+    "verified_rollback": true,
+    "verified_reselection": true
+  }
+]

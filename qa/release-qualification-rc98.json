@@ -1,0 +1,40 @@
+{
+  "release": "1.22.0-rc.98",
+  "baseline": "75e6a17c142944b982f5a7a9d1b8bcb266db314d",
+  "source_manifest_sha256": "38ea22457321fc63931ef9c3738858c44ca8e92a983d4be41bc4e53980fe7a6b",
+  "kit_manifest_sha256": "4e1f6a3da1c4f721b6c361428f4e6a70a4e38e001acdd61d0119b49665c3bb34",
+  "unsigned_source_archive_sha256": "4354a81787e95c1b1dcfdb2900bb851fac0947e9a3634d42e6660aeb51c009db",
+  "scope": "Standard Linux ordinary project launch and per-invocation compiler implementation loading; fresh compiler process per root, native validation retained.",
+  "fresh_installed": {
+    "warehouse_check_paired_cpu_medians_ms": {
+      "source": {
+        "rc97": 2224.555,
+        "rc98": 1004.923
+      },
+      "image": {
+        "rc97": 2755.208,
+        "rc98": 1437.4579999999999
+      }
+    },
+    "source_image_upgrade_rollback_reselection": "pass",
+    "held_native_output_binary_and_edit_restore": "pass",
+    "native_driver_calls": "9 target + 9 syntax, identical",
+    "pythonpath_and_isolated_invalid_build": "pass",
+    "deterministic_source_archive": "two independently built archives and five-file checks pass"
+  },
+  "historical_before_snapshot_loss": "Exact code overlay was previously measured against RC97 across 120 samples; raw files unavailable after snapshot rollback. Recovered source hashes verified and fresh installed cohort retained. See EVIDENCE.md.",
+  "limitations": [
+    "Linux ordinary standard launcher only; existing customized startup path retained",
+    "Process peak RSS, not aggregate PSS",
+    "No persistent cache or new ABI",
+    "No claim broad Blood/Rust or universal speed superiority"
+  ],
+  "evidence_sha256": {
+    "ordinary-project-startup/EVIDENCE.md": "24557bdda5b4331ed01b0dcf917eb15468ff914b81c6fd9c3b7322ca06e64373",
+    "ordinary-project-startup/installed-check-pairs.json": "b067c3a10b1dbf97f231a444a83ac044f6dd70e1ed5195fea562d7e37c6bc95a",
+    "ordinary-project-startup/installed-qualification.json": "6a5a65593dd6ce099542e0b3c26e5150f92d760c5c7ba65437217b452c0fe897",
+    "ordinary-project-startup/qualify-installed.py": "085a318d79d163f206b4ee9f5f8b7fb1fb141bfd35b9c7aae988d426010d3daa",
+    "ordinary-project-startup/warehouse-fixture.py": "2417db9a8aa2a3347e2704272bbb96de7048bcf76c5da39ff20c73dc53cb8196",
+    "ordinary-project-startup/warehouse-oracle.json": "90669dfd729fe91e82964564eb7d0df6e44ab7f7006f522746eb047a47e3fde8"
+  }
+}

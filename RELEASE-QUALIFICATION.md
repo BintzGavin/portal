@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.97.** [Qualification](qa/release-qualification-rc97.json) and [native vector append evidence](qa/vector-extend/EVIDENCE.md) cover checked same-type mutable vector append. Source bundle manifest SHA-256: `b3327f32668f370ebc2613138d93142d0f791e34c28b370bc769c3b54a1d755a`.
+**Current recorded release: 1.22.0-rc.98.** [Qualification](qa/release-qualification-rc98.json) and [ordinary project startup evidence](qa/ordinary-project-startup/EVIDENCE.md) cover the standard Linux launch and per-invocation compiler implementation architecture. Source bundle manifest SHA-256: `38ea22457321fc63931ef9c3738858c44ca8e92a983d4be41bc4e53980fe7a6b`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Actual managed source/GCC and image/Clang upgrade, rollback and reselection, held outputs and binaries, semantic edit/restore, nine native syntax and target probes, and negative root controls passed. Three paired installed warehouse check trials improved CPU 2.21× source/GCC and 1.92× image/Clang; pre-loss historical observations are separately labeled. No persistent cache, blanket speed or process-tree memory claim. Two deterministic source archives matched SHA-256 `4354a81787e95c1b1dcfdb2900bb851fac0947e9a3634d42e6660aeb51c009db`.
+
+### Previous RC97 qualification
+
+**Previous recorded release: 1.22.0-rc.97.** [Qualification](qa/release-qualification-rc97.json) and [native vector append evidence](qa/vector-extend/EVIDENCE.md) cover checked same-type mutable vector append. Source bundle manifest SHA-256: `b3327f32668f370ebc2613138d93142d0f791e34c28b370bc769c3b54a1d755a`.
 
 The new try_extend intrinsic snapshots source and destination lengths after argument evaluation, duplicates the original prefix on self-append, reserves once, and retains existing text/reusable-cell/active-enum ownership. Representational capacity refusal precedes destination mutation. Reference-free values use contiguous native copying. The measured source raster aggregate improved 1.24× GCC and 1.47× Clang whole CPU; installed repeat 1.35× and 1.43×. Nested text remained near parity. Isolated fresh million-element append removed 16 reallocs and preallocated bulk copying approached direct memmove. Native ownership, alias, refusal, old array/vector C parity, incremental reuse and installed lifecycle passed. Two independently built unsigned source archives matched SHA-256 `5cdd625676dd4e418669bb8ea30a90a8b5da27931d908870b68cc1c916cedd11`. No blanket speed, memory, worker or platform claim.
 

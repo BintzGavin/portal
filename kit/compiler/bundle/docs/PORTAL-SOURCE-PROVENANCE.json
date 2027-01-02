@@ -894,5 +894,57 @@
       }
     },
     "scope": "Checked same-type mutable vector append, original-prefix self alias, representational bounds before mutation, one reserve and contiguous reference-free copy, existing owning insertion for text, reusable and direct payload enum values. No new worker/FFI, allocation failure, wrapper or container-sharing semantics."
+  },
+  "rc98_ordinary_project_startup": {
+    "baseline": "75e6a17c142944b982f5a7a9d1b8bcb266db314d",
+    "base_sdk_manifest_sha256": "b3327f32668f370ebc2613138d93142d0f791e34c28b370bc769c3b54a1d755a",
+    "measured_pre_version_sha256": {
+      "bin/portal": "72a4d751c25c00de118fea9d58db5906d391662d6159ad4c91bf590b11cd1133",
+      "lib/portal_workspace.py": "5481483024ea194f950f289b67c888eae4326d1d373deed15f54153c269987a5",
+      "lib/portal_ordinary_driver.py": "f53cc18b92f6d015e529245c107a4adca039bbe7cb8f21680a8229beddcc0365"
+    },
+    "paths": {
+      "bin/portal": {
+        "before": "381ece14e0aed53fd923d4b3052f07726f3a04ec7ab9ac0951689a0dba3bff5b",
+        "after": "8e71a9b45771a6931a73a733c4ae111ff8fa7d742fc8853efab7ae5611709f80"
+      },
+      "bin/portal-classic": {
+        "before": "bbc7aa590d303e11c0ca5d4bafb1a3e3bc372b4cc0560ebd5034585bca792ab1",
+        "after": "93e0c447214cc174efbd442b96fbae0eede90c5400e2ee571e22c457d22951e3"
+      },
+      "bin/portal-notices": {
+        "before": "3be48ebd449cb260bb91fe2d18c3d0a22d7f1b232c3a642b245b3ec92d6fc1a8",
+        "after": "a67f6a28960435e95d3238062eef619d944c3abb0f86d239f029b2411aa8a016"
+      },
+      "docs/FRONTEND.md": {
+        "before": "eb602609d34fd8defd292887772c9a941de857a0b4d5500f3cdf69abe37b1ead",
+        "after": "8e618dc93c7a28ab7da4001c5991e8496f63509cebbf5982d44aebf2e9abc37a"
+      },
+      "docs/PORTAL-GETTING-STARTED.md": {
+        "before": "e40daab72d217d7a0a63920ad5bd3597ec7749a88288e4c57d17653fe0ce9e75",
+        "after": "ef27ae6ea7158a8fab50a6fb7516131fb108d4e375e8687919dafa0e22967649"
+      },
+      "docs/SUPPORT.md": {
+        "before": "d4cb7cd53876bc11ac7b00db9ef8bb3035b83206d2ffd0f5b87a3998b7c3ceab",
+        "after": "6c31f1ce9c893e261855dce013ca8e609afcdb95fbc1f4985ac79c1304f69d72"
+      },
+      "lib/portal_lsp.py": {
+        "before": "fb2e797fb21fcaa87c72ffad9a7d190fdca4b1e403ee79198daf35b480a70b25",
+        "after": "a74fa7873df2d49a990294724ecdb23fe62cb5f81aae8592e18ab694186642cc"
+      },
+      "lib/portal_ordinary_driver.py": {
+        "before": null,
+        "after": "f53cc18b92f6d015e529245c107a4adca039bbe7cb8f21680a8229beddcc0365"
+      },
+      "lib/portal_workspace.py": {
+        "before": "22fdd801ef148e6ab45e590979e18e7ce279a0c9582ecb5a0e325e54d230883e",
+        "after": "5481483024ea194f950f289b67c888eae4326d1d373deed15f54153c269987a5"
+      },
+      "support.json": {
+        "before": "c176c9cdcc87c6e8837a6589f59e58b6f74d5b7ad6afae8fdd60a9108d8b6505",
+        "after": "5f40e75fb631fb4291f4a5944ba2fc78accc0c8813b3bfaf27c0b007768412be"
+      }
+    },
+    "scope": "Default ordinary Linux workspace dispatch avoids redundant interpreter launches; ordinary check/test isolated compiler implementation fork only, no project or output cache. Existing native syntax checks and separate root compiler state retained."
   }
 }

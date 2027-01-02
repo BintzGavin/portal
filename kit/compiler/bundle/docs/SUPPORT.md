@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.97 · source release scope
+# Portal 1.22.0-rc.98 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -143,3 +143,7 @@ and copies reference-free values contiguously. The existing fatal allocator
 policy and worker/FFI boundaries remain in force. Focused native GCC/Clang
 ordinary, typed and graph-v1 application and ownership controls exercise
 this extension; other build profiles are not broadly qualified.
+
+## Ordinary project compiler startup
+
+Ordinary check and test on the standard Linux launcher share compiler implementation loading within a single command, but still create a fresh compiler process per root and perform the existing native validation. Source, package, effect and output guarantees remain unchanged. No new persistent cache, native ABI or supported platform is introduced. See [ordinary project startup](FRONTEND.md#ordinary-project-commands).

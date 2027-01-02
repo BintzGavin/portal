@@ -99,7 +99,7 @@ def select_cc(cc):
     if not path:raise ProjectError(f"C driver not found or not executable: {cc}")
     return os.path.abspath(path)
 
-def compile_source(root,source,command,out=None,native=None,allow_effects=None,opt=None,cc=None,incremental_dir=None,stdout=None):
+def compile_source(root,source,command,out=None,native=None,allow_effects=None,opt=None,cc=None,incremental_dir=None,stdout=None,isolated=None):
     args=[sys.executable,str(COMPILER),command,str(source),"--source-root",str(root)]
     if out is not None:args+=["-o",str(out)]
     if opt is not None:args+=["--opt",opt]
@@ -112,9 +112,11 @@ def compile_source(root,source,command,out=None,native=None,allow_effects=None,o
         try:portal_compiler.load_project(source,root,foreign)
         except portal_compiler.Error as exc:print("portal: "+str(exc),file=sys.stderr);return 1
         if any(k[0]=="local" for k in foreign.values()):args+=["--local-header",str(native[0]),"--local-object",str(native[1])] 
+    if isolated is not None and native is None:
+        return isolated(root,args,stdout=stdout)
     return subprocess.run(args,cwd=root,stdout=stdout).returncode
 
-def workflow(root,command,allow_effects=None,opt=None,cc=None,incremental=False,run_args=None):
+def workflow(root,command,allow_effects=None,opt=None,cc=None,incremental=False,run_args=None,isolated=None):
     name,entry,tests,native_cfg=read_manifest(root,with_native=True)
     lock=packages.verify(root)
     if command=="package-check":
@@ -137,7 +139,7 @@ def workflow(root,command,allow_effects=None,opt=None,cc=None,incremental=False,
     if command=="check":
         fail=0
         for source in [entry,*tests]:
-            code=compile_source(root,source,"check",native=native,allow_effects=allow_effects,cc=cc)
+            code=compile_source(root,source,"check",native=native,allow_effects=allow_effects,cc=cc,isolated=isolated)
             print(f'{"FAIL" if code else "OK"} check {source.relative_to(root)}',flush=True)
             fail+=bool(code)
         return 1 if fail else 0
@@ -156,7 +158,7 @@ def workflow(root,command,allow_effects=None,opt=None,cc=None,incremental=False,
         # executable only after successful compiler/linker exit.
         with tempfile.TemporaryDirectory(prefix="link-",dir=out.parent) as tmp:
             target=pathlib.Path(tmp)/name
-            if compile_source(root,entry,"build",target,native=native,allow_effects=allow_effects,opt=opt,cc=cc,incremental_dir=cache,stdout=sys.stderr if command=="run" else None):
+            if compile_source(root,entry,"build",target,native=native,allow_effects=allow_effects,opt=opt,cc=cc,incremental_dir=cache,stdout=sys.stderr if command=="run" else None,isolated=isolated):
                 print("Build failed; previous executable (if any) left unchanged.",file=sys.stderr)
                 return 1
             os.replace(target,out)
@@ -173,7 +175,7 @@ def workflow(root,command,allow_effects=None,opt=None,cc=None,incremental=False,
             for n,source in enumerate(tests):
                 out=pathlib.Path(tmp)/f"test-{n}"
                 rel=source.relative_to(root)
-                code=compile_source(root,source,"build",out,native=native,allow_effects=allow_effects,opt=opt,cc=cc)
+                code=compile_source(root,source,"build",out,native=native,allow_effects=allow_effects,opt=opt,cc=cc,isolated=isolated)
                 if code:
                     print(f"FAIL {rel} (compile)",flush=True);continue
                 try:code=subprocess.run([str(out)],cwd=root,timeout=10).returncode
@@ -185,7 +187,7 @@ def workflow(root,command,allow_effects=None,opt=None,cc=None,incremental=False,
         return 0 if passed==len(tests) else 1
     raise ProjectError(f"unknown workflow: {command}")
 
-def main(argv=None, scaffold_output=None):
+def main(argv=None, scaffold_output=None, *, isolated=None):
     p=argparse.ArgumentParser(prog='portal',description=__doc__)
     p.add_argument("--project",type=pathlib.Path,default=pathlib.Path.cwd(),help="directory from which to discover portal.json")
     sub=p.add_subparsers(dest="command",required=True)
@@ -226,7 +228,7 @@ def main(argv=None, scaffold_output=None):
             return portal_dev.run(root,name,args,rebuild)
         args=getattr(a,"args",[])
         run_args=args[1:] if args and args[0]=="--" else args
-        return workflow(root,a.command,getattr(a,"allow_effects",None),getattr(a,"opt",None),cc=cc,incremental=getattr(a,"incremental",False),run_args=run_args)
+        return workflow(root,a.command,getattr(a,"allow_effects",None),getattr(a,"opt",None),cc=cc,incremental=getattr(a,"incremental",False),run_args=run_args,isolated=isolated)
     except (ProjectError,packages.PackageError,native_project.NativeError,OSError,ValueError,RecursionError) as e:
         print(f"portal: {e}",file=sys.stderr)
         return 1

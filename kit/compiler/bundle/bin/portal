@@ -4,7 +4,7 @@ import argparse,json,os,pathlib,shlex,shutil,subprocess,sys,tempfile
 ROOT=pathlib.Path(__file__).resolve().parents[1];LIB=ROOT/'lib'
 sys.path.insert(0,str(LIB));sys.dont_write_bytecode=True
 os.environ['PYTHONDONTWRITEBYTECODE']='1'
-VERSION='1.22.0-rc.97'
+VERSION='1.22.0-rc.98'
 def invoke(script,args):
  os.execv(sys.executable,[sys.executable,'-B',str(script),*args])
 def doctor(args):
@@ -179,6 +179,17 @@ def main(args):
   if routed is not None:return routed
   invoke(LIB/'portal_project.py',args[1:])
  if args[0]=='check-session':invoke(LIB/'portal-check-cached.py',['--core',str(LIB),'--frontend',str(LIB),*args[1:]])
+ # Ordinary workflows already traversed graph project discovery. Avoid
+ # restarting Python twice just to enter the same workspace driver.
+ i=2 if args[:1]==['--project'] else 0
+ if (i<len(args) and args[i] in ('check','test','build','run','effects')
+     and sys.platform.startswith('linux') and not os.environ.get('PYTHONPATH')
+     and not any(n in sys.modules for n in ('sitecustomize','usercustomize'))):
+  from portal_workspace import main as workspace
+  if args[i] in ('check','test'):
+   from portal_ordinary_driver import isolated
+   return workspace(args,isolated=isolated)
+  return workspace(args)
  # Exact historical project launcher remains available under bin/portal-classic.
  invoke(ROOT/'bin/portal-classic',args)
 if __name__=='__main__':sys.exit(cli(sys.argv[1:]))
