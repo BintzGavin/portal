@@ -1657,5 +1657,115 @@
         "after": "184ae4196b8b1561d84b2ca976b79edea384562466d62a9cd7e658fe7e565e09"
       }
     }
+  },
+  "rc107_owning_immutable_box_maps": {
+    "baseline": "525a99fcd8fcc4228c43b30f5a4e164fcdadb1d3",
+    "base_sdk_manifest_sha256": "07cae8ca6cf8797c304999f491f9e67c757105e13ab0517abe0e9e8eddda370a",
+    "base_kit_manifest_sha256": "093353464345c21e4be53da121813bf70a02491c53fdac5d3d23dbf77abc5e2c",
+    "exact_candidate_source_sha256": {
+      "compiler/bundle/lib/box_codegen.py": "99390cc5b6a8d1f4ae012a67ee4eb27d30d4668df6456737765389bc3e900c9a",
+      "compiler/bundle/lib/map_codegen.py": "f6229f4671a833b77c830de6fb048fc973b94a1deb6998ba4dced8240748d98f",
+      "compiler/bundle/lib/int_map_codegen.py": "aee6d43aa3578e7151368708ac2a25219d71fc009d3a36e57282a02db04a2258",
+      "compiler/bundle/lib/portal_generic_core.py": "f6463fd43ae2286e6116e7dd69f430752b41c9fdf2a1d7229c4bd7991783ffa3",
+      "compiler/bundle/lib/portal_core.py": "51dcdbc781f4983075997aea12118c11bf091df16731cea29dc33fc2088d5644",
+      "compiler/bundle/lib/box_maps.py": "57e4dc540e314735980db351a9cd193395206494d9f559fe06031ffba7c611c4"
+    },
+    "public_fixture_sha256": {
+      "controls/accumulate.portal": "d81ac91f8104e5e29cd79f7aae6bda50fe695b6d6e1e0f0afab9e282b9d2a653",
+      "controls/callable.portal": "4a6046a05db32739f563d04381f507b6a7a888754c360ef8132a506a2958d97d",
+      "controls/codec.portal": "61302a0c4a2ab57f14404b60b51ce9515db3be83bb4fb0ba2b0ec51f552bf770",
+      "controls/escape.portal": "1423cfa1d03239dd9967d1fffb4d2fd0c722938a1b7cc0252fc65183c674ad3e",
+      "controls/field.portal": "b533171dade586e94944430b75f5fd573404b11be8ade292fce299c497c9dee0",
+      "controls/generic-record.portal": "223d8fedda3482edae52bc30cec0ab1d7ee3c1594673c8f3f968ead332b1654b",
+      "controls/key-type.portal": "81ee1bb9fa1e65e760829e8e479ecd9ca995ea23049709dfff7bd641b2631d05",
+      "controls/nested-result.portal": "6d72a237f2e4fa38c9261d7d1d7c8189978f236435c90b08a5711f4226eee6f7",
+      "controls/nested-vector.portal": "d498a2aecd91b5bd164728b68d36fe1dd51e19b2eba95490ed3f693781aa1af0",
+      "controls/nested.portal": "6c56aa72938cb60ef3bc72c913e685fdab1f467469871401d3696d472883422e",
+      "controls/worker.portal": "0725aafe2cf27e69776ed4e8f6389148a66fb45e148e59263ec594223563fcc5",
+      "controls/wrong-value.portal": "f9fd561583d9a6f3cb084e75b1ce496058cccb142fa9795e602534159cf30c75",
+      "fixtures/catalog.portal": "e186f8502ad739414e482ba26a65c05053d0f9c54c2a0047b8dd537c1cfaa463",
+      "fixtures/churn.portal": "30b523e8fe9f3b8c7f74a9eb63e1a92810c439a612eaadd75ac7c1bc833ad247",
+      "fixtures/deep.portal": "862e5e58e1ebbfd004360cd27948ad4c3feb3f83ee1095e46a28a1a9e61e5bb9",
+      "fixtures/expected.txt": "17b4d4ca49317bd4ec951f31a060c8f520d6492e938b4b8ab52bba8edbd74cc6",
+      "fixtures/indexed-baseline.portal": "c21e9cc613747790f3e2d1cd196ed6290118f9b3fe876a34d477cf7a44e67da2",
+      "fixtures/key-cache.portal": "9fb85e1965b10a5e001096b72d99cd611d19e3aa4232a7a97788eb0f07a702b9",
+      "graph-fixture/main.portal": "5972be1b971dadd69366b22ce5c21693cf9f7c6e1f8232ef885966f869c52397",
+      "graph-fixture/nodes.portal": "852e52004f12ee179c2ce0553b85dff2ee624d320fae5dcc7994a0ee8aa8f6eb"
+    },
+    "scope": "Owning mutable string-keyed and signed-i64-keyed maps of immutable concrete boxes or box-containing ordinary nominal values in local typed/graph profiles. Ordinary keyed operations, snapshots/ranges, alias-preserving promotion, direct and single checked result return. Existing hash algorithms, allocator and foreign ABI unchanged; no nested container or other unsupported boundary.",
+    "kit_paths": {
+      "DEPENDENCIES.json": {
+        "before": "90e53daaec273719ef1f351bca5c164cac336896240cdc6b06f8493775b1b84e",
+        "after": "5c83f83237c16fd201284ec4c9574cd2db2e7fd58b935cb6db1fcfb3835abb29"
+      },
+      "README.md": {
+        "before": "770f2b00f8b22fddc26d48787c3aa31002ca54bbd63e1bf029d166463b871bb4",
+        "after": "73f28a5f146f93f1fd47903a54cd14afbdddd03e14364f56da93af3f817692ee"
+      },
+      "compiler/bundle/bin/portal": {
+        "before": "4c2cbc426611f1bd1ccd1b145840327c542ad3382cbdb2ef0c13c38afd5aaebe",
+        "after": "527b4e1a29f033a35cdc084ce37e6ab3eb9973827f524091db7c96749599f910"
+      },
+      "compiler/bundle/bin/portal-classic": {
+        "before": "c65500d88f2d1e75b78515bec7d95623fa33912079d0434c82ac2909c184c3a3",
+        "after": "5b7a0748cb88f9c710da11db1e1f9487daf36824cbfdb2a1608b4d41b9d3a2ca"
+      },
+      "compiler/bundle/bin/portal-notices": {
+        "before": "408085a44e0d8b0a9a5aa7d0755c13ae6c49f4509e85250a1cf1f39ef19e71f7",
+        "after": "d42f1bbef8aec925c004332fac4a2f25e9be9fa828023168fe26337879032484"
+      },
+      "compiler/bundle/docs/FRONTEND.md": {
+        "before": "76ecaee7433c9fab730759a4d58e82d76f31af6e1a34b783a8d00acc590be7a3",
+        "after": "bcab8e675f1f7e48686416706a98f56446abb69080160b12133185a945a2f8b9"
+      },
+      "compiler/bundle/docs/PORTAL-GETTING-STARTED.md": {
+        "before": "851da02a9db2995a3f6c9862f49efdcf1199d9d4972b77433ae4c28787c32aab",
+        "after": "587d69e115bdb94b219534586e953e2051219ac2452fd7e78942c0adc24a0bc9"
+      },
+      "compiler/bundle/docs/SUPPORT.md": {
+        "before": "163d1ea6a8a381072617ec9364e4f399096a8a71421955075f2ffa39f225fa87",
+        "after": "6b012cd7d905c735ae16f950592f3e30024521435278471872383ccbb7c0f240"
+      },
+      "compiler/bundle/lib/box_codegen.py": {
+        "before": "fac04300ceb13810c854ce92dd49b1018aec576a6dc6465c7b643359751d1f1f",
+        "after": "99390cc5b6a8d1f4ae012a67ee4eb27d30d4668df6456737765389bc3e900c9a"
+      },
+      "compiler/bundle/lib/box_maps.py": {
+        "before": null,
+        "after": "57e4dc540e314735980db351a9cd193395206494d9f559fe06031ffba7c611c4"
+      },
+      "compiler/bundle/lib/int_map_codegen.py": {
+        "before": "2c0701bce9387256e11e962b5aa857df55411e8b4ed43f89a8b4724e599e9bfe",
+        "after": "aee6d43aa3578e7151368708ac2a25219d71fc009d3a36e57282a02db04a2258"
+      },
+      "compiler/bundle/lib/map_codegen.py": {
+        "before": "35789011545c8d738e78f14251447ef2045a3b85a2a98a60a8417b1c47d23a6e",
+        "after": "f6229f4671a833b77c830de6fb048fc973b94a1deb6998ba4dced8240748d98f"
+      },
+      "compiler/bundle/lib/portal_core.py": {
+        "before": "a66550b193ec82d2d4c95cb75854c2b1b0ca087760c0d054523a229705d33297",
+        "after": "51dcdbc781f4983075997aea12118c11bf091df16731cea29dc33fc2088d5644"
+      },
+      "compiler/bundle/lib/portal_generic_core.py": {
+        "before": "0a9cbfc465bea5167696b7252518ab9b581f0d1eca1b8592794c77e49ba85961",
+        "after": "f6463fd43ae2286e6116e7dd69f430752b41c9fdf2a1d7229c4bd7991783ffa3"
+      },
+      "compiler/bundle/lib/portal_lsp.py": {
+        "before": "1cbb354456d5b9d784e3d8854bd49066be8f2807f3ce60f232ebe1baefdcb2d8",
+        "after": "af57dd965cd14ac5676179a7dd109d83d835f00f0b9b76997cc992bffb139f3e"
+      },
+      "compiler/bundle/support.json": {
+        "before": "20e76f3810d511ed7132d44d547dfd9e65134e7489d61f223f9bb8bd29f8da00",
+        "after": "3fd01a46865f72f5e7c35817d23ba0e57d95b88694b1e472095fe25424b61246"
+      },
+      "compiler/install.py": {
+        "before": "d8da928b24c7dbf9155a6339398ac69752c3b089834bdad0dfc67d84a341b2dd",
+        "after": "66f5afc34dc405390b91b5590846fb625180d04324a68f1aa8793e8368104189"
+      },
+      "release.py": {
+        "before": "184ae4196b8b1561d84b2ca976b79edea384562466d62a9cd7e658fe7e565e09",
+        "after": "412ea913f8669208741ce813e74d65c51c49d3f1873647c4d584aa0bcf901580"
+      }
+    }
   }
 }

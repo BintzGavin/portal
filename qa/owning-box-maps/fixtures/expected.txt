@@ -1,0 +1,6 @@
+2,5,11,12
+alpha,beta,gamma
+alpha,gamma
+-3,7
+upper:12,updated key:13
+map key missing,bad catalog

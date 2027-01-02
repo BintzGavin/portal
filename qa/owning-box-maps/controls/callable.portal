@@ -1,0 +1,2 @@
+enum Node{End;Next(box<Node>);}
+fn main()->i64{let x:map<box<Node>>=map_new<box<Node>>();let f:fn()->i64=lambda()()->i64{return 1;};return 0;}

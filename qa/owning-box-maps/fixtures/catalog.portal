@@ -1,0 +1,52 @@
+record File {name:str;bytes:i64;}
+record Folder {first:box<Doc>;second:box<Doc>;}
+enum Doc { Leaf(File); Group(Folder); }
+record Item {name:str;content:box<Doc>;}
+fn leaf(name:str,size:i64)->box<Doc>{arena{return box_new<Doc>(Doc::Leaf(File(concat("",name),size)));}}
+fn count(x:box<Doc>)->i64{match box_value<Doc>(x){Doc::Leaf(f){return f.bytes;}Doc::Group(g){return count(g.first)+count(g.second);}}}
+fn lookup<T>(m:map<T>,name:str)->result<T>{return map_find(m,name);}
+fn lookup_id<T>(m:map<i64,T>,id:i64)->result<T>{return map_find(m,id);}
+fn put<T>(m:map<T>,key:str,x:T)->void{map_store(m,key,x);}
+fn echo<T>(x:T)->T{arena{return x;}}
+fn catalog(valid:bool)->result<map<box<Doc>>>{
+ arena{
+  if !valid{return err<map<box<Doc>>>(concat("bad ","catalog"));}
+  let m:map<box<Doc>>=map_new<box<Doc>>();
+  let alias:map<box<Doc>>=m;
+  let shared:box<Doc>=leaf("intro",5);
+  put(alias,concat("al","pha"),shared);
+  arena{map_store(m,"beta",box_new<Doc>(Doc::Group(Folder(shared,leaf("data",7)))));}
+  if map_add(m,"beta",leaf("wrong",100)){return err<map<box<Doc>>>("duplicate");}
+  defer put(alias,"gamma",leaf("appendix",3));
+  return ok<map<box<Doc>>>(echo(m));
+ }
+}
+fn numbers(m:map<box<Doc>>)->map<i64,Item>{
+ arena{
+  let result:map<i64,Item>=map_new<i64,Item>();
+  map_store(result,-3,Item(concat("lower"," key"),value(lookup(m,"alpha"))));
+  map_store(result,7,Item("upper",value(lookup(m,"beta"))));
+  return result;
+ }
+}
+fn main()->i64{
+ let m:map<box<Doc>>=value(catalog(true));
+ let alias:map<box<Doc>>=echo(m);
+ let old:box<Doc>=value(lookup(m,"alpha"));
+ let keys_before:vec<str>=map_keys(m);
+ let num:map<i64,Item>=numbers(m);
+ let old_item:Item=value(lookup_id(num,7));
+ arena{
+  map_store(alias,concat("al","pha"),leaf("changed",11));
+  map_store(num,7,Item(concat("updated"," key"),leaf("replacement",13)));
+  if !map_erase(alias,"beta"){print("bad");}
+ }
+ print_i64(map_length(m));print(",");print_i64(count(old));print(",");print_i64(count(value(lookup(m,"alpha"))));print(",");print_i64(count(old_item.content));print("\n");
+ print(get(keys_before,0));print(",");print(get(keys_before,1));print(",");print(get(keys_before,2));print("\n");
+ let range:vec<str>=map_range_keys(m,"a","z");
+ print(get(range,0));print(",");print(get(range,1));print("\n");
+ let ids:vec<i64>=map_range_keys(num,-10,10);print_i64(get(ids,0));print(",");print_i64(get(ids,1));print("\n");
+ let new_item:Item=value(lookup_id(num,7));print(old_item.name);print(":");print_i64(count(old_item.content));print(",");print(new_item.name);print(":");print_i64(count(new_item.content));print("\n");
+ print(error(lookup(m,"beta")));print(",");print(error(catalog(false)));print("\n");
+ return 0;
+}

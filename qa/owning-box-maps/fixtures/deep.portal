@@ -1,0 +1,13 @@
+enum Chain{End;More(box<Chain>);}
+fn build()->result<map<i64,box<Chain>>>{
+ arena{
+  let m:map<i64,box<Chain>>=map_new<i64,box<Chain>>();
+  var p:box<Chain>=box_new<Chain>(Chain::End);var i:i64=0;
+  while i<10000{p=box_new<Chain>(Chain::More(p));i=i+1;}
+  map_store(m,-9223372036854775808,p);map_store(m,9223372036854775807,p);
+  let k:vec<i64>=map_range_keys(m,-9223372036854775808,9223372036854775807);if length(k)!=1{print("bad");}
+  return ok<map<i64,box<Chain>>>(m);
+ }
+}
+fn depth(p:box<Chain>)->i64{var q:box<Chain>=p;var n:i64=0;var done:bool=false;while !done{match box_value<Chain>(q){Chain::End{done=true;}Chain::More(x){q=x;n=n+1;}}}return n;}
+fn main()->i64{let m:map<i64,box<Chain>>=value(build());let old:box<Chain>=value(map_find(m,-9223372036854775808));let erased:bool=map_erase(m,-9223372036854775808);if !erased{print("bad");}print_i64(depth(old));print(",");print_i64(depth(value(map_find(m,9223372036854775807))));print(",");print_i64(length(map_keys_unordered(m)));return 0;}

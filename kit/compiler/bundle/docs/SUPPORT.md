@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.106 · source release scope
+# Portal 1.22.0-rc.107 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -184,7 +184,12 @@ records/enums support ordinary indexed reads, slot replacement, insertion,
 removal and extension, with alias-preserving vector promotion and stable
 immutable reads. Direct and one-layer checked vector returns are supported.
 See [owning vectors of immutable boxed values](FRONTEND.md#owning-vectors-of-immutable-boxed-values).
-Classic, mutable boxes, nested/nominal-field vectors, maps, sorting, vector
-fill/reuse, serialization, unsupported wrappers, generic records, first-class
-callables, named workers and native/retained/policy coexistence remain excluded
-from this box-vector profile. No new foreign ABI or target.
+Owning mutable str-keyed or signed-i64-keyed maps of boxes or box-containing
+ordinary nominal records/enums support store, add, find, erase, length and key
+snapshots/ranges, alias-preserving promotion, direct and one-layer checked
+returns, and named generic functions. See [owning maps of immutable boxed values](FRONTEND.md#owning-maps-of-immutable-boxed-values).
+Classic, mutable boxes, nested/nominal-field collections, box-map accumulators,
+box-vector sorting/fill/reuse, serialization, unsupported wrappers, generic
+records, first-class callables, named workers and native/retained/policy
+coexistence remain excluded from these box-collection profiles. No new foreign
+ABI or target.

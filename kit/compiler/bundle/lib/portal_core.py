@@ -751,6 +751,9 @@ class Emit:
             self.box_plan.guard(t)
             if self.box_plan.direct(t):return t
             if self.box_plan.vector(t):return self.box_plan.register_vector(t,TYPES)
+            if self.box_plan.map(t):
+                self.typecheck('vec<i64>' if int_map_codegen.integer(t) else 'vec<str>',False)
+                return self.box_plan.register_map(t,TYPES)
             if self.box_plan.checked_result(t):
                 payload=t[7:-1]
                 self.typecheck(payload,False)
@@ -936,10 +939,12 @@ class Emit:
             if n==int_map_codegen.NAME:
                 t=int_map_codegen.typed(e);self.typecheck(t,False)
                 if a:raise Error('map_new<K,V>() takes no arguments')
+                if self.box_plan and self.box_plan.map(t):return t,self.box_plan.map_func(t,'new')+'()',[]
                 return t,f'lt_gimap_new_{e}()',[]
             if n=='map_new':
                 t='map<'+e+'>';self.typecheck(t,False)
                 if a:raise Error('map_new<T>() takes no arguments')
+                if self.box_plan and self.box_plan.map(t):return t,self.box_plan.map_func(t,'new')+'()',[]
                 return t,f'lt_gmap_new_{e}()',[]
             t='result<'+e+'>';self.typecheck(t,False)
             if n=='ok' and e=='void':
@@ -1047,6 +1052,9 @@ class Emit:
                 intmap=int_map_codegen.integer(mt)
                 if not intmap and not mt.startswith('map<'):raise Error('map_keys_unordered expects map<T>')
                 e=int_map_codegen.value(mt) if intmap else mt[4:-1];self.typecheck(mt,False)
+                if self.box_plan and self.box_plan.map(mt):
+                    self.box_plan.map_unordered.add(mt)
+                    return ('vec<i64>' if intmap else 'vec<str>'),self.box_plan.map_func(mt,'keys_unordered')+f'({m})',pre
                 if intmap:
                     if not hasattr(self,'unordered_intmaps'):self.unordered_intmaps=set()
                     self.unordered_intmaps.add(e)
@@ -1063,6 +1071,9 @@ class Emit:
                 kt='i64' if intmap else 'str'
                 lt,lo,lp=self.materialize(self.expr(a[1]));self.need(lt,kt);pre+=lp
                 ht,hi,hp=self.materialize(self.expr(a[2]));self.need(ht,kt);pre+=hp
+                if self.box_plan and self.box_plan.map(mt):
+                    self.box_plan.map_ranges.add(mt)
+                    return ('vec<i64>' if intmap else 'vec<str>'),self.box_plan.map_func(mt,'range')+f'({m},{lo},{hi})',pre
                 if intmap:
                     if not hasattr(self,'range_intmaps'):self.range_intmaps=set()
                     self.range_intmaps.add(e)
@@ -1077,6 +1088,9 @@ class Emit:
                 intmap=int_map_codegen.integer(mt)
                 if not intmap and not mt.startswith('map<'):raise Error(n+' expects map<T>')
                 e=int_map_codegen.value(mt) if intmap else mt[4:-1];self.typecheck(mt,False)
+                if self.box_plan and self.box_plan.map(mt):
+                    import box_maps
+                    return box_maps.lower(self,n,a,mt,m,e,pre,TYPES,Error)
                 stem='lt_gimap_' if intmap else 'lt_gmap_';entry_type='GIntEntry_' if intmap else 'GEntry_'
                 if n=='map_keys':return ('vec<i64>' if intmap else 'vec<str>'),f'{stem}keys_{e}({m})',pre
                 if n=='map_length':return 'i64',f'{stem}length_{e}({m})',pre
@@ -1265,6 +1279,7 @@ class Emit:
     def scope_return_copy(self,t,v,dest):
         if self.box_plan and self.box_plan.direct(t):return self.box_plan.return_copy(t,v,dest)
         if self.box_plan and self.box_plan.vector(t):return [f'{v}={self.box_plan.vector_func(t,"promote")}({dest},{v});']
+        if self.box_plan and self.box_plan.map(t):return [f'{v}={self.box_plan.map_func(t,"promote")}({dest},{v});']
         if t in self.payload_enums:return payload_enums.escape(self,t,v,dest,enum_symbol)
         # Only plain data may cross lexical cleanup. Copy all recursive strings
         # (including live borrowed slices and typed error text) into caller arena.
@@ -1276,7 +1291,7 @@ class Emit:
             return [f'{v}=lt_value_in({dest},{v});']
         if t.startswith('result<'):
             payload=t[7:-1]
-            if self.box_plan and self.box_plan.vector(payload):copy=self.scope_return_copy(payload,v+'.value',dest)
+            if self.box_plan and (self.box_plan.vector(payload) or self.box_plan.map(payload)):copy=self.scope_return_copy(payload,v+'.value',dest)
             elif self.scalar_vector_result(payload):
                 copy=[f'{v}.value=lt_result_vec_return_{payload[4:-1]}({dest},{v}.value);']
             elif self.batch_result(payload) or (self.portal_frozen and payload.startswith('vec<')):
@@ -1573,7 +1588,7 @@ class Emit:
         intmap_fields={e:map_storage.fields(self,e) for e in getattr(self,'intmaps',())}
         cell_maps=any(map_fields.values()) or any(intmap_fields.values())
         if self.reuse or cell_maps:reuse_codegen.header(c)
-        if self.erased_maps:c.append(map_storage.KEY)
+        if self.erased_maps or (self.box_plan and any(not int_map_codegen.integer(t) for t in self.box_plan.maps)):c.append(map_storage.KEY)
         if cell_maps:c.append(map_storage.POLICY_SHORT if short_span_reuse else map_storage.POLICY)
         owned_vecs={e[4:-1] for e in self.results if self.scalar_vector_result(e)}
         # Forward declare only used result vector structs; unrelated C output is unchanged.
@@ -1652,7 +1667,11 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
             c.extend(map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),map_fields[e],e in self.erased_maps,e in getattr(self,'range_maps',set()),e in getattr(self,'unordered_maps',set())))
         for e in sorted(getattr(self,'intmaps',())):
             c.extend(int_map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),intmap_fields[e],e in self.erased_intmaps,e in getattr(self,'range_intmaps',set()),e in getattr(self,'unordered_intmaps',set())))
+        if self.box_plan and self.box_plan.maps:
+            import box_maps
+            c.extend(box_maps.generate(self,TYPES,enum_symbol,result_decl))
         for payload in sorted(self.results):
+            if self.box_plan and self.box_plan.map(payload):continue
             shape=map_storage.owned_shape(payload)
             if shape:
                 erased=self.erased_intmaps if int_map_codegen.integer(payload) else self.erased_maps

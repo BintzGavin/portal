@@ -1,0 +1,2 @@
+enum Node{End;Next(box<Node>);}
+fn main()->i64{var x:map<box<Node>>=map_new<box<Node>>();arena{x=map_new<box<Node>>();}return 0;}

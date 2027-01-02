@@ -1,0 +1,610 @@
+[
+  {
+    "profile": "source",
+    "driver": "gcc",
+    "old_slot": "07cae8ca6cf8797c304999f491f9e67c757105e13ab0517abe0e9e8eddda370a",
+    "new_slot": "5402158705f0b84393401a060baf50c36a8e52ae1e1b7abf0f0797328e56b102",
+    "old_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true,
+    "old_and_current_unchanged_native_rows": 18,
+    "native_exact_app_rows": [
+      {
+        "mode": "typed",
+        "case": "catalog",
+        "stdout_sha256": "17b4d4ca49317bd4ec951f31a060c8f520d6492e938b4b8ab52bba8edbd74cc6"
+      },
+      {
+        "mode": "typed",
+        "case": "key-cache",
+        "stdout_sha256": "13ad87151020a0f3cda969582037faaf0dc949fde287e4bde7035cedab20c7d1"
+      },
+      {
+        "mode": "typed",
+        "case": "deep",
+        "stdout_sha256": "cd4cb24b253c5ace97ef75731577012206128732e7a3640e3c078b14e635c787"
+      },
+      {
+        "mode": "typed",
+        "case": "churn",
+        "stdout_sha256": "abda8f25a5495e1e6521ddf1926df103122cddba47ad74189a2f3406c9198450"
+      },
+      {
+        "mode": "graph",
+        "case": "catalog",
+        "stdout_sha256": "17b4d4ca49317bd4ec951f31a060c8f520d6492e938b4b8ab52bba8edbd74cc6"
+      },
+      {
+        "mode": "graph",
+        "case": "key-cache",
+        "stdout_sha256": "13ad87151020a0f3cda969582037faaf0dc949fde287e4bde7035cedab20c7d1"
+      },
+      {
+        "mode": "graph",
+        "case": "deep",
+        "stdout_sha256": "cd4cb24b253c5ace97ef75731577012206128732e7a3640e3c078b14e635c787"
+      },
+      {
+        "mode": "graph",
+        "case": "churn",
+        "stdout_sha256": "abda8f25a5495e1e6521ddf1926df103122cddba47ad74189a2f3406c9198450"
+      }
+    ],
+    "lifetime": [
+      {
+        "mode": "typed",
+        "case": "catalog",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=23 allocation_calls=57"
+      },
+      {
+        "mode": "typed",
+        "case": "key-cache",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=31 allocation_calls=74"
+      },
+      {
+        "mode": "typed",
+        "case": "deep",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=20008 allocation_calls=20010"
+      },
+      {
+        "mode": "typed",
+        "case": "churn",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=907 allocation_calls=1215"
+      },
+      {
+        "mode": "graph",
+        "case": "catalog",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=23 allocation_calls=57"
+      },
+      {
+        "mode": "graph",
+        "case": "key-cache",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=31 allocation_calls=74"
+      },
+      {
+        "mode": "graph",
+        "case": "deep",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=20008 allocation_calls=20010"
+      },
+      {
+        "mode": "graph",
+        "case": "churn",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=907 allocation_calls=1215"
+      }
+    ],
+    "legacy_parity": [
+      {
+        "mode": "typed",
+        "case": "indexed-baseline.portal",
+        "source_sha256": "5d7f202549aa4f78ef462a14c06dfea4f98ce958566204cd35d0032b9634f08d"
+      },
+      {
+        "mode": "typed",
+        "case": "dispatch.portal",
+        "source_sha256": "416bc8ba18ac42d00b755ce399503313b95371824b9483175abf0707e0195928"
+      },
+      {
+        "mode": "typed",
+        "case": "edits.portal",
+        "source_sha256": "82074f6500eb3c77eb281df3492e9cf15656692c5f13bd9d53f6d39d0c32e4f8"
+      },
+      {
+        "mode": "typed",
+        "case": "ordinary-map.portal",
+        "source_sha256": "0a4ac84dba1ea30d3d1d5871815d089f54b705847c9c7f2e043cb29949f7968d"
+      },
+      {
+        "mode": "graph",
+        "case": "indexed-baseline.portal",
+        "source_sha256": "6db724e960b5c3e1b769756fbee3bb507fd5ed9122aa00a46d71d507844a62e4"
+      },
+      {
+        "mode": "graph",
+        "case": "dispatch.portal",
+        "source_sha256": "662d1854877fc3ba86142c22882da587bb7c47a60f3a3f144943a36a70f5338b"
+      },
+      {
+        "mode": "graph",
+        "case": "edits.portal",
+        "source_sha256": "caf5e631748aba97ff3aeda684ba7a1f2de527dc4b4a8559960eac74e1564842"
+      },
+      {
+        "mode": "graph",
+        "case": "ordinary-map.portal",
+        "source_sha256": "729c9a37135a8425d370f5b142cab558eafef5ed270386bfde51fd7390e91efc"
+      },
+      {
+        "mode": "classic",
+        "case": "ordinary-map.portal",
+        "source_sha256": "0a4ac84dba1ea30d3d1d5871815d089f54b705847c9c7f2e043cb29949f7968d"
+      }
+    ],
+    "refusals": [
+      {
+        "mode": "typed",
+        "case": "accumulate",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "callable",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "codec",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "escape",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "field",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "generic-record",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "key-type",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "nested-result",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "nested-vector",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "nested",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "wrong-value",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "accumulate",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "callable",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "codec",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "escape",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "field",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "generic-record",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "key-type",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested-result",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested-vector",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "wrong-value",
+        "refused": true
+      }
+    ],
+    "graph_incremental_edit_restore": [
+      {
+        "compiled": [
+          "nodes.portal",
+          "main.portal"
+        ],
+        "reused": []
+      },
+      {
+        "compiled": [
+          "nodes.portal"
+        ],
+        "reused": [
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "nodes.portal",
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "nodes.portal",
+          "main.portal"
+        ]
+      }
+    ]
+  },
+  {
+    "profile": "image",
+    "driver": "clang",
+    "old_slot": "85279d66d33c0ce9ac0a450c4ed81b0c83dcbfa0cfc7e174b6c2483544295a3e",
+    "new_slot": "775511bf5596feec4a8eeb80d410c3435743f0384c527a4244e517bf5003cce6",
+    "old_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true,
+    "old_and_current_unchanged_native_rows": 18,
+    "native_exact_app_rows": [
+      {
+        "mode": "typed",
+        "case": "catalog",
+        "stdout_sha256": "17b4d4ca49317bd4ec951f31a060c8f520d6492e938b4b8ab52bba8edbd74cc6"
+      },
+      {
+        "mode": "typed",
+        "case": "key-cache",
+        "stdout_sha256": "13ad87151020a0f3cda969582037faaf0dc949fde287e4bde7035cedab20c7d1"
+      },
+      {
+        "mode": "typed",
+        "case": "deep",
+        "stdout_sha256": "cd4cb24b253c5ace97ef75731577012206128732e7a3640e3c078b14e635c787"
+      },
+      {
+        "mode": "typed",
+        "case": "churn",
+        "stdout_sha256": "abda8f25a5495e1e6521ddf1926df103122cddba47ad74189a2f3406c9198450"
+      },
+      {
+        "mode": "graph",
+        "case": "catalog",
+        "stdout_sha256": "17b4d4ca49317bd4ec951f31a060c8f520d6492e938b4b8ab52bba8edbd74cc6"
+      },
+      {
+        "mode": "graph",
+        "case": "key-cache",
+        "stdout_sha256": "13ad87151020a0f3cda969582037faaf0dc949fde287e4bde7035cedab20c7d1"
+      },
+      {
+        "mode": "graph",
+        "case": "deep",
+        "stdout_sha256": "cd4cb24b253c5ace97ef75731577012206128732e7a3640e3c078b14e635c787"
+      },
+      {
+        "mode": "graph",
+        "case": "churn",
+        "stdout_sha256": "abda8f25a5495e1e6521ddf1926df103122cddba47ad74189a2f3406c9198450"
+      }
+    ],
+    "lifetime": [
+      {
+        "mode": "typed",
+        "case": "catalog",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=23 allocation_calls=57"
+      },
+      {
+        "mode": "typed",
+        "case": "key-cache",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=31 allocation_calls=74"
+      },
+      {
+        "mode": "typed",
+        "case": "deep",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=20008 allocation_calls=20010"
+      },
+      {
+        "mode": "typed",
+        "case": "churn",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=907 allocation_calls=1215"
+      },
+      {
+        "mode": "graph",
+        "case": "catalog",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=23 allocation_calls=57"
+      },
+      {
+        "mode": "graph",
+        "case": "key-cache",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=31 allocation_calls=74"
+      },
+      {
+        "mode": "graph",
+        "case": "deep",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=20008 allocation_calls=20010"
+      },
+      {
+        "mode": "graph",
+        "case": "churn",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=907 allocation_calls=1215"
+      }
+    ],
+    "legacy_parity": [
+      {
+        "mode": "typed",
+        "case": "indexed-baseline.portal",
+        "source_sha256": "5d7f202549aa4f78ef462a14c06dfea4f98ce958566204cd35d0032b9634f08d"
+      },
+      {
+        "mode": "typed",
+        "case": "dispatch.portal",
+        "source_sha256": "416bc8ba18ac42d00b755ce399503313b95371824b9483175abf0707e0195928"
+      },
+      {
+        "mode": "typed",
+        "case": "edits.portal",
+        "source_sha256": "82074f6500eb3c77eb281df3492e9cf15656692c5f13bd9d53f6d39d0c32e4f8"
+      },
+      {
+        "mode": "typed",
+        "case": "ordinary-map.portal",
+        "source_sha256": "0a4ac84dba1ea30d3d1d5871815d089f54b705847c9c7f2e043cb29949f7968d"
+      },
+      {
+        "mode": "graph",
+        "case": "indexed-baseline.portal",
+        "source_sha256": "6db724e960b5c3e1b769756fbee3bb507fd5ed9122aa00a46d71d507844a62e4"
+      },
+      {
+        "mode": "graph",
+        "case": "dispatch.portal",
+        "source_sha256": "662d1854877fc3ba86142c22882da587bb7c47a60f3a3f144943a36a70f5338b"
+      },
+      {
+        "mode": "graph",
+        "case": "edits.portal",
+        "source_sha256": "caf5e631748aba97ff3aeda684ba7a1f2de527dc4b4a8559960eac74e1564842"
+      },
+      {
+        "mode": "graph",
+        "case": "ordinary-map.portal",
+        "source_sha256": "729c9a37135a8425d370f5b142cab558eafef5ed270386bfde51fd7390e91efc"
+      },
+      {
+        "mode": "classic",
+        "case": "ordinary-map.portal",
+        "source_sha256": "0a4ac84dba1ea30d3d1d5871815d089f54b705847c9c7f2e043cb29949f7968d"
+      }
+    ],
+    "refusals": [
+      {
+        "mode": "typed",
+        "case": "accumulate",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "callable",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "codec",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "escape",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "field",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "generic-record",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "key-type",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "nested-result",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "nested-vector",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "nested",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "wrong-value",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "accumulate",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "callable",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "codec",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "escape",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "field",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "generic-record",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "key-type",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested-result",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested-vector",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "nested",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "wrong-value",
+        "refused": true
+      }
+    ],
+    "graph_incremental_edit_restore": [
+      {
+        "compiled": [
+          "nodes.portal",
+          "main.portal"
+        ],
+        "reused": []
+      },
+      {
+        "compiled": [
+          "nodes.portal"
+        ],
+        "reused": [
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "nodes.portal",
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "nodes.portal",
+          "main.portal"
+        ]
+      }
+    ]
+  }
+]

@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.106.** [Qualification](qa/release-qualification-rc106.json) and [owning immutable box-vector evidence](qa/owning-box-vectors/EVIDENCE.md) cover local typed/graph owning vectors, ordinary edits and checked results. Verified source bundle manifest SHA-256: 07cae8ca6cf8797c304999f491f9e67c757105e13ab0517abe0e9e8eddda370a.
+**Current recorded release: 1.22.0-rc.107.** [Qualification](qa/release-qualification-rc107.json) and [owning immutable box-map evidence](qa/owning-box-maps/EVIDENCE.md) cover local typed/graph owning maps, normal keyed operations and checked results. Verified source bundle manifest SHA-256: 5402158705f0b84393401a060baf50c36a8e52ae1e1b7abf0f0797328e56b102.
 <!-- END CURRENT RELEASE PROOF -->
+
+Both extracted managed source/GCC and image/Clang passed 16 native candidate apps, 16 tracked rows, 36 stock/current unchanged map/vector native rows, 48 refusal rows, 18 generated-C parity checks, graph incremental edit/restore and upgrade, rollback and reselection. Two separately frozen independent applications passed eight native and eight tracked rows on exact candidate source, with four stock feature refusals. Two deterministic unsigned archives matched SHA-256 756d6ee11b029a3363e01461d3715c95e2864cbe85b5ebd59db05bdc6d985e80. No new foreign ABI or performance claim.
+
+### Previous RC106 qualification
+
+**Previous recorded release: 1.22.0-rc.106.** [Qualification](qa/release-qualification-rc106.json) and [owning immutable box-vector evidence](qa/owning-box-vectors/EVIDENCE.md) cover local typed/graph owning vectors, ordinary edits and checked results. Verified source bundle manifest SHA-256: 07cae8ca6cf8797c304999f491f9e67c757105e13ab0517abe0e9e8eddda370a.
 
 Both extracted managed source/GCC and image/Clang passed 20 native candidate app rows, 20 tracked rows, twelve stock/current ordinary vector native rows, 48 refusal rows, 22 generated-C parity checks, graph incremental edit/restore and upgrade, rollback and reselection. The separately frozen museum accession application passed four native and four tracked rows plus twelve negative controls on exact candidate source. Both installed profiles also reran the independently frozen native and tracked application plus optional swap. Two deterministic unsigned archives matched SHA-256 98f9dac61434d903108a23ba776e3e15634eba2fa7fd078427f1c0b7a57decec. No new foreign ABI or performance claim.
 

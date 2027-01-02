@@ -1,0 +1,2 @@
+enum Node{End;Next(box<Node>);}
+fn main()->i64{let x:map<u64,box<Node>>=map_new<u64,box<Node>>();return 0;}

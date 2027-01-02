@@ -58,15 +58,15 @@ def specialize(program, native_types, builtins, Error, *, signatures, intern, re
         if box_profile:
             if box_codegen.is_box(t):return box_codegen.inner(t) in box_nominals
             if t in box_nominals:return True
-            if t.startswith('vec<') and t.endswith('>'):
-                item=t[4:-1]
+            if t.startswith(('vec<','map<','__g_imap<')) and t.endswith('>'):
+                item=t[t.index('<')+1:-1]
                 if box_codegen.is_box(item):return box_codegen.inner(item) in box_nominals
                 if item in box_nominals:return True
             if t.startswith('result<') and t.endswith('>'):
                 item=t[7:-1]
                 if box_codegen.is_box(item):return box_codegen.inner(item) in box_nominals
                 if item in box_nominals:return True
-                if item.startswith('vec<') and item.endswith('>'):return typearg(item)
+                if item.startswith(('vec<','map<','__g_imap<')) and item.endswith('>'):return typearg(item)
         if t in payload_types:return False
         if t.startswith('__g_array_'):return typearg(t[len('__g_array_'):])
         if t.startswith('__g_presence_'):return typearg(t[len('__g_presence_'):])

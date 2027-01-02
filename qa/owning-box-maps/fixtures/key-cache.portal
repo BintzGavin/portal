@@ -1,0 +1,21 @@
+record Value {name:str;}
+fn text(x:box<Value>)->str{return box_value<Value>(x).name;}
+fn value_of(s:str)->box<Value>{arena{return box_new<Value>(Value(concat("value:",s)));}}
+fn make(invalidate:bool)->map<box<Value>>{
+ arena {
+  let m:map<box<Value>>=map_new<box<Value>>();
+  map_store(m,"",value_of("empty"));map_store(m,concat("a","-key"),value_of("a"));map_store(m,"z-key",value_of("z"));
+  let cache:vec<str>=map_range_keys(m,"","zz");
+  if length(cache)!=3 {print("bad");}
+  if invalidate{let erased:bool=map_erase(m,"a-key");if !erased{print("bad");}}
+  return m;
+ }
+}
+fn report(m:map<box<Value>>)->void{
+ let old:vec<str>=map_keys(m);
+ let a:box<Value>=value(map_find(m,""));
+ arena{map_store(m,"b-key",value_of("b"));let erased:bool=map_erase(m,"");if !erased{print("bad");}}
+ let range:vec<str>=map_range_keys(m,"","zz");print_i64(length(range));print(",");print(get(range,0));print(",");print(text(a));print(",");print_i64(len(get(old,0)));print("\n");
+ let unordered:vec<str>=map_keys_unordered(m);print_i64(length(unordered));print("\n");
+}
+fn main()->i64{report(make(false));report(make(true));return 0;}

@@ -1,0 +1,2 @@
+enum Node{End;Next(box<Node>);}
+record R{items:map<box<Node>>;} fn main()->i64{return 0;}

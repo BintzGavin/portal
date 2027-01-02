@@ -126,8 +126,8 @@ Use `portal compiler --callables build` or
 does not enable this feature. Only explicit box edges break recursive layouts;
 inline cycles and nonnominal targets are rejected. No mutable box dereference,
 assignment of a shorter-lived reference into an outer arena, nested result
-wrappers, box-containing maps or nested collections, optional/frozen-array wrappers, generic
-record declarations, first-class callable values, named workers, or
+wrappers, nested collections, optional/frozen-array wrappers, generic record
+declarations, first-class callable values, named workers, or
 native/retained bindings or policy coexistence is introduced in the box profile.
 This is not a new foreign ABI or general garbage collector.
 
@@ -184,3 +184,39 @@ collections, and are not admitted to maps, reusable text-cell storage, vector
 fill, sorting or serialization, first-class callables, named workers,
 native/retained bindings or policy. No new foreign ABI or target is introduced.
 Existing ordinary vector and monomorphic box behavior does not change.
+
+### Owning maps of immutable boxed values
+
+Local typed and graph-v1 programs may use owning mutable string-keyed
+`map<box<T>>`, or signed-i64-keyed `map<i64,box<T>>` for concrete nominal
+targets. Both key forms also accept concrete ordinary record or enum values
+that contain immutable boxes. Named generic functions can manipulate these
+maps, and a map can return directly or through one checked result layer.
+
+    fn index<T>(key:str,item:T)->map<T> {
+        arena {
+            let entries:map<T>=map_new<T>();
+            map_store(entries,key,item);
+            return entries;
+        }
+    }
+    fn find_entry<T>(entries:map<T>,key:str)->result<T> {
+        return map_find(entries,key);
+    }
+
+For example, `index("root",box_new<Chain>(Chain::End))` returns a string-keyed
+map with an immutable boxed value. `map_new<i64,box<Chain>>()` constructs an
+equivalent map with signed-i64 keys. Ordinary `map_store`, `map_add`,
+`map_find`, `map_erase`, `map_length`, `map_keys`, `map_range_keys`, and
+`map_keys_unordered` work with these maps. The key snapshot vectors retain
+their values after membership changes. Map values are owned in the map's
+region; insertion promotes shorter-lived immutable graphs, and replacement
+or erase does not mutate a previously read immutable value. Map promotion
+to an active ancestor preserves mutable map aliases.
+
+Owning box maps do not support `map_accumulate` (use find and store), arbitrary
+key types, nested collections, nominal fields, serialization, first-class
+callables, workers, native/retained bindings or policy. The same scoped box
+ownership restrictions apply; assigning a new child-owned map to an outer
+binding remains forbidden. No new foreign ABI, target or hash algorithm is
+introduced. Existing ordinary map and vector behavior does not change.

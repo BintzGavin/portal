@@ -1,0 +1,4 @@
+pub enum Node{End(i64);More(box<Node>);}
+pub fn make()->result<map<box<Node>>>{
+ arena {let m:map<box<Node>>=map_new<box<Node>>();map_store(m,"key",box_new<Node>(Node::End(42)));return ok<map<box<Node>>>(m);}
+}

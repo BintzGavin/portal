@@ -1,0 +1,21 @@
+record Data {label:str;count:i64;}
+enum Node { Leaf(Data); Child(box<Node>); }
+fn count(x:Node)->i64{match x{Node::Leaf(d){return d.count;}Node::Child(p){return count(box_value<Node>(p));}}}
+fn build()->map<Node>{
+ arena{
+  let m:map<Node>=map_new<Node>();
+  var i:i64=0;
+  while i<300 {let key:str=concat("item-",i64_text(i));map_store(m,key,Node::Child(box_new<Node>(Node::Leaf(Data(key,i)))));i=i+1;}
+  let ordered:vec<str>=map_range_keys(m,"item-","item-z");
+  if length(ordered)!=300{print("bad");}
+  return m;
+ }
+}
+fn main()->i64{
+ let m:map<Node>=build();let old:Node=value(map_find(m,"item-100"));var i:i64=0;
+ while i<300{if i%2==0{let erased:bool=map_erase(m,concat("item-",i64_text(i)));if !erased{print("bad");}}i=i+1;}
+ i=300;while i<600{map_store(m,concat("item-",i64_text(i)),Node::Leaf(Data("new",i)));i=i+1;}
+ let ks:vec<str>=map_keys(m);var n:i64=0;i=0;
+ while i<length(ks){n=n+count(value(map_find(m,get(ks,i))));i=i+1;}
+ print_i64(length(ks));print(",");print_i64(count(old));print(",");print_i64(n);return 0;
+}

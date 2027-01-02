@@ -14,9 +14,9 @@ def parse(key,element,Error):
     if key=='i64':return typed(element)
     raise Error('map key type must be concrete str or i64')
 
-def emit(e,ct,copy,paths,erasable,ordered=False,unordered=False):
+def emit(e,ct,copy,paths,erasable,ordered=False,unordered=False,identity=None):
     storage,assign,observe,drop=emit_policy(paths,erasable,copy)
-    n='GIntMap_'+e;v='GIntEntry_'+e;f='lt_gimap_'
+    n,v,f=identity or ('GIntMap_'+e,'GIntEntry_'+e,'lt_gimap_')
     fields=" I *ordered; size_t ordered_c; bool ordered_valid;" if ordered else ""
     invalidate="m->ordered_valid=false;" if ordered else ""
     code=[

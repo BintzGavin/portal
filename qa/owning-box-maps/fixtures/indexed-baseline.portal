@@ -1,0 +1,56 @@
+record File {name:str;bytes:i64;}
+record Folder {first:box<Doc>;second:box<Doc>;}
+enum Doc {Leaf(File);Group(Folder);}
+record Item {name:str;content:box<Doc>;}
+fn leaf(name:str,size:i64)->box<Doc>{arena{return box_new<Doc>(Doc::Leaf(File(concat("",name),size)));}}
+fn count(x:box<Doc>)->i64{match box_value<Doc>(x){Doc::Leaf(f){return f.bytes;}Doc::Group(g){return count(g.first)+count(g.second);}}}
+fn lookup<T>(m:map<i64>,rows:vec<T>,name:str)->result<T>{let slot:result<i64>=map_find(m,name);if !is_ok(slot){return err<T>(error(slot));}return try_get(rows,value(slot));}
+fn lookup_id<T>(m:map<i64,i64>,rows:vec<T>,id:i64)->result<T>{let slot:result<i64>=map_find(m,id);if !is_ok(slot){return err<T>(error(slot));}return try_get(rows,value(slot));}
+fn put<T>(m:map<i64>,rows:vec<T>,key:str,x:T)->void{
+ let slot:result<i64>=map_find(m,key);
+ if is_ok(slot){set(rows,value(slot),x);}else{map_store(m,key,length(rows));push(rows,x);}
+}
+fn put_id<T>(m:map<i64,i64>,rows:vec<T>,id:i64,x:T)->void{
+ let slot:result<i64>=map_find(m,id);
+ if is_ok(slot){set(rows,value(slot),x);}else{map_store(m,id,length(rows));push(rows,x);}
+}
+fn add<T>(m:map<i64>,rows:vec<T>,key:str,x:T)->bool{
+ let inserted:bool=map_add(m,key,length(rows));
+ if inserted{push(rows,x);}return inserted;
+}
+fn catalog(m:map<i64>,rows:vec<box<Doc>>,valid:bool)->result<i64>{
+ arena{
+  if !valid{return err<i64>(concat("bad ","catalog"));}
+  let alias:map<i64>=m;let shared:box<Doc>=leaf("intro",5);
+  put(alias,rows,concat("al","pha"),shared);
+  arena{put(m,rows,"beta",box_new<Doc>(Doc::Group(Folder(shared,leaf("data",7)))));}
+  if add(m,rows,"beta",leaf("wrong",100)){return err<i64>("duplicate");}
+  defer put(alias,rows,"gamma",leaf("appendix",3));
+  return ok<i64>(0);
+ }
+}
+fn numbers(m:map<i64>,rows:vec<box<Doc>>,num:map<i64,i64>,items:vec<Item>)->void{
+ arena{
+  put_id(num,items,-3,Item(concat("lower"," key"),value(lookup(m,rows,"alpha"))));
+  put_id(num,items,7,Item("upper",value(lookup(m,rows,"beta"))));
+ }
+}
+fn main()->i64{
+ let m:map<i64>=map_new<i64>();let rows:vec<box<Doc>>=vec_new<box<Doc>>();
+ let loaded:result<i64>=catalog(m,rows,true);if !is_ok(loaded){return 1;}
+ let alias:map<i64>=m;let old:box<Doc>=value(lookup(m,rows,"alpha"));let keys_before:vec<str>=map_keys(m);
+ let num:map<i64,i64>=map_new<i64,i64>();let items:vec<Item>=vec_new<Item>();numbers(m,rows,num,items);
+ let old_item:Item=value(lookup_id(num,items,7));
+ arena{
+  put(alias,rows,concat("al","pha"),leaf("changed",11));
+  put_id(num,items,7,Item(concat("updated"," key"),leaf("replacement",13)));
+  if !map_erase(alias,"beta"){print("bad");}
+ }
+ print_i64(map_length(m));print(",");print_i64(count(old));print(",");print_i64(count(value(lookup(m,rows,"alpha"))));print(",");print_i64(count(old_item.content));print("\n");
+ print(get(keys_before,0));print(",");print(get(keys_before,1));print(",");print(get(keys_before,2));print("\n");
+ let range:vec<str>=map_range_keys(m,"a","z");print(get(range,0));print(",");print(get(range,1));print("\n");
+ let ids:vec<i64>=map_range_keys(num,-10,10);print_i64(get(ids,0));print(",");print_i64(get(ids,1));print("\n");
+ let new_item:Item=value(lookup_id(num,items,7));print(old_item.name);print(":");print_i64(count(old_item.content));print(",");print(new_item.name);print(":");print_i64(count(new_item.content));print("\n");
+ print(error(lookup(m,rows,"beta")));print(",");print(error(catalog(m,rows,false)));print("\n");
+ return 0;
+}

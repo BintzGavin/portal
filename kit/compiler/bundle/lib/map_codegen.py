@@ -12,12 +12,12 @@ def resolve(name,local):
     if name==NAME and name not in local:return QUALIFIED
     if name==UNORDERED and name not in local:return QUALIFIED_UNORDERED
 
-def emit(e,ct,copy,paths,erasable,ordered=False,unordered=False):
+def emit(e,ct,copy,paths,erasable,ordered=False,unordered=False,identity=None):
  storage,assign,observe,drop=emit_policy(paths,erasable,copy)
  key='lt_map_key' if erasable else 'lt_copy_in'
  release='lt_release((void *)m->p[h].key.p);' if erasable else ''
 
- n='GMap_'+e;v='GEntry_'+e;f='lt_gmap_'
+ n,v,f=identity or ('GMap_'+e,'GEntry_'+e,'lt_gmap_')
  range_fields=' S *ordered; size_t ordered_c; bool ordered_valid;' if ordered else ''
  invalidate='m->ordered_valid=false;' if ordered else ''
  code=[

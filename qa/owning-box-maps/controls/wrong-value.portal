@@ -1,0 +1,2 @@
+enum Node{End;Next(box<Node>);}
+record Other{n:i64;} fn main()->i64{let x:map<box<Node>>=map_new<box<Node>>();map_store(x,"a",box_new<Other>(Other(1)));return 0;}

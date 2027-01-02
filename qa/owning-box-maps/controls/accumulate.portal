@@ -1,0 +1,2 @@
+enum Node{End;Next(box<Node>);}
+fn cb(x:box<Node>,d:i64)->box<Node>{return x;} fn main()->i64{let x:map<box<Node>>=map_new<box<Node>>();map_accumulate(x,"a",box_new<Node>(Node::End),1,cb);return 0;}

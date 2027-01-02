@@ -130,7 +130,11 @@ class Plan:
             for _,raw in fields:
                 if self.vector(unmark(raw)) or (self.checked_result(unmark(raw)) and self.vector(unmark(raw)[7:-1])):
                     raise Error('mutable box vectors cannot be nominal fields')
-        self.vectors=set()
+        self.vectors=set();self.maps=set();self.map_ranges=set();self.map_unordered=set()
+        for _,fields in records:
+            for _,raw in fields:
+                if self.map(unmark(raw)) or (self.checked_result(unmark(raw)) and self.map(unmark(raw)[7:-1])):
+                    raise Error('mutable box maps cannot be nominal fields')
         for t in self.types:self.guard(t)
 
     def direct(self,t):return is_box(t) and inner(t) in self.names
@@ -154,16 +158,31 @@ class Plan:
         self.vectors.add(t)
         TYPES[t]=self.vector_type(t)+' *'
         return t
+    def map_element(self,t):
+        for prefix in ('map<','__g_imap<'):
+            if t.startswith(prefix) and t.endswith('>'):return t[len(prefix):-1]
+        return None
+    def map(self,t):
+        e=self.map_element(t)
+        return e is not None and (self.direct(e) or e in self.affected)
+    def map_id(self,t):return hashlib.sha256(t.encode()).hexdigest()[:24]
+    def map_type(self,t):return 'LTBoxMap_'+self.map_id(t)
+    def map_entry(self,t):return 'LTBoxMapEntry_'+self.map_id(t)
+    def map_func(self,t,op):return 'lt_box_map_'+op+'_'+self.map_id(t)
+    def register_map(self,t,TYPES):
+        if t not in self.maps and any(self.map_id(t)==self.map_id(old) for old in self.maps):raise self.Error('box map nominal identity collision')
+        self.maps.add(t);TYPES[t]=self.map_type(t)+' *';return t
     def checked_result(self,t):
         if not (t.startswith('result<') and t.endswith('>')):return False
         payload=t[7:-1]
-        return self.direct(payload) or payload in self.affected or self.vector(payload)
+        return self.direct(payload) or payload in self.affected or self.vector(payload) or self.map(payload)
     def result_name(self,t):
         payload=t[7:-1]
         if self.vector(payload):return 'Result___box_vec_'+self.vector_id(payload)
+        if self.map(payload):return 'Result___box_map_'+self.map_id(payload)
         return 'Result___box_'+self.names[inner(payload)] if self.direct(payload) else 'Result_'+payload
     def guard(self,t):
-        if self.direct(t) or t in self.affected or self.vector(t) or self.checked_result(t):return
+        if self.direct(t) or t in self.affected or self.vector(t) or self.map(t) or self.checked_result(t):return
         if self.contains(t):raise self.Error('box-containing wrapper or collection is not supported: '+t)
     def register(self,TYPES):
         for t,n in self.names.items():
