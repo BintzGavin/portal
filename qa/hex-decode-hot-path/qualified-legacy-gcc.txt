@@ -1,0 +1,6 @@
+native ['ordinary'] 541 independent vectors and rejection controls
+native ['--callables'] 541 independent vectors and rejection controls
+native ['--edition', 'graph-v1'] 541 independent vectors and rejection controls
+ordinary import, shadow, worker, incremental twice
+graph import, shadow, worker, incremental twice
+pure effects, argument errors and exact catalog passed

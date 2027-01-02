@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.94.** [Qualification](qa/release-qualification-rc94.json) and [native worker tests](qa/width-workers/run.py) cover native-width numeric/POD structured named workers. Source bundle manifest SHA-256: `df26a7a2a172feb16546c023c160162197e9340468dbd09a3f51b0db71c5c991`.
+**Current recorded release: 1.22.0-rc.95.** [Qualification](qa/release-qualification-rc95.json) and [native hex decode evidence](qa/hex-decode-hot-path/EVIDENCE.md) cover a measured SIMD/scalar hot-path optimization. Source bundle manifest SHA-256: `7572b8db8a47da69ba8ff82d2124ed646e4ddb632b1c8fe2069d98e7b9020173`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Native exact-output artifact and variable-record workloads improved in measured whole executable runs on GCC and Clang. The exact RC95 source achieved 1.06× and 1.13× the matched memory-only comparator time at 32 and 128 MiB input. No new safety limits, allocation before validation, or altered byte/error semantics. Previous codec controls, SIMD fallback guards, unrelated C parity, incremental invalidation and prior width-worker checks passed. Managed source and image RC94 upgrade, rollback and reselection reconstructed exact old and new executables and verified inventories. Two independently built unsigned source archives matched SHA-256 `8923d430466f3ee8f34a4e3871e4171132ef23b93bbd0d44908bec56b0bcc035`. These are focused observed results, not a universal speed or new host claim.
+
+### Previous RC94 qualification
+
+**Previous recorded release: 1.22.0-rc.94.** [Qualification](qa/release-qualification-rc94.json) and [native worker tests](qa/width-workers/run.py) cover native-width numeric/POD structured named workers. Source bundle manifest SHA-256: `df26a7a2a172feb16546c023c160162197e9340468dbd09a3f51b0db71c5c991`.
 
 Two independent native applications passed exact RGB565 image expansion and binary32 telemetry calibration byte oracles with 1, 2 and 8 workers. Installed source GCC and image Clang runs passed 66 native outcomes, 30 boundary refusals and six byte-identical legacy generated-C controls. Managed RC93 upgrade, rollback and reselection preserved prior feature refusal, legacy executables and candidate output. The prior native-observation regression also passed all 21 exact pairs and six controls. Two independently built unsigned source archives matched SHA-256 `9730eece135b483c7ed219a2cebc62c1a3061e0636088775929c10677ecd1d14`. No additional host, callback/FFI, incremental/cache/dist or performance claim.
 

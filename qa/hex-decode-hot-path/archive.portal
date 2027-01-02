@@ -1,0 +1,6 @@
+fn main()->i64 {
+ let serialized:str=read_file(arg(1));
+ let decoded:result<str>=hex_decode(serialized);
+ if !is_ok(decoded){eprint(error(decoded));return 2;}
+ print(value(decoded));return 0;
+}

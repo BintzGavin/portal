@@ -752,5 +752,59 @@
       }
     },
     "scope": "Native fixed-width and finite binary32 numeric/POD payloads in parallel_map and both parallel_try_map forms. Existing worker effects, ordered joins, staged publication, alias and read-map restrictions unchanged; monolithic ordinary, typed and graph-v1 GCC/Clang only."
+  },
+  "rc95_native_hex_decode": {
+    "baseline": "57d63827fbcd0f6ea00162da446eb634dc0df21d",
+    "paths": {
+      "bin/portal": {
+        "before": "f8927d793ec765adefd0dfd5ac0c36039f4f74387964713f42943115b2ed697e",
+        "after": "98b30c075822b66a3302c551bf812f273217ead42679306fcd258e1db965aeb1"
+      },
+      "bin/portal-classic": {
+        "before": "de97514bb2889e33a9b9f55cc550ba69b63a94d0cb02c7f2a6cc2d23d0d6194d",
+        "after": "5dfa4cd43e8b94479e3ec8002ecfb73e7822223cb702038bd11206fc65f7ecd4"
+      },
+      "bin/portal-notices": {
+        "before": "cf1d97d84a7a0ecd27e94cea20c176e373c85993c33853e0239209996515f3f9",
+        "after": "abac1ada949164a30d2f2295e4c4962b480c105ac35b21261b01af6d82624f3e"
+      },
+      "docs/PORTAL-GETTING-STARTED.md": {
+        "before": "a35d407639772c76b7fe17b68a1ca329c89aa1f96f84921d805d44552163a91a",
+        "after": "fbb38cc68158de379e79c56788634a1a0c0caad9839bde4fca17c6b88d45b6fd"
+      },
+      "docs/SUPPORT.md": {
+        "before": "2f50b7d66e9a091c9d201ebc34b5dd2ea3f7b1663b45024132200a1df5d3ab5b",
+        "after": "40b8bd081aa5099aea5e593167e8ef2084d4339cf7e71931309367557e1e32c7"
+      },
+      "docs/TEXT.md": {
+        "before": "5efb0b5bd0244320e36a1b74757afaaef2c24e5ddd55c577a41df28843b00dc7",
+        "after": "42fb5e5e049391fb41abee0e52945aee819629444ddd13a8588e263bc365b35e"
+      },
+      "lib/byte_codec_codegen.py": {
+        "before": "fd94ea21e9e9d5d6586d8c40373ca4352cadabe8d12d5a85a3b200f04a187e1b",
+        "after": "79ba9acbc7766a76236ed44e4b90750564622fbf8b66e26e4475f995e2e7d964"
+      },
+      "lib/hex_decode_runtime.h": {
+        "before": null,
+        "after": "c35ad9dbaa1dd48a60e2f70b4b3072a64cb721778d836958e26fbeb4b1fb7afd"
+      },
+      "lib/portal_compiler.py": {
+        "before": "79c1adbb57f6dc4d8d27f3a7fd11ce5245e5037bf855db109f810176b72dcd96",
+        "after": "594eab94a7c8328ffeee9a5ae8663b1fdd74151753c91b527946eaf717a365bc"
+      },
+      "lib/portal_core.py": {
+        "before": "b208ac737f6dc6cd1fd146565903d14e330476f1fc3af6ed55b53e72506fe113",
+        "after": "e7b041efbc840a561c1dea826bada86d69c1dec2b4ea5291d7f26f71ebd398df"
+      },
+      "lib/portal_lsp.py": {
+        "before": "6114f5a6aff455b31ca2cdbd55b1cae16881299fbebdf0b77f71536b333d7cb1",
+        "after": "20452387db901db23b2431e90f25dac670deb06a73b6990f6af59257a2c34053"
+      },
+      "support.json": {
+        "before": "908474b2e36bcf70ce2ff079db470a18409701cff03e64082e4a0ca0a042a67d",
+        "after": "947b8279597dbabfc0516293165102a65470b6fac46cc03837e25ba2a5cf9753"
+      }
+    },
+    "scope": "Measured native hexadecimal decode SIMD and scalar optimization, complete validation before allocation, CPU-selected exact compatible paths and unchanged non-decode generated C. Monolithic Linux x86-64 GNU GCC/Clang and exercised ordinary/graph incremental invalidation; no general performance claim."
   }
 }

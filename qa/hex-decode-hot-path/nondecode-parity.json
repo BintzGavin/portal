@@ -1,0 +1,68 @@
+[
+  {
+    "builtin": "base64_encode",
+    "mode": [
+      "ordinary"
+    ],
+    "sha256": "30020a24ac7d2ea1640acbe188bfc0de7fe18e5da40ad2c61aaa778057636996"
+  },
+  {
+    "builtin": "base64_encode",
+    "mode": [
+      "--callables"
+    ],
+    "sha256": "30020a24ac7d2ea1640acbe188bfc0de7fe18e5da40ad2c61aaa778057636996"
+  },
+  {
+    "builtin": "base64_encode",
+    "mode": [
+      "--edition",
+      "graph-v1"
+    ],
+    "sha256": "cb1abb31c0fba47fb1003984a166206b2750833024319c0de82329fe90d4bfb5"
+  },
+  {
+    "builtin": "base64_decode",
+    "mode": [
+      "ordinary"
+    ],
+    "sha256": "ba46a8cc1aa1207d9282c21be58ca3db22735dffeafc97f1ff45e4dca1144d54"
+  },
+  {
+    "builtin": "base64_decode",
+    "mode": [
+      "--callables"
+    ],
+    "sha256": "ba46a8cc1aa1207d9282c21be58ca3db22735dffeafc97f1ff45e4dca1144d54"
+  },
+  {
+    "builtin": "base64_decode",
+    "mode": [
+      "--edition",
+      "graph-v1"
+    ],
+    "sha256": "f461a991226734f91ca214bd776c2fcf934f851927f864f85ae913636e5acbc4"
+  },
+  {
+    "builtin": "hex_encode",
+    "mode": [
+      "ordinary"
+    ],
+    "sha256": "0a0ee944ec8ddcab0efe2835d8b77616d7639b621681aa7affc4d31e68cb2b68"
+  },
+  {
+    "builtin": "hex_encode",
+    "mode": [
+      "--callables"
+    ],
+    "sha256": "0a0ee944ec8ddcab0efe2835d8b77616d7639b621681aa7affc4d31e68cb2b68"
+  },
+  {
+    "builtin": "hex_encode",
+    "mode": [
+      "--edition",
+      "graph-v1"
+    ],
+    "sha256": "e56505a7b8ca495f8dd98f94efe2fd701dabe906fc621cdc4aab082c4ad57042"
+  }
+]

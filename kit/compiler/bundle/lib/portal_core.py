@@ -1496,7 +1496,7 @@ class Emit:
                 if detail!=str(exc):raise Error(detail) from exc
                 raise
         if getattr(self,'width_used',False):c.insert(1,'#include "fixed_widths.h"')
-        if getattr(self,'byte_codec_used',False):c.insert(1,byte_codec_codegen.runtime())
+        if getattr(self,'byte_codec_used',False):c.insert(1,byte_codec_codegen.runtime(getattr(self,'hex_decode_used',False)))
         if getattr(self,'environment_used',False):c.insert(1,environment_codegen.runtime())
         if getattr(self,'entropy_used',False):c.insert(1,entropy_codegen.runtime())
         if getattr(self,'buffer_patch_used',False):c.insert(1,buffer_patch_codegen.runtime())

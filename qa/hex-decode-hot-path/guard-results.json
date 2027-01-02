@@ -1,0 +1,10 @@
+{
+  "controls_per_run": 1710081,
+  "qualified_gcc_dispatch": "PASS",
+  "qualified_clang_dispatch": "PASS",
+  "forced_sse2": "PASS",
+  "forced_avx2": "PASS",
+  "forced_portable_scalar": "PASS",
+  "total": 8550405,
+  "contract": "Input ends immediately before a PROT_NONE page; lengths, every byte across vector lane/tail boundaries, exact successful output and invalid-case no allocation/no output mutation."
+}

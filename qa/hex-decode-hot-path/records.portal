@@ -1,0 +1,15 @@
+fn main()->i64 {
+ let input:str=read_file(arg(1));
+ let records:vec<str>=split(input,"\n");
+ let output:buffer=buffer_new();
+ var i:i64=0;
+ while i<length(records){
+  arena {
+   let decoded:result<str>=hex_decode(get(records,i));
+   if !is_ok(decoded){eprint(error(decoded));return 2;}
+   buffer_append(output,value(decoded));
+  }
+  i=i+1;
+ }
+ print(buffer_value(output));return 0;
+}

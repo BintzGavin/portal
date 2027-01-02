@@ -31,6 +31,8 @@ Four native builtins convert arbitrary bytes (including NUL and malformed UTF-8)
 
 This reads a Base64-only file, not a MIME or PEM wrapper. Use a JSON field for encoded binary data, or hexadecimal for text trace identifiers. These are byte encodings, not encryption or hashing. Decoder errors are `invalid base64` and `invalid hex`; no partial decoded value is returned.
 
+On the qualified Linux x86-64 GNU target, hex decoding uses vectorized ASCII validation and conversion with SSE2, optional AVX2 and optional AVX-512BW selected only when supported by the current CPU/OS, and scalar lookup for tiny inputs, tails and the portable fallback. Complete validation still precedes allocation. Other codec-only programs keep their original generated C. This is a native implementation optimization, not a changed byte or error contract or a general performance guarantee.
+
 Each operation uses time linear in input length and one output allocation for nonempty valid input. Decoders validate all input before allocating. Output is immutable and owned by the current region under the existing arena rules; return from an arena follows existing owned-return copying. Encoders trap on size overflow, and allocator exhaustion remains fatal as elsewhere. Bound untrusted input before use; no streaming or implicit whitespace normalization is provided. Local declarations retain precedence. The operations add no external effects; ordinary, typed and graph-v1 monolithic builds plus ordinary/graph incremental builds and local named-worker use are exercised on Linux GNU.
 
 ## Bounded byte patterns

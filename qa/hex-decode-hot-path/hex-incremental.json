@@ -1,0 +1,21 @@
+[
+  {
+    "mode": [
+      "ordinary"
+    ],
+    "old_compiled_count": 3,
+    "candidate_recompiled_count": 3,
+    "unchanged_reuse_compiled_count": 0,
+    "wire_sha256": "4ee7696d1c7b25500c40fca568496838a2c2de6d3a3160ca6ef4a28443786dc9"
+  },
+  {
+    "mode": [
+      "--edition",
+      "graph-v1"
+    ],
+    "old_compiled_count": 2,
+    "candidate_recompiled_count": 2,
+    "unchanged_reuse_compiled_count": 0,
+    "wire_sha256": "4ee7696d1c7b25500c40fca568496838a2c2de6d3a3160ca6ef4a28443786dc9"
+  }
+]

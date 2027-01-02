@@ -16,9 +16,15 @@ def lower(em,name,args,types,error):
     t,v,pre=em.materialize(em.expr(args[0]))
     hints.argument_need(em,t,'str',name,0,PARAMS,result)
     em.byte_codec_used=True
+    if op=="hex_decode":em.hex_decode_used=True
     if result=='str':return result,f'lt_codec_{op}({v})',pre
     em.typecheck(result,False);r=em.fresh()
     return result,r,pre+[f'{types[result]} {r}={{0}};',
         f'{r}.ok=lt_codec_{op}({v},&{r}.value,&{r}.error);']
 
-def runtime():return Path(__file__).with_name('byte_codec_runtime.h').read_text()
+def runtime(hex_decode=False):
+    source=Path(__file__).with_name('byte_codec_runtime.h').read_text()
+    if not hex_decode:return source
+    before,marker,_=source.partition('static bool lt_codec_hex_decode(')
+    if not marker:raise ValueError('missing scalar hex decoder anchor')
+    return before+Path(__file__).with_name('hex_decode_runtime.h').read_text()
