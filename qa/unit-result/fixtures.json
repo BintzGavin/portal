@@ -1,0 +1,74 @@
+{
+  "validation": {
+    "files": {
+      "main.live": "use \"rules.live\" as rules;\nfn log(s:str)->void { print(s); }\nfn process(n:i64)->result<i64> {\n  defer log(\"outer;\");\n  arena { defer log(\"inner;\"); rules::validate(n)?; print(\"accepted;\"); return ok<i64>(n*2); }\n}\nfn main()->i64 { let n:i64=value(parse_i64(arg(1))); let r:result<i64>=process(n); if is_ok(r) { print_i64(value(r)); } else { print(error(r)); } return 0; }\n",
+      "rules.live": "pub fn validate(n:i64)->result<void> { arena { if n<0 { return err<void>(concat(\"negative:\",i64_text(n))); } if n==0 { return err<void>(\"zero\"); } return ok<void>(); } }\n"
+    },
+    "cases": [
+      [
+        "3",
+        "accepted;inner;outer;6"
+      ],
+      [
+        "-7",
+        "inner;outer;negative:-7"
+      ],
+      [
+        "0",
+        "inner;outer;zero"
+      ]
+    ]
+  },
+  "journal": {
+    "files": {
+      "main.live": "use \"steps.live\" as steps;\nfn note(s:str)->void { print(s); }\nfn apply(s:str)->result<void> { defer note(\"end;\"); steps::check(s)?; arena { defer note(\"release;\"); steps::commit_entry(s)?; return ok<void>(); } }\nfn main()->i64 { let r:result<void>=apply(arg(1)); if is_ok(r) { print(\"ok\"); } else { print(error(r)); } return 0; }\n",
+      "steps.live": "pub fn check(s:str)->result<void> { if eq(s,\"\") { return err<void>(\"empty\"); } print(\"checked;\"); return ok<void>(); }\npub fn commit_entry(s:str)->result<void> { arena { if eq(s,\"reject\") { return err<void>(concat(\"cannot:\",s)); } print(\"recorded;\"); return ok<void>(); } }\n"
+    },
+    "cases": [
+      [
+        "normal",
+        "checked;recorded;release;end;ok"
+      ],
+      [
+        "",
+        "end;empty"
+      ],
+      [
+        "reject",
+        "checked;release;end;cannot:reject"
+      ]
+    ]
+  },
+  "persistence": {
+    "files": {
+      "main.live": "use \"publish.live\" as publish;\nfn note(s:str)->void { print(s); }\nfn run(path:str,data:str)->result<void> { defer note(\"done;\"); publish::check(data)?; publish::save(path,data)?; return ok<void>(); }\nfn main()->i64 { let r:result<void>=run(arg(1),arg(2)); if is_ok(r) { print(\"ok\"); } else { print(error(r)); } return 0; }\n",
+      "publish.live": "pub fn check(data:str)->result<void> { if eq(data,\"\") { return err<void>(\"empty\"); } return ok<void>(); }\npub fn save(path:str,data:str)->result<void> { arena { let tx:staged_writer=stage_begin(path)?; stage_write(tx,data)?; stage_commit(tx)?; return ok<void>(); } }\n"
+    },
+    "cases": [
+      {
+        "args": [
+          "fresh-path",
+          "abc"
+        ],
+        "stdout": "done;ok",
+        "bytes": "abc"
+      },
+      {
+        "args": [
+          "existing-path",
+          ""
+        ],
+        "stdout": "done;empty",
+        "bytes": "ORIGINAL"
+      },
+      {
+        "args": [
+          "existing-path",
+          "new"
+        ],
+        "stdout": "done;destination exists",
+        "bytes": "ORIGINAL"
+      }
+    ]
+  }
+}

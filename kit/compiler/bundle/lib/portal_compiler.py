@@ -631,6 +631,7 @@ class Emit:
         self.local_foreign={n:k for n,k in foreign.items() if k[0]=='local'}
         for n,k in self.local_foreign.items():
             args,r=self.sig[n]
+            if 'result<void>' in args+[r]:raise Error('result<void> has no native FFI ABI')
             if any(int_map_codegen.integer(t) for t in args+[r]):raise Error('native integer-key maps have no local C ABI')
             for t in args:self.typecheck(t,False)
             self.typecheck(r,False)
@@ -708,7 +709,7 @@ class Emit:
             elif self.batch_result(e):
                 self.typecheck(e,False);self.results.add(e);TYPES[t]='Result___pc_vec_'+e[4:-1]
             else:
-                if e not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','reader','stdin_reader','writer','staged_writer','policy','database','statement','http_server','http_request','http_response','json_doc') and e not in self.records and e not in self.enums and not (e==byte_ring_codegen.TYPE and TYPES.get(e)==byte_ring_codegen.CTYPE) and not (e==gzip_encoder_codegen.TYPE and TYPES.get(e)==gzip_encoder_codegen.CTYPE):raise Error("result payload type is not currently supported")
+                if e not in ('void','u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','reader','stdin_reader','writer','staged_writer','policy','database','statement','http_server','http_request','http_response','json_doc') and e not in self.records and e not in self.enums and not (e==byte_ring_codegen.TYPE and TYPES.get(e)==byte_ring_codegen.CTYPE) and not (e==gzip_encoder_codegen.TYPE and TYPES.get(e)==gzip_encoder_codegen.CTYPE):raise Error("result payload type is not currently supported")
                 self.results.add(e);TYPES[t]='Result_'+e
         if t not in TYPES or (not void and t=='void'):raise Error(f"unknown/invalid type {t}")
         return t
@@ -806,6 +807,7 @@ class Emit:
             pre+=list(reversed(self.deferred_calls))
             carry=f',.code={v}.code' if self.faults else ''
             pre += [f'return ({TYPES[self.ret]}){{.ok=false,.error={error}{carry}}};','}']
+            if t=='result<void>':return 'void','(void)0',pre
             return t[7:-1],v+'.value',pre
         if k=='gcall':
             n,e,a=e[1:]
@@ -839,6 +841,9 @@ class Emit:
                 if a:raise Error('map_new<T>() takes no arguments')
                 return t,f'lt_gmap_new_{e}()',[]
             t='result<'+e+'>';self.typecheck(t,False)
+            if n=='ok' and e=='void':
+                if a:raise Error('ok<void>() takes no arguments')
+                return t,f'(({TYPES[t]}){{.ok=true}})',[]
             if len(a)!=1:raise Error("result constructor takes one argument")
             at,ac,pre=self.materialize(self.expr(a[0]));self.need(at,e if n=='ok' else 'str')
             field='value' if n=='ok' else 'error'
@@ -903,6 +908,7 @@ class Emit:
                 t,c,pre=self.materialize(self.expr(a[0]))
                 if not t.startswith('result<'):raise Error("expected result")
                 if n=='is_ok':return 'bool',f'{c}.ok',pre
+                if n=='value' and t=='result<void>':raise Error('result<void> has no success payload')
                 pre += [f'if ({"!" if n=="value" else ""}{c}.ok) lt_panic("invalid result accessor");']
                 return t[7:-1] if n=='value' else 'str',f'{c}.{n}',pre
             if n.startswith(('db_','stmt_')) and n in BUILTINS:self.sqlite_used=True
@@ -1160,6 +1166,7 @@ class Emit:
                 copy=[f'{v}.value=lt_result_vec_return_{payload[4:-1]}({dest},{v}.value);']
             elif self.batch_result(payload):
                 copy=[f'{v}.value=lt_vec_result_escape_{payload[4:-1]}({dest},{v}.value);']
+            elif payload=='void':copy=[]
             else:
                 copy=self.scope_return_copy(payload,v+'.value',dest)
             return [f'if ({v}.ok) {{']+copy+['} else {',f'{v}.error=lt_copy_in({dest},{v}.error);','}']
@@ -1423,7 +1430,8 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
         for e in sorted(self.results):
             if self.batch_result(e):continue
             name='LTPrimitiveVectorResult_'+e[4:-1] if self.scalar_vector_result(e) else 'Result_'+e
-            c.append(f'typedef struct {{ bool ok; {TYPES[e]} value; S error;{fault_field} }} {name};')
+            if e=='void':c.append(f'typedef struct {{ bool ok; S error;{fault_field} }} {name};')
+            else:c.append(f'typedef struct {{ bool ok; {TYPES[e]} value; S error;{fault_field} }} {name};')
         for e in sorted(self.vecs):
             ct=TYPES[e];v='GVec_'+e
             def copies(t,z):

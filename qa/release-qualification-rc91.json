@@ -1,0 +1,26 @@
+{
+  "release": "1.22.0-rc.91",
+  "baseline": "3f7052392360cba9dcdd838b50f20cb6767e2af5",
+  "scope": "Named direct payload-free checked result<void> in ordinary, typed and graph programs. No first-class callback, generic void argument, FFI/export or value binding.",
+  "source_manifest_sha256": "d9320d5086f280457e7b530eb7afb7a41e6a62b8f310d7031e9cc7aa9b2010d7",
+  "kit_manifest_sha256": "93584c8aeac4f589d9401c505a134e8fe575f8562b723bab291028cb7a6f496f",
+  "unsigned_source_archive_sha256": "9f07c18a571145c8e7d79a0fc2387c88c0c96bac4527c2556940d96d08775b71",
+  "source_controls": {
+    "gcc": "27 exact native outcomes across three apps and all three modes",
+    "clang19": "27 exact native outcomes across three apps and all three modes",
+    "fault": "actual code/error propagation through result<void> and result<i64>; GCC source incremental builds and changed fault code, existing deferred cleanup",
+    "agent_static": "38 generated C syntax checks, 24 compile-negative, 4 exact preexisting payload C comparisons"
+  },
+  "installed": {
+    "source_gcc": "27 outcomes, fault and incremental, doctor verify rollback reselect",
+    "image_clang19": "27 outcomes, fault and incremental, doctor verify rollback reselect",
+    "log_sha256": {
+      "installed-image.log": "3936ca2bd9c77137679942f21dd27a563e006932bcef3154c4e5be749db10903",
+      "source-lifecycle.log": "0127eeaeb4153b65aed529f7947c28e179bbb3f52ccf1d1824229d967347aef8",
+      "image-lifecycle.log": "aafaaa378b1f4841f3f1b9e33dde7fc633bfe4fc16370bb0ebccd62475be9ec2",
+      "installed-source.log": "3936ca2bd9c77137679942f21dd27a563e006932bcef3154c4e5be749db10903"
+    }
+  },
+  "independent_review": "Scoped GO; actual fresh nested result propagation and no-value rejection, direct named typed/graph supported, first-class callback result rejected.",
+  "limitations": "No universal language parity claim. Existing staged writer refuses an existing destination; fixture preserves original bytes."
+}

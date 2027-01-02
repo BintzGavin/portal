@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.90.** [Qualification](qa/release-qualification-rc90.json) and [lossless indexed report tests](qa/json-contract-agent/run.py) cover optional compact indexed JSON contract reports. Source bundle manifest SHA-256: `50151afc17166b6153e19a4a15cb654828533a25c6fbd8562afa624fad9926a1`.
+**Current recorded release: 1.22.0-rc.91.** [Qualification](qa/release-qualification-rc91.json) and [native result tests](qa/unit-result/run.py) cover direct named payload-free checked operations. Source bundle manifest SHA-256: `d9320d5086f280457e7b530eb7afb7a41e6a62b8f310d7031e9cc7aa9b2010d7`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Three actual independent apps passed 27 native outcomes each on GCC and Clang, including nested defer/error ownership and no-clobber file persistence. Existing payload C unchanged in four controls. Both installed source and image profiles passed, including native fault propagation, incremental edit, managed upgrade, rollback and reselection. Two deterministic unsigned source archives SHA-256 `9f07c18a571145c8e7d79a0fc2387c88c0c96bac4527c2556940d96d08775b71`.
+
+### Previous RC90 qualification
+
+**Previous recorded release: 1.22.0-rc.90.** [Qualification](qa/release-qualification-rc90.json) and [lossless indexed report tests](qa/json-contract-agent/run.py) cover optional compact indexed JSON contract reports. Source bundle manifest SHA-256: `50151afc17166b6153e19a4a15cb654828533a25c6fbd8562afa624fad9926a1`.
 
 Exact reconstruction, repeated-root deduplication and legacy compact reports verified on two actual checked projects. Raw report bytes fell 13–48%; gzip output grew. This is an optional representation, not a token, compiler speed or agent productivity claim. Both managed source and image GCC installations, upgrade, rollback and reselection passed. Two identical unsigned source archives SHA-256 `6b56ef2f30fc223dcb9b56f1813e1753e74651bb6b9bb1fd693f9a3c88209ef2`.
 
