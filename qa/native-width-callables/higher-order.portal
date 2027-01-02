@@ -1,0 +1,7 @@
+record Reading { id:u64; value:f32; }
+fn greater(a:Reading,b:Reading)->bool{return a.value>b.value;}
+fn choose(a:Reading,b:Reading,better:fn(Reading,Reading)->bool)->Reading{if better(a,b){return a;}return b;}
+fn main()->i64{
+ let row:Reading=choose(Reading(18446744073709551615u64,1.5f32),Reading(2u64,1.25f32),greater);
+ if row.id==18446744073709551615u64{return 0;}return 1;
+}

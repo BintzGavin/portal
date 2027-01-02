@@ -1,0 +1,29 @@
+pub record Calibration { valid:bool; offset:f64; scale:f32; }
+pub record Observation { channel:u16; calibration:Calibration; flags:u8; reading:f32; distance:f64; }
+pub fn pass_observation(input:Observation)->result<Observation>{
+ return ok<Observation>(input);
+}
+pub fn calibrate(input:Observation)->result<Observation>{
+ if !input.calibration.valid{return err<Observation>("calibration disabled");}
+ let signal:f32=try_f32_mul(input.reading,input.calibration.scale)?;
+ let distance:f64=input.distance+input.calibration.offset;
+ return ok<Observation>(Observation(input.channel,input.calibration,input.flags,signal,distance));
+}
+pub fn signal_gain(reading:f32,scale:f32)->result<f32>{
+ return try_f32_mul(reading,scale);
+}
+pub fn distance_identity(distance:f64)->result<f64>{
+ return ok<f64>(distance);
+}
+pub fn distance_sum(a:f64,b:f64)->result<f64>{
+ return ok<f64>(a+b);
+}
+pub fn batch(input:vec<Observation>)->result<vec<Observation>>{
+ return ok<vec<Observation>>(input);
+}
+pub fn batch_calibrate(input:vec<Observation>)->result<vec<Observation>>{
+ let out:vec<Observation>=vec_new<Observation>();
+ var i:i64=0;
+ while i<length(input){push(out,calibrate(get(input,i))?);i=i+1;}
+ return ok<vec<Observation>>(out);
+}

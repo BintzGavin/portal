@@ -1,0 +1,366 @@
+[
+  {
+    "profile": "source",
+    "driver": "gcc",
+    "old_slot": "c5bc079f36b2b8d0bba8aeea425258449e446e8159fa994adcd759bc40fb8bd5",
+    "new_slot": "9a77e413a6f7e3d2a932ae128790dbbdaa93136261fcbf38ed93cce81a6b8108",
+    "old_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "native_cases": [
+      {
+        "mode": "typed",
+        "case": "telemetry.portal",
+        "stdout_sha256": "48ea9aa3c84197f0c5aee09904be3b792abba172e92accd2584f45b3a23bfb42"
+      },
+      {
+        "mode": "typed",
+        "case": "calibration.portal",
+        "stdout_sha256": "0160ff318966be060a423516830317d19d7b92da7d5c52a2e573e5499a33954c"
+      },
+      {
+        "mode": "typed",
+        "case": "legacy.portal",
+        "stdout_sha256": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+      },
+      {
+        "mode": "typed",
+        "case": "edges",
+        "stdout_sha256": "1a93f379766bdce6c705b9786af50fbf2d0fd971a55b244d62bc06d45946a93c"
+      },
+      {
+        "mode": "typed",
+        "case": "higher-order",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "mode": "graph",
+        "case": "telemetry.portal",
+        "stdout_sha256": "48ea9aa3c84197f0c5aee09904be3b792abba172e92accd2584f45b3a23bfb42"
+      },
+      {
+        "mode": "graph",
+        "case": "calibration.portal",
+        "stdout_sha256": "0160ff318966be060a423516830317d19d7b92da7d5c52a2e573e5499a33954c"
+      },
+      {
+        "mode": "graph",
+        "case": "legacy.portal",
+        "stdout_sha256": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+      },
+      {
+        "mode": "graph",
+        "case": "edges",
+        "stdout_sha256": "1a93f379766bdce6c705b9786af50fbf2d0fd971a55b244d62bc06d45946a93c"
+      },
+      {
+        "mode": "graph",
+        "case": "higher-order",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "refusals": [
+      {
+        "mode": "typed",
+        "case": "capture-mutable",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "capture-vector",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "return-vector",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "native-capture",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "native-signature",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "capture-mutable",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "capture-vector",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "return-vector",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "native-capture",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "native-signature",
+        "refused": true
+      }
+    ],
+    "old_emitted_c_parity": {
+      "typed": "fcd52ed06b59621c8ac4597b264761939b91562de88db4b99499d545eabb610b",
+      "graph": "0b923b2e3bc7d55a2300653e2b88af835b83e5c0216832f379357b5d600133e3"
+    },
+    "prior_abi4_parity": {
+      "library.c": "1fe6fc3ff202d97ea7139bb3e1a4a1b3e762d7b39284747e664b4586a2f7ad8f",
+      "library.h": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+      "symbols": [
+        "observed_abi",
+        "observed_batch",
+        "observed_batch_calibrate",
+        "observed_calibrate",
+        "observed_distance_identity",
+        "observed_distance_sum",
+        "observed_error_size",
+        "observed_last_error",
+        "observed_pass_observation",
+        "observed_signal_gain"
+      ]
+    },
+    "package_pin_sha256": "73ee1c026a118ebd6a0c256815c05dc03b9a8104493f14cd4174074efb432d14",
+    "package_legacy_and_width_consumer": true,
+    "tracked_lifetime": "tracked blocks=0 readers=0 peak_blocks=3 allocation_calls=4",
+    "incremental": [
+      {
+        "compiled": [
+          "main.portal"
+        ],
+        "reused": []
+      },
+      {
+        "compiled": [
+          "main.portal"
+        ],
+        "reused": []
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "main.portal"
+        ]
+      }
+    ],
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true
+  },
+  {
+    "profile": "image",
+    "driver": "clang-19",
+    "old_slot": "aa8a9d61dc15b1db98b4bfd6e4b0fc75b3d1fe6c6d37b475a204c19f20b16186",
+    "new_slot": "2bf1f526a25e21169c324753ad74b0eb35ff8a59719eb4aeb227dce0e062baa2",
+    "old_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "native_cases": [
+      {
+        "mode": "typed",
+        "case": "telemetry.portal",
+        "stdout_sha256": "48ea9aa3c84197f0c5aee09904be3b792abba172e92accd2584f45b3a23bfb42"
+      },
+      {
+        "mode": "typed",
+        "case": "calibration.portal",
+        "stdout_sha256": "0160ff318966be060a423516830317d19d7b92da7d5c52a2e573e5499a33954c"
+      },
+      {
+        "mode": "typed",
+        "case": "legacy.portal",
+        "stdout_sha256": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+      },
+      {
+        "mode": "typed",
+        "case": "edges",
+        "stdout_sha256": "1a93f379766bdce6c705b9786af50fbf2d0fd971a55b244d62bc06d45946a93c"
+      },
+      {
+        "mode": "typed",
+        "case": "higher-order",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "mode": "graph",
+        "case": "telemetry.portal",
+        "stdout_sha256": "48ea9aa3c84197f0c5aee09904be3b792abba172e92accd2584f45b3a23bfb42"
+      },
+      {
+        "mode": "graph",
+        "case": "calibration.portal",
+        "stdout_sha256": "0160ff318966be060a423516830317d19d7b92da7d5c52a2e573e5499a33954c"
+      },
+      {
+        "mode": "graph",
+        "case": "legacy.portal",
+        "stdout_sha256": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+      },
+      {
+        "mode": "graph",
+        "case": "edges",
+        "stdout_sha256": "1a93f379766bdce6c705b9786af50fbf2d0fd971a55b244d62bc06d45946a93c"
+      },
+      {
+        "mode": "graph",
+        "case": "higher-order",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "refusals": [
+      {
+        "mode": "typed",
+        "case": "capture-mutable",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "capture-vector",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "return-vector",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "native-capture",
+        "refused": true
+      },
+      {
+        "mode": "typed",
+        "case": "native-signature",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "capture-mutable",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "capture-vector",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "return-vector",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "worker",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "native-capture",
+        "refused": true
+      },
+      {
+        "mode": "graph",
+        "case": "native-signature",
+        "refused": true
+      }
+    ],
+    "old_emitted_c_parity": {
+      "typed": "fcd52ed06b59621c8ac4597b264761939b91562de88db4b99499d545eabb610b",
+      "graph": "0b923b2e3bc7d55a2300653e2b88af835b83e5c0216832f379357b5d600133e3"
+    },
+    "prior_abi4_parity": {
+      "library.c": "1fe6fc3ff202d97ea7139bb3e1a4a1b3e762d7b39284747e664b4586a2f7ad8f",
+      "library.h": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+      "symbols": [
+        "observed_abi",
+        "observed_batch",
+        "observed_batch_calibrate",
+        "observed_calibrate",
+        "observed_distance_identity",
+        "observed_distance_sum",
+        "observed_error_size",
+        "observed_last_error",
+        "observed_pass_observation",
+        "observed_signal_gain"
+      ]
+    },
+    "package_pin_sha256": "73ee1c026a118ebd6a0c256815c05dc03b9a8104493f14cd4174074efb432d14",
+    "package_legacy_and_width_consumer": true,
+    "tracked_lifetime": "tracked blocks=0 readers=0 peak_blocks=3 allocation_calls=4",
+    "incremental": [
+      {
+        "compiled": [
+          "main.portal"
+        ],
+        "reused": []
+      },
+      {
+        "compiled": [
+          "main.portal"
+        ],
+        "reused": []
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "main.portal"
+        ]
+      },
+      {
+        "compiled": [],
+        "reused": [
+          "main.portal"
+        ]
+      }
+    ],
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "schema": "portal-width-callable-original-fixtures-v1",
+  "files": [
+    {
+      "path": "calibration.portal",
+      "bytes": 1289,
+      "sha256": "4118a17a68c4b7b6394259fa9899f3c14f5ffafe7819471bd8f0c368f38bd134"
+    },
+    {
+      "path": "calibration.stdout",
+      "bytes": 99,
+      "sha256": "0160ff318966be060a423516830317d19d7b92da7d5c52a2e573e5499a33954c"
+    },
+    {
+      "path": "collections.portal",
+      "bytes": 2463,
+      "sha256": "fbe38694b283f6a082eb62b60a7238441d8a87dc93e227ef4c138db877c79553"
+    },
+    {
+      "path": "legacy.portal",
+      "bytes": 306,
+      "sha256": "65bc8b5ae2f372921d90e2b9d8dada267171be67d772eb0b8b7e7bdc6bfded43"
+    },
+    {
+      "path": "legacy.stdout",
+      "bytes": 2,
+      "sha256": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+    },
+    {
+      "path": "telemetry.portal",
+      "bytes": 1192,
+      "sha256": "361415e62618401a474f70e8f05e71f463585d32151f22c02f33b35f1aa55fac"
+    },
+    {
+      "path": "telemetry.stdout",
+      "bytes": 46,
+      "sha256": "48ea9aa3c84197f0c5aee09904be3b792abba172e92accd2584f45b3a23bfb42"
+    }
+  ],
+  "contracts": [
+    {
+      "source": "telemetry.portal",
+      "stdout": "telemetry.stdout",
+      "exit": 0
+    },
+    {
+      "source": "calibration.portal",
+      "stdout": "calibration.stdout",
+      "exit": 0
+    },
+    {
+      "source": "legacy.portal",
+      "stdout": "legacy.stdout",
+      "exit": 0
+    }
+  ]
+}

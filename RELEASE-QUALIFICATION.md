@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.102.** [Qualification](qa/release-qualification-rc102.json) and [native nested numeric export evidence](qa/native-nested-export/EVIDENCE.md) cover explicit ABI4 finite f32/f64 and naturally composed public root numeric/Boolean records, including bounded record arrays. Source bundle manifest SHA-256: c5bc079f36b2b8d0bba8aeea425258449e446e8159fa994adcd759bc40fb8bd5.
+**Current recorded release: 1.22.0-rc.103.** [Qualification](qa/release-qualification-rc103.json) and [native-width callable evidence](qa/native-width-callables/EVIDENCE.md) cover local exact numeric callable signatures and immutable captures. Reconstructed and verified source bundle manifest SHA-256: 9a77e413a6f7e3d2a932ae128790dbbdaa93136261fcbf38ed93cce81a6b8108.
 <!-- END CURRENT RELEASE PROOF -->
+
+Recovered exact selected four-file source passed fresh extracted managed source/GCC and image/Clang native applications, finite bits, negative boundaries, prior generated-C/ABI4 parity, actual pinned package identity and old/new consumers, native cleanup, graph edit/reuse, and upgrade/rollback/reselection. Both freshly built unsigned archives matched SHA-256 e73b16505eb79d37c87a17f7b801a6fb27959ec898912159fe2b1ba2c255061f. No new target, native-bound or retained callback, worker callable or foreign ABI expansion and no throughput claim.
+
+### Previous RC102 qualification
+
+**Previous recorded release: 1.22.0-rc.102.** [Qualification](qa/release-qualification-rc102.json) and [native nested numeric export evidence](qa/native-nested-export/EVIDENCE.md) cover explicit ABI4 finite f32/f64 and naturally composed public root numeric/Boolean records, including bounded record arrays. Source bundle manifest SHA-256: c5bc079f36b2b8d0bba8aeea425258449e446e8159fa994adcd759bc40fb8bd5.
 
 Actual independent C11/C++11 static/shared and Python ctypes consumers passed both natural-nesting and flattened alternatives; natural nesting preserves the public type structure, with a larger host record in the measured fixture. The selected ABI4 validates finite floating and Boolean leaves before invocation and preserves output on checked errors and supported traps. Earlier ABI1–3 generated C, headers, symbols and native behavior remain unchanged in actual controls. Extracted source/GCC and image/Clang managed upgrade, rollback and reselection passed. Two deterministic unsigned source archives matched SHA-256 31425738503a2f9f2fc07eb1d7e115a8504a80f48665299ce46cc9b49ae75bfb. No broader host, effects, isolation or speed claim.
 

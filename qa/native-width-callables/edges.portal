@@ -1,0 +1,16 @@
+fn capture32(x:f32)->fn()->f32{arena{return lambda(x)()->f32{return x;};}}
+fn capture64(x:f64)->fn()->f64{arena{return lambda(x)()->f64{return x;};}}
+fn main()->i64{
+ let data:str=read_file(arg(1));let b:buffer=buffer_new();
+ for i in range(0,8){
+  let a:result<f32>=read_f32_le(data,i*4);if !is_ok(a){return 1;}
+  let f:fn()->f32=capture32(value(a));
+  if !is_ok(buffer_write_f32(b,f(),false)){return 2;}
+ }
+ for i in range(0,8){
+  let a:result<f64>=read_f64_le(data,32+i*8);if !is_ok(a){return 3;}
+  let f:fn()->f64=capture64(value(a));
+  if !is_ok(buffer_write_f64(b,f(),false)){return 4;}
+ }
+ print(buffer_value(b));return 0;
+}

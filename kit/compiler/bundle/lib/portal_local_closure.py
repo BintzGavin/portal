@@ -4,7 +4,8 @@ The checked source-level branch graph stays conservative for effects and worker
 checking. In native output each branch is an independently typed invoke thunk.
 The original region DAG owns and copies capture data; no integer tags are emitted.
 """
-from portal_types import SCALARS,P
+from portal_types import P
+from portal_callable_widths import CALLABLE_SCALARS
 import portal_core
 
 class LocalEmit(portal_core.Emit):
@@ -63,7 +64,7 @@ class LocalEmit(portal_core.Emit):
         # the native invoke pointer, not the checked IR's integer tag. Keep
         # those and owned/borrowed collection/native forms outside this pilot.
         if t in self.payload_enums:return False
-        if t in SCALARS or t in self.enums:return True
+        if t in CALLABLE_SCALARS or t in self.enums:return True
         if t.startswith(P+'sig_') or t in self.native_records or t in stack:return False
         return t in self.records and all(self.local_plain_value(ft,stack+(t,)) for ft in self.records[t].values())
     def local_record_order(self):

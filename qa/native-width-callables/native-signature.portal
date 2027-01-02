@@ -1,0 +1,3 @@
+extern "crypto" fn sha256(data:str)->result<str>;
+fn same(x:u64)->u64{return x;}
+fn main()->i64{let f:fn(u64)->u64=same;return 0;}

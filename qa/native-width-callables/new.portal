@@ -1,0 +1,1 @@
+fn main()->i64{let x:u64=42u64;let f:fn()->u64=lambda(x)()->u64{return x;};print(u64_text(f()));return 0;}

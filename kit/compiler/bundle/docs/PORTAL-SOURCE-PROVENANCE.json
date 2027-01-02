@@ -1281,5 +1281,92 @@
       }
     },
     "scope": "Explicit ABI4 naturally nested public root numeric/Boolean POD records, finite f32/f64 scalar and numeric leaves, bounded record-array inputs/results. Prevalidation and staged publish. Prior ABI1-3 unchanged; no host or foreign effects expansion."
+  },
+  "rc103_native_width_local_callables": {
+    "baseline": "d79ec4b6e6f4b98cbc544cab2a62c940caab00a1",
+    "base_sdk_manifest_sha256": "c5bc079f36b2b8d0bba8aeea425258449e446e8159fa994adcd759bc40fb8bd5",
+    "base_kit_manifest_sha256": "470db1768ec618144705be9e53fcb22a7e66cc27018537a9128bbc12442b73d6",
+    "exact_recovered_source_sha256": {
+      "compiler/bundle/lib/portal_frontend.py": "3861e0e553c4efb77bdf710ad281702ed6b248f2864fcf5606ad7a22795f8af9",
+      "compiler/bundle/lib/portal_local_closure.py": "dd7034b13c5b1087eff35708561f3f980177d5edf779eced3d8f63266e7a0fa4",
+      "compiler/bundle/lib/portal_core.py": "35c4b95ed30424e75dd735f234b53336fe626eb22c7653cf000276cee69ded38",
+      "compiler/bundle/lib/portal_callable_widths.py": "7f68cc9a0d381c06de3f6f649274471bd31d6b8c06f745a291a209b42d85c75b"
+    },
+    "public_original_fixture_manifest_sha256": "dbf4951122c85794c73e8afaa3c37ef66da7a8bf72936f4c3a044bf26e8537eb",
+    "scope": "Exact tagged native numeric slots; local typed/graph callable signatures, checked scalar/plain-record results and immutable plain numeric captures. Prior ABI/package/worker/native retained/reference boundaries.",
+    "kit_paths": {
+      "DEPENDENCIES.json": {
+        "before": "5a9a1b3457c5d8ca32102cd39543991d6121c36550a908a9ec19e6bd578078ef",
+        "after": "df13d0769ebe971fb0ef8287ad9009a4c1b9f2a844e179880f606ddcfb3a9643"
+      },
+      "README.md": {
+        "before": "47450baaf0d7a2345b1f4fdfe3d5bb3e62e46c97bb8df8a5e6945fe574000ac5",
+        "after": "43e93b84f8001fe1859e27a35a0e7a5eeb0b5612ba72fcc4cd456fac59121534"
+      },
+      "compiler/bundle/bin/portal": {
+        "before": "1a7c2f1b78f9ff98d0d5579b3e92a8bf89a5652cd801c67d77d84a336cdbc5ec",
+        "after": "af4f516cb5965cc9a19f6e232c5c93f494a3e5715d85191024750fafd4313656"
+      },
+      "compiler/bundle/bin/portal-classic": {
+        "before": "dd9f5453decd64b06314ca7b2d76c64fd7de9fbfbde08a2c43f0f11f0d3249fe",
+        "after": "2e8a88fe94358bfa6366f64fdd054c34562594cb398bdc1cd32115f7a969d84f"
+      },
+      "compiler/bundle/bin/portal-notices": {
+        "before": "c1ac8fca7eac9bd6535df346040277b88438619f923e5da32fc31d5156e2b176",
+        "after": "d001814ca422433b0abe93f3163c76ba1ef82f66efffd4101616f9d962fc8573"
+      },
+      "compiler/bundle/docs/FLOAT32.md": {
+        "before": "ec11088c9f40752b74de6577b34bc88080e967798ca6f0300be0d41d8e223bd1",
+        "after": "59bb9d6967b25addb5e268f74209b5adcec4729734b251190762333b3c8c0d1b"
+      },
+      "compiler/bundle/docs/FRONTEND.md": {
+        "before": "8e618dc93c7a28ab7da4001c5991e8496f63509cebbf5982d44aebf2e9abc37a",
+        "after": "5d667526c640d7acf82092074599f9dcd3b7a2d61b4ee7f1073e44a22f33bc3c"
+      },
+      "compiler/bundle/docs/NUMBERS.md": {
+        "before": "71dca4f252e5bc31f9c86916b49308795d816be99350df46d9c598cd54dfa316",
+        "after": "8ec7470d5dd88e79cc43ab96a2f7d88ac62c5954f6a493fd376e09c06ef591bb"
+      },
+      "compiler/bundle/docs/PORTAL-GETTING-STARTED.md": {
+        "before": "22ba274e843dc0b694e228cd2ded65ae6d0bc99825a623799d4f36eb8056b94f",
+        "after": "83d13b4dbf08a3780c2480f71b4de640bedccbea2faa7cbd0f277bff7954723b"
+      },
+      "compiler/bundle/docs/SUPPORT.md": {
+        "before": "0d52255b8db6211a9931adde0de6d57980096f7d6f97eaac3eec978f7f9a4c5e",
+        "after": "6d46c969f1acbc3b757e56f3250ebc6f7b4e94d8e96cddc75c0efb7878c93c12"
+      },
+      "compiler/bundle/lib/portal_callable_widths.py": {
+        "before": null,
+        "after": "7f68cc9a0d381c06de3f6f649274471bd31d6b8c06f745a291a209b42d85c75b"
+      },
+      "compiler/bundle/lib/portal_core.py": {
+        "before": "062dd9392eb815fadc8863fcaf83e0fcccdf735bf006bd249b86283283118c24",
+        "after": "35c4b95ed30424e75dd735f234b53336fe626eb22c7653cf000276cee69ded38"
+      },
+      "compiler/bundle/lib/portal_frontend.py": {
+        "before": "4be02d96f7c012ea6147e530d1ab4cc4f5237d2b58d3d8b9359e6b29ec477e76",
+        "after": "3861e0e553c4efb77bdf710ad281702ed6b248f2864fcf5606ad7a22795f8af9"
+      },
+      "compiler/bundle/lib/portal_local_closure.py": {
+        "before": "2bd570edc718669308f20aaf34888e1090cd8adc1d0c6af261eca647b106105c",
+        "after": "dd7034b13c5b1087eff35708561f3f980177d5edf779eced3d8f63266e7a0fa4"
+      },
+      "compiler/bundle/lib/portal_lsp.py": {
+        "before": "960fd6078f521697e425f0b2097e38aec9fb78c081018ea3b4e33b86be734281",
+        "after": "136c86df37d0c0272e32a12fe8b25c590a783e7d5f977e261a743e5ad505c780"
+      },
+      "compiler/bundle/support.json": {
+        "before": "fb78a5a2c3e37fe69651a2cedd812eced632853dca914bc03341337e48fc6f9b",
+        "after": "5bdea1235fb6e404ab9254a82786c0d389e74ce8face14657924782f73180477"
+      },
+      "compiler/install.py": {
+        "before": "0f943821ef574b361bc7d6892a957acdfef2c216136f51384dd02b42bc453ca8",
+        "after": "970d90d14912777f48ba8d51115c638ed937b9d2a50b3b65493e863fdf19af75"
+      },
+      "release.py": {
+        "before": "3b90230a9b2394ce5dbf2e2f58e48d82a54f4b4610b56828dd52232c9e6e8445",
+        "after": "e1337aef01b14d7bb8735189830ff5ac368bd4b53c44ee59a48f61a41b783c18"
+      }
+    }
   }
 }

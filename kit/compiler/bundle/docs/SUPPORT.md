@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.102 · source release scope
+# Portal 1.22.0-rc.103 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -163,3 +163,7 @@ The same checked read_vector<T> and buffer_write_vector<T> operations additional
 ## Native nested numeric exports
 
 ABI 4 explicitly exports finite f32/f64 scalar results and recursively composed public root numeric/Boolean records, including bounded record-array input/output. Generated host POD types retain declared nesting, validate finite floating and Boolean leaves before work, and stage result fields before publish after normal cleanup. ABI 1–3 retain their previous generated C/header and behavior. Actual native C11/C++11 static/shared and Python ctypes shared consumers are qualified with GCC and Clang on the existing Linux x86-64 GNU profile. See [native ABI 4](BUILD.md#compose-nested-records-and-finite-scalar-values-with-abi-4). No new target, foreign import, callbacks or isolation guarantee.
+
+## Local native-width callables
+
+Typed and graph-v1 local callable signatures, checked scalar/plain-record results and immutable scalar/plain-record captures admit the seven fixed-width integer types and finite f32. Native tagged environment slots use existing region ownership; legacy programs that do not use the new slots retain their emitted C. Qualification is for the existing Linux GNU GCC/Clang paths. See [native-width local callable values](FRONTEND.md#native-width-local-callable-values). No new native-bound or retained callback, worker callable effect, mutable/reference capture, width-bearing vector-result callback, generic-record type argument, foreign ABI or target expansion is introduced.

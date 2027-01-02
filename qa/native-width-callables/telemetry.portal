@@ -1,0 +1,29 @@
+use "collections.portal" as collections;
+record Reading { station:u64; signal:f32; calibration:f64; }
+record Rule { minimum:f32; maximum:f64; }
+fn make(rule:Rule)->fn(Reading)->bool{
+ arena {
+  let captured:Rule=rule;
+  return lambda(captured)(x:Reading)->bool{return x.signal>=captured.minimum&&x.calibration<=captured.maximum;};
+ }
+}
+fn priority(a:Reading,b:Reading)->bool{
+ if a.signal>b.signal{return true;}
+ if a.signal<b.signal{return false;}
+ return a.station<b.station;
+}
+fn main()->i64{
+ let rows:vec<Reading>=vec_new<Reading>();
+ push(rows,Reading(18446744073709551615u64,0.75f32,1.0));
+ push(rows,Reading(7u64,2.0f32,1.25));
+ push(rows,Reading(9223372036854775808u64,2.0f32,0.5));
+ push(rows,Reading(42u64,1.0f32,1.5));
+ push(rows,Reading(99u64,4.0f32,3.0));
+ push(rows,Reading(1u64,-0.0f32,0.0));
+ let accepted:fn(Reading)->bool=make(Rule(0.75f32,1.5));
+ let selected:vec<Reading>=vec_new<Reading>();
+ for i in range(0,length(rows)){let x:Reading=get(rows,i);if accepted(x){push(selected,x);}}
+ let ordered:vec<Reading>=collections::stable_sorted::<Reading>(selected,priority);
+ for i in range(0,length(ordered)){print(u64_text(get(ordered,i).station));print("\n");}
+ return 0;
+}

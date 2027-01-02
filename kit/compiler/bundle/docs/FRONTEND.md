@@ -75,3 +75,26 @@ from the expected result. Use explicit `::<Type>` arguments if a type
 is unknown or cannot be inferred uniquely. Conflicting nominal types
 or integer widths are not silently converted. Existing explicit calls,
 ordinary monomorphization and native execution semantics remain unchanged.
+
+
+## Native-width local callable values
+
+Local typed and graph-v1 first-class callable signatures and immutable scalar/plain-record captures now accept the seven fixed-width integer types and finite f32, alongside the existing i64/f64 values. This includes checked scalar/plain-record results. For example:
+
+    record Reading { station:u64; signal:f32; }
+    fn minimum(threshold:f32)->fn(Reading)->bool {
+        arena {
+            let captured:f32=threshold;
+            return lambda(captured)(x:Reading)->bool{return x.signal>=captured;};
+        }
+    }
+    fn main()->i64 {
+        let accept:fn(Reading)->bool=minimum(1.25f32);
+        let row:Reading=Reading(18446744073709551615u64,1.5f32);
+        if accept(row){print(u64_text(row.station));}
+        return 0;
+    }
+
+Use portal compiler --callables build or portal compiler --edition graph-v1 build. Existing generic collection algorithms, for example collections::stable_sorted<T>, can use concrete numeric-record comparators without widening values. The region-owned callable environment stores native scalar values in explicitly tagged slots and retains the original region promotion/cleanup rules. Full-range unsigned integers, signed zeros, and finite subnormal values retain their native bits.
+
+The earlier local capture and return restrictions remain. No new native-bound or retained callback signatures/captures, named-worker callable effects, mutable/reference captures, width-bearing vector result callbacks, generic-record type argument or wrapper extensions are introduced. No new foreign ABI or target is promised.

@@ -1,0 +1,3 @@
+use "pkg:collections" as collections;
+fn less(a:i64,b:i64)->bool{return a<b;}
+fn main()->i64{let v:vec<i64>=vec_new<i64>();push(v,3);push(v,1);push(v,2);let r:vec<i64>=collections::stable_sorted::<i64>(v,less);for i in range(0,length(r)){print_i64(get(r,i));}return 0;}

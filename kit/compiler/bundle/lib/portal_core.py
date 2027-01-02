@@ -27,6 +27,7 @@ from native_check import run_check
 import source_locations as hints
 from integer_literals import TOKEN as INT_TOKEN, normalize as normalize_integer
 import fixed_widths as fw
+import portal_callable_widths
 import float32_codegen as fp32
 import float_wire_codegen
 import vector_edits
@@ -1634,7 +1635,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
             if self.stdin_used:raise Error('stdin streaming requires monolithic build')
             if self.directory_used:raise Error('directory metadata requires monolithic build')
             if self.portal_callables or self.portal_frozen:
-                c.insert(c.index('#include '+chr(34)+'runtime.h'+chr(34))+1,(PORTAL_DIR/'portal_dag_runtime.h').read_text().removesuffix('\n'))
+                c.insert(c.index('#include '+chr(34)+'runtime.h'+chr(34))+1,portal_callable_widths.dag_runtime(PORTAL_DIR,self.fs))
             declarations=[f'{TYPES[r]} f_{n}(' + (','.join(TYPES[t] for _,t in p) or 'void') + ');' for n,p,r,_ in self.fs]
             # Exact emitter-owned inventory; consumers must not infer it by
             # parsing arbitrary C declarations from the common runtime.
@@ -1723,9 +1724,9 @@ static GVec_{r} *lt_parallel_{helper}(GVec_{e} *in,I workers){{
                     ('PCNode','PCFrozen','PCField','pc_', 'lt_frozen_i64_')):
                 index=next(i for i,line in enumerate(c)
                            if line in ('#include "runtime.h"','#include "runtime_base.h"'))
-                c.insert(index+1,(PORTAL_DIR/'portal_dag_runtime.h').read_text().removesuffix('\n'))
+                c.insert(index+1,portal_callable_widths.dag_runtime(PORTAL_DIR,self.fs))
         elif self.portal_callables or self.portal_frozen:
-            c.insert(c.index('#include "runtime.h"')+1,(PORTAL_DIR/'portal_dag_runtime.h').read_text().removesuffix('\n'))
+            c.insert(c.index('#include "runtime.h"')+1,portal_callable_widths.dag_runtime(PORTAL_DIR,self.fs))
         if short_span_reuse:
             if getattr(self,'policy_used',False):raise Error('--short-span-reuse excludes live policy hosts')
             index=next(i for i,line in enumerate(c) if line in ('#include "runtime.h"','#include "runtime_base.h"'))

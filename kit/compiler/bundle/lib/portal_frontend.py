@@ -14,6 +14,8 @@ import portal_packages
 from source_locations import carry, Located, diagnostic_label
 
 from portal_types import P,SCALARS,intern_signature
+import fixed_widths as fw
+from portal_callable_widths import CALLABLE_SCALARS
 from portal_records import materialize_records
 
 def specialize_callables(program,signatures,foreign=None):
@@ -153,7 +155,7 @@ class Lower:
         self.origins={}
         self.fn_origins={f[0]:f for f in self.fs}
     def is_data(self,t,stack=()):
-        if t in SCALARS or t in self.enum_variants or t in self.sig or t=="frozen_i64":return True
+        if t in CALLABLE_SCALARS or t in self.enum_variants or t in self.sig or t=="frozen_i64":return True
         if t in stack:return False
         return t in self.aggregate_fields and all(self.is_data(x,stack+(t,)) for _,x in self.aggregate_fields[t])
     def is_callable_value(self,t):
@@ -161,7 +163,7 @@ class Lower:
         return t.startswith('result<') and t.endswith('>') and self.is_data(t[7:-1])
     def capture_slots(self,t):
         if t in self.sig:return 2
-        if t in SCALARS or t in self.enum_variants or t in ('vec<i64>','frozen_i64'):return 1
+        if t in CALLABLE_SCALARS or t in self.enum_variants or t in ('vec<i64>','frozen_i64'):return 1
         return sum(self.capture_slots(x) for _,x in self.aggregate_fields[t])
     def variant(self,sig,caps,target,origin):
         n=self.next_id;self.next_id+=1
@@ -196,8 +198,7 @@ class Lower:
                 if n not in env:raise portal_compiler.Error('unknown lambda capture '+n)
                 t,mutable=env[n]
                 if mutable:raise portal_compiler.Error('mutable capture forbidden: use an immutable value snapshot '+n)
-                import fixed_widths as fw
-                if fw.has_width(t,{n:dict(fields) for n,fields in self.aggregate_fields.items()}):raise portal_compiler.Error('prototype excludes fixed-width callable captures')
+                if self.native_bound and fw.has_width(t,{n:dict(fields) for n,fields in self.aggregate_fields.items()}):raise portal_compiler.Error('prototype excludes fixed-width callable captures')
                 if not self.is_data(t) and t!='vec<i64>':raise portal_compiler.Error('owned/reference capture forbidden '+n+': '+t)
                 caps.append((n,t))
             helper=P+'body_'+str(self.next_id)
@@ -291,6 +292,7 @@ class Lower:
             out.append(carry(s,q))
         return out
     def lower(self, retained=False, native_bound=False):
+        self.native_bound=native_bound or retained
         user=[]
         for f in self.fs:
             n,p,r,b=f
@@ -338,14 +340,14 @@ class Lower:
         def boundary(t):
             if self.is_callable_value(t):return True
             if t.startswith('result<vec<') and t.endswith('>>'):
+                if fw.has_width(t,{n:dict(fields) for n,fields in self.aggregate_fields.items()}):raise portal_compiler.Error('prototype excludes fixed-width callable vector results')
                 if native_bound:raise portal_compiler.Error('vector result callbacks unavailable with native bindings')
                 if not plain_item(t[11:-2]):
                     raise portal_compiler.Error('vector result callback requires plain scalar/string or record elements')
                 return True
             return False
         for s,(args,r) in self.sig.items():
-            import fixed_widths as fw
-            if any(fw.has_width(t,{n:dict(fields) for n,fields in self.aggregate_fields.items()}) for t in [*args,r]):raise portal_compiler.Error("prototype excludes fixed-width callable signatures")
+            if self.native_bound and any(fw.has_width(t,{n:dict(fields) for n,fields in self.aggregate_fields.items()}) for t in [*args,r]):raise portal_compiler.Error("prototype excludes fixed-width callable signatures")
             if native_bound and any(t in borrowed_vectors for t in args):
                 raise portal_compiler.Error('mutable callable vector arguments unavailable with native binding manifest')
             if not boundary(r) or any(not boundary(t) and t not in borrowed_vectors for t in args):
@@ -376,7 +378,7 @@ class Lower:
                 return [('expr',call(P+'put_i64',nm(buf),('field',e,P+'tag'))),
                         ('expr',call(P+'put_env',nm(buf),('field',e,P+'env')))]
             if t in self.enum_variants:return [('expr',call(P+'put_i64',nm(buf),call(enum_codec(t)[0],e)))]
-            if t in SCALARS or t=='frozen_i64':return [('expr',call(P+'put_'+t,nm(buf),e))]
+            if t in CALLABLE_SCALARS or t=='frozen_i64':return [('expr',call(P+'put_'+t,nm(buf),e))]
             if t=='vec<i64>':return [('expr',call(P+'put_env',nm(buf),call(P+'snapshot_vec_i64',e)))]
             return [stmt for field,ft in self.aggregate_fields[t] for stmt in encode(ft,('field',e,field),buf)]
         def decode(t,fp,i):
@@ -384,7 +386,7 @@ class Lower:
                 return call(t,call(P+'get_i64',fld(fp,'env'),num(i)),
                               call(P+'get_env',fld(fp,'env'),num(i+1))),i+2
             if t in self.enum_variants:return call(enum_codec(t)[1],call(P+'get_i64',fld(fp,'env'),num(i))),i+1
-            if t in SCALARS or t=='frozen_i64':return call(P+'get_'+t,fld(fp,'env'),num(i)),i+1
+            if t in CALLABLE_SCALARS or t=='frozen_i64':return call(P+'get_'+t,fld(fp,'env'),num(i)),i+1
             if t=='vec<i64>':return call(P+'restore_vec_i64',call(P+'get_env',fld(fp,'env'),num(i))),i+1
             fields=[]
             for _,ft in self.aggregate_fields[t]:
@@ -393,6 +395,8 @@ class Lower:
         def zero(t):
             scalars={'i64':('num','0'),'f64':('float','0.0'),'bool':('bool','false'),'str':('str','')}
             if t in scalars:return scalars[t]
+            if t in fw.WIDTHS:return call('__g_width_literal_'+t,('str','0'))
+            if t=='f32':return call('__g_f32_literal',('str','0'))
             if t in self.enum_variants:return nm(t+'::'+self.enum_variants[t][0])
             if t=='frozen_i64':return call('frozen_i64_empty')
             if t in self.sig:return call(t,num(0),call(P+'empty'))
@@ -525,8 +529,8 @@ def compiler_session(native_bundle=None):
         report.PLAIN.add(P+'len_env')
         report.CLASS[P+'new']='mutable_collection'
         report.PLAIN.add(P+'empty')
-        for t in SCALARS|{P+'env','frozen_i64'}:
-            key=t if t in SCALARS or t=='frozen_i64' else 'env'
+        for t in CALLABLE_SCALARS|{P+'env','frozen_i64'}:
+            key=t if t in CALLABLE_SCALARS or t=='frozen_i64' else 'env'
             put=P+'put_'+key;get=P+'get_'+key
             portal_compiler.BUILTINS[put]=([P+'env',t],'void')
             portal_compiler.BUILTINS[get]=([P+'env','i64'],t)

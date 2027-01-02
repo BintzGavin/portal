@@ -1,0 +1,69 @@
+{
+  "release": "1.22.0-rc.103",
+  "baseline": "d79ec4b6e6f4b98cbc544cab2a62c940caab00a1",
+  "source_manifest_sha256": "9a77e413a6f7e3d2a932ae128790dbbdaa93136261fcbf38ed93cce81a6b8108",
+  "kit_manifest_sha256": "5aae5a406578ee647c51274bff13e47602702142a6a0dd9aff91af73d038c9a7",
+  "unsigned_source_archive_sha256": "e73b16505eb79d37c87a17f7b801a6fb27959ec898912159fe2b1ba2c255061f",
+  "reconstructed_release_after_attachment_loss": true,
+  "exact_recovered_source_sha256": {
+    "portal_frontend.py": "3861e0e553c4efb77bdf710ad281702ed6b248f2864fcf5606ad7a22795f8af9",
+    "portal_local_closure.py": "dd7034b13c5b1087eff35708561f3f980177d5edf779eced3d8f63266e7a0fa4",
+    "portal_core.py": "35c4b95ed30424e75dd735f234b53336fe626eb22c7653cf000276cee69ded38",
+    "portal_callable_widths.py": "7f68cc9a0d381c06de3f6f649274471bd31d6b8c06f745a291a209b42d85c75b"
+  },
+  "scope": "Local typed/graph native numeric callable signatures, checked scalar/plain-record results, immutable numeric/plain-record captures, exact tagged internal slots. Existing ABI/package/worker/native retained/reference boundaries.",
+  "actual_recovered_qualification": {
+    "independently_rebuilt_and_verified_unsigned_archives": 2,
+    "installed_profiles": [
+      "source/GCC",
+      "image/Clang19"
+    ],
+    "native_app_and_control_rows": 20,
+    "negative_boundary_rows": 24,
+    "legacy_C_parity_rows": 4,
+    "prior_ABI4_parity_profiles": 2,
+    "pinned_package_old_new_consumers_profiles": 2,
+    "tracked_cleanup_profiles": 2,
+    "incremental_edit_restore_sequences": 2,
+    "managed_upgrade_rollback_reselection": "pass"
+  },
+  "historical_separate_pre_loss_observation": {
+    "independent_heldout_native_rows": 4,
+    "reexecuted_on_exact_recovered_source": true,
+    "reexecuted_native_rows": 4,
+    "reexecuted_base_refusal_rows": 4,
+    "private_fixtures_not_distributed": true,
+    "source_exact_match_to_previous_qualification": true
+  },
+  "limitations": [
+    "Linux x86-64 GNU GCC/Clang only. No foreign ABI, native-bound/retained callback, worker callable effect, mutable/reference capture, width-bearing vector-result callback or generic-record materialization expansion.",
+    "No throughput claim.",
+    "Original lost release archive bytes are not claimed."
+  ],
+  "evidence_sha256": {
+    "native-width-callables/EVIDENCE.md": "6c958c808606047c62326d7f65c670799bd268abdb9f44c73bc04284a0a887b6",
+    "native-width-callables/calibration.portal": "4118a17a68c4b7b6394259fa9899f3c14f5ffafe7819471bd8f0c368f38bd134",
+    "native-width-callables/calibration.stdout": "0160ff318966be060a423516830317d19d7b92da7d5c52a2e573e5499a33954c",
+    "native-width-callables/capture-mutable.portal": "1b035119b227e685366312d85ce00c6cfbc123e6cd6d3c52f0c589de006b1851",
+    "native-width-callables/capture-vector.portal": "19dbef58fcfb43f5a4bd3ce3064d2a9cf6df063f98fda0a804d8f150e73afdb3",
+    "native-width-callables/collections.portal": "fbe38694b283f6a082eb62b60a7238441d8a87dc93e227ef4c138db877c79553",
+    "native-width-callables/edges.portal": "6f8f387595b8ae389335e6b08ab5b8f96aba5461a5e55318bba68f21316b0591",
+    "native-width-callables/frozen.json": "dbf4951122c85794c73e8afaa3c37ef66da7a8bf72936f4c3a044bf26e8537eb",
+    "native-width-callables/higher-order.portal": "44053416707ded3bd792bafef2ca67e05cdc500e2444b075b5307414d788a89c",
+    "native-width-callables/installed-lifecycle.json": "1bddd8358ddd1dc6a882b76e67558492394bee28b60a551f01bcf1e7b531a8ec",
+    "native-width-callables/installed-lifecycle.py": "5f4ecf948be6eec9ba7986487d7b6953a3c408f679fcc9114b6a2f8c05969064",
+    "native-width-callables/legacy.portal": "65bc8b5ae2f372921d90e2b9d8dada267171be67d772eb0b8b7e7bdc6bfded43",
+    "native-width-callables/legacy.stdout": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+    "native-width-callables/manifest.json": "3637199a547550786341138a869516119aa333635c51d2cfe854d1bd3da5f399",
+    "native-width-callables/native-capture.portal": "eaa93838f98914b3c25022f25df2ac46a8fcec939b8d63aba2abc4b35e5c8f04",
+    "native-width-callables/native-signature.portal": "d0779867971b0bb7224639872da94d70b0a75b2ad99572eb150e565fe0be1f12",
+    "native-width-callables/new.portal": "47fdd527fe30b39070ab018828d00cb8629ad09dc8aebf903b4f3f0b36f1a03b",
+    "native-width-callables/observations.portal": "246fe824c37358bacd657de3aeca0dcf91e30c78829af5b764af726eae0a9a4f",
+    "native-width-callables/old.portal": "2daa9567c8c44136453b88ef0de5549cebf4322a3bc8b4d03d7de20e19172b85",
+    "native-width-callables/package-legacy.portal": "68c7d1ef9eda7769c51a98841760a5f15be3aa4d08e2eb72b9620e8659bb7496",
+    "native-width-callables/return-vector.portal": "7cbb501d69fb02756613d3496a296260a7100883d4973441f61456b259d92e14",
+    "native-width-callables/telemetry.portal": "361415e62618401a474f70e8f05e71f463585d32151f22c02f33b35f1aa55fac",
+    "native-width-callables/telemetry.stdout": "48ea9aa3c84197f0c5aee09904be3b792abba172e92accd2584f45b3a23bfb42",
+    "native-width-callables/worker.portal": "d7271f4e84b9ede11e9631541eca9714b93c2acbeaa15f686eb8a108667a01c2"
+  }
+}

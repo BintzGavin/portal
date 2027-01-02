@@ -1,0 +1,24 @@
+record Widths { a:i8; b:i16; c:i32; d:i64; e:u8; f:u16; g:u32; h:u64; }
+record Observation { ids:Widths; signal:f32; distance:f64; }
+fn snapshot(x:Observation)->fn(bool)->result<Observation>{
+ arena {
+  let captured:Observation=x;
+  return lambda(captured)(valid:bool)->result<Observation>{
+   if !valid{return err<Observation>("disabled");}
+   return ok<Observation>(captured);
+  };
+ }
+}
+fn main()->i64{
+ let x:Observation=Observation(Widths(-128i8,-32768i16,-2147483648i32,-9223372036854775808,255u8,65535u16,4294967295u32,18446744073709551615u64),-0.0f32,5e-324);
+ let f:fn(bool)->result<Observation>=snapshot(x);
+ let failed:result<Observation>=f(false);if is_ok(failed)||!eq(error(failed),"disabled"){return 1;}
+ let r:result<Observation>=f(true);if !is_ok(r){return 2;}
+ let obs:Observation=value(r);let z:Widths=obs.ids;
+ print(i8_text(z.a));print(",");print(i16_text(z.b));print(",");print(i32_text(z.c));print(",");print(i64_text(z.d));print(",");print(u8_text(z.e));print(",");print(u16_text(z.f));print(",");print(u32_text(z.g));print(",");print(u64_text(z.h));print("\n");
+ let bytes:buffer=buffer_new();
+ if !is_ok(buffer_write_f32(bytes,obs.signal,false)){return 3;}
+ if !is_ok(buffer_write_f64(bytes,obs.distance,false)){return 4;}
+ print(buffer_value(bytes));
+ return 0;
+}

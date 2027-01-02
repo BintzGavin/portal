@@ -1,0 +1,2 @@
+fn work(x:u64)->u64{let v:u64=x;let f:fn()->u64=lambda(v)()->u64{return v;};return f();}
+fn main()->i64{let input:vec<u64>=vec_new<u64>();push(input,1u64);let out:vec<u64>=parallel_map(input,work,1);return 0;}

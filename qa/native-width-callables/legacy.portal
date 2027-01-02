@@ -1,0 +1,9 @@
+record Pair { count:i64; distance:f64; }
+fn make(x:Pair)->fn(i64)->Pair{
+ arena{let captured:Pair=x;return lambda(captured)(delta:i64)->Pair{return Pair(captured.count+delta,captured.distance);};}
+}
+fn main()->i64{
+ let f:fn(i64)->Pair=make(Pair(40,1.5));
+ let r:Pair=f(2);
+ print_i64(r.count);return 0;
+}

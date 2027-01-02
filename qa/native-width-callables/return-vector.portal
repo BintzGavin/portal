@@ -1,0 +1,1 @@
+fn main()->i64{let f:fn()->result<vec<u64>>=lambda()()->result<vec<u64>>{let v:vec<u64>=vec_new<u64>();return ok<vec<u64>>(v);};return 0;}

@@ -1,0 +1,1 @@
+{"abi":4,"prefix":"observed","exports":["pass_observation","calibrate","signal_gain","distance_identity","distance_sum","batch","batch_calibrate"],"records":["Observation","Calibration"]}
