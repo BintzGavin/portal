@@ -175,6 +175,8 @@ class ArgumentInference:
             n,t,_=e[1:];t=self.subst(t,env)
             if n in ('ok','err'):return 'result<'+t+'>'
             if n in ('vec_new','vec_reuse'):return 'vec<'+t+'>'
+            if n=='read_vector':return 'result<vec<'+t+'>>'
+            if n=='buffer_write_vector':return 'result<i64>'
             if n=='map_new':return 'map<'+t+'>'
             if n=='__g_imap_new':return '__g_imap<'+t+'>'
             if n=='item_at':return 'result<'+t+'>'

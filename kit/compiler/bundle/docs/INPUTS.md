@@ -60,6 +60,20 @@ This writes eight FF bytes little-endian and prints the full unsigned maximum fr
 
 The new readers and writer use the fixed-width u64 type, so they inherit the current [fixed-width integer scope](NUMBERS.md#fixed-width-integers), including full and ordinary/graph incremental compilation, and existing task/callable/native binding boundaries. Native scalar widths and natural C record alignment do not define a portable file or network format: use explicit byte order and offsets. Keep using the existing signed helpers for signed wire fields. Do not force a full-range u64 through i64.
 
+## Decode and append fixed-width integer vectors
+
+Use read_vector<T>(data:str, offset:i64, count:i64, big_endian:bool) -> result<vec<T>> to decode exactly count dense integer values at a byte offset. T is one of i8, i16, i32, i64, u8, u16, u32 or u64. The offset need not be aligned; no UTF-8 interpretation or cursor is involved. Signed values use the full two's-complement wire range. Set big_endian true for network-style most-significant byte first, false for little endian.
+
+Negative offset/count, an offset beyond the input or a truncated range return binary vector bounds before allocating. Representational vector allocation overflow is checked. An empty range at the exclusive end returns a fresh empty vector. The result owns its integer storage independently of the input, under the existing vector-result ownership rules.
+
+Use buffer_write_vector<T>(out:buffer, src:vec<T>, big_endian:bool) -> result<i64> to append the entire source sequence as explicit-endian bytes. Return value is the byte count, not the element count. The source must be exactly vec<T>; legacy vector types stay distinct. Representational count/capacity overflow returns an error before mutation; an empty source succeeds with zero. Existing output aliases see the append; earlier owned snapshots and the source vector are independent. Allocation failures retain the existing fatal policy.
+
+    let samples:result<vec<i16>>=read_vector<i16>(input,0,1024,false);
+    if !is_ok(samples){return 1;}
+    let written:result<i64>=buffer_write_vector<i16>(output,value(samples),true);
+
+Native decoding uses unaligned-safe loads into declared typed local values, then typed stores. Same-endian output can copy a contiguous native span into byte storage. Opposite-endian values use checked wire conversion, with a portable per-byte fallback; records, float values, shared mutation, named worker/live-policy permissions and native FFI are not widened. No native-layout record dump, new host, ABI or universal speed claim. Existing scalar wire calls are unchanged.
+
 ## Append a positional read to a reusable buffer
 
 `buffer_read_at(out:buffer, reader:reader, offset:i64, count:i64)->result<i64>` appends the available bytes from an absolute file offset directly to the caller's buffer. Use the returned byte count to distinguish the requested length from a short read; zero means EOF. Count must be 1–1048576 and the entire requested range must fit the host file-offset type. No logical buffer bytes or length change on an argument or read error, including a partial host read followed by failure. Capacity may grow; runtime allocation failure follows existing fatal behavior. The sequential cursor, buffered data and EOF state are unchanged. Closed, borrowed or nonregular readers fail.

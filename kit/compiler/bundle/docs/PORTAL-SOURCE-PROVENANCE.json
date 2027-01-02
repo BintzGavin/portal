@@ -1033,5 +1033,101 @@
       }
     },
     "scope": "Explicit trusted C driver for managed native health checks, native debugging and fresh retained compiler checks. Existing default GCC receipt/PCH and conservative fallback paths unchanged; no new OS or ABI."
+  },
+  "rc100_fixed_width_integer_wire_vectors": {
+    "baseline": "0d8471b092b026587a883937944273aa5d1953ac",
+    "base_sdk_manifest_sha256": "c1112e5f59b7e38acceac8f44745980ce4a15c9673e181bc4f04aee6b8df4696",
+    "base_kit_manifest_sha256": "c51844a194180a44c9da7d89c548dcdf81f82d7bf9733a12913140a729ba7a16",
+    "qualified_pre_version_sdk_manifest_sha256": "89d85e9cf6291807c3198e368fda42258e6733deb11175fc4eca0977ef3a9e74",
+    "qualified_pre_version_kit_manifest_sha256": "8c1c7bdca60fb24945191d42875dcb628a7a9583d807d5f2dde77a1aeae8c0b4",
+    "qualified_pre_version_sha256": {
+      "compiler/bundle/lib/wire_vectors.py": "028a0f905a3452c275ea6e2634298858e065267cbc0490bac2db49a31b318ef5",
+      "compiler/bundle/lib/portal_compiler.py": "34d751ae1da8ed84133a3cb0fdb7c1a12e1e3bdfa7ecc8c9c10663bfca03e021",
+      "compiler/bundle/lib/portal_core.py": "062dd9392eb815fadc8863fcaf83e0fcccdf735bf006bd249b86283283118c24",
+      "compiler/bundle/lib/generic_inference.py": "70e8da86dc113ab2d8344ebce60cd681a269973cb6c6b1e0a90df525daa0bd1b",
+      "compiler/bundle/lib/effect_report.py": "658537a3077d618a63fd337f6ef82dc420f42bb214d08b11d0ea3c92d988fbce",
+      "compiler/bundle/lib/portal_intrinsics.py": "950060695ac3eee340cdee025d57ead80f1e22f090e9588e14203c476e56c01b",
+      "compiler/bundle/docs/INPUTS.md": "c640aff030970fa546e45678c2445afa1feb562ca1d5fd54ee98b487f33b3f3c"
+    },
+    "pre_version_evidence_sha256": {
+      "correctness.json": "273cbb3a527641c492d8daf69d901cf89240a3eaa39ee59ef591ed0282a6978f",
+      "native-kernel.json": "0ecbeaefa541008408ca385e9deb2acbf424cb9b7792b998b0456867b13886e9",
+      "whole-app-pairs.json": "99a1f7ad013362de0e5786afca444b77a0f6b420091cf93f84fe2ec4233c4146"
+    },
+    "kit_paths": {
+      "DEPENDENCIES.json": {
+        "before": "7575675cbc1afd31e111b3cde708b003545eb2f06b0f8af1c86c7323af5ab292",
+        "after": "b011fd07e3181b01e15fc81332a6decc840c18188c35e10f69f8fa0279dea1cf"
+      },
+      "README.md": {
+        "before": "4c50e47e83596eef3109d7f5b4a6a3fcb979350c1adc3210ae3708b8ce5e3d0f",
+        "after": "02ae95004a5cade895db8e6b32ad20164c903fe48774795bc6cbdc89d1712244"
+      },
+      "compiler/bundle/bin/portal": {
+        "before": "8eafee135279dbd827631fd4489cd37a6be4196f552c00bed67db012f2bfcf22",
+        "after": "2d776e5ca3a74b367f4f720eca652a7599204003f63d92b4332c2d9da3add97c"
+      },
+      "compiler/bundle/bin/portal-classic": {
+        "before": "8df969ce1d589574bcc68b7adfed9fe794cbdd640e9c6b0c3dba03a7bbeea7e7",
+        "after": "7ec5d51ded36641165394f8d5c85ea797ce3ce687ab884abf2696a74049dd90e"
+      },
+      "compiler/bundle/bin/portal-notices": {
+        "before": "e79ef73251eb73d16f0057a216dbbde4420eacf644794df2f5449b38d6e86bcc",
+        "after": "bdc39368ae7732782dcfd042a65ac51159e659f9d2854b4f604950a5412df941"
+      },
+      "compiler/bundle/docs/INPUTS.md": {
+        "before": "2a144e6b9cec72d02a6fbd54e2c158a3fceea55fbf18db5493b6e11b92a883b7",
+        "after": "c640aff030970fa546e45678c2445afa1feb562ca1d5fd54ee98b487f33b3f3c"
+      },
+      "compiler/bundle/docs/PORTAL-GETTING-STARTED.md": {
+        "before": "7cfb2c407cff6337d2299d61ea43c66a76937e9d19cf4439727375e3cd9b1e5d",
+        "after": "f3dff854cff41af63d486664319adfee00d7d12303173c3b5be84d0de1d74a7a"
+      },
+      "compiler/bundle/docs/SUPPORT.md": {
+        "before": "cf19cf0bbace2f221c107e0f0d7b41e4984e763ad2e65abb26b14920712e89f7",
+        "after": "7e5be4fa3beb8b72589b7ed044e55bebde6d247bac6f2a95fe88b0da6bea5073"
+      },
+      "compiler/bundle/lib/effect_report.py": {
+        "before": "21af7fa7f4148ef26f6a57cb65a410bf55cc627763e588abb1eb182e6ef0fc85",
+        "after": "658537a3077d618a63fd337f6ef82dc420f42bb214d08b11d0ea3c92d988fbce"
+      },
+      "compiler/bundle/lib/generic_inference.py": {
+        "before": "7520325fb457a0004b37a4ee53a9f2e54acb3966f4f5846aaa3be344c4449c45",
+        "after": "70e8da86dc113ab2d8344ebce60cd681a269973cb6c6b1e0a90df525daa0bd1b"
+      },
+      "compiler/bundle/lib/portal_compiler.py": {
+        "before": "594eab94a7c8328ffeee9a5ae8663b1fdd74151753c91b527946eaf717a365bc",
+        "after": "34d751ae1da8ed84133a3cb0fdb7c1a12e1e3bdfa7ecc8c9c10663bfca03e021"
+      },
+      "compiler/bundle/lib/portal_core.py": {
+        "before": "e7b041efbc840a561c1dea826bada86d69c1dec2b4ea5291d7f26f71ebd398df",
+        "after": "062dd9392eb815fadc8863fcaf83e0fcccdf735bf006bd249b86283283118c24"
+      },
+      "compiler/bundle/lib/portal_intrinsics.py": {
+        "before": "75956cdfd8f08d43a6f2e0a19d3d725da90aecb75d5b3c0418550e8e45e2665b",
+        "after": "950060695ac3eee340cdee025d57ead80f1e22f090e9588e14203c476e56c01b"
+      },
+      "compiler/bundle/lib/portal_lsp.py": {
+        "before": "ee2a7e78cb2eff0d05285dd7c6571769481d4407c1e27fde43a7f07ac796e7bc",
+        "after": "f822b55ad3140dbb7ce167cb0610515d34c51c7eb6e9c2ae0dcb35efefc9a9a5"
+      },
+      "compiler/bundle/lib/wire_vectors.py": {
+        "before": null,
+        "after": "028a0f905a3452c275ea6e2634298858e065267cbc0490bac2db49a31b318ef5"
+      },
+      "compiler/bundle/support.json": {
+        "before": "59de26061116d8d78062cccbee237665a249c0ddced67014c80f48c6df7fba5f",
+        "after": "049d76bd71a3e772bb54c387c4f8db8208c7ff12496b93bd03a5e8be8dbfde7e"
+      },
+      "compiler/install.py": {
+        "before": "dc5ad33b852fc7423c9be1f2e10311fc995311b7a715de5bc1bed7725c01fd57",
+        "after": "eb71dccfade6b92a4a6ee2e3bf5ebc6c4062b96cc9e8450578034f94538f5c2b"
+      },
+      "release.py": {
+        "before": "038764e42b1d0de1ea006b3586dd6671dd22ccf112b3fef0ac583638c3e483b2",
+        "after": "6f0411b22dc4feb833f5a492e86e5045b50e33fdce1c16131d513e43b5d30809"
+      }
+    },
+    "scope": "Checked homogeneous fixed-width integer wire vectors with explicit endian, fresh read ownership and checked buffer append; ordinary/typed/graph compiler paths. Existing scalar I/O and worker/policy restrictions unchanged."
   }
 }

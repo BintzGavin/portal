@@ -30,6 +30,7 @@ import fixed_widths as fw
 import float32_codegen as fp32
 import float_wire_codegen
 import vector_edits
+import wire_vectors
 import order_codegen
 import numeric_codegen
 import parts_codegen
@@ -369,7 +370,7 @@ class Parser:
                     self.take(',');key=generic;generic=self.ty();mt=int_map_codegen.parse(key,generic,Error)
                     if int_map_codegen.integer(mt):name=int_map_codegen.NAME
                 self.take('>')
-            elif type_args is None and (name in ('vec_filled','vec_reuse') or name in json_codec.OPS or name in presence.OPS or name in arrays.OPS) and self.at('<'):
+            elif type_args is None and (name in ('vec_filled','vec_reuse') or name in json_codec.OPS or name in presence.OPS or name in arrays.OPS or name in wire_vectors.OPS) and self.at('<'):
                 # Only the complete intrinsic call form claims this identifier.
                 # Type parsing can split >=, so restore tokens as well as cursor.
                 before=self.i;tokens=self.t.copy()
@@ -806,6 +807,7 @@ class Emit:
             if payload_enums.worker_uses(self,n):raise Error('payload enum unavailable in named worker')
             def walk(node):
                 if not isinstance(node,(tuple,list)):return
+                if isinstance(node,tuple) and len(node)>=2 and node[0]=='gcall' and node[1] in wire_vectors.OPS:raise Error(f'parallel worker {name}: forbidden effect {node[1]}')
                 if isinstance(node,tuple) and node and node[:2]==('gcall',int_map_codegen.NAME):raise Error(f'parallel worker {name}: forbidden effect map_new<i64,V>')
                 if isinstance(node,tuple) and node and node[0]=='defer':raise Error('defer unavailable in named worker or policy')
                 if isinstance(node,tuple) and node and node[0]=='call':
@@ -882,6 +884,7 @@ class Emit:
             return t[7:-1],v+'.value',pre
         if k=='gcall':
             n,e,a=e[1:]
+            if n in wire_vectors.OPS:return wire_vectors.lower(self,n,e,a,TYPES,Error)
             if n in arrays.OPS:return arrays.lower(self,n,e,a,TYPES,Error)
             if n in presence.OPS:return presence.lower(self,n,e,a,TYPES,Error)
             if n in json_codec.OPS:return json_codec.lower(self,n,e,a,Error)
@@ -1593,6 +1596,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
             if 'vec<'+e+'>' in self.results and e not in owned_vecs:
                 c.append(f'static {v} *lt_vec_result_escape_{e}(Region *dest,{v} *source){{if(!source)lt_panic("null owned vector result");if(pc_ancestor(source->owner,dest))return source;if(!pc_ancestor(dest,source->owner))lt_panic("unrelated vector result region");{v} *v=lt_alloc_in(dest,sizeof(*v));*v=({v}){{.owner=dest}};if(source->n){{v->p=lt_resize_in(dest,NULL,source->n,sizeof({ct}));v->n=v->c=source->n;for(size_t i=0;i<v->n;i++){{{ct} x=source->p[i];{copy}v->p[i]=x;}}}}return v;}}')
                 c.append(result_decl('vec<'+e+'>'))
+        c.extend(wire_vectors.generate(self,TYPES))
         c.extend(order_codegen.generate(self))
         c.extend(numeric_codegen.generate(self))
         c.extend(parts_codegen.generate(self))

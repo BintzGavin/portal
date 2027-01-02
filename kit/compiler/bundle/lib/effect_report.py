@@ -57,7 +57,7 @@ def report(emitter,root):
    target=node[1] if node[0] in ('call','gcall') else None
    if target is not None:
     if node[0]=='gcall' and (target in ('json_decode','json_encode','count_of','item_at') or target in presence.OPS):pass
-    elif node[0]=='gcall' and target in ('freeze','group_dense','append_all','vec_filled','vec_reuse','json_append','json_encode_array'):
+    elif node[0]=='gcall' and target in ('freeze','group_dense','append_all','vec_filled','vec_reuse','json_append','json_encode_array','read_vector','buffer_write_vector'):
      category='mutable_collection';direct[owner].add(category);sites[owner].append((category,target,line))
     elif target in parts_codegen.QUALIFIED and parts_codegen.QUALIFIED[target] in parts_codegen.COLLECTION:
      direct[owner].add('mutable_collection');sites[owner].append(('mutable_collection',parts_codegen.QUALIFIED[target],line))

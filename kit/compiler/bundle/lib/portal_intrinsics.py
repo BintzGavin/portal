@@ -9,6 +9,7 @@ import numeric_codegen
 import parts_codegen
 import order_codegen
 import vector_edits
+import wire_vectors
 import byte_ring_codegen
 import gzip_encoder_codegen
 import buffer_stdout_codegen
@@ -51,6 +52,8 @@ def rows(compiler, origin):
     entry('vec_filled',form('vec_filled<T>(count: i64, value: T) -> result<vec<T>>',2,'vec_filled<i64>(4,0)'),[
         'Explicit <T>; scalar elements i64, f64, bool, str, f32, seven fixed-width integer types, or an exact nominal enum. Negative count or allocation-size overflow is an error.'
     ],effects=['mutable_collection'])
+    entry('read_vector',form('read_vector<T>(data: str, offset: i64, count: i64, big_endian: bool) -> result<vec<T>>',4),['Explicit fixed-width integer T, i8/i16/i32/i64/u8/u16/u32/u64. Validate complete byte range and allocation size before allocating; fresh owned vector, arbitrary byte alignment and explicit byte order. No record, float, worker or FFI extension.'],wire_vectors,'lower / generate',effects=['mutable_collection'])
+    entry('buffer_write_vector',form('buffer_write_vector<T>(out: buffer, src: vec<T>, big_endian: bool) -> result<i64>',3),['Exact typed integer vector. Append explicit-endian bytes and return bytes written, not element count. Representational overflow returns error without mutation; existing allocator exhaustion remains fatal. No record, float, worker or FFI extension.'],wire_vectors,'lower / generate',effects=['mutable_collection'])
     entry('vec_reuse',form('vec_reuse<T>() -> vec<T>',0,'vec_reuse<str>()'),[
         'Explicit <T>; str or admissible plain records containing string fields.'
     ],effects=['mutable_collection'])

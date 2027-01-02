@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.99.** [Qualification](qa/release-qualification-rc99.json) and [explicit driver workflow evidence](qa/explicit-driver-workflow/EVIDENCE.md) cover the managed native health checks, native diagnostics and fresh retained check sessions. Source bundle manifest SHA-256: c1112e5f59b7e38acceac8f44745980ce4a15c9673e181bc4f04aee6b8df4696.
+**Current recorded release: 1.22.0-rc.100.** [Qualification](qa/release-qualification-rc100.json) and [native integer wire-vector evidence](qa/wire-vectors/EVIDENCE.md) cover checked fixed-width integer reads and buffer append in explicit endian. Source bundle manifest SHA-256: 6f941f6dfc74add7c64d4dee2941902be492f58c63b0da309cf586931f8d395c.
 <!-- END CURRENT RELEASE PROOF -->
+
+Native whole application CPU improved on large signed sample strips 2.65x GCC / 2.82x Clang and large event IDs 1.65x / 1.11x; small event-ID inputs slowed. Same-endian 32 MiB decode approached allocation-matched copy on this host. A competing restrict hint was rejected on mixed/regressed measurements. Native all-width/portable/ownership/refusal/guard/incremental controls and extracted managed source/GCC and image/Clang upgrade, rollback and reselection passed. Two deterministic unsigned source archives matched SHA-256 962cef639a964fdb491de618b0dc95b0b549d0b5993aafc6ee9484d65a105127. No universal speed or new host claim.
+
+### Previous RC99 qualification
+
+**Previous recorded release: 1.22.0-rc.99.** [Qualification](qa/release-qualification-rc99.json) and [explicit driver workflow evidence](qa/explicit-driver-workflow/EVIDENCE.md) cover the managed native health checks, native diagnostics and fresh retained check sessions. Source bundle manifest SHA-256: c1112e5f59b7e38acceac8f44745980ce4a15c9673e181bc4f04aee6b8df4696.
 
 Actual pinned Clang19.1.7 on a controlled PATH without a GCC driver passed managed source/image health checks, failed-selection preservation, native held applications and an authored runtime fault stack. Every retained successful native check invoked the selected driver. Default GCC exact receipts and observed header behavior matched the parent; default GCC managed source/image upgrade, rollback and reselection passed. Two deterministic unsigned source archives matched SHA-256 e36a6ebcc68a5b3e036213fef7c520c4896aa9105b88603481a9bba22e605a5c. No claim of a GCC-free host, new OS/ABI, GCC PCH reuse by explicit drivers or universal speed.
 

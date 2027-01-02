@@ -1,0 +1,356 @@
+{
+  "release": "1.22.0-rc.100",
+  "baseline": "0d8471b092b026587a883937944273aa5d1953ac",
+  "source_manifest_sha256": "6f941f6dfc74add7c64d4dee2941902be492f58c63b0da309cf586931f8d395c",
+  "kit_manifest_sha256": "f5f62c4511b7a94bb5253856a4d41af60cb2c1392094efbe03f41f3c505cf33e",
+  "unsigned_source_archive_sha256": "962cef639a964fdb491de618b0dc95b0b549d0b5993aafc6ee9484d65a105127",
+  "scope": "Checked fixed-width integer wire-vector read and buffer append, explicit endian and typed ownership, ordinary/typed/graph. Scalar operations and worker/policy restrictions unchanged.",
+  "pre_version_qualification": {
+    "correctness_rows": 203,
+    "paired_whole_app_rows": 112,
+    "native_kernel_rows": 172,
+    "whole_app_medians": [
+      {
+        "cc": "gcc",
+        "workload": "samples",
+        "size": "small",
+        "scalar": {
+          "cpu_ms": 0.9639999999999999,
+          "wall_ms": 1.04835,
+          "process_peak_rss_kib": 31640
+        },
+        "bulk": {
+          "cpu_ms": 0.6749999999999999,
+          "wall_ms": 0.858253,
+          "process_peak_rss_kib": 31640
+        },
+        "cpu_speedup": 1.4281481481481482
+      },
+      {
+        "cc": "gcc",
+        "workload": "samples",
+        "size": "large",
+        "scalar": {
+          "cpu_ms": 20.922,
+          "wall_ms": 21.177055,
+          "process_peak_rss_kib": 31640
+        },
+        "bulk": {
+          "cpu_ms": 7.91,
+          "wall_ms": 8.227014,
+          "process_peak_rss_kib": 31640
+        },
+        "cpu_speedup": 2.6450063211125157
+      },
+      {
+        "cc": "gcc",
+        "workload": "ids",
+        "size": "small",
+        "scalar": {
+          "cpu_ms": 0.619,
+          "wall_ms": 0.751282,
+          "process_peak_rss_kib": 31640
+        },
+        "bulk": {
+          "cpu_ms": 0.888,
+          "wall_ms": 0.972345,
+          "process_peak_rss_kib": 31640
+        },
+        "cpu_speedup": 0.697072072072072
+      },
+      {
+        "cc": "gcc",
+        "workload": "ids",
+        "size": "large",
+        "scalar": {
+          "cpu_ms": 20.139,
+          "wall_ms": 20.401702,
+          "process_peak_rss_kib": 31640
+        },
+        "bulk": {
+          "cpu_ms": 12.216999999999999,
+          "wall_ms": 12.47905,
+          "process_peak_rss_kib": 31640
+        },
+        "cpu_speedup": 1.6484406973888845
+      },
+      {
+        "cc": "clang-19",
+        "workload": "samples",
+        "size": "small",
+        "scalar": {
+          "cpu_ms": 0.8049999999999999,
+          "wall_ms": 0.950613,
+          "process_peak_rss_kib": 32072
+        },
+        "bulk": {
+          "cpu_ms": 0.7689999999999999,
+          "wall_ms": 0.852235,
+          "process_peak_rss_kib": 32072
+        },
+        "cpu_speedup": 1.046814044213264
+      },
+      {
+        "cc": "clang-19",
+        "workload": "samples",
+        "size": "large",
+        "scalar": {
+          "cpu_ms": 23.434,
+          "wall_ms": 23.734343,
+          "process_peak_rss_kib": 32072
+        },
+        "bulk": {
+          "cpu_ms": 8.320999999999998,
+          "wall_ms": 8.578818,
+          "process_peak_rss_kib": 32072
+        },
+        "cpu_speedup": 2.816248047109723
+      },
+      {
+        "cc": "clang-19",
+        "workload": "ids",
+        "size": "small",
+        "scalar": {
+          "cpu_ms": 0.7369999999999999,
+          "wall_ms": 0.885154,
+          "process_peak_rss_kib": 32072
+        },
+        "bulk": {
+          "cpu_ms": 0.854,
+          "wall_ms": 0.948619,
+          "process_peak_rss_kib": 32072
+        },
+        "cpu_speedup": 0.8629976580796251
+      },
+      {
+        "cc": "clang-19",
+        "workload": "ids",
+        "size": "large",
+        "scalar": {
+          "cpu_ms": 14.395999999999999,
+          "wall_ms": 14.660904,
+          "process_peak_rss_kib": 32072
+        },
+        "bulk": {
+          "cpu_ms": 12.911999999999999,
+          "wall_ms": 13.442357,
+          "process_peak_rss_kib": 32072
+        },
+        "cpu_speedup": 1.1149318463444857
+      }
+    ],
+    "kernel_medians": [
+      {
+        "cc": "gcc",
+        "bytes": 2097152,
+        "median_cpu_ms": {
+          "decode-native": 0.669242,
+          "decode-swapped": 0.491593,
+          "decode-copy-reference": 0.049784,
+          "encode-native": 0.072207,
+          "encode-swapped": 0.666096,
+          "encode-copy-reference": 0.072718
+        }
+      },
+      {
+        "cc": "gcc",
+        "bytes": 33554432,
+        "median_cpu_ms": {
+          "decode-native": 22.121425,
+          "decode-swapped": 22.738379,
+          "decode-copy-reference": 22.688435,
+          "encode-native": 21.003239,
+          "encode-swapped": 23.416654,
+          "encode-copy-reference": 18.881817
+        }
+      },
+      {
+        "cc": "clang-19",
+        "bytes": 2097152,
+        "median_cpu_ms": {
+          "decode-native": 0.138435,
+          "decode-swapped": 0.085667,
+          "decode-copy-reference": 0.068472,
+          "encode-native": 0.153167,
+          "encode-swapped": 0.551657,
+          "encode-copy-reference": 0.0612
+        }
+      },
+      {
+        "cc": "clang-19",
+        "bytes": 33554432,
+        "median_cpu_ms": {
+          "decode-native": 21.945454,
+          "decode-swapped": 14.140784,
+          "decode-copy-reference": 21.599052,
+          "encode-native": 14.23207,
+          "encode-swapped": 25.626211,
+          "encode-copy-reference": 18.054282
+        }
+      }
+    ]
+  },
+  "implementation_selection": {
+    "selected": "A: original typed assignment, no restrict hint",
+    "rejected": "B: restrict hints, mixed/regressed native evidence",
+    "competitor_correctness_rows": 84,
+    "competitor_kernel_rows": 1680,
+    "competitor_whole_app_rows": 88,
+    "competitor_summary": [
+      {
+        "cc": "gcc",
+        "bytes": 2097152,
+        "path": "decode-native",
+        "A": 0.563755,
+        "B": 0.731424,
+        "speedup": 0.7707636063350396
+      },
+      {
+        "cc": "gcc",
+        "bytes": 2097152,
+        "path": "decode-swapped",
+        "A": 0.368466,
+        "B": 0.604325,
+        "speedup": 0.609714971248914
+      },
+      {
+        "cc": "gcc",
+        "bytes": 2097152,
+        "path": "decode-copy-reference",
+        "A": 0.139998,
+        "B": 0.059949,
+        "speedup": 2.335284992243407
+      },
+      {
+        "cc": "gcc",
+        "bytes": 33554432,
+        "path": "decode-native",
+        "A": 20.701312,
+        "B": 20.298305,
+        "speedup": 1.0198542193547688
+      },
+      {
+        "cc": "gcc",
+        "bytes": 33554432,
+        "path": "decode-swapped",
+        "A": 21.369061,
+        "B": 21.137588,
+        "speedup": 1.0109507764083583
+      },
+      {
+        "cc": "gcc",
+        "bytes": 33554432,
+        "path": "decode-copy-reference",
+        "A": 21.073893,
+        "B": 23.499116,
+        "speedup": 0.8967951390171444
+      },
+      {
+        "cc": "gcc",
+        "workload": "samples",
+        "A": 9.028999999999998,
+        "B": 9.072999999999999,
+        "speedup": 0.9951504463793673
+      },
+      {
+        "cc": "gcc",
+        "workload": "ids",
+        "A": 13.111,
+        "B": 12.350999999999999,
+        "speedup": 1.0615334790705206
+      },
+      {
+        "cc": "clang-19",
+        "bytes": 2097152,
+        "path": "decode-native",
+        "A": 0.115602,
+        "B": 0.073539,
+        "speedup": 1.571982213519357
+      },
+      {
+        "cc": "clang-19",
+        "bytes": 2097152,
+        "path": "decode-swapped",
+        "A": 0.062843,
+        "B": 0.084565,
+        "speedup": 0.7431325016259681
+      },
+      {
+        "cc": "clang-19",
+        "bytes": 2097152,
+        "path": "decode-copy-reference",
+        "A": 0.069153,
+        "B": 0.078426,
+        "speedup": 0.8817611506388189
+      },
+      {
+        "cc": "clang-19",
+        "bytes": 33554432,
+        "path": "decode-native",
+        "A": 21.974487,
+        "B": 23.200448,
+        "speedup": 0.9471578738479532
+      },
+      {
+        "cc": "clang-19",
+        "bytes": 33554432,
+        "path": "decode-swapped",
+        "A": 15.527869,
+        "B": 16.326482,
+        "speedup": 0.9510848081050163
+      },
+      {
+        "cc": "clang-19",
+        "bytes": 33554432,
+        "path": "decode-copy-reference",
+        "A": 21.414748,
+        "B": 23.00637,
+        "speedup": 0.9308182038278964
+      },
+      {
+        "cc": "clang-19",
+        "workload": "samples",
+        "A": 8.139000000000001,
+        "B": 7.776,
+        "speedup": 1.0466820987654322
+      },
+      {
+        "cc": "clang-19",
+        "workload": "ids",
+        "A": 11.949,
+        "B": 12.215,
+        "speedup": 0.9782234957020057
+      }
+    ]
+  },
+  "final_qualification": {
+    "deterministic_unsigned_archive": "all five files independently reproduced and verified",
+    "actual_installed_profiles": [
+      "source/GCC",
+      "image/Clang19"
+    ],
+    "held_contract_mode_combinations": 96,
+    "all_widths_mode_controls": 6,
+    "managed_rc99_upgrade_rollback_reselection": "pass"
+  },
+  "limitations": [
+    "Measured Linux x86-64 GNU with GCC14.2 and Clang19.1.7; no new OS, ABI or architecture.",
+    "Small ID inputs slowed; copy is bandwidth reference, not equivalent wire semantics. No blanket performance claim.",
+    "RSS is reaped native process peak, not PSS or process-tree peak.",
+    "No float/record or worker/policy/FFI expansion."
+  ],
+  "evidence_sha256": {
+    "wire-vectors/EVIDENCE.md": "a4f4e128e407be34e416e5242e1608868115f7ab66709c568f323a54538a9503",
+    "wire-vectors/correctness.json": "273cbb3a527641c492d8daf69d901cf89240a3eaa39ee59ef591ed0282a6978f",
+    "wire-vectors/freeze.py": "63f13c21e99dd95887b73e7f5064a1fe9d7584831e6886cdf9401e33148c614d",
+    "wire-vectors/frozen.json": "a1b8895669172922003fa62c3d9bb5760ca4b9c71d2a7d07d74e47aa2b39f42b",
+    "wire-vectors/installed-lifecycle.json": "dce63b56f5e45bef3c5b09a57d35d88588842979c2996fe5b8c1703bc2720e11",
+    "wire-vectors/installed-lifecycle.py": "3715504f1d73c4b5b102fbf1ab759f95a0ceeae116191b93993453c9203cb0aa",
+    "wire-vectors/kernel.c": "5b6e1b46ffd29ee7483582873520d3adbe001dee570ab7bf1c59df828b1acae3",
+    "wire-vectors/native-kernel.json": "0ecbeaefa541008408ca385e9deb2acbf424cb9b7792b998b0456867b13886e9",
+    "wire-vectors/qualify.py": "2e518b2e115e3315db6fc12e7a498e30c5839dc8f55b856c8b34d55117b3ece2",
+    "wire-vectors/restrict-ab.json": "8ea3e78f76975f8f6bab9fdf060bca264b387b4a5c11f0330a169ed150a76d78",
+    "wire-vectors/restrict-ab.py": "0bf6c97fda135f6e7fda0e45c97cd10d6e5e3b2f21a48d46d6f792d494bb4aa0",
+    "wire-vectors/whole-app-pairs.json": "99a1f7ad013362de0e5786afca444b77a0f6b420091cf93f84fe2ec4233c4146"
+  }
+}

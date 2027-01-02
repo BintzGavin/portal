@@ -1,0 +1,1539 @@
+[
+  {
+    "mode": "ordinary",
+    "case": "stock-emitted-C-parity",
+    "sha256": "db4091604a47d5a079398b07207eb46e96d0bf1160b181a2647599eeebe949b8"
+  },
+  {
+    "mode": "typed",
+    "case": "stock-emitted-C-parity",
+    "sha256": "db4091604a47d5a079398b07207eb46e96d0bf1160b181a2647599eeebe949b8"
+  },
+  {
+    "mode": "graph",
+    "case": "stock-emitted-C-parity",
+    "sha256": "df264e54c12934d1f6175b842dc7f32022fd34ee0cd9303fc012baa551eebcd9"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "b720ef65374ec0df456a82ec6d97d52e3f55c89c038ba1e57dd11ede53bd2d82"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "fa68bd62458f2baa60fcdeb9d867271c1a0519a833f0f45ba90d288ecc3f15a8"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "9b961dd74d617483bc1e9db9ba958cf71ad166e9275bd0bf5905611ae4ea55db"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "b720ef65374ec0df456a82ec6d97d52e3f55c89c038ba1e57dd11ede53bd2d82"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "fa68bd62458f2baa60fcdeb9d867271c1a0519a833f0f45ba90d288ecc3f15a8"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "9b961dd74d617483bc1e9db9ba958cf71ad166e9275bd0bf5905611ae4ea55db"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "b720ef65374ec0df456a82ec6d97d52e3f55c89c038ba1e57dd11ede53bd2d82"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "fa68bd62458f2baa60fcdeb9d867271c1a0519a833f0f45ba90d288ecc3f15a8"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "9b961dd74d617483bc1e9db9ba958cf71ad166e9275bd0bf5905611ae4ea55db"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "b720ef65374ec0df456a82ec6d97d52e3f55c89c038ba1e57dd11ede53bd2d82"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "fa68bd62458f2baa60fcdeb9d867271c1a0519a833f0f45ba90d288ecc3f15a8"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "9b961dd74d617483bc1e9db9ba958cf71ad166e9275bd0bf5905611ae4ea55db"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "ab4dcd61bdf1a3e4d6029e686c1efd417b5b0fd65fc17d8d0723f1e2fe0baaab"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "60aca16941b32216423931ffb0dac745b1c31a9ac5a2ea2dde4326261cef67c2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "977ec68cfcb83fdc89ce4146dc5faa6e197affc5812998dd284623cc6c6c8f06"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "ab4dcd61bdf1a3e4d6029e686c1efd417b5b0fd65fc17d8d0723f1e2fe0baaab"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "60aca16941b32216423931ffb0dac745b1c31a9ac5a2ea2dde4326261cef67c2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "977ec68cfcb83fdc89ce4146dc5faa6e197affc5812998dd284623cc6c6c8f06"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "ab4dcd61bdf1a3e4d6029e686c1efd417b5b0fd65fc17d8d0723f1e2fe0baaab"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "60aca16941b32216423931ffb0dac745b1c31a9ac5a2ea2dde4326261cef67c2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "977ec68cfcb83fdc89ce4146dc5faa6e197affc5812998dd284623cc6c6c8f06"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "ab4dcd61bdf1a3e4d6029e686c1efd417b5b0fd65fc17d8d0723f1e2fe0baaab"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "60aca16941b32216423931ffb0dac745b1c31a9ac5a2ea2dde4326261cef67c2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "977ec68cfcb83fdc89ce4146dc5faa6e197affc5812998dd284623cc6c6c8f06"
+  },
+  {
+    "cc": "gcc",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "controls",
+    "pass_": true
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "order",
+    "pass_": true
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "float",
+    "refused": true,
+    "stderr_sha256": "67d6d3c69d21ef0b146d2007e5b3b912d48a5f53cb765567cd4b13eebe0d0e56"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "bool",
+    "refused": true,
+    "stderr_sha256": "271deefb3c42b7bb38c0cd126b46dd00c75ee1bbca95f4f236fd8917e470d6f2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "record",
+    "refused": true,
+    "stderr_sha256": "c7df5bf69b000fd887ad8df388e24d68f1a8d02cf9115241073bbc1a5be6ed8e"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "legacy",
+    "refused": true,
+    "stderr_sha256": "3720208dbd884914a376899e93aca5cc8ad5ffc22c74ca875b45c1f0440cba87"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "mismatch",
+    "refused": true,
+    "stderr_sha256": "071e1e41542f098a7eab6b81c6a0cfb58e75e5f12aa20aae468e728ab114d4e2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "arity",
+    "refused": true,
+    "stderr_sha256": "4791276ee197d5d390d388866a77f33398ba7abf97f4ec2e697f7fecc6acdaca"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "worker-read",
+    "refused": true,
+    "stderr_sha256": "dfb312f22d2cd787ef20c3e7d03d2ab76378cb4aa184a6e00c5bd24df1f12a3b"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "worker-write",
+    "refused": true,
+    "stderr_sha256": "8f5310394137e1d348e594260c1c5dddbf0f1f947c17eafab523a0493637aabc"
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "effect-report",
+    "mutable_collection": true
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "controls",
+    "pass_": true
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "order",
+    "pass_": true
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "float",
+    "refused": true,
+    "stderr_sha256": "67d6d3c69d21ef0b146d2007e5b3b912d48a5f53cb765567cd4b13eebe0d0e56"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "bool",
+    "refused": true,
+    "stderr_sha256": "271deefb3c42b7bb38c0cd126b46dd00c75ee1bbca95f4f236fd8917e470d6f2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "record",
+    "refused": true,
+    "stderr_sha256": "c7df5bf69b000fd887ad8df388e24d68f1a8d02cf9115241073bbc1a5be6ed8e"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "legacy",
+    "refused": true,
+    "stderr_sha256": "3720208dbd884914a376899e93aca5cc8ad5ffc22c74ca875b45c1f0440cba87"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "mismatch",
+    "refused": true,
+    "stderr_sha256": "071e1e41542f098a7eab6b81c6a0cfb58e75e5f12aa20aae468e728ab114d4e2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "arity",
+    "refused": true,
+    "stderr_sha256": "4791276ee197d5d390d388866a77f33398ba7abf97f4ec2e697f7fecc6acdaca"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "worker-read",
+    "refused": true,
+    "stderr_sha256": "dfb312f22d2cd787ef20c3e7d03d2ab76378cb4aa184a6e00c5bd24df1f12a3b"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "worker-write",
+    "refused": true,
+    "stderr_sha256": "8f5310394137e1d348e594260c1c5dddbf0f1f947c17eafab523a0493637aabc"
+  },
+  {
+    "cc": "gcc",
+    "mode": "typed",
+    "case": "effect-report",
+    "mutable_collection": true
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "controls",
+    "pass_": true
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "order",
+    "pass_": true
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "float",
+    "refused": true,
+    "stderr_sha256": "67d6d3c69d21ef0b146d2007e5b3b912d48a5f53cb765567cd4b13eebe0d0e56"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "bool",
+    "refused": true,
+    "stderr_sha256": "271deefb3c42b7bb38c0cd126b46dd00c75ee1bbca95f4f236fd8917e470d6f2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "record",
+    "refused": true,
+    "stderr_sha256": "c7df5bf69b000fd887ad8df388e24d68f1a8d02cf9115241073bbc1a5be6ed8e"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "legacy",
+    "refused": true,
+    "stderr_sha256": "3720208dbd884914a376899e93aca5cc8ad5ffc22c74ca875b45c1f0440cba87"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "mismatch",
+    "refused": true,
+    "stderr_sha256": "071e1e41542f098a7eab6b81c6a0cfb58e75e5f12aa20aae468e728ab114d4e2"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "arity",
+    "refused": true,
+    "stderr_sha256": "4791276ee197d5d390d388866a77f33398ba7abf97f4ec2e697f7fecc6acdaca"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "worker-read",
+    "refused": true,
+    "stderr_sha256": "dfb312f22d2cd787ef20c3e7d03d2ab76378cb4aa184a6e00c5bd24df1f12a3b"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "worker-write",
+    "refused": true,
+    "stderr_sha256": "8f5310394137e1d348e594260c1c5dddbf0f1f947c17eafab523a0493637aabc"
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "effect-report",
+    "mutable_collection": true
+  },
+  {
+    "cc": "gcc",
+    "case": "portable-all-widths",
+    "pass_": true
+  },
+  {
+    "cc": "gcc",
+    "mode": "ordinary",
+    "case": "incremental-edit-restore",
+    "binary_sha256": [
+      "bed73024e46e78cb47f9924701eb1082e67a868e5c87b6b43091b9057ffbdb3c",
+      "bed73024e46e78cb47f9924701eb1082e67a868e5c87b6b43091b9057ffbdb3c",
+      "32a86ac9da08da8b1526edbba20ecd5f906d816113449439fed4f8b45e9d7065",
+      "bed73024e46e78cb47f9924701eb1082e67a868e5c87b6b43091b9057ffbdb3c"
+    ]
+  },
+  {
+    "cc": "gcc",
+    "mode": "graph",
+    "case": "incremental-edit-restore",
+    "binary_sha256": [
+      "fac7223ac3a421d326334287f94b064a6c86a174bc2dd9b1ec7d523a79603614",
+      "fac7223ac3a421d326334287f94b064a6c86a174bc2dd9b1ec7d523a79603614",
+      "d61e8d808f0bd90fed5b69b9f7344149aa42d914d4663f888d5fa0062016c9ce",
+      "fac7223ac3a421d326334287f94b064a6c86a174bc2dd9b1ec7d523a79603614"
+    ]
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "b720ef65374ec0df456a82ec6d97d52e3f55c89c038ba1e57dd11ede53bd2d82"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "fa68bd62458f2baa60fcdeb9d867271c1a0519a833f0f45ba90d288ecc3f15a8"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "9b961dd74d617483bc1e9db9ba958cf71ad166e9275bd0bf5905611ae4ea55db"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "samples",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "b720ef65374ec0df456a82ec6d97d52e3f55c89c038ba1e57dd11ede53bd2d82"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "fa68bd62458f2baa60fcdeb9d867271c1a0519a833f0f45ba90d288ecc3f15a8"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "9b961dd74d617483bc1e9db9ba958cf71ad166e9275bd0bf5905611ae4ea55db"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "samples",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "b720ef65374ec0df456a82ec6d97d52e3f55c89c038ba1e57dd11ede53bd2d82"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "fa68bd62458f2baa60fcdeb9d867271c1a0519a833f0f45ba90d288ecc3f15a8"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "9b961dd74d617483bc1e9db9ba958cf71ad166e9275bd0bf5905611ae4ea55db"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "samples",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "b720ef65374ec0df456a82ec6d97d52e3f55c89c038ba1e57dd11ede53bd2d82"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "fa68bd62458f2baa60fcdeb9d867271c1a0519a833f0f45ba90d288ecc3f15a8"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "9b961dd74d617483bc1e9db9ba958cf71ad166e9275bd0bf5905611ae4ea55db"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "samples",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "ab4dcd61bdf1a3e4d6029e686c1efd417b5b0fd65fc17d8d0723f1e2fe0baaab"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "60aca16941b32216423931ffb0dac745b1c31a9ac5a2ea2dde4326261cef67c2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "977ec68cfcb83fdc89ce4146dc5faa6e197affc5812998dd284623cc6c6c8f06"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "workload": "ids",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "ab4dcd61bdf1a3e4d6029e686c1efd417b5b0fd65fc17d8d0723f1e2fe0baaab"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "60aca16941b32216423931ffb0dac745b1c31a9ac5a2ea2dde4326261cef67c2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "977ec68cfcb83fdc89ce4146dc5faa6e197affc5812998dd284623cc6c6c8f06"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "workload": "ids",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "ab4dcd61bdf1a3e4d6029e686c1efd417b5b0fd65fc17d8d0723f1e2fe0baaab"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "60aca16941b32216423931ffb0dac745b1c31a9ac5a2ea2dde4326261cef67c2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "977ec68cfcb83fdc89ce4146dc5faa6e197affc5812998dd284623cc6c6c8f06"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "workload": "ids",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "empty",
+    "exit": 0,
+    "stdout_sha256": "ab4dcd61bdf1a3e4d6029e686c1efd417b5b0fd65fc17d8d0723f1e2fe0baaab"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "small",
+    "exit": 0,
+    "stdout_sha256": "60aca16941b32216423931ffb0dac745b1c31a9ac5a2ea2dde4326261cef67c2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "truncated",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "wrong-magic",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "extra-byte",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "bad-header",
+    "exit": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "large",
+    "exit": 0,
+    "stdout_sha256": "977ec68cfcb83fdc89ce4146dc5faa6e197affc5812998dd284623cc6c6c8f06"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "scalar-stock",
+    "workload": "ids",
+    "case": "missing",
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "controls",
+    "pass_": true
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "order",
+    "pass_": true
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "float",
+    "refused": true,
+    "stderr_sha256": "67d6d3c69d21ef0b146d2007e5b3b912d48a5f53cb765567cd4b13eebe0d0e56"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "bool",
+    "refused": true,
+    "stderr_sha256": "271deefb3c42b7bb38c0cd126b46dd00c75ee1bbca95f4f236fd8917e470d6f2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "record",
+    "refused": true,
+    "stderr_sha256": "c7df5bf69b000fd887ad8df388e24d68f1a8d02cf9115241073bbc1a5be6ed8e"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "legacy",
+    "refused": true,
+    "stderr_sha256": "3720208dbd884914a376899e93aca5cc8ad5ffc22c74ca875b45c1f0440cba87"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "mismatch",
+    "refused": true,
+    "stderr_sha256": "071e1e41542f098a7eab6b81c6a0cfb58e75e5f12aa20aae468e728ab114d4e2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "arity",
+    "refused": true,
+    "stderr_sha256": "4791276ee197d5d390d388866a77f33398ba7abf97f4ec2e697f7fecc6acdaca"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "worker-read",
+    "refused": true,
+    "stderr_sha256": "dfb312f22d2cd787ef20c3e7d03d2ab76378cb4aa184a6e00c5bd24df1f12a3b"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "worker-write",
+    "refused": true,
+    "stderr_sha256": "8f5310394137e1d348e594260c1c5dddbf0f1f947c17eafab523a0493637aabc"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "effect-report",
+    "mutable_collection": true
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "controls",
+    "pass_": true
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "order",
+    "pass_": true
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "float",
+    "refused": true,
+    "stderr_sha256": "67d6d3c69d21ef0b146d2007e5b3b912d48a5f53cb765567cd4b13eebe0d0e56"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "bool",
+    "refused": true,
+    "stderr_sha256": "271deefb3c42b7bb38c0cd126b46dd00c75ee1bbca95f4f236fd8917e470d6f2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "record",
+    "refused": true,
+    "stderr_sha256": "c7df5bf69b000fd887ad8df388e24d68f1a8d02cf9115241073bbc1a5be6ed8e"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "legacy",
+    "refused": true,
+    "stderr_sha256": "3720208dbd884914a376899e93aca5cc8ad5ffc22c74ca875b45c1f0440cba87"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "mismatch",
+    "refused": true,
+    "stderr_sha256": "071e1e41542f098a7eab6b81c6a0cfb58e75e5f12aa20aae468e728ab114d4e2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "arity",
+    "refused": true,
+    "stderr_sha256": "4791276ee197d5d390d388866a77f33398ba7abf97f4ec2e697f7fecc6acdaca"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "worker-read",
+    "refused": true,
+    "stderr_sha256": "dfb312f22d2cd787ef20c3e7d03d2ab76378cb4aa184a6e00c5bd24df1f12a3b"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "worker-write",
+    "refused": true,
+    "stderr_sha256": "8f5310394137e1d348e594260c1c5dddbf0f1f947c17eafab523a0493637aabc"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "typed",
+    "case": "effect-report",
+    "mutable_collection": true
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "controls",
+    "pass_": true
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "order",
+    "pass_": true
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "float",
+    "refused": true,
+    "stderr_sha256": "67d6d3c69d21ef0b146d2007e5b3b912d48a5f53cb765567cd4b13eebe0d0e56"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "bool",
+    "refused": true,
+    "stderr_sha256": "271deefb3c42b7bb38c0cd126b46dd00c75ee1bbca95f4f236fd8917e470d6f2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "record",
+    "refused": true,
+    "stderr_sha256": "c7df5bf69b000fd887ad8df388e24d68f1a8d02cf9115241073bbc1a5be6ed8e"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "legacy",
+    "refused": true,
+    "stderr_sha256": "3720208dbd884914a376899e93aca5cc8ad5ffc22c74ca875b45c1f0440cba87"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "mismatch",
+    "refused": true,
+    "stderr_sha256": "071e1e41542f098a7eab6b81c6a0cfb58e75e5f12aa20aae468e728ab114d4e2"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "arity",
+    "refused": true,
+    "stderr_sha256": "4791276ee197d5d390d388866a77f33398ba7abf97f4ec2e697f7fecc6acdaca"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "worker-read",
+    "refused": true,
+    "stderr_sha256": "dfb312f22d2cd787ef20c3e7d03d2ab76378cb4aa184a6e00c5bd24df1f12a3b"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "worker-write",
+    "refused": true,
+    "stderr_sha256": "8f5310394137e1d348e594260c1c5dddbf0f1f947c17eafab523a0493637aabc"
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "effect-report",
+    "mutable_collection": true
+  },
+  {
+    "cc": "clang-19",
+    "case": "portable-all-widths",
+    "pass_": true
+  },
+  {
+    "cc": "clang-19",
+    "mode": "ordinary",
+    "case": "incremental-edit-restore",
+    "binary_sha256": [
+      "8f06094a0d795bb4afceb4e5027f994cacc5e77efdac258c128a1e7fb34a7bc5",
+      "8f06094a0d795bb4afceb4e5027f994cacc5e77efdac258c128a1e7fb34a7bc5",
+      "e8c40a7868b39929cc4ee14db5e08edc81f74778e45c1f12451fa1ca835f3872",
+      "8f06094a0d795bb4afceb4e5027f994cacc5e77efdac258c128a1e7fb34a7bc5"
+    ]
+  },
+  {
+    "cc": "clang-19",
+    "mode": "graph",
+    "case": "incremental-edit-restore",
+    "binary_sha256": [
+      "df8295a1efdc356208fd796fc1a1fb30e89bb2caa5b30d06b12dd93aa1c7a0aa",
+      "df8295a1efdc356208fd796fc1a1fb30e89bb2caa5b30d06b12dd93aa1c7a0aa",
+      "a51ad4000f88e99c0ec15488dd738ed11e052dc07be47e9bc8a57354da912f6f",
+      "df8295a1efdc356208fd796fc1a1fb30e89bb2caa5b30d06b12dd93aa1c7a0aa"
+    ]
+  }
+]
