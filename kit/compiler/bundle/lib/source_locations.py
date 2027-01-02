@@ -61,7 +61,7 @@ def resolved_call(authored, resolved):
     The compiler still compares and hashes the resolved symbol as a string.
     In unannotated checking, preserve the original resolver result verbatim.
     """
-    if enabled and isinstance(authored, Name) and not isinstance(resolved, Name):
+    if isinstance(authored, Name) and not isinstance(resolved, Name) and (enabled or resolved.startswith("__m_") and not resolved.startswith("__m_intrinsic_")):
         return Name(resolved, authored.path, authored.first, authored.last)
     return resolved
 
@@ -93,6 +93,13 @@ def call_signature(name, params, result):
 
 def call_arity(error, name, params, result, actual):
     metadata = {}
+    if isinstance(name, Name) and name.path and str(name).startswith('__m_') and not str(name).startswith('__m_intrinsic_'):
+        call = call_signature(name, params, result)
+        metadata['call'] = call
+        error.direct_arity = (name.path, name.last.line, name.last.column)
+        return positioned(error, 'call.arity', name.path, name.last,
+                          f"{call['name']}: wrong argument count (expected {len(params)}, got {actual})",
+                          expected=len(params), actual=actual, **metadata)
     if enabled and isinstance(name, Name):
         metadata['call'] = call_signature(name, params, result)
     return note(error, 'call.arity', getattr(name,'path',None), getattr(name,'last',None),
@@ -228,3 +235,39 @@ def module_name(error_type, path, token):
     if '\x00' in name:
         raise syntax(error_type('module filename contains NUL'), 'syntax.import', path, token)
     return name
+
+def related_direct_arities(error, emitter):
+    """Report other decidable direct-call arities without trying to recover type state.
+    Called only after the real semantic emitter rejected such a call. Signatures
+    have already been checked. This is not general semantic error recovery.
+    """
+    first = getattr(error, 'direct_arity', None)
+    if first is None:
+        return
+    ordinary = {n for n, _, _, _ in emitter.fs
+                if n not in emitter.generic_labels and n not in emitter.foreign}
+    seen = {first}
+    related = []
+    # Generic expansions and local callable rewrites cannot establish additional
+    # direct source calls here. Only retained source tokens and ordinary resolved
+    # function identities are eligible. A bounded iterative walk avoids recursion.
+    pending = [b for n, _, _, b in reversed(emitter.fs) if n in ordinary]
+    while pending and len(related) < 32:
+        node = pending.pop()
+        if not isinstance(node, (list, tuple)):
+            continue
+        if len(node) == 3 and node[0] == 'call':
+            name, args = node[1:]
+            if (isinstance(name, Name) and name.path and name in ordinary
+                    and str(name).startswith('__m_') and not str(name).startswith('__m_intrinsic_')
+                    and name in emitter.sig and isinstance(args, list)):
+                params, result = emitter.sig[name]
+                if len(args) != len(params):
+                    at = (name.path, name.last.line, name.last.column)
+                    if at not in seen:
+                        seen.add(at)
+                        call = call_signature(name, params, result)
+                        related.append(f"{at[0]}:{at[1]}:{at[2]}: {call['name']}: wrong argument count (expected {len(params)}, got {len(args)})")
+        pending.extend(reversed(node))
+    if related:
+        error.args = (str(error) + "\nadditional direct-call arity errors (argument types not checked):\n" + "\n".join(related),)

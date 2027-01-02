@@ -342,7 +342,7 @@ class Parser:
             if self.at('::') and self.t[self.i+1].value!='<':
                 self.take();name+='::'+self.ident()
                 if self.at('::') and self.t[self.i+1].value!='<':self.take();name+='::'+self.ident()
-            if hints.enabled or '::' in name:name=hints.Name(name,self.filename,t,self.t[self.i-1])
+            if hints.enabled or '::' in name or self.at('('):name=hints.Name(name,self.filename,t,self.t[self.i-1])
             type_args=None
             if self.at('::'):
                 self.take('::');self.take('<');type_args=[]
@@ -1402,6 +1402,7 @@ class Emit:
                 checked=(directive(f)+'\n' if self.debug else '')+self.sigc(f)+self.block(b,False)
                 bodies.append(self.local_body(f,checked) if hasattr(self,'local_body') else checked)
             except Error as exc:
+                if self.diagnostics and not self.debug:hints.related_direct_arities(exc,self)
                 detail=str(exc)
                 where=label(f) if self.debug else diagnostic_label(f) if self.diagnostics else None
                 if self.diagnostics and not self.debug and n in self.generic_labels:

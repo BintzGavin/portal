@@ -1,0 +1,230 @@
+{
+  "version": "1.22.0-rc.60",
+  "scope": "Linux native checked direct ordinary module arity diagnostics",
+  "source_manifest_sha256": "cc142933759224496c734da095983c30fab536075e18c538b0e85fccd2354349",
+  "cohorts": [
+    {
+      "profile": "source",
+      "driver": "gcc",
+      "identity": {
+        "compiler": "1.22.0-rc.60",
+        "image_present": false,
+        "installation_sha256": "cc142933759224496c734da095983c30fab536075e18c538b0e85fccd2354349",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.60",
+        "schema": "portal-version-1",
+        "source_sha256": "cc142933759224496c734da095983c30fab536075e18c538b0e85fccd2354349"
+      },
+      "native_controls": [
+        {
+          "mode": [],
+          "exact_c_sha256": "cee0aa0973fe5df5985cecae92cdf289abdd0c4e0f1fd299a235f1a8b1f80ce7",
+          "exact_binary_sha256": "3a7ea098bf5c5c742ae2ab60c5691cc12dc347d110f25eda04b7e40d84291f05",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        },
+        {
+          "mode": [
+            "--callables"
+          ],
+          "exact_c_sha256": "cee0aa0973fe5df5985cecae92cdf289abdd0c4e0f1fd299a235f1a8b1f80ce7",
+          "exact_binary_sha256": "3a7ea098bf5c5c742ae2ab60c5691cc12dc347d110f25eda04b7e40d84291f05",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        },
+        {
+          "mode": [
+            "--edition",
+            "graph-v1"
+          ],
+          "exact_c_sha256": "d84b2f5d44fa2ebd12478d4dd72e3ba2c706b84392324ce6b0ddffc6eda0f45e",
+          "exact_binary_sha256": "3a7ea098bf5c5c742ae2ab60c5691cc12dc347d110f25eda04b7e40d84291f05",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        }
+      ]
+    },
+    {
+      "profile": "source",
+      "driver": "clang",
+      "identity": {
+        "compiler": "1.22.0-rc.60",
+        "image_present": false,
+        "installation_sha256": "cc142933759224496c734da095983c30fab536075e18c538b0e85fccd2354349",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.60",
+        "schema": "portal-version-1",
+        "source_sha256": "cc142933759224496c734da095983c30fab536075e18c538b0e85fccd2354349"
+      },
+      "native_controls": [
+        {
+          "mode": [],
+          "exact_c_sha256": "cee0aa0973fe5df5985cecae92cdf289abdd0c4e0f1fd299a235f1a8b1f80ce7",
+          "exact_binary_sha256": "9954f21d9ac03f812ab7da99d8594453155b58dab31996b1695380fe12d63ddc",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        },
+        {
+          "mode": [
+            "--callables"
+          ],
+          "exact_c_sha256": "cee0aa0973fe5df5985cecae92cdf289abdd0c4e0f1fd299a235f1a8b1f80ce7",
+          "exact_binary_sha256": "9954f21d9ac03f812ab7da99d8594453155b58dab31996b1695380fe12d63ddc",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        },
+        {
+          "mode": [
+            "--edition",
+            "graph-v1"
+          ],
+          "exact_c_sha256": "d84b2f5d44fa2ebd12478d4dd72e3ba2c706b84392324ce6b0ddffc6eda0f45e",
+          "exact_binary_sha256": "9954f21d9ac03f812ab7da99d8594453155b58dab31996b1695380fe12d63ddc",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        }
+      ],
+      "inventory_after_use": "pass"
+    },
+    {
+      "profile": "image",
+      "driver": "gcc",
+      "identity": {
+        "compiler": "1.22.0-rc.60",
+        "image_present": true,
+        "installation_sha256": "0e57a6ae0ca86169f9315220d48ed98d6d279e732b9b08106228362107b37455",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.60",
+        "schema": "portal-version-1",
+        "source_sha256": "cc142933759224496c734da095983c30fab536075e18c538b0e85fccd2354349"
+      },
+      "native_controls": [
+        {
+          "mode": [],
+          "exact_c_sha256": "cee0aa0973fe5df5985cecae92cdf289abdd0c4e0f1fd299a235f1a8b1f80ce7",
+          "exact_binary_sha256": "3a7ea098bf5c5c742ae2ab60c5691cc12dc347d110f25eda04b7e40d84291f05",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        },
+        {
+          "mode": [
+            "--callables"
+          ],
+          "exact_c_sha256": "cee0aa0973fe5df5985cecae92cdf289abdd0c4e0f1fd299a235f1a8b1f80ce7",
+          "exact_binary_sha256": "3a7ea098bf5c5c742ae2ab60c5691cc12dc347d110f25eda04b7e40d84291f05",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        },
+        {
+          "mode": [
+            "--edition",
+            "graph-v1"
+          ],
+          "exact_c_sha256": "d84b2f5d44fa2ebd12478d4dd72e3ba2c706b84392324ce6b0ddffc6eda0f45e",
+          "exact_binary_sha256": "3a7ea098bf5c5c742ae2ab60c5691cc12dc347d110f25eda04b7e40d84291f05",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        }
+      ]
+    },
+    {
+      "profile": "image",
+      "driver": "clang",
+      "identity": {
+        "compiler": "1.22.0-rc.60",
+        "image_present": true,
+        "installation_sha256": "0e57a6ae0ca86169f9315220d48ed98d6d279e732b9b08106228362107b37455",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.60",
+        "schema": "portal-version-1",
+        "source_sha256": "cc142933759224496c734da095983c30fab536075e18c538b0e85fccd2354349"
+      },
+      "native_controls": [
+        {
+          "mode": [],
+          "exact_c_sha256": "cee0aa0973fe5df5985cecae92cdf289abdd0c4e0f1fd299a235f1a8b1f80ce7",
+          "exact_binary_sha256": "9954f21d9ac03f812ab7da99d8594453155b58dab31996b1695380fe12d63ddc",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        },
+        {
+          "mode": [
+            "--callables"
+          ],
+          "exact_c_sha256": "cee0aa0973fe5df5985cecae92cdf289abdd0c4e0f1fd299a235f1a8b1f80ce7",
+          "exact_binary_sha256": "9954f21d9ac03f812ab7da99d8594453155b58dab31996b1695380fe12d63ddc",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        },
+        {
+          "mode": [
+            "--edition",
+            "graph-v1"
+          ],
+          "exact_c_sha256": "d84b2f5d44fa2ebd12478d4dd72e3ba2c706b84392324ce6b0ddffc6eda0f45e",
+          "exact_binary_sha256": "9954f21d9ac03f812ab7da99d8594453155b58dab31996b1695380fe12d63ddc",
+          "native": "\u00e910",
+          "invalid_check_build_retained": true,
+          "invalid_declaration_no_secondary": true,
+          "assist_primary": true
+        }
+      ],
+      "inventory_after_use": "pass"
+    }
+  ],
+  "managed_lifecycle": "upgrade/rollback/reselect, actual old/new diagnostics and source inventory passed"
+}
