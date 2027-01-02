@@ -1,0 +1,4 @@
+fn mutate(b:buffer)->void{let a:buffer=b;buffer_append(a,"local");}
+fn main()->i64{
+ let b:buffer=buffer_new();mutate(b);print(buffer_value(b));return 0;
+}

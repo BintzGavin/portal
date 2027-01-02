@@ -1,0 +1,164 @@
+{
+  "release": "1.22.0-rc.74",
+  "scope": "Named synchronous buffer/scalar-vector helper lifetimes; existing native Linux x86-64 GNU, GCC and Clang source and local image",
+  "source_manifest_sha256": "82907fe13cb85158d530688bfebdea6c90ff190e49bd0eaaf72e01c4d153e505",
+  "unsigned_source_package_sha256": "bd2ad619051de828a683aca7ff5b763cc25d9db6c81390422c8fd4d4e4fde807",
+  "application_and_control_outputs_per_profile_driver": 40,
+  "installed_profiles": 2,
+  "drivers": 2,
+  "graph_typed_capture": "original diagnostic unchanged",
+  "tracked_ordinary_allocations": {
+    "text-report": [
+      30002,
+      416
+    ],
+    "sensor-import": [
+      28530,
+      6018
+    ]
+  },
+  "tracked_live_blocks_readers": 0,
+  "timing": {
+    "base": "RC72, exact same final emitted C; numeric parsing separate RC73 change does not enter these integer-only workloads",
+    "runs": 360,
+    "method": "fresh native processes, warm OS cache, randomized paired order, per-child wait4 CPU/RSS; frozen fixtures",
+    "groups": [
+      {
+        "driver": "gcc",
+        "app": "text-report",
+        "size": "small",
+        "baseline_wall_ms": 0.852,
+        "candidate_wall_ms": 0.991,
+        "baseline_cpu_ms": 0.744,
+        "candidate_cpu_ms": 0.888,
+        "binary_bytes": 14576
+      },
+      {
+        "driver": "gcc",
+        "app": "text-report",
+        "size": "ordinary",
+        "baseline_wall_ms": 2.771,
+        "candidate_wall_ms": 2.338,
+        "baseline_cpu_ms": 2.657,
+        "candidate_cpu_ms": 2.173,
+        "binary_bytes": 14576
+      },
+      {
+        "driver": "gcc",
+        "app": "text-report",
+        "size": "large",
+        "baseline_wall_ms": 8.802,
+        "candidate_wall_ms": 7.177,
+        "baseline_cpu_ms": 8.352,
+        "candidate_cpu_ms": 7.02,
+        "binary_bytes": 14576
+      },
+      {
+        "driver": "gcc",
+        "app": "sensor-import",
+        "size": "small",
+        "baseline_wall_ms": 0.855,
+        "candidate_wall_ms": 0.875,
+        "baseline_cpu_ms": 0.744,
+        "candidate_cpu_ms": 0.758,
+        "binary_bytes": 14584
+      },
+      {
+        "driver": "gcc",
+        "app": "sensor-import",
+        "size": "ordinary",
+        "baseline_wall_ms": 3.214,
+        "candidate_wall_ms": 3.001,
+        "baseline_cpu_ms": 3.072,
+        "candidate_cpu_ms": 2.881,
+        "binary_bytes": 14584
+      },
+      {
+        "driver": "gcc",
+        "app": "sensor-import",
+        "size": "large",
+        "baseline_wall_ms": 12.407,
+        "candidate_wall_ms": 11.701,
+        "baseline_cpu_ms": 12.145,
+        "candidate_cpu_ms": 11.305,
+        "binary_bytes": 14584
+      },
+      {
+        "driver": "clang",
+        "app": "text-report",
+        "size": "small",
+        "baseline_wall_ms": 0.762,
+        "candidate_wall_ms": 0.785,
+        "baseline_cpu_ms": 0.667,
+        "candidate_cpu_ms": 0.671,
+        "binary_bytes": 14576
+      },
+      {
+        "driver": "clang",
+        "app": "text-report",
+        "size": "ordinary",
+        "baseline_wall_ms": 2.829,
+        "candidate_wall_ms": 2.598,
+        "baseline_cpu_ms": 2.714,
+        "candidate_cpu_ms": 2.457,
+        "binary_bytes": 14576
+      },
+      {
+        "driver": "clang",
+        "app": "text-report",
+        "size": "large",
+        "baseline_wall_ms": 10.65,
+        "candidate_wall_ms": 8.181,
+        "baseline_cpu_ms": 10.45,
+        "candidate_cpu_ms": 7.832,
+        "binary_bytes": 14576
+      },
+      {
+        "driver": "clang",
+        "app": "sensor-import",
+        "size": "small",
+        "baseline_wall_ms": 0.899,
+        "candidate_wall_ms": 0.878,
+        "baseline_cpu_ms": 0.8,
+        "candidate_cpu_ms": 0.785,
+        "binary_bytes": 18680
+      },
+      {
+        "driver": "clang",
+        "app": "sensor-import",
+        "size": "ordinary",
+        "baseline_wall_ms": 3.451,
+        "candidate_wall_ms": 3.351,
+        "baseline_cpu_ms": 3.322,
+        "candidate_cpu_ms": 3.217,
+        "binary_bytes": 18680
+      },
+      {
+        "driver": "clang",
+        "app": "sensor-import",
+        "size": "large",
+        "baseline_wall_ms": 12.128,
+        "candidate_wall_ms": 11.048,
+        "baseline_cpu_ms": 11.606,
+        "candidate_cpu_ms": 10.844,
+        "binary_bytes": 18680
+      }
+    ]
+  },
+  "compile_scale": {
+    "unrelated_source_exact_c": 8,
+    "synthetic_scale_exact_c_and_native_output": 8,
+    "independent_retained_512_graph_paired_cpu_delta_percent": 4.4,
+    "fresh_process_512_graph_reference_ms": [
+      393.550045,
+      409.115717
+    ],
+    "other_compile_timings": "mixed and noisy; no generalized compiler speed claim"
+  },
+  "independent_source_review": "GO on conservative ownership proof and emitter-lifetime immutable formal parameter index; actual 30 exact CLI triples from prior candidate to lazy",
+  "active_imported_helper_shards": "all four source/image and driver cohorts: five objects initially, exact five warm reused, main body one shard, imported edit one module, invalid source keeps prior executable",
+  "native_existing_shards_decimal": "passed",
+  "managed_lifecycle": "upgrade RC73, rollback, reselect and native oracle passed",
+  "two_unsigned_packages": "byte-identical and all five expected files verified",
+  "general_speed_claim": null
+}

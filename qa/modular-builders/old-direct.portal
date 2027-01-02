@@ -1,0 +1,5 @@
+fn main()->i64{
+ let b:buffer=buffer_new();buffer_append(b,"direct");buffer_byte(b,32);buffer_integer(b,7);print(buffer_value(b));
+ let v:vec<i64>=vec_new<i64>();push(v,3);push(v,5);set(v,1,11);print(" ");print_i64(get(v,0)+get(v,1));print("\n");
+ return 0;
+}

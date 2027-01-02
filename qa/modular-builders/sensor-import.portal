@@ -1,0 +1,40 @@
+fn push_calibrated(v:vec<i64>,reading:i64)->void{push(v,reading*2+3);}
+fn load_window(data:str,at:i64,count:i64,v:vec<i64>)->result<i64>{
+ var pos:i64=at;
+ for i in range(0,count){
+  let x:i64=read_i64_le(data,pos)?;pos=pos+8;
+  push_calibrated(v,x);
+ }
+ return ok<i64>(pos);
+}
+fn sum_window(v:vec<i64>)->i64{
+ var sum:i64=0;for i in range(0,length(v)){sum=sum+get(v,i);}return sum;
+}
+fn min_window(v:vec<i64>)->i64{
+ var a:i64=get(v,0);for i in range(1,length(v)){if get(v,i)<a{a=get(v,i);}}return a;
+}
+fn max_window(v:vec<i64>)->i64{
+ var a:i64=get(v,0);for i in range(1,length(v)){if get(v,i)>a{a=get(v,i);}}return a;
+}
+fn aggregate(data:str)->result<i64>{
+ var at:i64=0;var windows:i64=0;var samples:i64=0;var total:i64=0;var lo:i64=0;var hi:i64=0;
+ while at<len(data){arena{
+  let count:i64=read_u16_le(data,at)?;at=at+2;
+  if count>(len(data)-at)/8{return err<i64>("truncated window");}
+  let v:vec<i64>=vec_new<i64>();
+  let end:i64=load_window(data,at,count,v)?;at=end;
+  let lenv:i64=length(v);
+  if lenv>0{
+   let lower:i64=min_window(v);let upper:i64=max_window(v);
+   if samples==0||lower<lo{lo=lower;}if samples==0||upper>hi{hi=upper;}
+  }
+  total=total+sum_window(v);samples=samples+lenv;windows=windows+1;
+ }}
+ print_i64(windows);print(" ");print_i64(samples);print(" ");print_i64(total);print(" ");print_i64(lo);print(" ");print_i64(hi);print("\n");
+ return ok<i64>(samples);
+}
+fn main()->i64{
+ if argc()!=2{return 2;}
+ let data:result<str>=try_read_file(arg(1));if !is_ok(data){return 2;}
+ if !is_ok(aggregate(value(data))){return 2;}return 0;
+}

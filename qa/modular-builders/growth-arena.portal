@@ -1,0 +1,20 @@
+fn many(b:buffer,n:i64)->void{
+ arena{for i in range(0,n){buffer_byte(b,97+(i%26));}}
+}
+fn fill(v:vec<i64>,n:i64)->void{
+ arena{for i in range(0,n){push(v,i*3-2);}}
+}
+fn sum(v:vec<i64>)->i64{var r:i64=0;for i in range(0,length(v)){r=r+get(v,i);}return r;}
+fn make(n:i64)->str{
+ arena{let b:buffer=buffer_new();many(b,n);return buffer_value(b);}
+}
+fn make_sum(n:i64)->i64{
+ arena{let v:vec<i64>=vec_new<i64>();fill(v,n);return sum(v);}
+}
+fn main()->i64{
+ let s:str=make(513);if len(s)!=513{return 1;}
+ for i in range(0,len(s)){if byte(s,i)!=97+i%26{return 2;}}
+ let small:str=make(7);if !eq(small,"abcdefg"){return 3;}
+ if make_sum(81)!=9558{return 4;}
+ print("ok\n");return 0;
+}

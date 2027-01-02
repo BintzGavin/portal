@@ -1,0 +1,32 @@
+[
+  {
+    "case": "small",
+    "rows": 113,
+    "files": {
+      "report.bin": "a92d6b553993cedb2c1a44459435c2e92228a1ead5e43834d2cf6d4f5efff97b",
+      "report.expected": "ec32eff0a8f99e1ec4bec8db9eb45f6f0f49ddb2f4763c473a8e548d01431040",
+      "sensor.bin": "d986d58a2b6f44ef96bc460ec1d407331fbbb4c478ddd2ab87db38143cf620c9",
+      "sensor.expected": "5d6f9ac403d2bfcdf3bc717365253fde2e8842f7ee8cfcce89622d18cfcb2ff5"
+    }
+  },
+  {
+    "case": "ordinary",
+    "rows": 15000,
+    "files": {
+      "report.bin": "98608cb11709d938cf50d026c67e65300c041c06c755fea55611a5c16a21a0dd",
+      "report.expected": "7a4d10ce5ae5f43b2f0ff66435e8a49643289bfe424509fbc6aa3b4384c1353e",
+      "sensor.bin": "ae0c1fac27607312ac824b6e4244ba77d3bc624f4d3ba78a78c845a3e73dc4cf",
+      "sensor.expected": "1492db025dc13dd0edbb24bc6e4dec7274a8d1a35d0d86b7c0bae76e9a4f419c"
+    }
+  },
+  {
+    "case": "large",
+    "rows": 60000,
+    "files": {
+      "report.bin": "4d983bcf66fee19d6ccd16b0621d98c36a7d99c6f03e94ea3a0af5227a935159",
+      "report.expected": "3b76d26edbd67a5bfb70037937d237d3380f1ba2f6fdd66358bd3b5efaa31292",
+      "sensor.bin": "cc8800470306725a92b91b859801623b60a5edd7ea7b1bab08a1fff24b37fe50",
+      "sensor.expected": "26a4cf3d06631cf26747d29d59a6723310d54daf2c44632aea2e3581e63e11c4"
+    }
+  }
+]

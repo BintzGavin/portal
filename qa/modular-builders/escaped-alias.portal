@@ -1,0 +1,5 @@
+fn alias(b:buffer)->buffer{return b;}
+fn main()->i64{
+ let b:buffer=buffer_new();let a:buffer=alias(b);buffer_append(a,"alias");
+ print(buffer_value(b));return 0;
+}

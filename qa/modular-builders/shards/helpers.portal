@@ -1,0 +1,6 @@
+pub fn append_repeat(out:buffer,n:i64)->void{
+ arena{for i in range(0,n){buffer_byte(out,120);}}
+}
+pub fn adjust(v:vec<i64>)->void{
+ arena{let i:i64=length(v)-1;set(v,i,get(v,i)+5);}
+}

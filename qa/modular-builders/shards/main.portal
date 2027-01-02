@@ -1,0 +1,25 @@
+use "helpers.portal" as lib;
+fn row_start(out:buffer)->void{buffer_append(out,"row:");}
+fn row_label(label:str,out:buffer)->void{buffer_append(out,label);}
+fn row_sep(out:buffer)->void{buffer_byte(out,61);}
+fn row_number(out:buffer,n:i64)->void{buffer_integer(out,n);}
+fn row_end(out:buffer)->void{buffer_byte(out,124);}
+fn write_row(out:buffer,label:str,n:i64)->void{
+ row_start(out);row_label(label,out);row_sep(out);row_number(out,n);row_end(out);lib::append_repeat(out,160);
+}
+fn calibrate(i:i64)->i64{return i*2+1;}
+fn push_one(v:vec<i64>,i:i64)->void{push(v,calibrate(i));}
+fn collect(v:vec<i64>,n:i64)->void{arena{for i in range(0,n){push_one(v,i);}}}
+fn count(v:vec<i64>)->i64{return length(v);}
+fn sum(v:vec<i64>)->i64{var x:i64=0;for i in range(0,length(v)){x=x+get(v,i);}return x;}
+fn low(v:vec<i64>)->i64{var x:i64=get(v,0);for i in range(1,length(v)){if get(v,i)<x{x=get(v,i);}}return x;}
+fn high(v:vec<i64>)->i64{var x:i64=get(v,0);for i in range(1,length(v)){if get(v,i)>x{x=get(v,i);}}return x;}
+fn main()->i64{
+ arena{
+  let b:buffer=buffer_new();write_row(b,"lot",42);
+  let v:vec<i64>=vec_new<i64>();collect(v,40);lib::adjust(v);
+  print(buffer_value(b));print("\n");
+  print_i64(count(v));print(" ");print_i64(sum(v));print(" ");print_i64(low(v));print(" ");print_i64(high(v));print("\n");
+ }
+ return 0;
+}

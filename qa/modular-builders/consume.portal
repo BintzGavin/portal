@@ -1,0 +1,5 @@
+fn make_value(b:buffer)->str{return buffer_take(b);}
+fn main()->i64{
+ let b:buffer=buffer_new();buffer_append(b,"take");
+ print(make_value(b));return 0;
+}

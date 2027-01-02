@@ -1,0 +1,24 @@
+fn append_label(label:str,out:buffer)->void{buffer_append(out,label);buffer_byte(out,9);}
+fn append_measurement(out:buffer,v:i64)->void{buffer_integer(out,v);buffer_byte(out,10);}
+fn write_row(out:buffer,label:str,v:i64)->void{
+ buffer_append(out,"item\t");append_label(label,out);append_measurement(out,v);
+}
+fn report(data:str)->result<i64>{
+ var at:i64=0;var n:i64=0;
+ while at<len(data){arena{
+  let size:i64=read_u16_le(data,at)?;at=at+2;
+  if size>len(data)-at{return err<i64>("truncated label");}
+  let label:str=slice(data,at,at+size);at=at+size;
+  let v:i64=read_i64_le(data,at)?;at=at+8;
+  let out:buffer=buffer_new();
+  write_row(out,label,v);
+  print(buffer_value(out));
+  n=n+1;
+ }}
+ return ok<i64>(n);
+}
+fn main()->i64{
+ if argc()!=2{return 2;}
+ let data:result<str>=try_read_file(arg(1));if !is_ok(data){return 2;}
+ if !is_ok(report(value(data))){return 2;}return 0;
+}
