@@ -1,0 +1,3 @@
+pub record Sample {channel:u32; value:i64; valid:bool;}
+pub fn echo(input:Sample)->result<Sample>{return ok<Sample>(input);}
+pub fn many(input:vec<Sample>)->result<vec<Sample>>{return ok<vec<Sample>>(input);}

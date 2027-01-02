@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.101 · source release scope
+# Portal 1.22.0-rc.102 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -159,3 +159,7 @@ The ordinary, typed-callable and graph-v1 compiler paths support read_vector<T>(
 ## Finite floating wire vectors
 
 The same checked read_vector<T> and buffer_write_vector<T> operations additionally support f32 and f64 finite IEEE values. Full byte bounds/representation and nonfinite exponent patterns are checked before allocating a read result or reserving/mutating the write buffer. Signed zeros and subnormal values preserve their wire bits. The ordinary, typed-callable and graph-v1 native paths are qualified on the existing Linux GNU GCC/Clang profile; no new record, worker-policy, foreign ABI or host guarantee is introduced. See [finite floating binary I/O](INPUTS.md#decode-and-append-finite-ieee-floating-vectors).
+
+## Native nested numeric exports
+
+ABI 4 explicitly exports finite f32/f64 scalar results and recursively composed public root numeric/Boolean records, including bounded record-array input/output. Generated host POD types retain declared nesting, validate finite floating and Boolean leaves before work, and stage result fields before publish after normal cleanup. ABI 1–3 retain their previous generated C/header and behavior. Actual native C11/C++11 static/shared and Python ctypes shared consumers are qualified with GCC and Clang on the existing Linux x86-64 GNU profile. See [native ABI 4](BUILD.md#compose-nested-records-and-finite-scalar-values-with-abi-4). No new target, foreign import, callbacks or isolation guarantee.

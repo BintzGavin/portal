@@ -1,0 +1,111 @@
+{
+  "purpose": "Original synthetic environmental observation calibration with independent numeric and native layout oracles.",
+  "layout": {
+    "A": {
+      "Calibration": {
+        "size": 24,
+        "alignment": 8,
+        "offsets": {
+          "m_valid": 0,
+          "m_offset": 8,
+          "m_scale": 16
+        }
+      },
+      "Observation": {
+        "size": 48,
+        "alignment": 8,
+        "offsets": {
+          "m_channel": 0,
+          "m_calibration": 8,
+          "m_calibration.m_valid": 8,
+          "m_calibration.m_offset": 16,
+          "m_calibration.m_scale": 24,
+          "m_flags": 32,
+          "m_reading": 36,
+          "m_distance": 40
+        }
+      }
+    },
+    "B": {
+      "Calibration": {
+        "size": 24,
+        "alignment": 8,
+        "offsets": {
+          "m_valid": 0,
+          "m_offset": 8,
+          "m_scale": 16
+        }
+      },
+      "Observation": {
+        "size": 40,
+        "alignment": 8,
+        "offsets": {
+          "m_channel": 0,
+          "m_calibration__valid": 2,
+          "m_calibration__offset": 8,
+          "m_calibration__scale": 16,
+          "m_flags": 20,
+          "m_reading": 24,
+          "m_distance": 32
+        }
+      }
+    }
+  },
+  "normal": {
+    "input": {
+      "channel": 513,
+      "valid": 1,
+      "offset": -0.25,
+      "scale": 1.5,
+      "flags": 166,
+      "reading": 2.5,
+      "distance": 1024.125
+    },
+    "calibrated": {
+      "reading": 3.75,
+      "distance": 1023.875
+    },
+    "other": "exact same input leaves"
+  },
+  "edgeBits": {
+    "f32": [
+      "00000000",
+      "80000000",
+      "00000001",
+      "80000001",
+      "007fffff",
+      "00800000",
+      "7f7fffff",
+      "ff7fffff"
+    ],
+    "f64": [
+      "0000000000000000",
+      "8000000000000000",
+      "0000000000000001",
+      "8000000000000001",
+      "000fffffffffffff",
+      "0010000000000000",
+      "7fefffffffffffff",
+      "ffefffffffffffff"
+    ],
+    "nonfinite32": [
+      "7f800000",
+      "ff800000",
+      "7fc00001"
+    ],
+    "nonfinite64": [
+      "7ff0000000000000",
+      "fff0000000000000",
+      "7ff8000000000001"
+    ]
+  },
+  "controls": [
+    "Compile C11 static/shared and C++11 static/shared ordinary consumer against each generated header; assert independently frozen sizeof/alignment/offsetof before calls (nested A and flat B physical distinction). Python ctypes natural struct declarations using same frozen public offsets, size and alignment; use raw memory bit extraction and injection by memcpy or ctypes.memmove + struct.pack, not float conversion for NaN or signed zero witnesses.",
+    "Pass/calibrate normal case outputs exact above; every edgeBits finite pattern round-trips via pass_observation in both nested calibration scale/offset and outer reading/distance fields simultaneously; signal_gain(pattern,1.0f) and distance_identity(pattern) retain exact finite bits, including signed zero and subnormal. Compare leaf bytes only on successful records, never padding.",
+    "Each nonfinite input pattern independently in input scale, offset, reading, distance and appropriate scalar input yields status2 before writing outputs; valid byte2 nested field yields status2. Invalid late element in batch count>1 must yield status2 and preserve entire output allocation and written count. If contract distinguishes invalid scalar float shape same status expected; no signal-based testing.",
+    "Check disabled calibration status1 via valid=0; f32 checked overflow max finite * 2 status1; f64 sum max finite + max finite status3 (ordinary operation trap); nonfinite inputs to distance_sum status2. For f64 overflow in calibrate use finite max distance and max offset, ensure entire output bytes unchanged. Follow every caught trap with ordinary successful calibration (thread not poisoned). Fill output allocation with 0xa5 before call and on all failures compare full bytes and count canary; success checks leaves only.",
+    "Batch sizes 0 with null pointers/capacity0 and non-null written -> status0 count0; 1, 3, 8192 distinct valid observations -> status0 exact count and order. Count 8193 -> status2 with count canary unchanged; capacity8193 -> status2. Use 8193 actually allocated entries to avoid malformed host pointer. Query with capacity0 and null output, 3 valid records -> status4 required3 and output unchanged; cap2 with real output canary -> status4 required3 and all bytes unchanged. Re-execute fully allocated cap3 success. Distinct records formula channel=(i*17)%65536, flags=(i*13)%256, valid=i%2 for echo (valid all1 for calibrate), reading=(i%129-64)*0.125, scale=1.5, offset=-0.25, distance=1000+i*0.25. Binary exact results independent native oracle. In batch_calibrate with invalid business rule at final index, prior records must not leak in output, count canary unchanged status1; final overflow triggers status3 and no output writes; subsequent success.",
+    "Use C++ native consumer a real 3-observation batch with one valid=false read passthrough, verify stable order and later calibrated subset; C11 full controls; Python full scalar bit-edge/size and stale output checks. Shared and static output are separate formats but no extra arithmetic semantics; compile exact GCC/Clang when available. Capture exported symbols exactly, compare against fixed prefix set + existing last_error,error_size; reject accidental entrypoints.",
+    "ABI1 companion use separate source `pub fn total(units:i64,price:i64)->result<i64>{return try_i64_mul(units,price);}` manifest prefix invoice, abi1; expected 12*75=900, max*2 status1 and untouched sentinel. ABI2/3 separate flat source `pub record Sample {channel:u32; value:i64; valid:bool;} pub fn echo(input:Sample)->result<Sample>{return ok<Sample>(input);} pub fn many(input:vec<Sample>)->result<vec<Sample>>{return ok<vec<Sample>>(input);}` ABI2 use only echo (if implementation refuses unused vector fn, split source to declaration+echo); ABI3 export both. Sample size24 align8 offsets0/8/16; compare C three outputs and Boolean2 failure; ABI3 capacity0 reports required count. Existing baseline header/symbol exact where stable; run candidate and old documented compiler controls, no requirement for identical binary hash across compiler builds."
+  ]
+}

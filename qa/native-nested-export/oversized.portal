@@ -1,0 +1,3 @@
+pub record Inner {v0:i64;v1:i64;v2:i64;v3:i64;v4:i64;v5:i64;v6:i64;v7:i64;v8:i64;v9:i64;v10:i64;v11:i64;v12:i64;v13:i64;v14:i64;v15:i64;}
+pub record Outer {v0:Inner;v1:Inner;v2:Inner;v3:Inner;v4:Inner;v5:Inner;v6:Inner;v7:Inner;v8:Inner;v9:Inner;v10:Inner;v11:Inner;v12:Inner;v13:Inner;v14:Inner;v15:Inner;}
+pub fn echo(x:Outer)->result<Outer>{return ok<Outer>(x);}

@@ -1,0 +1,200 @@
+[
+  {
+    "profile": "source",
+    "driver": "gcc",
+    "old_slot": "404bf622acd154c604f166f9ed70f694d9324c4fe08a30319955d241280db0d1",
+    "new_slot": "c5bc079f36b2b8d0bba8aeea425258449e446e8159fa994adcd759bc40fb8bd5",
+    "old_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "legacy_parity": {
+      "1": {
+        "c": "5f8ffcfedb6ea5c0f829712b485d70bc901626271a274a39007bfdf7858d941f",
+        "h": "209948ac9ac77ca53d27f5fa92e6140b0338e6beb07afc2a3312920f0e6940bc",
+        "symbols": [
+          "invoice_abi",
+          "invoice_error_size",
+          "invoice_last_error",
+          "invoice_total"
+        ]
+      },
+      "2": {
+        "c": "7b45989589c9879cbd5c0bf5969045ee6e5fbd2c4cdc27ab2469007c5c1bdb25",
+        "h": "ab3d4d7735b329c1f909c69e2f11acd724810950dc1f693204f2f30ccf761d65",
+        "symbols": [
+          "sample_abi",
+          "sample_echo",
+          "sample_error_size",
+          "sample_last_error"
+        ]
+      },
+      "3": {
+        "c": "409936b86f55fe19af59f02a53e0015f128819292712fc977f965bf2da8910c3",
+        "h": "80bc839ed15e46ed57abd4daa5103125918bdd83452290601d6057f4d72a021e",
+        "symbols": [
+          "sample_abi",
+          "sample_echo",
+          "sample_error_size",
+          "sample_last_error",
+          "sample_many"
+        ]
+      }
+    },
+    "native_consumers": [
+      {
+        "format": "shared",
+        "language": "C11",
+        "assertions": 16475,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "e934f67762428a6c6040eec352a276702a37a27a6efd717a0fc7f6056dea680d"
+      },
+      {
+        "format": "shared",
+        "language": "C++11",
+        "assertions": 16475,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "e934f67762428a6c6040eec352a276702a37a27a6efd717a0fc7f6056dea680d"
+      },
+      {
+        "format": "shared",
+        "language": "Python ctypes",
+        "assertions": 16483,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "e934f67762428a6c6040eec352a276702a37a27a6efd717a0fc7f6056dea680d"
+      },
+      {
+        "format": "static",
+        "language": "C11",
+        "assertions": 16475,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "1847ba7bed9bddcc7709b700981df4459bbbccda6bcebc74902b65092c98d85e"
+      },
+      {
+        "format": "static",
+        "language": "C++11",
+        "assertions": 16475,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "1847ba7bed9bddcc7709b700981df4459bbbccda6bcebc74902b65092c98d85e"
+      }
+    ],
+    "refusals": [
+      "unsupported",
+      "effect",
+      "oversized"
+    ],
+    "positive_exports": [
+      "deep",
+      "single",
+      "collision"
+    ],
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true
+  },
+  {
+    "profile": "image",
+    "driver": "clang",
+    "old_slot": "5da5a87c69f2a2d545906d8d9b54804a2af2bdaf7670263879cac2a0643769ce",
+    "new_slot": "aa8a9d61dc15b1db98b4bfd6e4b0fc75b3d1fe6c6d37b475a204c19f20b16186",
+    "old_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "legacy_parity": {
+      "1": {
+        "c": "5f8ffcfedb6ea5c0f829712b485d70bc901626271a274a39007bfdf7858d941f",
+        "h": "209948ac9ac77ca53d27f5fa92e6140b0338e6beb07afc2a3312920f0e6940bc",
+        "symbols": [
+          "invoice_abi",
+          "invoice_error_size",
+          "invoice_last_error",
+          "invoice_total"
+        ]
+      },
+      "2": {
+        "c": "7b45989589c9879cbd5c0bf5969045ee6e5fbd2c4cdc27ab2469007c5c1bdb25",
+        "h": "ab3d4d7735b329c1f909c69e2f11acd724810950dc1f693204f2f30ccf761d65",
+        "symbols": [
+          "sample_abi",
+          "sample_echo",
+          "sample_error_size",
+          "sample_last_error"
+        ]
+      },
+      "3": {
+        "c": "409936b86f55fe19af59f02a53e0015f128819292712fc977f965bf2da8910c3",
+        "h": "80bc839ed15e46ed57abd4daa5103125918bdd83452290601d6057f4d72a021e",
+        "symbols": [
+          "sample_abi",
+          "sample_echo",
+          "sample_error_size",
+          "sample_last_error",
+          "sample_many"
+        ]
+      }
+    },
+    "native_consumers": [
+      {
+        "format": "shared",
+        "language": "C11",
+        "assertions": 16475,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "e8fe839d0850003013b72e99db50e96bdfb44a139be677e10acc422f0f29d554"
+      },
+      {
+        "format": "shared",
+        "language": "C++11",
+        "assertions": 16475,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "e8fe839d0850003013b72e99db50e96bdfb44a139be677e10acc422f0f29d554"
+      },
+      {
+        "format": "shared",
+        "language": "Python ctypes",
+        "assertions": 16483,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "e8fe839d0850003013b72e99db50e96bdfb44a139be677e10acc422f0f29d554"
+      },
+      {
+        "format": "static",
+        "language": "C11",
+        "assertions": 16475,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "f36cb5e2287641ac131b1c21b00faf4ead21e8805d07561c015e334a5574c1cb"
+      },
+      {
+        "format": "static",
+        "language": "C++11",
+        "assertions": 16475,
+        "header_sha256": "0ab09178ed2a16fd7f0eab72f8934dfb2ebbca29c1c2700eb11c3e175078faef",
+        "library_sha256": "f36cb5e2287641ac131b1c21b00faf4ead21e8805d07561c015e334a5574c1cb"
+      }
+    ],
+    "refusals": [
+      "unsupported",
+      "effect",
+      "oversized"
+    ],
+    "positive_exports": [
+      "deep",
+      "single",
+      "collision"
+    ],
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true
+  }
+]

@@ -2,6 +2,10 @@
 from pathlib import Path
 import sys,re,json,hashlib
 PRIMS={'i64':'int64_t','u64':'uint64_t','i32':'int32_t','u32':'uint32_t','i16':'int16_t','u16':'uint16_t','i8':'int8_t','u8':'uint8_t','bool':'uint8_t'}
+ABI4_FLAT=False
+ABI4_FLOATS={'f32':'float','f64':'double'}
+ABI4_SAFE={f'try_{f}_{op}' for f in ABI4_FLOATS for op in ('add','sub','mul','div')}|{'f32_to_f64','f64_to_f32','round_f64_to_f32','try_f64_from_f32','try_f32_from_f64','f32_signbit','f64_signbit'}
+ABI4_MAX_LEAVES=128
 SAFE_VEC={'vec_new','push','length','get','try_get'}
 ARRAY_MAX=8192
 SAFE={'ok','err','is_ok','value','error','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','i64_text','parse_i64','concat','len','byte','slice','eq','cmp','valid_utf8','try_u8_from_i64'}
@@ -10,9 +14,10 @@ def need(ok,msg):
  if not ok:raise ValueError(msg)
 def generate(lib,path,source,manifest,read_source=None):
  # Explicit trusted source, no implicit package/export discovery.
- need(type(manifest) is dict and type(manifest.get('abi')) is int and ((manifest['abi']==1 and set(manifest)=={'abi','prefix','exports'}) or (manifest['abi'] in (2,3) and set(manifest)=={'abi','prefix','exports','records'})),'invalid export manifest')
+ need(type(manifest) is dict and type(manifest.get('abi')) is int and ((manifest['abi']==1 and set(manifest)=={'abi','prefix','exports'}) or (manifest['abi'] in (2,3,4) and set(manifest)=={'abi','prefix','exports','records'})),'invalid export manifest')
  abi=manifest['abi']; record_names=manifest.get('records',[])
- need(type(record_names) is list and (abi==1 or 1<=len(record_names)<=16) and all(type(x) is str and NAMES.fullmatch(x) for x in record_names) and len(set(record_names))==len(record_names),'invalid or repeated ABI record names')
+ prims={**PRIMS,**ABI4_FLOATS} if abi==4 else PRIMS
+ need(type(record_names) is list and (abi==1 or (0 if abi==4 else 1)<=len(record_names)<=16) and all(type(x) is str and NAMES.fullmatch(x) for x in record_names) and len(set(record_names))==len(record_names),'invalid or repeated ABI record names')
  prefix=manifest['prefix'];exports=manifest['exports']
  need(type(prefix) is str and NAMES.fullmatch(prefix) and type(exports) is list and 1<=len(exports)<=16,'invalid export names')
  need(all(type(x) is str and NAMES.fullmatch(x) and x not in ('main','abi','last_error','error_size') for x in exports) and len(set(exports))==len(exports),'invalid or repeated export')
@@ -32,24 +37,27 @@ def generate(lib,path,source,manifest,read_source=None):
  if abi==1:need(not foreign and not program[0],'first export profile excludes records, native bindings and enum declarations')
  else:need(not foreign,'export profile excludes native bindings')
  # Only explicitly selected, flat public root records; no imported/generic/enum/opaque declarations.
- records={}
- if abi in (2,3):
+ records={};leaf_counts={}
+ if abi in (2,3,4):
   need({n for n,_ in program[0]}==set(record_names) and len(program[0])==len(record_names),'ABI2 requires explicit public root flat record declarations' if abi==2 else 'ABI record profile requires explicit public root flat record declarations')
   root_records=dict(decls)
   for n,members in program[0]:
    need(n in original.exports and n in root_records and members==root_records[n],'ABI2 records must be public declarations in root module' if abi==2 else 'ABI records must be public declarations in root module')
-   need(1<=len(members)<=16 and all(NAMES.fullmatch(f) and t in PRIMS for f,t in members) and len({f for f,_ in members})==len(members),'ABI2 record fields must be unique fixed-width integers or Boolean' if abi==2 else 'ABI record fields must be unique fixed-width integers or Boolean')
+   need(1<=len(members)<=16 and all(NAMES.fullmatch(f) and (t in prims or (abi==4 and t in records)) for f,t in members) and len({f for f,_ in members})==len(members),'ABI2 record fields must be unique fixed-width integers or Boolean' if abi==2 else 'ABI record fields must be unique fixed-width integers or Boolean')
    need('record_'+n not in exports,'ABI2 record name conflicts with export symbol' if abi==2 else 'ABI record name conflicts with export symbol')
    records[n]=members
+   if abi==4:
+    leaf_counts[n]=sum(1 if ft in prims else leaf_counts[ft] for _,ft in members)
+    need(leaf_counts[n]<=ABI4_MAX_LEAVES,'ABI4 record exceeds scalar leaf limit')
  em=core.Emit(program,foreign)
  c=em.compile()
  report=core.effect_report.report(em,root)
- allowed_effects={'mutable_collection'} if abi==3 else set()
+ allowed_effects={'mutable_collection'} if abi in (3,4) else set()
  need(all(not (set(f['transitive'])-allowed_effects) for f in report['functions']),'export profile excludes side effects, native code and unclassified calls')
  def vector_item(t):
-  return t[4:-1] if abi==3 and t.startswith('vec<') and t.endswith('>') and t[4:-1] in records else None
+  return t[4:-1] if abi in (3,4) and t.startswith('vec<') and t.endswith('>') and t[4:-1] in records else None
  def abi_value(t):
-  return t in PRIMS or t in records or t=='str' or vector_item(t) is not None
+  return t in prims or t in records or t=='str' or vector_item(t) is not None
  def admissible(t):
   return abi_value(t) or t=='void' or (t.startswith('result<') and abi_value(t[7:-1]))
  def walk(x):
@@ -57,9 +65,9 @@ def generate(lib,path,source,manifest,read_source=None):
   if isinstance(x,tuple) and x:
    if x[0] in ('call','gcall'):
     n=x[1]
-    need(n in em.function_bodies or n in SAFE or n in records or (abi==3 and n in SAFE_VEC),'export profile forbids call '+str(n))
-    if abi==3 and x[0]=='gcall' and n=='vec_new':need(x[2] in records,'ABI3 vectors require explicit flat record elements')
-    if abi==3 and x[0]=='gcall' and n in ('ok','err'):need(abi_value(x[2]),'ABI3 result requires supported payload')
+    need(n in em.function_bodies or n in SAFE or n in records or (abi in (3,4) and n in SAFE_VEC) or (abi==4 and n in ABI4_SAFE),'export profile forbids call '+str(n))
+    if abi in (3,4) and x[0]=='gcall' and n=='vec_new':need(x[2] in records,'ABI3 vectors require explicit flat record elements')
+    if abi in (3,4) and x[0]=='gcall' and n in ('ok','err'):need(abi_value(x[2]),'ABI3 result requires supported payload')
    if x[0]=='defer':raise ValueError('export profile excludes defer')
    if x[0]=='def':need(admissible(x[3]),'export profile forbids local type '+str(x[3]))
   for y in x:walk(y)
@@ -76,7 +84,56 @@ def generate(lib,path,source,manifest,read_source=None):
  h.extend('#define '+prefix.upper()+'_'+k+' '+str(v) for k,v in codes.items())
  wrappers=[];c_records=[]
  def record_type(n):return prefix+'_record_'+n
- if records:
+ def leaves(n,path=()):
+  for f,t in records[n]:
+   child=path+(f,)
+   if t in records:yield from leaves(t,child)
+   else:yield child,t
+ def native_field(path):
+  if abi==4 and ABI4_FLAT:
+   return 'm_'+'__'.join(path)
+  return '.'.join('m_'+f for f in path)
+ def internal_field(path):return '.'.join('m_'+f for f in path)
+ def leaf_rows(n):return list(leaves(n)) if abi==4 else [((f,),t) for f,t in records[n]]
+ def guard_fields(n,expr):
+  checks=[]
+  for path,t in leaf_rows(n):
+   x=expr+native_field(path)
+   if t=='bool':checks.append(x+'>1')
+   elif abi==4 and t in ABI4_FLOATS:checks.append('!isfinite('+x+')')
+  return checks
+ def input_fields(n,expr):
+  return ','.join('.'+internal_field(path)+'='+('('+expr+native_field(path)+'!=0)' if t=='bool' else expr+native_field(path)) for path,t in leaf_rows(n))
+ def output_fields(n,dest,src,host_src=False):
+  return ''.join(dest+native_field(path)+'='+src+(native_field(path) if host_src else internal_field(path))+';' for path,_ in leaf_rows(n))
+ def result_finite(n,expr):
+  return ['!isfinite('+expr+internal_field(path)+')' for path,t in leaf_rows(n) if t in ABI4_FLOATS] if abi==4 else []
+ if abi==4:
+  # Explicit versioned host profile. No C runtime representation or aggregate
+  # ABI appears at the function boundary; host aggregates travel by pointer.
+  h.extend(['#include <float.h>','#include <math.h>'])
+  c_records=['#include <stdint.h>','#include <stddef.h>','#include <float.h>','#include <math.h>']
+  float_cond='sizeof(float)==4&&sizeof(double)==8&&FLT_RADIX==2&&FLT_MANT_DIG==24&&DBL_MANT_DIG==53&&FLT_MAX_EXP==128&&DBL_MAX_EXP==1024&&FLT_MIN_EXP==-125&&DBL_MIN_EXP==-1021'
+  c_records.extend(['#ifdef __cplusplus','static_assert('+float_cond+',"incompatible Portal ABI4 floating representation");','#else','_Static_assert('+float_cond+',"incompatible Portal ABI4 floating representation");','#endif'])
+  sizes={}
+  for n in records: # compiler declaration order (already dependency-first)
+   ct=record_type(n);fields=leaf_rows(n) if ABI4_FLAT else [((f,),t) for f,t in records[n]]
+   names=[native_field(path) for path,_ in fields]
+   need(len(set(names))==len(names),'ABI4 flattened record leaf name collision')
+   c_records.append('typedef struct {'+''.join((record_type(t) if t in records else prims[t])+' '+name+';' for name,(_,t) in zip(names,fields))+'} '+ct+';')
+   offset=0;alignment=1;assertions=[]
+   for name,(_,t) in zip(names,fields):
+    if t in records:width,align=sizes[t]
+    else:width=1 if t=='bool' else int(t[1:])//8;align=width
+    offset=(offset+align-1)//align*align;alignment=max(alignment,align)
+    assertions.append('(offsetof('+ct+','+name+')=='+str(offset)+')');offset+=width
+   size=(offset+alignment-1)//alignment*alignment;sizes[n]=(size,alignment)
+   assertions.append('(sizeof('+ct+')=='+str(size)+')')
+   cond='&&'.join(assertions)
+   c_records.extend(['#ifdef __cplusplus','static_assert('+cond+'&&alignof('+ct+')=='+str(alignment)+',"incompatible Portal ABI record layout");','#else','_Static_assert('+cond+'&&_Alignof('+ct+')=='+str(alignment)+',"incompatible Portal ABI record layout");','#endif'])
+  c_records.append('#define '+prefix.upper()+'_RECORD_ARRAY_MAX '+str(ARRAY_MAX)+'u')
+  h.extend(c_records)
+ elif records:
   c_records=['#include <stdint.h>','#include <stddef.h>']
   for n in record_names:
    fields=records[n];ct=record_type(n)
@@ -112,25 +169,26 @@ def generate(lib,path,source,manifest,read_source=None):
     count=a+'_n';owned=a+'_owned';host=a+'[i]'
     cargs.extend(['const '+record_type(item)+' *'+a,'size_t '+count])
     guards.append('('+count+'>'+limit+'||('+count+'&&!'+a+')||'+count+'>SIZE_MAX/sizeof(*'+a+'))')
-    boolchecks=[host+'.m_'+f+'>1' for f,ft in records[item] if ft=='bool']
-    if boolchecks:checks.append('for(size_t i=0;i<'+count+';i++){if('+ '||'.join(boolchecks)+'){lt_embed_record(lt_s("invalid host Boolean field",26));return 2;}}')
+    boolchecks=guard_fields(item,host+'.')
+    if boolchecks:checks.append('for(size_t i=0;i<'+count+';i++){if('+ '||'.join(boolchecks)+'){lt_embed_record(lt_s("invalid host numeric field",26));return 2;}}' if abi==4 else 'for(size_t i=0;i<'+count+';i++){if('+ '||'.join(boolchecks)+'){lt_embed_record(lt_s("invalid host Boolean field",26));return 2;}}')
     setup.append(core.TYPES[t]+' '+owned+'=lt_vec_new_'+item+'();')
-    fields=','.join('.m_'+f+'='+('('+host+'.m_'+f+'!=0)' if ft=='bool' else host+'.m_'+f) for f,ft in records[item])
+    fields=input_fields(item,host+'.')
     setup.append('for(size_t i=0;i<'+count+';i++)lt_vec_push_'+item+'('+owned+',('+core.TYPES[item]+'){'+fields+'});')
     call.append(owned)
    elif t in records:
     cargs.append('const '+record_type(t)+' *'+a);guards.append('(!'+a+')')
-    for f,ft in records[t]:
-     if ft=='bool':guards.append('('+a+'->m_'+f+'>1)')
-    call.append('('+core.TYPES[t]+'){'+','.join('.m_'+f+'='+('('+a+'->m_'+f+'!=0)' if ft=='bool' else a+'->m_'+f) for f,ft in records[t])+'}')
+    guards.extend('('+x+')' for x in guard_fields(t,a+'->'))
+    call.append('('+core.TYPES[t]+'){'+input_fields(t,a+'->')+'}')
    elif t=='str':
     cargs.extend(['const uint8_t *'+a,'size_t '+a+'_n'])
     guards.append('('+a+'_n>1048576u||('+a+'_n&&!'+a+'))')
     call.append('(S){'+a+'_n?'+a+':(const unsigned char *)"",'+a+'_n}')
    else:
-    cargs.append(PRIMS[t]+' '+a)
+    cargs.append(prims[t]+' '+a)
     if t=='bool':guards.append('('+a+'>1)');call.append('('+a+'!=0)')
-    else:call.append(a)
+    else:
+     if abi==4 and t in ABI4_FLOATS:guards.append('(!isfinite('+a+'))')
+     call.append(a)
   if payload=='str':
    cargs.extend(['uint8_t *out','size_t capacity','size_t *written'])
    guards.extend(['(!written)','(capacity&&!out)'])
@@ -140,7 +198,7 @@ def generate(lib,path,source,manifest,read_source=None):
   elif payload in records:
    cargs.append(record_type(payload)+' *out');guards.append('(!out)')
   else:
-   cargs.append(PRIMS[payload]+' *out');guards.append('(!out)')
+   cargs.append(prims[payload]+' *out');guards.append('(!out)')
   body='if(lt_embed_active==3)return 6;if(lt_embed_active)return 5;lt_embed_error_n=0;'
   body+='if('+('||'.join(guards))+'){lt_embed_record(lt_s("invalid host argument",21));return 2;}'
   body+=''.join(checks)
@@ -160,18 +218,23 @@ def generate(lib,path,source,manifest,read_source=None):
   elif result_item:
    body+='if(!r.value)lt_panic("null record array result");size_t n=r.value->n;'
    body+='if(n>'+limit+'){lt_embed_record(lt_s("record array limit exceeded",27));lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;'+release+'return 1;}'
+   finite=result_finite(result_item,'r.value->p[i].')
+   if finite:body+='for(size_t i=0;i<n;i++)if('+'||'.join(finite)+')lt_panic("nonfinite ABI4 result");'
    body+='if(n>capacity){lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;'+release+'*written=n;return 4;}'
-   body+='for(size_t i=0;i<n;i++){'+''.join('staging[i].m_'+f+'=r.value->p[i].m_'+f+';' for f,_ in records[result_item])+'}'
+   body+='for(size_t i=0;i<n;i++){'+output_fields(result_item,'staging[i].','r.value->p[i].')+'}'
    body+='lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;'
-   body+='for(size_t i=0;i<n;i++){'+''.join('out[i].m_'+f+'=staging[i].m_'+f+';' for f,_ in records[result_item])+'}'+release+'*written=n;return 0;'
+   body+='for(size_t i=0;i<n;i++){'+output_fields(result_item,'out[i].','staging[i].',True)+'}'+release+'*written=n;return 0;'
   elif payload in records:
    # Evaluate all record members into a plain local before cleanup; publish fields only after success.
    body+=record_type(payload)+' value={0};'
-   body+=''.join('value.m_'+f+'=r.value.m_'+f+';' for f,_ in records[payload])
+   finite=result_finite(payload,'r.value.')
+   if finite:body+='if('+'||'.join(finite)+')lt_panic("nonfinite ABI4 result");'
+   body+=output_fields(payload,'value.','r.value.')
    body+='lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;'
-   body+=''.join('out->m_'+f+'=value.m_'+f+';' for f,_ in records[payload])+'return 0;'
+   body+=output_fields(payload,'out->','value.',True)+'return 0;'
   else:
-   body+=PRIMS[payload]+' value=r.value;lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;*out=value;return 0;'
+   if abi==4 and payload in ABI4_FLOATS:body+='if(!isfinite(r.value))lt_panic("nonfinite ABI4 result");'
+   body+=prims[payload]+' value=r.value;lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;*out=value;return 0;'
   declare('int '+prefix+'_'+name+'('+', '.join(cargs)+')',body)
  h.extend(['#ifdef __cplusplus','}','#endif','#endif'])
  return c+'\n'+('\n'.join(c_records)+'\n' if c_records else '')+'\n'.join(wrappers)+'\n','\n'.join(h)+'\n'
@@ -243,8 +306,9 @@ def main(argv=None):
    need(exports==expected,'unexpected exported native symbol set')
    artifacts={name:hashlib.sha256((stage/name).read_bytes()).hexdigest() for name in ('library.c','library.h',soname)}
    receipt={'abi':manifest['abi'],'prefix':prefix,'exports':manifest['exports'],'target':target.triple,'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),'source_files':files,'artifacts':artifacts,'symbols':sorted(exports)}
-   if manifest['abi'] in (2,3):receipt['records']=manifest['records']
-   if manifest['abi']==3:receipt['record_array_max']=ARRAY_MAX
+   if manifest['abi'] in (2,3,4):receipt['records']=manifest['records']
+   if manifest['abi'] in (3,4):receipt['record_array_max']=ARRAY_MAX
+   if manifest['abi']==4:receipt['record_layout']='flat-leaves' if ABI4_FLAT else 'nested-pod';receipt['record_leaf_max']=ABI4_MAX_LEAVES
    if static_proof is not None:receipt.update(static_proof)
    (stage/'receipt.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
    publish_absent(stage,out)

@@ -1,0 +1,3 @@
+pub record Inner { width:i32; }
+pub record Outer { inner:Inner; inner__width:i32; }
+pub fn echo(x:Outer)->result<Outer>{return ok<Outer>(x);}

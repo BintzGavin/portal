@@ -1,0 +1,130 @@
+{
+  "schema": "portal-abi4-public-original-fixtures-v1",
+  "files": [
+    {
+      "path": "abi1.json",
+      "bytes": 49,
+      "sha256": "b48998a4787a53851a4744473f7f3601f0c43796a7503460671ef46069457dc8"
+    },
+    {
+      "path": "abi1.portal",
+      "bytes": 81,
+      "sha256": "3ad7982d62962da301453a7d8aa2b21346fdea877695ea5b1ebf5c8cd51ef61d"
+    },
+    {
+      "path": "abi2.json",
+      "bytes": 68,
+      "sha256": "4f40511f09fa9ba8659aea64741723ce2d9b5c09291bbc5d31cab76b72146e75"
+    },
+    {
+      "path": "abi2.portal",
+      "bytes": 125,
+      "sha256": "8eaffb994811f12c05cc395c1f5362f05a9a19de09c2605d5435cdbf03091884"
+    },
+    {
+      "path": "abi3.json",
+      "bytes": 75,
+      "sha256": "dc1ff45e195c1658878fae8805af53999ee3e24e16ef9a4127fb52eb6436ef5c"
+    },
+    {
+      "path": "abi3.portal",
+      "bytes": 209,
+      "sha256": "de97221671fd737b7910df14815a605bbf7f9d02a71f366468cefab9cf82175e"
+    },
+    {
+      "path": "collision.json",
+      "bytes": 80,
+      "sha256": "c09094d15656c0a8c99c477fe5cca27ab8ace87af2b3cc8e710417508879bc0f"
+    },
+    {
+      "path": "collision.portal",
+      "bytes": 142,
+      "sha256": "6045f4a817c7d2cea8d816de1910f729b13f2743f1ec19190dbd69d4cb45d547"
+    },
+    {
+      "path": "deep.json",
+      "bytes": 87,
+      "sha256": "453ca8300d2305283a7b6ad83d52cb805809cc5c0c1e45f114aa74d2b2d728e9"
+    },
+    {
+      "path": "deep.portal",
+      "bytes": 187,
+      "sha256": "fa020aae40cdee92abbcf93bb0665c952d2101d43850aa531e54dd02acf74ff8"
+    },
+    {
+      "path": "effect.json",
+      "bytes": 64,
+      "sha256": "bdea568f0f3797d733b801a0bbbcbbd57756bd0e82e3246abfefdd116ae37994"
+    },
+    {
+      "path": "effect.portal",
+      "bytes": 65,
+      "sha256": "7b7817bbd4702f890e9d4d1839020c9b2ebfa4de00d17b6200039804040f67f6"
+    },
+    {
+      "path": "frozen-contract-v2.json",
+      "bytes": 6238,
+      "sha256": "e9ef83b39134002216067844f0ca49660250c05030abd873537a55dbe2256b5a"
+    },
+    {
+      "path": "installed-lifecycle.py",
+      "bytes": 5776,
+      "sha256": "f02e11b61e52c5116088a2a3cafe4fa5fac67371affe709cf30160e56eef765e"
+    },
+    {
+      "path": "legacy_client.py",
+      "bytes": 1427,
+      "sha256": "8f6f9cae1786f289b64f254844f37127d53c16db03cbca938470845c03a0bcca"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 188,
+      "sha256": "3637199a547550786341138a869516119aa333635c51d2cfe854d1bd3da5f399"
+    },
+    {
+      "path": "native_client.c",
+      "bytes": 7097,
+      "sha256": "ffcbbbb387d0ac97dd7a2dbdecefc766a48b2dc0032053026512c57d335bead8"
+    },
+    {
+      "path": "observations.portal",
+      "bytes": 1220,
+      "sha256": "246fe824c37358bacd657de3aeca0dcf91e30c78829af5b764af726eae0a9a4f"
+    },
+    {
+      "path": "oversized.json",
+      "bytes": 80,
+      "sha256": "c09094d15656c0a8c99c477fe5cca27ab8ace87af2b3cc8e710417508879bc0f"
+    },
+    {
+      "path": "oversized.portal",
+      "bytes": 366,
+      "sha256": "08f066f6f6861c2d1b6bfece1998e68448f4c29b473bc0a6dec4ac650bf8a179"
+    },
+    {
+      "path": "python_client.py",
+      "bytes": 7576,
+      "sha256": "0a2566bec3110d9b9762d889f9bbc2dd81c14b803f12525253b73ad53a392d56"
+    },
+    {
+      "path": "single.json",
+      "bytes": 64,
+      "sha256": "bdea568f0f3797d733b801a0bbbcbbd57756bd0e82e3246abfefdd116ae37994"
+    },
+    {
+      "path": "single.portal",
+      "bytes": 52,
+      "sha256": "a4f6df1a45ca8825b75d404228cc619df6c6405e3a4402cd8479c8e19f4b1dbb"
+    },
+    {
+      "path": "unsupported.json",
+      "bytes": 80,
+      "sha256": "c09094d15656c0a8c99c477fe5cca27ab8ace87af2b3cc8e710417508879bc0f"
+    },
+    {
+      "path": "unsupported.portal",
+      "bytes": 121,
+      "sha256": "a421378b2122d336645f2ec0c28b66d4bfd4ad2a3c09819f84c8c6f8357bedd6"
+    }
+  ]
+}

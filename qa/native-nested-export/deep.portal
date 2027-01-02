@@ -1,0 +1,4 @@
+pub record Inner { width:i32; level:f32; }
+pub record Mid { inner:Inner; offset:f64; }
+pub record Outer { mid:Mid; valid:bool; }
+pub fn echo(x:Outer)->result<Outer>{return ok<Outer>(x);}

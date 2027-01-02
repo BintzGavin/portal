@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.101.** [Qualification](qa/release-qualification-rc101.json) and [finite floating wire-vector evidence](qa/float-wire-vectors/EVIDENCE.md) cover checked finite f32/f64 bulk reads and buffer append in explicit endian. Source bundle manifest SHA-256: 404bf622acd154c604f166f9ed70f694d9324c4fe08a30319955d241280db0d1.
+**Current recorded release: 1.22.0-rc.102.** [Qualification](qa/release-qualification-rc102.json) and [native nested numeric export evidence](qa/native-nested-export/EVIDENCE.md) cover explicit ABI4 finite f32/f64 and naturally composed public root numeric/Boolean records, including bounded record arrays. Source bundle manifest SHA-256: c5bc079f36b2b8d0bba8aeea425258449e446e8159fa994adcd759bc40fb8bd5.
 <!-- END CURRENT RELEASE PROOF -->
+
+Actual independent C11/C++11 static/shared and Python ctypes consumers passed both natural-nesting and flattened alternatives; natural nesting preserves the public type structure, with a larger host record in the measured fixture. The selected ABI4 validates finite floating and Boolean leaves before invocation and preserves output on checked errors and supported traps. Earlier ABI1–3 generated C, headers, symbols and native behavior remain unchanged in actual controls. Extracted source/GCC and image/Clang managed upgrade, rollback and reselection passed. Two deterministic unsigned source archives matched SHA-256 31425738503a2f9f2fc07eb1d7e115a8504a80f48665299ce46cc9b49ae75bfb. No broader host, effects, isolation or speed claim.
+
+### Previous RC101 qualification
+
+**Previous recorded release: 1.22.0-rc.101.** [Qualification](qa/release-qualification-rc101.json) and [finite floating wire-vector evidence](qa/float-wire-vectors/EVIDENCE.md) cover checked finite f32/f64 bulk reads and buffer append in explicit endian. Source bundle manifest SHA-256: 404bf622acd154c604f166f9ed70f694d9324c4fe08a30319955d241280db0d1.
 
 Finite signed zeros/subnormal bit patterns and nonfinite rejection before result allocation or buffer reserve passed native and portable GCC/Clang controls. Actual complete held-out application timings against RC100 scalar were mixed (large GCC f64 and Clang f32 improved, large Clang f64 and small GCC f32 slowed); selected A avoids staged invalid allocations. Extracted managed source/GCC and image/Clang upgrade, rollback and reselection, inherited scalar/integer emitted-C parity, independent and public synthetic contracts, incremental edit/restore and negative worker/type controls passed. Two deterministic unsigned source archives matched SHA-256 6f9bfb98c9dd5a3233e2d37c6343783cdfa1035f3230e67c9f1141f86c8d8bda. No universal speed, new host or ABI claim.
 

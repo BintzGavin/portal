@@ -1,0 +1,1 @@
+pub fn echo(x:f64)->result<f64>{return ok<f64>(x);}

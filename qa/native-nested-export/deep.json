@@ -1,0 +1,1 @@
+{"abi": 4, "prefix": "test", "exports": ["echo"], "records": ["Outer", "Mid", "Inner"]}

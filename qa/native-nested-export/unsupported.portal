@@ -1,0 +1,3 @@
+pub record Inner { x:str; }
+pub record Outer { nested:Inner; }
+pub fn echo(x:Outer)->result<Outer>{return ok<Outer>(x);}

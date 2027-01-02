@@ -1209,5 +1209,77 @@
       }
     },
     "scope": "Finite IEEE f32/f64 dense wire vectors; prevalidate entire range and exponent bits before result allocation or mutable buffer reserve. Preserve signed zeros/subnormals and existing integer/scalar paths. Explicit endian, existing ownership, no ABI/worker-policy expansion."
+  },
+  "rc102_nested_numeric_native_export": {
+    "baseline": "1bd9eda696b8c4cc2aa33ad3924489e7a5098582",
+    "base_sdk_manifest_sha256": "404bf622acd154c604f166f9ed70f694d9324c4fe08a30319955d241280db0d1",
+    "base_kit_manifest_sha256": "d4b23f7d93e43de0ba2d67d86567c8b485a4edc393710560eef310b195e4b147",
+    "qualified_pre_version_sha256": {
+      "compiler/bundle/lib/portal_native_export.py": "f22ebf2a0d8c8038ebe708393e5805908ff70f96de0d3af8f9813f4f28832bd7"
+    },
+    "independent_qualification": {
+      "frozen_source_variants_sha256": "8372e01bfdbb54d0eddd9daf425ec1a965664b48d8a26a5600b59d95446d3dce",
+      "native_C_Cpp_consumer_builds": 16,
+      "native_assertions_per_consumer": 16475,
+      "Python_ctypes_consumer_runs": 4,
+      "layout_nested_bytes": 48,
+      "layout_flat_bytes": 40,
+      "older_generated_C_header_parity": true
+    },
+    "kit_paths": {
+      "DEPENDENCIES.json": {
+        "before": "e6e97ca4cd78e1e1f86888847b3e0b7eb22b20d7f8240fe74be0f4280cd242b0",
+        "after": "5a9a1b3457c5d8ca32102cd39543991d6121c36550a908a9ec19e6bd578078ef"
+      },
+      "README.md": {
+        "before": "f4e4e588fe0923423cf13aac89f17f474764ec2b8cc46a535e186dd871ad3aa8",
+        "after": "47450baaf0d7a2345b1f4fdfe3d5bb3e62e46c97bb8df8a5e6945fe574000ac5"
+      },
+      "compiler/bundle/bin/portal": {
+        "before": "a5b4a524951227b5fd4added6c166f8fe6b65d9e614881f2f403eef04e796e2b",
+        "after": "1a7c2f1b78f9ff98d0d5579b3e92a8bf89a5652cd801c67d77d84a336cdbc5ec"
+      },
+      "compiler/bundle/bin/portal-classic": {
+        "before": "731d5034b09bfcc892047559790ed03d9108f933b2796dc334230e173559738e",
+        "after": "dd9f5453decd64b06314ca7b2d76c64fd7de9fbfbde08a2c43f0f11f0d3249fe"
+      },
+      "compiler/bundle/bin/portal-notices": {
+        "before": "5dc3b8caa97d3dc4e7cbe6723ee70ad683c4d190b44409fb6ec1ab03fae85a08",
+        "after": "c1ac8fca7eac9bd6535df346040277b88438619f923e5da32fc31d5156e2b176"
+      },
+      "compiler/bundle/docs/BUILD.md": {
+        "before": "aaa545dfdb293c656334c42bd752c5f30817db0cad06618b64bc889f3afd4e8f",
+        "after": "1a1630ae722a9ce53851e8dfaf3a9a9df643f2172eac9bf94b16933006f2e1ba"
+      },
+      "compiler/bundle/docs/PORTAL-GETTING-STARTED.md": {
+        "before": "4b0d610544e3ccfd2542efe743e53010f32b96779d5701654d38c9223751299c",
+        "after": "22ba274e843dc0b694e228cd2ded65ae6d0bc99825a623799d4f36eb8056b94f"
+      },
+      "compiler/bundle/docs/SUPPORT.md": {
+        "before": "0b16f56c7220cb0e558dc6d036ba1b06f61614fbc5a677d7ea727d329250226e",
+        "after": "0d52255b8db6211a9931adde0de6d57980096f7d6f97eaac3eec978f7f9a4c5e"
+      },
+      "compiler/bundle/lib/portal_lsp.py": {
+        "before": "3e0086a33f954db09d164c2e043fa6818131b71e7826fb7771d1acdf6485a748",
+        "after": "960fd6078f521697e425f0b2097e38aec9fb78c081018ea3b4e33b86be734281"
+      },
+      "compiler/bundle/lib/portal_native_export.py": {
+        "before": "7f85e5e61c8d2a905873af4bb927d32168411be7fe508a45e2275f5f3c1de3db",
+        "after": "f22ebf2a0d8c8038ebe708393e5805908ff70f96de0d3af8f9813f4f28832bd7"
+      },
+      "compiler/bundle/support.json": {
+        "before": "d868df2f64fcba676fcc00496a3a2bb3bcc4f503f0df363ccd015d6d9908b56a",
+        "after": "fb78a5a2c3e37fe69651a2cedd812eced632853dca914bc03341337e48fc6f9b"
+      },
+      "compiler/install.py": {
+        "before": "88ea71edaaa2b55a360abc5b8f17e006384842ef4c71c3d9c9ac6913fab18a1c",
+        "after": "0f943821ef574b361bc7d6892a957acdfef2c216136f51384dd02b42bc453ca8"
+      },
+      "release.py": {
+        "before": "bc7e82931efb52412396bfe3402813f979627970e84f85ca2026172e089cd58c",
+        "after": "3b90230a9b2394ce5dbf2e2f58e48d82a54f4b4610b56828dd52232c9e6e8445"
+      }
+    },
+    "scope": "Explicit ABI4 naturally nested public root numeric/Boolean POD records, finite f32/f64 scalar and numeric leaves, bounded record-array inputs/results. Prevalidation and staged publish. Prior ABI1-3 unchanged; no host or foreign effects expansion."
   }
 }

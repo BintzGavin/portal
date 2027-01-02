@@ -1,0 +1,1 @@
+pub fn total(units:i64,price:i64)->result<i64>{return try_i64_mul(units,price);}

@@ -229,3 +229,73 @@ its result. Padding is not serialized. ABI 1 and 2 remain available with
 the previous contracts, for both shared and static output. Scalar arrays,
 nested or reference records, floating fields, callbacks and external imports
 are outside ABI 3.
+
+
+### Compose nested records and finite scalar values with ABI 4
+
+Use an explicit ABI 4 export manifest to expose ordinary numeric application
+libraries to trusted C, C++, or another native host. Public root record
+fields can be signed/unsigned fixed-width integers, Boolean bytes, finite
+`f32`/ `f64`, or another earlier-declared public root record. The generated
+host records retain the same nested shape, so a shared calibration or point
+record can be assigned and reused directly in native code.
+
+```portal
+pub record Calibration { valid:bool; offset:f64; scale:f32; }
+pub record Observation { channel:u16; calibration:Calibration; reading:f32; }
+pub fn adjust(x:Observation)->result<Observation>{
+ if !x.calibration.valid{return err<Observation>("disabled");}
+ let reading:f32=try_f32_mul(x.reading,x.calibration.scale)?;
+ return ok<Observation>(Observation(x.channel,x.calibration,reading));
+}
+```
+
+```json
+{"abi":4,"prefix":"sensor","exports":["adjust"],"records":["Calibration","Observation"]}
+```
+
+```sh
+portal native export sensor.portal --manifest exports.json --out native-sensor
+```
+
+```c
+#include "library.h"
+sensor_record_Calibration c = {.m_valid=1,.m_offset=-0.25,.m_scale=1.5f};
+sensor_record_Observation input = {.m_channel=7,.m_calibration=c,.m_reading=2.5f};
+sensor_record_Observation output = {0};
+int status = sensor_adjust(&input, &output);
+```
+
+A record must be explicitly named in the manifest, with up to sixteen public
+root records, sixteen named members per record and 128 scalar leaves per
+record. The manifest may list records in any order; the exported C declarations
+follow dependency order. Include an empty `records` list for scalar-only
+exports. Return checked `result<T>` for allowed scalar/text/record values or
+bounded `result<vec<Record>>`. Vectors of supported records use the same
+caller-owned pointer/count and capacity/written conventions as ABI 3 (maximum
+8,192 records). Recursion, reference fields, nested vectors, enum/opaque
+handles, native imports, arbitrary callbacks and new effects are not included.
+
+Generated C11 and C++11 layout assertions verify native scalar width,
+floating representation, member offsets, sizes and alignments on the existing
+Linux x86-64 GNU target. The host supplies valid aligned, stable, nonoverlapping
+storage. A nested floating NaN or infinity is an invalid host argument
+(status 2), just like a Boolean outside 0/1. Every record-array input is
+validated before invoking the library. Finite signed zeros and subnormals
+can cross the boundary unchanged; the host must preserve the qualified
+default floating environment (round-to-nearest-even, no flush-to-zero).
+Application checked failures are status 1 and supported captured arithmetic
+traps are status 3. For numeric and record outputs, supported error paths preserve output and
+written count, except the documented capacity status 4 which reports required
+count. Status 6 requires discarding outputs and quarantining the thread as
+in the earlier profiles. Successful record publish copies fields only after
+normal cleanup; record padding is
+unspecified and never a wire encoding.
+
+ABI 4 permits the previously available pure operations and the explicit
+checked floating arithmetic, f32/f64 conversion (including explicit rounding) and sign-bit operations
+listed in the existing [binary32 guide](FLOAT32.md). ABI 1, 2 and 3 continue
+to produce their original flat layouts and headers. Static archives and
+shared ELF libraries work with the same ABI status functions and ownership
+contract. No broader platform support, arbitrary foreign execution, or native
+process isolation is introduced.

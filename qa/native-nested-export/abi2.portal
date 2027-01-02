@@ -1,0 +1,2 @@
+pub record Sample {channel:u32; value:i64; valid:bool;}
+pub fn echo(input:Sample)->result<Sample>{return ok<Sample>(input);}
