@@ -1,0 +1,373 @@
+{
+  "schema": "portal-focused-release-qualification/1",
+  "version": "1.22.0-rc.62",
+  "sourceManifestSHA256": "dfb4cda9e614c86eb51d5c693dcbfad59ae7cbf42e9540e739164a35b858325b",
+  "kitManifestSHA256": "7c273c0458decbf1a726ae69a7a7032ef2cc8c7e5137569f36269556c1492c0a",
+  "sourcePackageSHA256": "de83768c18ff964cf7f21899dae3ae1c6bf706aa5dd1b9579fddf3b6172bd2ae",
+  "rawInstalledReceiptSHA256": "487e333fb3760b3777d6ac310565523450bc6476a8aa41e6375b0e6c9f8c2a42",
+  "scope": "Opt-in bounded concurrent checks of independent graph-v1 project roots on supported Linux host. Native validation, manifest-order diagnostics and serial default retained. Stable trusted source/vendor tree, not arbitrary snapshot or toolchain concurrent drift guarantee.",
+  "installed": {
+    "checks": [
+      {
+        "case": "collections-eight/None/default",
+        "exit": 0,
+        "outSHA": "f651d47fd44ecb98e87cf6f974488406c88767732c01343d06b95c2ffe45efc7",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "collections-eight/None/4",
+        "exit": 0,
+        "outSHA": "f651d47fd44ecb98e87cf6f974488406c88767732c01343d06b95c2ffe45efc7",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "collections-eight/grouped/default",
+        "exit": 0,
+        "outSHA": "f651d47fd44ecb98e87cf6f974488406c88767732c01343d06b95c2ffe45efc7",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "collections-eight/grouped/4",
+        "exit": 0,
+        "outSHA": "f651d47fd44ecb98e87cf6f974488406c88767732c01343d06b95c2ffe45efc7",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "collections-eight/json/default",
+        "exit": 0,
+        "outSHA": "623798a37ec30a3425dc064631018fc2ee226fb2164449fbf16f8a951fa4842e",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "collections-eight/json/4",
+        "exit": 0,
+        "outSHA": "623798a37ec30a3425dc064631018fc2ee226fb2164449fbf16f8a951fa4842e",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "collections-eight/2-source",
+        "exit": 0,
+        "outSHA": "f651d47fd44ecb98e87cf6f974488406c88767732c01343d06b95c2ffe45efc7",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "collections-eight/1-image",
+        "exit": 0,
+        "outSHA": "f651d47fd44ecb98e87cf6f974488406c88767732c01343d06b95c2ffe45efc7",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "modules-six/None/default",
+        "exit": 0,
+        "outSHA": "e97f1077519d60b82cc889513928dc2a788043aeade4e7bc959c5b2a4338e98f",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "modules-six/None/4",
+        "exit": 0,
+        "outSHA": "e97f1077519d60b82cc889513928dc2a788043aeade4e7bc959c5b2a4338e98f",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "modules-six/grouped/default",
+        "exit": 0,
+        "outSHA": "e97f1077519d60b82cc889513928dc2a788043aeade4e7bc959c5b2a4338e98f",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "modules-six/grouped/4",
+        "exit": 0,
+        "outSHA": "e97f1077519d60b82cc889513928dc2a788043aeade4e7bc959c5b2a4338e98f",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "modules-six/json/default",
+        "exit": 0,
+        "outSHA": "0bb78e8597a8685f9b42075e54234602c05dc9551dbcfbf71a893e814c8a7573",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "modules-six/json/4",
+        "exit": 0,
+        "outSHA": "0bb78e8597a8685f9b42075e54234602c05dc9551dbcfbf71a893e814c8a7573",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "modules-six/2-source",
+        "exit": 0,
+        "outSHA": "e97f1077519d60b82cc889513928dc2a788043aeade4e7bc959c5b2a4338e98f",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "modules-six/1-image",
+        "exit": 0,
+        "outSHA": "e97f1077519d60b82cc889513928dc2a788043aeade4e7bc959c5b2a4338e98f",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "operations-twelve/None/default",
+        "exit": 0,
+        "outSHA": "b87cd1fecfc13194462626872dc7343882921755b2ff00a79aca012684562ff0",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "operations-twelve/None/4",
+        "exit": 0,
+        "outSHA": "b87cd1fecfc13194462626872dc7343882921755b2ff00a79aca012684562ff0",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "operations-twelve/grouped/default",
+        "exit": 0,
+        "outSHA": "b87cd1fecfc13194462626872dc7343882921755b2ff00a79aca012684562ff0",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "operations-twelve/grouped/4",
+        "exit": 0,
+        "outSHA": "b87cd1fecfc13194462626872dc7343882921755b2ff00a79aca012684562ff0",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "operations-twelve/json/default",
+        "exit": 0,
+        "outSHA": "a19b32625a8eff0bd66fa96e6a1bc0e86b908ea7677aa0c144ef860376ae2ed5",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "operations-twelve/json/4",
+        "exit": 0,
+        "outSHA": "a19b32625a8eff0bd66fa96e6a1bc0e86b908ea7677aa0c144ef860376ae2ed5",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "operations-twelve/2-source",
+        "exit": 0,
+        "outSHA": "b87cd1fecfc13194462626872dc7343882921755b2ff00a79aca012684562ff0",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "operations-twelve/1-image",
+        "exit": 0,
+        "outSHA": "b87cd1fecfc13194462626872dc7343882921755b2ff00a79aca012684562ff0",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "systems-five/None/default",
+        "exit": 0,
+        "outSHA": "5d1fbe841b1973d311bda62abce508a8462eca68cb38f1d147b596d48af3213e",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "systems-five/None/4",
+        "exit": 0,
+        "outSHA": "5d1fbe841b1973d311bda62abce508a8462eca68cb38f1d147b596d48af3213e",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "systems-five/grouped/default",
+        "exit": 0,
+        "outSHA": "5d1fbe841b1973d311bda62abce508a8462eca68cb38f1d147b596d48af3213e",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "systems-five/grouped/4",
+        "exit": 0,
+        "outSHA": "5d1fbe841b1973d311bda62abce508a8462eca68cb38f1d147b596d48af3213e",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "systems-five/json/default",
+        "exit": 0,
+        "outSHA": "e2608fdaa61a1ef586834cc7df0bbbe1f6f5f89a2ee7f8945effc2ebbbddbbc4",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "systems-five/json/4",
+        "exit": 0,
+        "outSHA": "e2608fdaa61a1ef586834cc7df0bbbe1f6f5f89a2ee7f8945effc2ebbbddbbc4",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "systems-five/2-source",
+        "exit": 0,
+        "outSHA": "5d1fbe841b1973d311bda62abce508a8462eca68cb38f1d147b596d48af3213e",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "systems-five/1-image",
+        "exit": 0,
+        "outSHA": "5d1fbe841b1973d311bda62abce508a8462eca68cb38f1d147b596d48af3213e",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "mixed/None",
+        "exit": 1,
+        "outSHA": "eb3ace3a5b975ba1ef96ad76066e1f39f4510a78db717d8b0aa6ea58e418cf20",
+        "errSHA": "2beb1dda1ec6683985d2321f99b43f56f9f35cdad867b60be9a0498a6d22eb5a"
+      },
+      {
+        "case": "mixed/grouped",
+        "exit": 1,
+        "outSHA": "eb3ace3a5b975ba1ef96ad76066e1f39f4510a78db717d8b0aa6ea58e418cf20",
+        "errSHA": "40d7043d2606ae54f3d70aa23be0ba690fabcbb38bf7dc2a620ae6e05a7111bb"
+      },
+      {
+        "case": "mixed/json",
+        "exit": 1,
+        "outSHA": "0d41010dbc1b12af7abd725c7395eb33a1f477950553c29f2bdbf8d0dc4d68ed",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "actual GCC validation with invalid roots",
+        "syntaxCalls": 10,
+        "peakConcurrent": 4
+      },
+      {
+        "case": "missing/None",
+        "exit": 1,
+        "outSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errSHA": "7f302bfd4eadf63e6be348abc9a1a77da3d69c603e0f107a22d174ba37782381"
+      },
+      {
+        "case": "missing/grouped",
+        "exit": 1,
+        "outSHA": "45bd4f4f697a3db837822cd7198fda3935a13996add9620debd65acfd3b22ed5",
+        "errSHA": "08b94baf906097c129a5c6f9094b7e37f718eb4f1a75837272b0d8b98f79ed87"
+      },
+      {
+        "case": "missing/json",
+        "exit": 1,
+        "outSHA": "78e801b3c07dbff0dddfc0289c41611e500e142926a5e006e67488f06e39fcb6",
+        "errSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "source mutation refused",
+        "exit": 1
+      },
+      {
+        "case": "unsupported ['--roots', '5', '--project']",
+        "exit": 1
+      },
+      {
+        "case": "unsupported ['--compact', '--roots', '2']",
+        "exit": 1
+      },
+      {
+        "case": "unsupported ['--roots', '2', '--project']",
+        "exit": 1
+      },
+      {
+        "case": "previous actual root test",
+        "version": "1.22.0-rc.61",
+        "exit": 0
+      },
+      {
+        "case": "previous actual root test",
+        "version": "1.22.0-rc.62",
+        "exit": 0
+      },
+      {
+        "case": "installed upgrade, rollback and image/source reselect",
+        "pass": true
+      }
+    ],
+    "identities": [
+      {
+        "compiler": "1.22.0-rc.61",
+        "image_present": true,
+        "installation_sha256": "24f212e18f6909250e79bed93ceb66a3d8de95e9920bfdfbb3a1ab1e95d5b0d3",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.61",
+        "schema": "portal-version-1",
+        "source_sha256": "c5560865c6aadb06e0296ed0e9077b046d1bbbe80c15c5694581f008d6e0422c"
+      },
+      {
+        "compiler": "1.22.0-rc.62",
+        "image_present": true,
+        "installation_sha256": "3aadeff2300d4fd4c3f90f9b9bc80f5fd210afcdd9fc2452855d64d1e675c66a",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.62",
+        "schema": "portal-version-1",
+        "source_sha256": "dfb4cda9e614c86eb51d5c693dcbfad59ae7cbf42e9540e739164a35b858325b"
+      },
+      {
+        "compiler": "1.22.0-rc.62",
+        "image_present": false,
+        "installation_sha256": "dfb4cda9e614c86eb51d5c693dcbfad59ae7cbf42e9540e739164a35b858325b",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.62",
+        "schema": "portal-version-1",
+        "source_sha256": "dfb4cda9e614c86eb51d5c693dcbfad59ae7cbf42e9540e739164a35b858325b"
+      }
+    ]
+  },
+  "freshPublicRegression": "parallel-project-check.py passed native six-root checks, mixed valid/invalid 4 actual GCC syntax checks, missing roots, width 0/5 refusal, exact managed inventory.",
+  "sourcePackageReproducedAndVerified": true,
+  "independentReview": "Scoped GO; six exact source preimages, deterministic outputs, bounded workers, actual rejection controls; prior 74 and final13 native source checks audited.",
+  "profile": {
+    "candidateSourceStudy": "c70ae81e6db3d5f1aca29d2cd6fd6ccb35116fbdbad529a5ef2f4d21abaa0fd0",
+    "method": "5 randomized fresh CLI process repeats per variant, local OS cache not cold; aggregate sampled RSS counts shared pages multiple times.",
+    "medianWallMs": [
+      {
+        "roots": 5,
+        "serial": 514.34,
+        "parallel4": 332.42
+      },
+      {
+        "roots": 6,
+        "serial": 603.78,
+        "parallel4": 298.43
+      },
+      {
+        "roots": 8,
+        "serial": 937.37,
+        "parallel4": 490.95
+      },
+      {
+        "roots": 12,
+        "serial": 1339.24,
+        "parallel4": 588.12
+      }
+    ],
+    "sampledSummedRSSMiB": {
+      "serial": [
+        50,
+        52
+      ],
+      "parallel2": [
+        82,
+        86
+      ],
+      "parallel4": [
+        135,
+        142
+      ]
+    },
+    "cpu": "roughly unchanged (within 9 percent in sample), no generated native runtime speed claim"
+  }
+}

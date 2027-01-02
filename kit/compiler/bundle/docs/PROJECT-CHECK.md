@@ -5,11 +5,25 @@ In a trusted graph-v1 project on single-threaded Linux, run one of these command
     portal check --diagnostics grouped
     portal fast check --diagnostics json
 
-Both explicitly use the isolated worker path. The regular check command still prints separate diagnostics for each root. All modes check the entry and each manifest test independently, in order. Each compiler invocation still stops at its first failure. Run check again after repairing it. These reports never edit sources or suppress checks. Use test for a release decision.
+Both explicitly use the isolated worker path. The regular check command still prints separate diagnostics for each root. All modes check the entry and each manifest test independently, with results in manifest order. Each compiler invocation still stops at its first failure. Run check again after repairing it. These reports never edit sources or suppress checks. Use test for a release decision.
 
 Grouped output keeps one OK or FAIL status per root on stdout and prints each source cause once on stderr with the affected roots. JSON writes one object to stdout containing ok, roots and diagnostics. Each root has file and ok. Failed roots also have cause, a zero-based index into diagnostics. Successful roots with compiler output include output. Exit zero means all passed. Invalid CLI, project, manifest or driver setup can fail before a report, so handle a nonzero exit without JSON too.
 
 Each source diagnostic has code, project-relative file, message, one-based line and Unicode character column, and span. The two numbers in span bound a half-open UTF-8 byte range in the original file, including any CRLF bytes. At EOF both offsets are equal. Only use offsets on the exact checked revision. The span locates the offending token, which may follow an omitted delimiter. For suggested edits run Assist on an affected root and verify the source digest.
+
+## Optional bounded parallel project check
+
+For a trusted local graph-v1 project with several independent entry/test roots, opt in to fixed-size process waves:
+
+    portal fast --roots 4 check
+    portal fast --roots 2 --project /path/to/project check --diagnostics grouped
+    portal fast --roots 4 check --diagnostics json
+
+Width is 1–4 compiler children. Each root still runs the complete canonical frontend, package validation and actual native C syntax check in an isolated process; no successful or failed result is reused across roots or runs. Each wave stages logs privately and reports them in manifest order, preserving raw per-stream bytes in ordinary output and existing structured cause matching in grouped/JSON mode. All present roots are checked even if earlier roots fail; missing-root behavior is unchanged. Link profiles and prepared/native manifests are not supported by this opt-in check path. The default serial check and retained check session are unchanged.
+
+The source tree and vendor inventory are snapshotted before reading the project manifest, checked before launch, and compared after every wave. A changed source tree invalidates the command, rather than publishing a mixed-revision green result. This guard requires a trusted stable regular project tree without symlink entries; it is not a filesystem snapshot or a concurrent-writer sandbox. Keep the compiler and environment stable. Parallel root processes may raise aggregate peak memory; use `--roots 1` or the default serial check on memory-constrained hosts. Temporary wave logs are removed when done; no executable is created or replaced by check.
+
+In a local repeated fresh-process experiment with five, six, eight and twelve graph roots, width four reduced median check wall time by approximately 35 to 56 percent versus the serial check. Sampled summed process-tree peak RSS rose from about 50 to 52 MiB to 135 to 142 MiB; total CPU time remained roughly unchanged (within nine percent in this sample). The summed RSS can count shared pages more than once. These runs were not OS-cache-cold, and they do not establish a universal speedup. Start with two children when CPU or memory is limited and use the serial default when memory is constrained or the host is busy.
 
 The report groups compiler-identified syntax tokens, local use paths and qualified module lookup errors only when file, content digest, position, code, message and emitted diagnostic match. It preserves opaque errors separately even when their text matches. Missing manifest roots get source.root with a file and no synthetic span. Package validation, some parser paths, ordinary type errors and external driver failures may yield compiler with only a message. Non-UTF-8 driver bytes use replacement characters. Use the normal check command for original driver output.
 

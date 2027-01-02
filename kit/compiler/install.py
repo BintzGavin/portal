@@ -22,7 +22,7 @@ def verify(root):
         if hashlib.sha256((root/rel).read_bytes()).hexdigest()!=sha:
             raise ValueError(f"checksum differs: {rel}")
     return len(entries)
-VERSION='1.22.0-rc.61'
+VERSION='1.22.0-rc.62'
 def main():
     p=argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--version", action="version", version=VERSION)

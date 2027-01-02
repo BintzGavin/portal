@@ -10,7 +10,7 @@ On one local Linux qualification run, the earlier source installation occupied a
 
 ## Graph project commands
 
-On the supported single-threaded Linux launcher, use `portal check`, `portal effects`, `portal test`, `portal build` and `portal run` directly in a graph-v1 project. The launcher loads the graph frontend once per command. Each root in a multi-root command still gets a separate compiler process in manifest order. Checks still invoke native syntax checking. A run starts the executable separately and sends incremental build statistics to stderr. The ordinary edition and explicit --callables retain their own parsers.
+On the supported single-threaded Linux launcher, use `portal check`, `portal effects`, `portal test`, `portal build` and `portal run` directly in a graph-v1 project. The launcher loads the graph frontend once per command. Each root in a multi-root command still gets a separate compiler process; results are emitted in manifest order. Checks still invoke native syntax checking. The explicit `portal fast --roots 1..4 check` option uses bounded independent check waves; ordinary check remains serial. A run starts the executable separately and sends incremental build statistics to stderr. The ordinary edition and explicit --callables retain their own parsers.
 
 Use `portal fast` for the optional [build choices](BUILD.md) or [a session](TEST-SESSION.md) to retain state across commands. A one-shot command keeps no new cache. Use [retained tests](KEEP.md) when you need a last passing executable. A successful ordinary build or run does not certify passing tests.
 

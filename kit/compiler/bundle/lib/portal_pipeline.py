@@ -46,6 +46,11 @@ class Pipeline:
         self.roots = roots
 
     def configure(self, opts):
+        if opts.command == 'check' and self.roots is not None:
+            if (not opts.graph or self.driver is not None or opts.native_manifest is not None
+                    or opts.native_receipt is not None or opts.isolated is None):
+                raise ValueError('--roots check requires trusted graph-v1 project without link options or native bindings')
+            return
         if (not opts.graph or opts.command not in ('build','test') or opts.incremental
                 or opts.native_manifest is not None or opts.native_receipt is not None
                 or getattr(opts, 'jobs', None) is not None):
@@ -57,6 +62,70 @@ class Pipeline:
                 raise ValueError('--compact requires ld.lld on PATH')
         if self.driver:
             opts.isolated = partial(opts.isolated, full_driver=self.driver)
+
+    def check_snapshot(self, root):
+        from portal_receipts import tree
+        try:return tree(root)
+        except ValueError as exc:
+            raise ValueError('parallel check requires stable regular project source: '+str(exc)) from exc
+
+    def check_results(self, root, opts, sources, compile_source, *, reporting=False):
+        """Complete independent checks in fixed-size waves, in manifest order.
+        No retained compiler state, native result cache or omitted roots.
+        Each child uses the same ordinary graph compiler argument builder.
+        """
+        from portal_fast import preload, spawn
+        from portal_receipts import tree
+        if reporting:
+            from portal_check_report import failure_handler, attach_point
+        compiler = preload(graph=True)
+        original = opts.isolated
+        try:
+            opts.isolated = lambda root, args, capture: args
+            plan = [compile_source(root,source,'check',opts) if source.is_file() else None
+                    for source in sources]
+        finally:
+            opts.isolated = original
+        snapshot=opts.check_source_snapshot
+        if tree(root)!=snapshot:
+            raise ValueError('project sources changed before parallel check')
+        for start in range(0,len(plan),self.roots):
+            wave=plan[start:start+self.roots]
+            with tempfile.TemporaryDirectory(prefix='portal-check-roots-') as sd:
+                active={};statuses={}
+                try:
+                    for i,args in enumerate(wave):
+                        if args is None:continue
+                        folder=Path(sd)/str(i);folder.mkdir()
+                        with (folder/'stdout').open('xb') as out, (folder/'stderr').open('xb') as err, (folder/'point').open('xb') as side:
+                            pid=spawn(compiler,root,args,out,err,failure_handler(root,side) if reporting else None,None)
+                            active[pid]=i
+                    while active:
+                        pid=next(iter(active));_,status=os.waitpid(pid,0)
+                        statuses[active.pop(pid)]=os.waitstatus_to_exitcode(status)
+                finally:
+                    for pid in active:
+                        try:os.waitpid(pid,0)
+                        except ChildProcessError:pass
+                if tree(root)!=snapshot:
+                    raise ValueError('project sources changed during parallel check')
+                # A wave stores at most roots logs on disk; replay the exact
+                # per-stream bytes (or existing grouped diagnostic decoding).
+                for i,args in enumerate(wave):
+                    if args is None:
+                        yield None;continue
+                    folder=Path(sd)/str(i);rc=statuses[i]
+                    if reporting:
+                        out=(folder/'stdout').read_bytes().decode(errors='replace')
+                        err=(folder/'stderr').read_bytes().decode(errors='replace')
+                        yield attach_point(subprocess.CompletedProcess(args,rc,out,err),(folder/'point').read_bytes())
+                    else:
+                        for name,stream in [('stdout',sys.stdout),('stderr',sys.stderr)]:
+                            stream.flush()
+                            with (folder/name).open('rb') as data:
+                                shutil.copyfileobj(data,stream.buffer)
+                            stream.buffer.flush()
+                        yield subprocess.CompletedProcess(args,rc)
 
     @contextmanager
     def prepare(self, root, opts, tests, entry, name, tmp, compile_source):

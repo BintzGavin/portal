@@ -250,6 +250,8 @@ def cli(argv=None,*,isolated=None,before_keep=None,pipeline=None):
    from portal_keep import Candidate
    pending=Candidate(root,a)
   reporting=bool(getattr(a,'diagnostics',None))
+  if a.command=='check' and pipeline is not None and pipeline.roots is not None:
+   a.check_source_snapshot=pipeline.check_snapshot(root)
   name,entry,tests,native=portal_workspace.read_manifest(root,with_native=True,graph=a.graph,allow_missing=reporting)
   if pending:pending.target(name)
   if native is not None:err('canonical project-native source config is distinct; use explicit --native-manifest or ordinary project mode')
@@ -261,12 +263,17 @@ def cli(argv=None,*,isolated=None,before_keep=None,pipeline=None):
     if a.alias:args+=['--alias',a.alias]
    return subprocess.run(args,cwd=root).returncode
   if a.command=='check':
+   sources=[entry,*tests]
+   results=(pipeline.check_results(root,a,sources,compile_source,reporting=reporting)
+            if pipeline is not None and pipeline.roots is not None else None)
    if reporting:
     from portal_check_report import check
-    return check(root,[entry,*tests],a,compile_source)
+    return check(root,sources,a,compile_source,results)
    fails=0
-   for source in [entry,*tests]:
-    r=compile_source(root,source,'check',a);fails+=bool(r.returncode)
+   if results is None:results=(compile_source(root,source,'check',a) for source in sources)
+   for source,r in zip(sources,results,strict=True):
+    if r is None:err('project source missing during check: '+str(source.relative_to(root)))
+    fails+=bool(r.returncode)
     print(('FAIL' if r.returncode else 'OK')+' check '+str(source.relative_to(root)),flush=True)
    return int(bool(fails))
   if a.command=='effects':

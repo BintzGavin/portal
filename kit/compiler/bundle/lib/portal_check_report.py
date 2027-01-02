@@ -9,49 +9,56 @@ import portal_fast
 from portal_assist import span
 
 
-def isolated(root, args, capture):
+def failure_handler(root, side):
     # Only the compiler exception supplies identity. Do not infer it from
     # stderr, a basename or an error code. Preserve opaque driver output.
+    def failure(exit_error):
+        exc = exit_error.__context__
+        point = getattr(exc, 'project_location', None)
+        if point is None:
+            return
+        code, path, token, message = point
+        file = Path(path)
+        if not file.is_absolute() or not file.is_relative_to(root):
+            return
+        try:
+            raw = file.read_bytes()
+            pos = span(raw, token)
+        except (OSError, UnicodeError):
+            return
+        if pos is None:
+            return
+        item = dict(code=code, file=str(file.relative_to(root)),
+                    span=[pos['startByte'],pos['endByte']],
+                    line=pos['line'], column=pos['column'], message=message)
+        side.write(json.dumps([item,hashlib.sha256(raw).hexdigest(),str(exc)]).encode())
+        side.flush()
+    return failure
+
+
+def attach_point(result, data):
+    result.point = None
+    if result.returncode == 1 and data and not result.stdout:
+        item, sha, expected = json.loads(data)
+        if result.stderr == 'portal: '+expected+'\n':
+            result.point = item, sha
+    return result
+
+
+def isolated(root, args, capture):
     with tempfile.TemporaryFile() as side:
-        def failure(exit_error):
-            exc = exit_error.__context__
-            point = getattr(exc, 'project_location', None)
-            if point is None:
-                return
-            code, path, token, message = point
-            file = Path(path)
-            if not file.is_absolute() or not file.is_relative_to(root):
-                return
-            try:
-                raw = file.read_bytes()
-                pos = span(raw, token)
-            except (OSError, UnicodeError):
-                return
-            if pos is None:
-                return
-            item = dict(code=code, file=str(file.relative_to(root)),
-                        span=[pos['startByte'],pos['endByte']],
-                        line=pos['line'], column=pos['column'], message=message)
-            side.write(json.dumps([item,hashlib.sha256(raw).hexdigest(),str(exc)]).encode())
-            side.flush()
-
-        result = portal_fast.isolated(root, args, True, on_failure=failure)
+        result = portal_fast.isolated(root, args, True, on_failure=failure_handler(root, side))
         side.seek(0)
-        data = side.read()
-        result.point = None
-        if result.returncode == 1 and data and not result.stdout:
-            item, sha, expected = json.loads(data)
-            if result.stderr == 'portal: '+expected+'\n':
-                result.point = item, sha
-        return result
+        return attach_point(result, side.read())
 
 
-def check(root, sources, args, compile_source):
+def check(root, sources, args, compile_source, results=None):
     roots, issues, seen = [], [], {}
-    args.isolated = isolated
-    for file in sources:
+    if results is None:
+        args.isolated = isolated
+        results = (compile_source(root,file,'check',args) if file.is_file() else None for file in sources)
+    for file,result in zip(sources,results,strict=True):
         name = str(file.relative_to(root))
-        result = compile_source(root, file, 'check', args) if file.is_file() else None
         ok = result is not None and result.returncode == 0
         row = dict(file=name, ok=ok)
         roots.append(row)
