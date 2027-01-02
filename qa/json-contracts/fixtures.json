@@ -1,0 +1,171 @@
+[
+  {
+    "name": "inventory",
+    "files": {
+      "stock.portal": "pub enum State{Ready;Held;}\npub record Item{id:u64;count:i16;state:State;note:str?;}\npub record Shipment{items:Item[];active:bool;}\npub record Unused{secret:str;}\npub record Marker{code:u8;}\n",
+      "audit.portal": "pub record Item{code:u16;accepted:bool;}\n",
+      "main.portal": "use \"stock.portal\" as stock;\nuse \"audit.portal\" as audit;\nfn shipment(text:str)->result<str>{let s:stock::Shipment=json_decode<stock::Shipment>(text)?;return json_encode<stock::Shipment>(s);}\nfn audit_row(text:str)->result<str>{let s:audit::Item=json_decode<audit::Item>(text)?;return json_encode<audit::Item>(s);}\nfn batch(text:str)->result<str>{let rows:vec<stock::Item>=vec_new<stock::Item>();let n:i64=json_append<stock::Item>(text,rows)?;return json_encode_array<stock::Item>(rows);}\nfn dormant(text:str)->result<stock::Marker>{return json_decode<stock::Marker>(text);}\nfn transform(mode:str,text:str)->result<str>{if eq(mode,\"audit\"){return audit_row(text);}if eq(mode,\"batch\"){return batch(text);}return shipment(text);}\nfn main()->i64{let r:result<str>=transform(arg(1),read_file(arg(2)));if !is_ok(r){print(error(r));return 2;}print(value(r));return 0;}\n",
+      "test.portal": "fn main()->i64{let r:result<u8>=json_decode<u8>(\"7\");if !is_ok(r){return 1;}return 0;}\n"
+    },
+    "contracts": [
+      {
+        "name": "Shipment",
+        "module": "stock.portal",
+        "kind": "value",
+        "ops": [
+          "json_decode",
+          "json_encode"
+        ]
+      },
+      {
+        "name": "Item",
+        "module": "stock.portal",
+        "kind": "batch",
+        "ops": [
+          "json_append",
+          "json_encode_array"
+        ]
+      },
+      {
+        "name": "Item",
+        "module": "audit.portal",
+        "kind": "value",
+        "ops": [
+          "json_decode",
+          "json_encode"
+        ]
+      },
+      {
+        "name": "Marker",
+        "module": "stock.portal",
+        "kind": "value",
+        "ops": [
+          "json_decode"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "mode": "shipment",
+        "raw": "{\"active\":true,\"items\":[{\"state\":\"Ready\",\"count\":-2,\"id\":18446744073709551615},{\"id\":0,\"count\":32767,\"state\":\"Held\",\"note\":null},{\"id\":3,\"count\":4,\"state\":\"Ready\",\"note\":\"hello\"}]}",
+        "expect": "{\"items\":[{\"id\":18446744073709551615,\"count\":-2,\"state\":\"Ready\"},{\"id\":0,\"count\":32767,\"state\":\"Held\",\"note\":null},{\"id\":3,\"count\":4,\"state\":\"Ready\",\"note\":\"hello\"}],\"active\":true}"
+      },
+      {
+        "mode": "shipment",
+        "raw": "{\"items\":[{\"id\":1,\"count\":-0,\"state\":\"Ready\"}],\"active\":false}",
+        "expect": "{\"items\":[{\"id\":1,\"count\":0,\"state\":\"Ready\"}],\"active\":false}"
+      },
+      {
+        "mode": "shipment",
+        "raw": "{\"items\":[{\"id\":1e0,\"count\":1,\"state\":\"Ready\"}],\"active\":true}"
+      },
+      {
+        "mode": "shipment",
+        "raw": "{\"items\":[{\"id\":1,\"id\":2,\"count\":1,\"state\":\"Ready\"}],\"active\":true}"
+      },
+      {
+        "mode": "shipment",
+        "raw": "{\"items\":[{\"id\":1,\"count\":1,\"state\":\"Ready\",\"extra\":0}],\"active\":true}"
+      },
+      {
+        "mode": "shipment",
+        "raw": "{\"items\":[{\"id\":1,\"state\":\"Ready\"}],\"active\":true}"
+      },
+      {
+        "mode": "shipment",
+        "raw": "{\"items\":[{\"id\":-0,\"count\":1,\"state\":\"Ready\"}],\"active\":true}"
+      },
+      {
+        "mode": "shipment",
+        "raw": "{\"items\":[{\"id\":18446744073709551616,\"count\":1,\"state\":\"Ready\"}],\"active\":true}"
+      },
+      {
+        "mode": "shipment",
+        "raw": "{\"items\":[{\"id\":1,\"count\":1,\"state\":\"Unknown\"}],\"active\":true}"
+      },
+      {
+        "mode": "audit",
+        "raw": "{\"code\":65535,\"accepted\":false}",
+        "expect": "{\"code\":65535,\"accepted\":false}"
+      },
+      {
+        "mode": "audit",
+        "raw": "{\"code\":65536,\"accepted\":false}"
+      },
+      {
+        "mode": "batch",
+        "raw": "[{\"id\":7,\"count\":2,\"state\":\"Ready\"},{\"id\":9,\"count\":-4,\"state\":\"Held\",\"note\":null}]",
+        "expect": "[{\"id\":7,\"count\":2,\"state\":\"Ready\"},{\"id\":9,\"count\":-4,\"state\":\"Held\",\"note\":null}]"
+      }
+    ]
+  },
+  {
+    "name": "telemetry",
+    "files": {
+      "sensor.portal": "pub record Reading{sensor:u32;value:f32;quality:u8?;}\npub record Frame{timestamp:i64;readings:Reading[];ratio:f64;enabled:bool;}\n",
+      "main.portal": "use \"sensor.portal\" as sensor;\nfn frame(text:str)->result<str>{let f:sensor::Frame=json_decode<sensor::Frame>(text)?;return json_encode<sensor::Frame>(f);}\nfn batch(text:str)->result<str>{let rows:vec<sensor::Reading>=vec_new<sensor::Reading>();let n:i64=json_append<sensor::Reading>(text,rows)?;return json_encode_array<sensor::Reading>(rows);}\nfn transform(mode:str,text:str)->result<str>{if eq(mode,\"batch\"){return batch(text);}return frame(text);}\nfn main()->i64{let r:result<str>=transform(arg(1),read_file(arg(2)));if !is_ok(r){print(error(r));return 2;}print(value(r));return 0;}\n",
+      "test.portal": "fn main()->i64{let r:result<bool>=json_decode<bool>(\"true\");if !is_ok(r){return 1;}return 0;}\n"
+    },
+    "contracts": [
+      {
+        "name": "Frame",
+        "module": "sensor.portal",
+        "kind": "value",
+        "ops": [
+          "json_decode",
+          "json_encode"
+        ]
+      },
+      {
+        "name": "Reading",
+        "module": "sensor.portal",
+        "kind": "batch",
+        "ops": [
+          "json_append",
+          "json_encode_array"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "mode": "frame",
+        "raw": "{\"enabled\":true,\"ratio\":1.25,\"timestamp\":-9223372036854775808,\"readings\":[{\"sensor\":4294967295,\"value\":1.5},{\"sensor\":3,\"value\":-2.25,\"quality\":null},{\"sensor\":2,\"value\":0.5,\"quality\":255}]}",
+        "expect": "{\"timestamp\":-9223372036854775808,\"readings\":[{\"sensor\":4294967295,\"value\":1.5},{\"sensor\":3,\"value\":-2.25,\"quality\":null},{\"sensor\":2,\"value\":0.5,\"quality\":255}],\"ratio\":1.25,\"enabled\":true}"
+      },
+      {
+        "mode": "frame",
+        "raw": "{\"timestamp\":3,\"readings\":[],\"ratio\":1.25,\"enabled\":false}",
+        "expect": "{\"timestamp\":3,\"readings\":[],\"ratio\":1.25,\"enabled\":false}"
+      },
+      {
+        "mode": "frame",
+        "raw": "{\"timestamp\":3,\"readings\":[{\"sensor\":1,\"value\":1e100}],\"ratio\":1.25,\"enabled\":true}"
+      },
+      {
+        "mode": "frame",
+        "raw": "{\"timestamp\":3,\"readings\":[{\"sensor\":1,\"value\":1.5,\"quality\":256}],\"ratio\":1.25,\"enabled\":true}"
+      },
+      {
+        "mode": "frame",
+        "raw": "{\"timestamp\":3,\"readings\":[{\"sensor\":-0,\"value\":1.5}],\"ratio\":1.25,\"enabled\":true}"
+      },
+      {
+        "mode": "frame",
+        "raw": "{\"timestamp\":3,\"readings\":[{\"sensor\":1,\"value\":1.5}],\"ratio\":NaN,\"enabled\":true}"
+      },
+      {
+        "mode": "frame",
+        "raw": "{\"timestamp\":3,\"readings\":[{\"sensor\":1,\"value\":1.5}],\"ratio\":1e400,\"enabled\":true}"
+      },
+      {
+        "mode": "batch",
+        "raw": "[{\"sensor\":7,\"value\":1.5},{\"sensor\":9,\"value\":-2.25,\"quality\":0}]",
+        "expect": "[{\"sensor\":7,\"value\":1.5},{\"sensor\":9,\"value\":-2.25,\"quality\":0}]"
+      },
+      {
+        "mode": "batch",
+        "raw": "[{\"sensor\":7,\"value\":1.5}, {\"sensor\":9,\"value\":-2.25,\"quality\":1.0}]"
+      }
+    ]
+  }
+]

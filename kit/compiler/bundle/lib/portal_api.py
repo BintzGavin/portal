@@ -197,6 +197,7 @@ def main(argv=None):
     p.add_argument('--format',choices=['json','compact','text','agent'],default='json')
     group=p.add_mutually_exclusive_group();group.add_argument('--project',type=pathlib.Path);group.add_argument('--stdlib',help='installed package NAME[@VERSION]');group.add_argument('--builtin',action='store_true',help='fixed compiler builtin signatures, no project required')
     p.add_argument('--intrinsics',action='store_true',help='list or search selected special call forms (requires --builtin)')
+    p.add_argument('--json-contracts',action='store_true',help='project actual checked typed JSON codec document shapes (graph-v1)')
     p.add_argument('--batch',nargs='+',metavar='NAME',help='one to 32 distinct exact builtin names or IDs (requires --builtin)')
     p.add_argument('--module',help='include an explicit additional project-local module')
     p.add_argument('--effects',action='store_true',help='also check project entries and report observed source effect categories')
@@ -204,6 +205,12 @@ def main(argv=None):
     p.add_argument('query',nargs='?',help='exact export name or fully qualified id; omit to list')
     a=p.parse_args(argv)
     try:
+        if a.json_contracts:
+            if a.callables or a.origin is not None or a.at is not None or a.stdlib is not None or a.builtin or a.intrinsics or a.batch is not None or a.effects or a.contains or a.query is not None or a.format=='agent':
+                raise ApiError('--json-contracts requires graph-v1 project and optional exact manifest --module; excludes other API lookup modes and agent format')
+            from portal_json_contract import analyze,render
+            report=analyze(portal_workspace.locate(a.project or pathlib.Path.cwd()),a.module)
+            print(render(report,a.format));return 0
         graph=False;context=None
         if a.at is not None and (a.origin is None or a.query is not None or a.contains):
             raise ApiError('--at requires --from and excludes an explicit query or --contains')

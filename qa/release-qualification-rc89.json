@@ -1,0 +1,29 @@
+{
+  "release": "1.22.0-rc.89",
+  "baseline": "7d1fb7fe6a333fe6fc9d8c833d9dd3827986e923",
+  "scope": "Structural JSON Schema projection of actual checked graph-v1 typed codec operations. No data-sample reads, code execution or endpoint/reachability claim; not native lexical/resource validation.",
+  "source_manifest_sha256": "a6c4fa5412ba9246ff5399d1b79f4b1267a5b4b9635b78b3ce5eaefc6e33ee94",
+  "kit_manifest_sha256": "4c4662b64a203d9a302b869a48a9418091a80250ce4df38988135e60505e5999",
+  "unsigned_source_archive_sha256": "a012edfba54baff16881727eba79b579e5032fc4a09d4acbcf8caa4374e0b4a8",
+  "source_controls": {
+    "gcc": "passed",
+    "clang_19_pinned": "passed",
+    "native_valid_invalid": "21 samples across two ordinary unrelated projects, including structural-only lexical contrasts",
+    "nominal_types": "distinct same-name checked identities and separate roots",
+    "actual_checked_operations": "observed concrete codec document value/batch direction, no unused declaration",
+    "legacy_api_and_c": "exact baseline"
+  },
+  "installed": {
+    "source_gcc": "passed",
+    "image_clang19": "passed",
+    "managed_upgrade_rollback_reselect": "passed",
+    "log_sha256": {
+      "installed-source.log": "0663165c715a7c8ef18483851a021a5f6803b39ced450ac8667559a6ba59f511",
+      "installed-image.log": "0663165c715a7c8ef18483851a021a5f6803b39ced450ac8667559a6ba59f511",
+      "source-lifecycle.log": "749b655453fb97e7c3dbcd9349d1e0f7fdc7ae739fbbe6997d5b5420a1a0d9ed",
+      "image-lifecycle.log": "7fd417bc69994b79e2344d5182a8e37f7f9908aefab2928e8773364cb05f1e33"
+    }
+  },
+  "independent_review": "Fresh actual checked three-module municipal-permit app distinct Code types, nested required/optional/frozen array/enum, concrete registered operations; legacy --builtin output exact. Scoped GO.",
+  "limitations": "Linux x86-64 GNU source qualification; native duplicate/UTF8/number lexical/finite/size controls still authoritative."
+}

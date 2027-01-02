@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.88
+# Portal source kit · 1.22.0-rc.89
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -149,3 +149,7 @@ For trusted installed libraries in a monolithic graph-v1 program, see [optional 
 ## Outgoing source dependency slices
 
 Use `portal callers --outgoing total --module src/inventory.portal --depth 2 --format compact` for a revision-bound lexical dependency slice. Each node carries exact source declaration byte ranges, file SHA and roots; each edge carries source call/reference sites. Add `--include-source` for exact declaration bodies within a bounded preview. Local callable invocations are listed as boundaries, not inferred dynamic targets; the report does not establish runtime reachability, effects or native type-check success. Depth controls source dependency selection, frontier counts omitted targets; bounds and any truncation are explicit. Existing incoming callers and batch modes are unchanged.
+
+## Discover checked JSON contracts
+
+Inspect actual checked typed JSON document shapes with `portal api --json-contracts --project . --format compact` and optionally `--module src/main.portal` for one exact manifest root. `contracts[].schema` is a standalone JSON Schema structural projection and `operations` names the observed typed JSON read/write operations; x-portal-* annotations retain nominal identities, exact decimal integer bounds and presence/storage semantics. This does not replace the native decoder or prove a runtime endpoint exists. Native lexical token/duplicate-key, UTF-8, finite conversion and resource limits remain stricter. No data sample is read or program executed.

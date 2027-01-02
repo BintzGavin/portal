@@ -3,8 +3,16 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.88.** [Native qualification](qa/release-qualification-rc88.json) and [actual source-slice tests](qa/outgoing-source-slices/run.py) cover bounded lexical dependency navigation on Linux x86-64 GNU. Source bundle manifest SHA-256: `0f5177fbe7e4f6f36b5b441fe32c55802a0ffc828f8d2d0926af114e097db02a`.
+**Current recorded release: 1.22.0-rc.89.** [Native qualification](qa/release-qualification-rc89.json) and [actual checked JSON contract tests](qa/json-contracts/run.py) cover structural JSON contract discovery on Linux x86-64 GNU. Source bundle manifest SHA-256: `a6c4fa5412ba9246ff5399d1b79f4b1267a5b4b9635b78b3ce5eaefc6e33ee94`.
 <!-- END CURRENT RELEASE PROOF -->
+
+> The structural report reflects concrete checked typed codec instances, including those in checked but pruned code. It does not prove a runtime endpoint is reachable or replace the native decoder's token, encoding, resource-bound or finite-value checks.
+
+Two ordinary independent applications passed 21 actual native valid and invalid sample controls, checked nominal identities, exact bounds and optional fields, frozen arrays and enums. Existing API and generated C remained identical. Source GCC and installed source/image GCC/Clang controls passed, as did independent actual compiler analysis of a third multi-module app. Managed upgrade, rollback and reselection passed. Two identical unsigned source archives SHA-256 `a012edfba54baff16881727eba79b579e5032fc4a09d4acbcf8caa4374e0b4a8`.
+
+### Previous RC88 qualification
+
+**Previous recorded release: 1.22.0-rc.88.** [Native qualification](qa/release-qualification-rc88.json) and [actual source-slice tests](qa/outgoing-source-slices/run.py) cover bounded lexical dependency navigation on Linux x86-64 GNU. Source bundle manifest SHA-256: `0f5177fbe7e4f6f36b5b441fe32c55802a0ffc828f8d2d0926af114e097db02a`.
 
 Use the outgoing callers command to inspect exact source declaration ranges, resolved direct source calls and lexical function references from a pinned project revision. Depth and output limits bound the preview; local callable invocations are boundaries, not inferred runtime targets. The report does not establish runtime reachability or native type-check success.
 
