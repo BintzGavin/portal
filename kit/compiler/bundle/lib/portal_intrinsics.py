@@ -117,7 +117,7 @@ def rows(compiler, origin):
         if name=='json_append':notes.append('Appends parsed elements to the supplied vector.')
         entry(name,form(f'{name}<T>({args}) -> result<{result}>',len(params)),notes,json_codec,'signature / schema / lower',effects=['mutable_collection'] if name in ('json_append','json_encode_array') else [])
     entry('parallel_map',form('parallel_map(input: vec<T>, worker: fn(T)->R, workers: i64) -> vec<R>',3),[
-        'Named top-level worker; immutable data input and compatible scalar/plain-data result. No worker file reading; seven non-i64 integer widths excluded; f32 is outside documented worker support.'
+        'Named top-level worker; immutable data input and compatible scalar/plain-data result. No worker file reading; native integer widths and f32 admitted when all worker boundary payloads are numeric/bool, plain enums or recursively non-reference nominal records.'
     ],effects=['tasks','mutable_collection'])
     entry('parallel_read_map',form('parallel_read_map(paths: vec<str>, worker: fn(str)->R, workers: i64) -> vec<R>',3),[
         'Named top-level worker; i64/bool or compatible non-reference POD result. Only allowed local file-read effects and compiler worker restrictions; seven non-i64 integer widths excluded, f32 outside documented worker support.'
@@ -127,7 +127,7 @@ def rows(compiler, origin):
         form('parallel_try_map(input: vec<T>, worker: fn(T,C)->result<R>, workers: i64, timeout_ms: i64, output: vec<R>, context: C) -> result<i64>',6),
         form('parallel_try_map(count: i64, worker: fn(i64,C)->result<R>, workers: i64, timeout_ms: i64, output: vec<R>, context: C) -> result<i64>',6),
     ],[
-        'Named top-level worker, not a callable value; compatible plain immutable input/context/output, seven non-i64 fixed-width integer worker payloads excluded; f32 is outside documented worker support.',
+        'Named top-level worker, not a callable value; compatible plain immutable input/context/output; native integer widths and f32 admitted when all worker boundary payloads are numeric/bool, plain enums or recursively non-reference nominal records.',
         '1–8 workers, timeout 0–600000 ms (0 disables deadline), at most 65536 items; output starts empty. Indexed form supplies indices 0..count-1.',
         'Returns output count or task error. Check result before using output; cancellation is cooperative and worker effect restrictions apply.'
     ],compiler,'Emit.expr: parallel_try_map',effects=['tasks','mutable_collection'],secondary=[(task_codegen,'shared / generate')])

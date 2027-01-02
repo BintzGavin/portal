@@ -1,5 +1,30 @@
 """Type check shared tasks and emit scoped groups for scalar or POD outputs."""
 
+def validate_width_workers(em, payloads, Error, *, read=False):
+    """Admit exact-width numeric POD only across newly enabled worker boundaries.
+    Preserve existing non-width acceptance, ownership, and effect checks.
+    """
+    import fixed_widths as fw
+    if not any(fw.has_width(t,em.records) for t in payloads):
+        return
+    memo={}
+    def pod(t):
+        if t in (*fw.WIDTHS,'i64','f32','f64','bool'):
+            return True
+        # Generated optional/frozen wrappers are not newly admitted POD.
+        if t.startswith(('__g_presence_','__g_array_')):
+            return False
+        if t in em.enums:
+            return t not in em.payload_enums
+        if t not in memo:
+            memo[t]=False
+            memo[t]=(t in em.records and t not in em.native_records
+                     and all(pod(x) for x in em.records[t].values()))
+        return memo[t]
+    if read or not all(pod(t) for t in payloads):
+        raise Error('fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged')
+
+
 def shared(em,args,Error):
     if args[1][0]!='name':
         raise Error('parallel_try_map requires a named worker')
@@ -18,8 +43,7 @@ def shared(em,args,Error):
     if not plain(context):raise Error('task context must be plain immutable data')
     if not plain(item):raise Error('task input must be plain immutable data')
     result=rt[7:-1]
-    import fixed_widths as fw
-    if any(fw.has_width(t,em.records) for t in (item,context,result)):raise Error("prototype excludes fixed-width named-worker payloads")
+    validate_width_workers(em,(item,context,result),Error)
     if not plain(result):raise Error('task output must be plain immutable data')
     output='vec<'+result+'>'
     em.typecheck(output,False);em.typecheck('result<i64>',False)

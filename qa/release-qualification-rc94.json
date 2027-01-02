@@ -1,0 +1,22 @@
+{
+  "release": "1.22.0-rc.94",
+  "baseline": "db3afee3beeed3741e5c40f202e8b7ec24ac8348",
+  "scope": "Native fixed-width integer and finite binary32 numeric/POD payloads for named parallel_map and both parallel_try_map forms; existing read-map, ownership, alias, effect, cooperative cancellation and ordered publication rules unchanged.",
+  "source_manifest_sha256": "df26a7a2a172feb16546c023c160162197e9340468dbd09a3f51b0db71c5c991",
+  "kit_manifest_sha256": "fdaf44cc4487d653ade8addcc12cae7c156e26e01d9a094ec81a28a5537f0f93",
+  "unsigned_source_archive_sha256": "9730eece135b483c7ed219a2cebc62c1a3061e0636088775929c10677ecd1d14",
+  "qualification": "66 actual native outcomes (33 per driver), 30 compiler boundary refusals and six byte-identical prior-RC93 emit-C controls across ordinary, typed and graph-v1 monolithic builds. Independent byte oracles: 4,101 RGB565 pixels to RGB888 and 2,058 binary32 telemetry values/flags, each at 1/2/8 workers, plus empty/error cases. All seven integer extrema, f32 signed zero, scalar and indexed/shared checked tasks, coded error, alias/nonempty output refusal and cooperative deadline controls passed.",
+  "installed": {
+    "source": "Managed RC93\u219294\u219293\u219294 from unpacked RC94 source archive, GCC 14.2.0; full focused oracle, inventory, prior feature refusal without retained executable change, byte-identical legacy executable, and exact reselected native output.",
+    "image": "Same with the installed local CPython frontend image and Clang 19.1.7.",
+    "deterministic_archive": "All five expected unsigned source release files reconstructed and byte-compared successfully."
+  },
+  "prior_regression": "RC93 native-observation runner passed 21 exact stock/native output/count pairs and six revision/abnormal/nonzero controls against RC94 GCC source, including the prior authored-name omission fix.",
+  "evidence_sha256": {
+    "width-workers/source-native.json": "26b73e40608f59444e75b417303f2e79ba5c5ddf050392d93c1445484c0329f5",
+    "width-workers/image-native.json": "93179cb86a76f61e4ae0b3a19de9d9a3eadf963e35e3cff3f1a311b94a0a4114",
+    "width-workers/lifecycle.json": "6c3a5ec977a8a707be2e9f93d003beff40e393308d940a5a6a62dec196da2e0d",
+    "width-workers/rc93-observe-regression.txt": "5dc088fce6a028a7162e877d0e526b20f9f84ad06d5e2dbcddd4425f48052299"
+  },
+  "limitations": "Linux x86-64 GNU monolithic ordinary, typed and graph-v1. No native-width mixed text/wrapper/handle payloads, read-map extension, new callback/FFI ABI, concurrent shared mutation, incremental/cache/dist qualification, additional host or performance guarantee. Last full historical matrix unchanged."
+}

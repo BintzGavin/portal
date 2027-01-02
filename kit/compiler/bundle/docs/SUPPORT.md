@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.93 · source release scope
+# Portal 1.22.0-rc.94 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -120,3 +120,14 @@ RC72 corrects legacy string-key map replacement at the growth threshold: replaci
 RC78 adds [bounded streaming gzip encoding](INPUTS.md#streaming-gzip-encoding) for ordinary, typed and graph programs on Linux GNU. The optional native zlib dependency is linked on use. Existing gzip readers and file publication semantics are unchanged; no additional platform or general compression speed claim.
 
 RC79 adds [explicit resident native artifact identity reuse](BUILD.md#experimental-resident-native-artifact-identity-reuse) only after complete graph validation and exact generated/native input identity. Live code changes still build normally. Stock deterministic Linux GNU toolchains only; no default change or general native runtime speed claim.
+
+### Native-width named worker payloads
+
+The scoped extension to [native-width numeric workers](TASK-CONTEXT.md#native-width-numeric-workers)
+is exercised in monolithic ordinary, typed and graph-v1 builds on Linux GNU GCC and Clang 19.
+Native RGB565 rendering and binary32 telemetry calibration applications have
+exact byte oracles across 1, 2 and 8 workers. Native controls cover width
+limits, f32 signed zero, checked failure and coded failure, alias refusal,
+nonempty output refusal, cooperative cancellation and empty batches.
+The existing read-worker and forbidden-effect restrictions remain in force.
+No other native or build-profile qualification is implied.

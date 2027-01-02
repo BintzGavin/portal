@@ -1,0 +1,51 @@
+fn id_u8(x:u8)->u8{return x;}
+fn id_u16(x:u16)->u16{return x;}
+fn id_u32(x:u32)->u32{return x;}
+fn id_u64(x:u64)->u64{return x;}
+fn id_i8(x:i8)->i8{return x;}
+fn id_i16(x:i16)->i16{return x;}
+fn id_i32(x:i32)->i32{return x;}
+fn id_f32(x:f32)->f32{return x;}
+fn echo(x:u64)->result<u64>{return ok<u64>(x);}
+fn fails(x:u64)->result<u64>{if x==0u64{return err<u64>("zero");}return ok<u64>(x);}
+fn bounded(x:u64)->result<u64>{while !task_cancelled(){} return ok<u64>(x);}
+fn coded(x:u64)->result<u64>{if x==0u64{return __g_fault_tag(err<u64>("zero"),91);}return ok<u64>(x);}
+fn indexed(i:i64,c:u16)->result<u16>{return try_u16(i+value(try_u16_i64(c)));}
+fn main()->i64 {
+ let u8s:vec<u8>=vec_new<u8>();push(u8s,255u8);
+ let u16s:vec<u16>=vec_new<u16>();push(u16s,65535u16);
+ let u32s:vec<u32>=vec_new<u32>();push(u32s,4294967295u32);
+ let u64s:vec<u64>=vec_new<u64>();push(u64s,18446744073709551615u64);
+ let i8s:vec<i8>=vec_new<i8>();push(i8s,-128i8);
+ let i16s:vec<i16>=vec_new<i16>();push(i16s,-32768i16);
+ let i32s:vec<i32>=vec_new<i32>();push(i32s,-2147483648i32);
+ let f32s:vec<f32>=vec_new<f32>();push(f32s,-0f32);
+ if get(parallel_map(u8s,id_u8,2),0)!=255u8{return 1;}
+ if get(parallel_map(u16s,id_u16,2),0)!=65535u16{return 2;}
+ if get(parallel_map(u32s,id_u32,2),0)!=4294967295u32{return 3;}
+ if get(parallel_map(u64s,id_u64,2),0)!=18446744073709551615u64{return 4;}
+ if get(parallel_map(i8s,id_i8,2),0)!=-128i8{return 5;}
+ if get(parallel_map(i16s,id_i16,2),0)!=-32768i16{return 6;}
+ if get(parallel_map(i32s,id_i32,2),0)!=-2147483648i32{return 7;}
+ if !f32_signbit(get(parallel_map(f32s,id_f32,2),0)){return 8;}
+ let out:vec<u64>=vec_new<u64>();
+ let done:result<i64>=parallel_try_map(u64s,echo,2,0,out);
+ if !is_ok(done) || length(out)!=1 || get(out,0)!=18446744073709551615u64{return 9;}
+ let nonempty:result<i64>=parallel_try_map(u64s,echo,2,0,out);
+ if is_ok(nonempty) || length(out)!=1 || get(out,0)!=18446744073709551615u64{return 10;}
+ let empty:vec<u64>=vec_new<u64>();
+ if is_ok(parallel_try_map(empty,echo,2,0,empty)){return 11;}
+ let clean:vec<u64>=vec_new<u64>();
+ if !is_ok(parallel_try_map(empty,echo,8,0,clean)) || length(clean)!=0{return 12;}
+ if is_ok(parallel_try_map(u64s,echo,0,0,clean)) || length(clean)!=0{return 13;}
+ if is_ok(parallel_try_map(u64s,bounded,2,10,clean)) || length(clean)!=0{return 14;}
+ push(u64s,0u64);
+ let rejected:result<i64>=parallel_try_map(u64s,fails,2,0,clean);
+ if is_ok(rejected) || !eq(error(rejected),"zero") || length(clean)!=0{return 15;}
+ let fault:result<i64>=parallel_try_map(u64s,coded,2,0,clean);
+ if is_ok(fault) || __g_fault_number(fault)!=91 || !eq(error(fault),"zero") || length(clean)!=0{return 16;}
+ let indexed_out:vec<u16>=vec_new<u16>();
+ let indices:result<i64>=parallel_try_map(3,indexed,2,0,indexed_out,65533u16);
+ if !is_ok(indices) || value(indices)!=3 || length(indexed_out)!=3 || get(indexed_out,0)!=65533u16 || get(indexed_out,2)!=65535u16{return 17;}
+ print("OK");return 0;
+}

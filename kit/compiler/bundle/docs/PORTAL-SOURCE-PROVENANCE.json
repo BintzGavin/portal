@@ -690,5 +690,67 @@
       }
     },
     "scope": "Explicit monolithic native authored concrete function entry observations; checked source snapshots, exact case and SDK and driver identity, optional transport, incomplete abnormal execution. No statement/branch completeness, sandbox, default execution or performance claim."
+  },
+  "rc94_native_width_workers": {
+    "baseline": "db3afee3beeed3741e5c40f202e8b7ec24ac8348",
+    "paths": {
+      "bin/portal": {
+        "before": "9da1310a79416d1879c37626a7e0292cc314859afe6000acd92df9f177111263",
+        "after": "f8927d793ec765adefd0dfd5ac0c36039f4f74387964713f42943115b2ed697e"
+      },
+      "bin/portal-classic": {
+        "before": "a48e6169ffb7fe8a89a526d4e68d32d7def637bfebf8ea3ecfa552c1a436bad5",
+        "after": "de97514bb2889e33a9b9f55cc550ba69b63a94d0cb02c7f2a6cc2d23d0d6194d"
+      },
+      "bin/portal-notices": {
+        "before": "7fc90238a71c15ed1ea899655638b04b80e0a89a2b3f1e19704976474439165e",
+        "after": "cf1d97d84a7a0ecd27e94cea20c176e373c85993c33853e0239209996515f3f9"
+      },
+      "docs/FLOAT32.md": {
+        "before": "7d73a2a09bb403c3f820eaa07bd3f7d42498a6d445b4a886be5c83d1ede7abba",
+        "after": "ec11088c9f40752b74de6577b34bc88080e967798ca6f0300be0d41d8e223bd1"
+      },
+      "docs/NUMBERS.md": {
+        "before": "f0b72aecdbcce2260e373c2d0e19e8025680321196ed0e909ba5430dd56544bc",
+        "after": "71dca4f252e5bc31f9c86916b49308795d816be99350df46d9c598cd54dfa316"
+      },
+      "docs/PORTAL-GETTING-STARTED.md": {
+        "before": "9994d0bf2bda2b67ddeea77bdcd318956a564212354fab0322be84813b1e26bf",
+        "after": "a35d407639772c76b7fe17b68a1ca329c89aa1f96f84921d805d44552163a91a"
+      },
+      "docs/SUPPORT.md": {
+        "before": "161b3c6d8bdf1f3efb2384f1653f78790e692c54bf83436ca4b3c881ce00101f",
+        "after": "2f50b7d66e9a091c9d201ebc34b5dd2ea3f7b1663b45024132200a1df5d3ab5b"
+      },
+      "docs/TASK-CONTEXT.md": {
+        "before": "5b43532c280cca72f556dd0db1d12c9af612eca317f91abe163dcb5a76640470",
+        "after": "8a6e4773cba1c7b99b58ca6e75ac42740c068385b44baddc77228e7e85ed4294"
+      },
+      "lib/portal_compiler.py": {
+        "before": "cd59e8e460f7042089a12308d1abc9b711424668c6c021b668bf08aa22e0b8d3",
+        "after": "79c1adbb57f6dc4d8d27f3a7fd11ce5245e5037bf855db109f810176b72dcd96"
+      },
+      "lib/portal_core.py": {
+        "before": "594a0dd8548fbc6e1aa98fbd2313376630a1cb3ae1b6c4400e518ff88a56b72d",
+        "after": "b208ac737f6dc6cd1fd146565903d14e330476f1fc3af6ed55b53e72506fe113"
+      },
+      "lib/portal_intrinsics.py": {
+        "before": "db73767d10ee2a6f81fc914769cded2904321483f0d91e90a1e51f292f0b290d",
+        "after": "7bd7438923c3a659d489bf28a94f7b2e16b3476a83ecd325dfb3d3ed62846253"
+      },
+      "lib/portal_lsp.py": {
+        "before": "fb87ddc658d8852f5b77d89ae15fb03ba2e0adeda2399ac9d2b84dd3cee3c358",
+        "after": "6114f5a6aff455b31ca2cdbd55b1cae16881299fbebdf0b77f71536b333d7cb1"
+      },
+      "lib/task_codegen.py": {
+        "before": "47f0a15aa3ef60e26a784f2cfc813e067deda19df30c7ed43009b501d4abff95",
+        "after": "9edb0da7fa5db384fa0281634a8460b6366ef104a9dcdd349007889b12fdbad5"
+      },
+      "support.json": {
+        "before": "8c0b8c41562d56dddf2ce00d723552be60e82d4295513303eb23757114608c31",
+        "after": "908474b2e36bcf70ce2ff079db470a18409701cff03e64082e4a0ca0a042a67d"
+      }
+    },
+    "scope": "Native fixed-width and finite binary32 numeric/POD payloads in parallel_map and both parallel_try_map forms. Existing worker effects, ordered joins, staged publication, alias and read-map restrictions unchanged; monolithic ordinary, typed and graph-v1 GCC/Clang only."
   }
 }

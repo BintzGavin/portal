@@ -1,0 +1,450 @@
+{
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "native": [
+    {
+      "mode": "ordinary",
+      "app": "raster",
+      "case": [
+        "raster.bin",
+        "1"
+      ],
+      "exit": 0,
+      "bytes": 12303,
+      "sha256": "af793d77032412d7c2b1d2fa4864123beb608f19a46f739625f4c9146fc35c1d"
+    },
+    {
+      "mode": "ordinary",
+      "app": "raster",
+      "case": [
+        "raster.bin",
+        "2"
+      ],
+      "exit": 0,
+      "bytes": 12303,
+      "sha256": "af793d77032412d7c2b1d2fa4864123beb608f19a46f739625f4c9146fc35c1d"
+    },
+    {
+      "mode": "ordinary",
+      "app": "raster",
+      "case": [
+        "raster.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 12303,
+      "sha256": "af793d77032412d7c2b1d2fa4864123beb608f19a46f739625f4c9146fc35c1d"
+    },
+    {
+      "mode": "ordinary",
+      "app": "raster",
+      "case": [
+        "empty.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "mode": "ordinary",
+      "app": "telemetry",
+      "case": [
+        "telemetry.bin",
+        "1"
+      ],
+      "exit": 0,
+      "bytes": 12348,
+      "sha256": "cae78831647149ff5cb522c374788ff8c41638100c44d9453223b57327576e8e"
+    },
+    {
+      "mode": "ordinary",
+      "app": "telemetry",
+      "case": [
+        "telemetry.bin",
+        "2"
+      ],
+      "exit": 0,
+      "bytes": 12348,
+      "sha256": "cae78831647149ff5cb522c374788ff8c41638100c44d9453223b57327576e8e"
+    },
+    {
+      "mode": "ordinary",
+      "app": "telemetry",
+      "case": [
+        "telemetry.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 12348,
+      "sha256": "cae78831647149ff5cb522c374788ff8c41638100c44d9453223b57327576e8e"
+    },
+    {
+      "mode": "ordinary",
+      "app": "telemetry",
+      "case": [
+        "empty.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "mode": "ordinary",
+      "app": "telemetry",
+      "case": [
+        "bad.bin",
+        "8"
+      ],
+      "exit": 2,
+      "bytes": 16,
+      "sha256": "a80f1d2620aebde9e6eb481c3101ce7ff19d1c083baf1c19e766241cde18e12b"
+    },
+    {
+      "mode": "ordinary",
+      "app": "telemetry",
+      "case": [
+        "overflow.bin",
+        "8"
+      ],
+      "exit": 2,
+      "bytes": 20,
+      "sha256": "4dd0c6fdfb8a838f060919edcf7e59bbc70fa326b2eb1ea97fd3766a121ef025"
+    },
+    {
+      "mode": "ordinary",
+      "app": "controls",
+      "case": [],
+      "exit": 0,
+      "bytes": 2,
+      "sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3"
+    },
+    {
+      "mode": "typed",
+      "app": "raster",
+      "case": [
+        "raster.bin",
+        "1"
+      ],
+      "exit": 0,
+      "bytes": 12303,
+      "sha256": "af793d77032412d7c2b1d2fa4864123beb608f19a46f739625f4c9146fc35c1d"
+    },
+    {
+      "mode": "typed",
+      "app": "raster",
+      "case": [
+        "raster.bin",
+        "2"
+      ],
+      "exit": 0,
+      "bytes": 12303,
+      "sha256": "af793d77032412d7c2b1d2fa4864123beb608f19a46f739625f4c9146fc35c1d"
+    },
+    {
+      "mode": "typed",
+      "app": "raster",
+      "case": [
+        "raster.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 12303,
+      "sha256": "af793d77032412d7c2b1d2fa4864123beb608f19a46f739625f4c9146fc35c1d"
+    },
+    {
+      "mode": "typed",
+      "app": "raster",
+      "case": [
+        "empty.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "mode": "typed",
+      "app": "telemetry",
+      "case": [
+        "telemetry.bin",
+        "1"
+      ],
+      "exit": 0,
+      "bytes": 12348,
+      "sha256": "cae78831647149ff5cb522c374788ff8c41638100c44d9453223b57327576e8e"
+    },
+    {
+      "mode": "typed",
+      "app": "telemetry",
+      "case": [
+        "telemetry.bin",
+        "2"
+      ],
+      "exit": 0,
+      "bytes": 12348,
+      "sha256": "cae78831647149ff5cb522c374788ff8c41638100c44d9453223b57327576e8e"
+    },
+    {
+      "mode": "typed",
+      "app": "telemetry",
+      "case": [
+        "telemetry.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 12348,
+      "sha256": "cae78831647149ff5cb522c374788ff8c41638100c44d9453223b57327576e8e"
+    },
+    {
+      "mode": "typed",
+      "app": "telemetry",
+      "case": [
+        "empty.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "mode": "typed",
+      "app": "telemetry",
+      "case": [
+        "bad.bin",
+        "8"
+      ],
+      "exit": 2,
+      "bytes": 16,
+      "sha256": "a80f1d2620aebde9e6eb481c3101ce7ff19d1c083baf1c19e766241cde18e12b"
+    },
+    {
+      "mode": "typed",
+      "app": "telemetry",
+      "case": [
+        "overflow.bin",
+        "8"
+      ],
+      "exit": 2,
+      "bytes": 20,
+      "sha256": "4dd0c6fdfb8a838f060919edcf7e59bbc70fa326b2eb1ea97fd3766a121ef025"
+    },
+    {
+      "mode": "typed",
+      "app": "controls",
+      "case": [],
+      "exit": 0,
+      "bytes": 2,
+      "sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3"
+    },
+    {
+      "mode": "graph",
+      "app": "raster",
+      "case": [
+        "raster.bin",
+        "1"
+      ],
+      "exit": 0,
+      "bytes": 12303,
+      "sha256": "af793d77032412d7c2b1d2fa4864123beb608f19a46f739625f4c9146fc35c1d"
+    },
+    {
+      "mode": "graph",
+      "app": "raster",
+      "case": [
+        "raster.bin",
+        "2"
+      ],
+      "exit": 0,
+      "bytes": 12303,
+      "sha256": "af793d77032412d7c2b1d2fa4864123beb608f19a46f739625f4c9146fc35c1d"
+    },
+    {
+      "mode": "graph",
+      "app": "raster",
+      "case": [
+        "raster.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 12303,
+      "sha256": "af793d77032412d7c2b1d2fa4864123beb608f19a46f739625f4c9146fc35c1d"
+    },
+    {
+      "mode": "graph",
+      "app": "raster",
+      "case": [
+        "empty.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "mode": "graph",
+      "app": "telemetry",
+      "case": [
+        "telemetry.bin",
+        "1"
+      ],
+      "exit": 0,
+      "bytes": 12348,
+      "sha256": "cae78831647149ff5cb522c374788ff8c41638100c44d9453223b57327576e8e"
+    },
+    {
+      "mode": "graph",
+      "app": "telemetry",
+      "case": [
+        "telemetry.bin",
+        "2"
+      ],
+      "exit": 0,
+      "bytes": 12348,
+      "sha256": "cae78831647149ff5cb522c374788ff8c41638100c44d9453223b57327576e8e"
+    },
+    {
+      "mode": "graph",
+      "app": "telemetry",
+      "case": [
+        "telemetry.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 12348,
+      "sha256": "cae78831647149ff5cb522c374788ff8c41638100c44d9453223b57327576e8e"
+    },
+    {
+      "mode": "graph",
+      "app": "telemetry",
+      "case": [
+        "empty.bin",
+        "8"
+      ],
+      "exit": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "mode": "graph",
+      "app": "telemetry",
+      "case": [
+        "bad.bin",
+        "8"
+      ],
+      "exit": 2,
+      "bytes": 16,
+      "sha256": "a80f1d2620aebde9e6eb481c3101ce7ff19d1c083baf1c19e766241cde18e12b"
+    },
+    {
+      "mode": "graph",
+      "app": "telemetry",
+      "case": [
+        "overflow.bin",
+        "8"
+      ],
+      "exit": 2,
+      "bytes": 20,
+      "sha256": "4dd0c6fdfb8a838f060919edcf7e59bbc70fa326b2eb1ea97fd3766a121ef025"
+    },
+    {
+      "mode": "graph",
+      "app": "controls",
+      "case": [],
+      "exit": 0,
+      "bytes": 2,
+      "sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3"
+    }
+  ],
+  "refused": [
+    {
+      "mode": "ordinary",
+      "case": "read_map",
+      "diagnostic": "portal: <fixture>/read_map.portal:1:98: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "ordinary",
+      "case": "mixed_text",
+      "diagnostic": "portal: <fixture>/mixed_text.portal:1:100: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "ordinary",
+      "case": "optional_context",
+      "diagnostic": "portal: <fixture>/optional_context.portal:1:106: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "ordinary",
+      "case": "effect",
+      "diagnostic": "portal: <fixture>/effect.portal:1:90: parallel worker work: forbidden effect print"
+    },
+    {
+      "mode": "ordinary",
+      "case": "mixed_context",
+      "diagnostic": "portal: <fixture>/mixed_context.portal:1:130: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "typed",
+      "case": "read_map",
+      "diagnostic": "portal: <fixture>/read_map.portal:1:98: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "typed",
+      "case": "mixed_text",
+      "diagnostic": "portal: <fixture>/mixed_text.portal:1:100: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "typed",
+      "case": "optional_context",
+      "diagnostic": "portal: <fixture>/optional_context.portal:1:106: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "typed",
+      "case": "effect",
+      "diagnostic": "portal: <fixture>/effect.portal:1:90: parallel worker work: forbidden effect print"
+    },
+    {
+      "mode": "typed",
+      "case": "mixed_context",
+      "diagnostic": "portal: <fixture>/mixed_context.portal:1:130: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "graph",
+      "case": "read_map",
+      "diagnostic": "portal: <fixture>/read_map.portal:1:98: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "graph",
+      "case": "mixed_text",
+      "diagnostic": "portal: <fixture>/mixed_text.portal:1:100: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "graph",
+      "case": "optional_context",
+      "diagnostic": "portal: <fixture>/optional_context.portal:1:106: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    },
+    {
+      "mode": "graph",
+      "case": "effect",
+      "diagnostic": "portal: <fixture>/effect.portal:1:90: parallel worker work: forbidden effect print"
+    },
+    {
+      "mode": "graph",
+      "case": "mixed_context",
+      "diagnostic": "portal: <fixture>/mixed_context.portal:1:130: fixed-width named workers require numeric or plain non-reference POD payloads; read workers unchanged"
+    }
+  ],
+  "stock_emit_parity": [
+    {
+      "mode": "ordinary",
+      "sha256": "b01c9ac180ff6c9b1d5854e679d1104438abc18dd3f7db2c53d6851a4036124d"
+    },
+    {
+      "mode": "typed",
+      "sha256": "b01c9ac180ff6c9b1d5854e679d1104438abc18dd3f7db2c53d6851a4036124d"
+    },
+    {
+      "mode": "graph",
+      "sha256": "c1a4fb996ed5f49d3597842000d7bb30a4fc6efd767cd43a04821f49c5260edc"
+    }
+  ]
+}

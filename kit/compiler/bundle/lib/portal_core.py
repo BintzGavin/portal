@@ -941,11 +941,10 @@ class Emit:
                 vt,vc,pre=self.materialize(self.expr(a[0]))
                 if not vt.startswith('vec<'):raise Error('parallel_try_map input must be typed vector')
                 e=vt[4:-1];cb=a[1][1]
-                if fw.has_width(e,self.records):raise Error('prototype excludes fixed-width named-worker payloads')
                 if not self.immutable_value(e):raise Error('task input must be immutable value')
                 if cb not in self.function_bodies or self.sig[cb][0]!=[e] or not self.sig[cb][1].startswith('result<'):raise Error('task callback must return typed result')
                 rt=self.sig[cb][1];r=rt[7:-1]
-                if fw.has_width(r,self.records):raise Error('prototype excludes fixed-width named-worker results')
+                task_codegen.validate_width_workers(self,(e,r),Error)
                 if self.reference(r) and not (self.plain_owned_record(r) and self.plain_owned_record(e)):
                     raise Error('task result payload must be non-reference scalar/POD or immutable text data')
                 self.typecheck('vec<'+r+'>',False);self.typecheck('result<i64>',False)
@@ -963,11 +962,10 @@ class Emit:
                 e=vt[4:-1];cb=a[1][1]
                 if read and e!='str':raise Error('parallel_read_map input must be vec<str> (immutable local paths)')
                 if n=='parallel_map' and not self.plain_owned_record(e):raise Error('typed parallel_map input must be plain immutable scalar/text/record')
-                if fw.has_width(e,self.records):raise Error('prototype excludes fixed-width named-worker payloads')
                 if not self.immutable_value(e):raise Error(n+' input must be immutable value')
                 if cb not in self.function_bodies or self.sig[cb][0]!=[e]:raise Error(n+' callback must be fn(Input) -> '+('i64 or bool' if read else 'i64, f64 or bool')+' or non-reference POD')
                 r=self.sig[cb][1]
-                if fw.has_width(r,self.records):raise Error('prototype excludes fixed-width named-worker results')
+                task_codegen.validate_width_workers(self,(e,r),Error,read=read)
                 scalar=r in (('i64','bool') if read else ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool'))
                 pod=(r in self.enums or (r in self.records and r not in self.native_records and not self.reference(r)))
                 owned_text=(n=='parallel_map' and self.reference(r) and self.plain_owned_record(r))

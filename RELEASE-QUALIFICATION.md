@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.93.** [Qualification](qa/release-qualification-rc93.json) and [native observation tests](qa/native-observe/run.py) cover explicit authored concrete function-entry counts. Source bundle manifest SHA-256: `8346deab6851b6b05f4c0d31367c79ae2f50f99260176f755594728e1dde778c`.
+**Current recorded release: 1.22.0-rc.94.** [Qualification](qa/release-qualification-rc94.json) and [native worker tests](qa/width-workers/run.py) cover native-width numeric/POD structured named workers. Source bundle manifest SHA-256: `df26a7a2a172feb16546c023c160162197e9340468dbd09a3f51b0db71c5c991`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Two independent native applications passed exact RGB565 image expansion and binary32 telemetry calibration byte oracles with 1, 2 and 8 workers. Installed source GCC and image Clang runs passed 66 native outcomes, 30 boundary refusals and six byte-identical legacy generated-C controls. Managed RC93 upgrade, rollback and reselection preserved prior feature refusal, legacy executables and candidate output. The prior native-observation regression also passed all 21 exact pairs and six controls. Two independently built unsigned source archives matched SHA-256 `9730eece135b483c7ed219a2cebc62c1a3061e0636088775929c10677ecd1d14`. No additional host, callback/FFI, incremental/cache/dist or performance claim.
+
+### Previous RC93 qualification
+
+**Previous recorded release: 1.22.0-rc.93.** [Qualification](qa/release-qualification-rc93.json) and [native observation tests](qa/native-observe/run.py) cover explicit authored concrete function-entry counts. Source bundle manifest SHA-256: `8346deab6851b6b05f4c0d31367c79ae2f50f99260176f755594728e1dde778c`.
 
 Actual ordinary, typed and graph native executions matched 21 stock output/count cases, six additional mutation and incomplete/nonzero controls, and exact normal generated C. Independent review found and resolved an authored-name omission in ordinary mode. Both installed source and image profiles passed doctor, native cases, upgrade, rollback and reselection. Two independently built unsigned source archives matched SHA-256 `c7c067cdc125a82880cf632999fdd7ad69490709aad0e3b9f41abb6b1800245c`. No branch completeness, sandbox or performance claim.
 

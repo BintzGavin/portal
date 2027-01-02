@@ -1,0 +1,36 @@
+[
+  {
+    "profile": "source",
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "baseline_slot": "8346deab6851b6b05f4c0d31367c79ae2f50f99260176f755594728e1dde778c",
+    "candidate_slot": "df26a7a2a172feb16546c023c160162197e9340468dbd09a3f51b0db71c5c991",
+    "old_feature_refusal": true,
+    "upgrade": true,
+    "rollback": true,
+    "rollback_preserved_candidate_executable": true,
+    "reselection": true,
+    "legacy_executable_sha256": "b4cdaa5ef5f1e57a960c4d926e4aeb9692949b63418981141868e8f216b3a072",
+    "candidate_executable_sha256": "6fa52daed699bfbefd938956b63432104def74c454137705cc9d54f162380257",
+    "native_wire_sha256": "3d3780ceea5d115dd30c6f516afc9e9c0a74e66a7d80e073f862270953826977",
+    "verified_inventory_after_use": true,
+    "focused_native_receipt": "source-native.json",
+    "focused_native_sha256": "26b73e40608f59444e75b417303f2e79ba5c5ddf050392d93c1445484c0329f5"
+  },
+  {
+    "profile": "image",
+    "compiler": "Debian clang version 19.1.7 (3+b1)",
+    "baseline_slot": "7bbd82cb42f862cb87dd78eff92a796b46bdf2987a3926b5e4df5a3c27b76093",
+    "candidate_slot": "a04e12a7f3bdb3fb60a207937a88ce526161ce89033d72a9dfacaa8ff20022e5",
+    "old_feature_refusal": true,
+    "upgrade": true,
+    "rollback": true,
+    "rollback_preserved_candidate_executable": true,
+    "reselection": true,
+    "legacy_executable_sha256": "d2defc4a8a39c284ffbb28e408850bea9f513bd1e1e9c6a0a0591e16083861fd",
+    "candidate_executable_sha256": "f693140ebb48c1b22b8ff431b4b9039475104059933edd3850f35e098959f39e",
+    "native_wire_sha256": "3d3780ceea5d115dd30c6f516afc9e9c0a74e66a7d80e073f862270953826977",
+    "verified_inventory_after_use": true,
+    "focused_native_receipt": "image-native.json",
+    "focused_native_sha256": "93179cb86a76f61e4ae0b3a19de9d9a3eadf963e35e3cff3f1a311b94a0a4114"
+  }
+]

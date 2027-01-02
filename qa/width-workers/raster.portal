@@ -1,0 +1,30 @@
+record RGB { red:u8; green:u8; blue:u8; }
+fn expand(pixel:u16)->RGB {
+ let r:u16=(pixel >> 11u16) & 31u16;
+ let g:u16=(pixel >> 5u16) & 63u16;
+ let b:u16=pixel & 31u16;
+ return RGB(value(try_u8_from_u16((r << 3u16) | (r >> 2u16))),
+            value(try_u8_from_u16((g << 2u16) | (g >> 4u16))),
+            value(try_u8_from_u16((b << 3u16) | (b >> 2u16))));
+}
+fn main()->i64 {
+ let bytes:str=read_file(arg(1));
+ let threads:i64=value(parse_i64(arg(2)));
+ let pixels:vec<u16>=vec_new<u16>();
+ var offset:i64=0;
+ while offset<len(bytes){
+  push(pixels,value(try_u16(value(read_u16_le(bytes,offset)))));
+  offset=offset+2;
+ }
+ let expanded:vec<RGB>=parallel_map(pixels,expand,threads);
+ let out:buffer=buffer_new();
+ var i:i64=0;
+ while i<length(expanded){
+  let p:RGB=get(expanded,i);
+  buffer_byte(out,value(try_u8_i64(p.red)));
+  buffer_byte(out,value(try_u8_i64(p.green)));
+  buffer_byte(out,value(try_u8_i64(p.blue)));
+  i=i+1;
+ }
+ print(buffer_value(out)); return 0;
+}

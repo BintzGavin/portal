@@ -1,0 +1,11 @@
+riff ordinary native counts and stock output exact
+riff typed native counts and stock output exact
+riff graph native counts and stock output exact
+fulfill ordinary native counts and stock output exact
+fulfill typed native counts and stock output exact
+fulfill graph native counts and stock output exact
+typed recursive, named callable and generic native counts exact
+graph recursive, named callable and generic native counts exact
+ordinary authored __pc_user is not omitted
+normal nonzero complete; panic/timeout incomplete; no fabricated zero counts
+21 matched stock/native case outcomes plus 3 revision and 3 incomplete/nonzero controls
