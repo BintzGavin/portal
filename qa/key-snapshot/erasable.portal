@@ -1,0 +1,46 @@
+fn route(i:i64)->str{
+ if i%19==0{return concat("zz-ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-",i64_text(i));}
+ return concat("route-",i64_text(i));
+}
+fn part(k:str)->i64{
+ var h:i64=0;
+ for j in range(0,len(k)){h=(h*131+byte(k,j))%1000000007;}
+ return (h*131+257)%1000000007;
+}
+fn digest(v:vec<str>,ordered:bool)->i64{
+ var h:i64=0;
+ for i in range(0,length(v)){
+  let p:i64=part(get(v,i));
+  if ordered{h=(h*1009+p)%1000000007;}else{h=(h+p)%1000000007;}
+ }
+ return h;
+}
+fn report(label:str,v:vec<str>,ordered:bool)->void{
+ print(label);print("\t");print_i64(length(v));print("\t");print_i64(digest(v,ordered));print("\n");return;
+}
+fn snapshot(m:map<i64>)->result<vec<str>>{
+ arena{let k:vec<str>=map_keys(m);return ok<vec<str>>(k);}
+}
+fn main()->i64{
+ if argc()!=2{return 2;}
+ let z:result<i64>=parse_i64(arg(1));if !is_ok(z){return 2;}
+ let n:i64=value(z);if n<0||n>100000{return 2;}
+ let m:map<i64>=map_new<i64>();
+ map_store(m,"",0);map_store(m,"a\u0000b",1);map_store(m,"é",2);
+ for i in range(0,n){arena{let k:str=route(i);map_store(m,k,i);}}
+ let old:result<vec<str>>=snapshot(m);if !is_ok(old){return 3;}
+ let saved:vec<str>=value(old);
+ let unordered:vec<str>=map_keys_unordered(m);let range0:vec<str>=map_range_keys(m,"a","route-50000");
+ let h:i64=digest(saved,true);let u:i64=digest(unordered,false);let r:i64=digest(range0,true);
+ report("saved",saved,true);report("unordered",unordered,false);report("range",range0,true);
+ arena{
+  for i in range(0,n){if i%3==0{if !map_erase(m,route(i)){return 4;}}}
+  if !map_erase(m,""){return 5;}if !map_erase(m,"a\u0000b"){return 5;}
+  map_store(m,"a\u0000b",99);
+  for i in range(0,n/2+17){let k:str=concat("new-",i64_text(i));map_store(m,k,i);}
+ }
+ if digest(saved,true)!=h||digest(unordered,false)!=u||digest(range0,true)!=r{return 6;}
+ report("current",map_keys(m),true);report("current-range",map_range_keys(m,"a","route-50000"),true);
+ report("old-after",saved,true);
+ return 0;
+}

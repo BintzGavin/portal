@@ -1,0 +1,91 @@
+{
+  "release": "1.22.0-rc.81",
+  "baseline": "d9e271a7943df02c2bdc71205edfde1fc258ebe3",
+  "scope": "Opt-in native emitted C, PORTAL_KEY_SNAPSHOT_SHARE=1 nonerasable map immutable owned key bytes; default ordinary build unchanged.",
+  "source_manifest_sha256": "f6db32f7c3dfad48ba12419d8fe97965d370b59410c858ea02e3433971bc1cea",
+  "unsigned_source_archive_sha256": "5420c079db4aa03c0a07e225d241871f133e9106c67bb99f78ae04e4992c2005",
+  "native_builds": 50,
+  "native_correctness_controls": 162,
+  "paired_timing_observations": 72,
+  "installed_controls": 96,
+  "retained_enumeration_controls": 30,
+  "retained_range": "Three native modes, 3386 operation/705 query independent oracle, ownership, worker refusal, shadow, ordinary and graph incremental layout invalidation.",
+  "allocation_counts": [
+    [
+      "gcc",
+      "registry",
+      "base",
+      0,
+      0,
+      571,
+      66150
+    ],
+    [
+      "gcc",
+      "registry",
+      "on",
+      0,
+      0,
+      190,
+      65751
+    ],
+    [
+      "gcc",
+      "erasable",
+      "base",
+      0,
+      0,
+      76863,
+      164441
+    ],
+    [
+      "gcc",
+      "erasable",
+      "on",
+      0,
+      0,
+      76863,
+      164441
+    ],
+    [
+      "clang-19",
+      "registry",
+      "base",
+      0,
+      0,
+      571,
+      66150
+    ],
+    [
+      "clang-19",
+      "registry",
+      "on",
+      0,
+      0,
+      190,
+      65751
+    ],
+    [
+      "clang-19",
+      "erasable",
+      "base",
+      0,
+      0,
+      76863,
+      164441
+    ],
+    [
+      "clang-19",
+      "erasable",
+      "on",
+      0,
+      0,
+      76863,
+      164441
+    ]
+  ],
+  "native_receipt_sha256": "05c6dcc6838075bb4f257dc800b4895cfc00d87e009d284f6c873d66106921e1",
+  "independent_review": "Scoped GO for immutable map-owner ancestor/equal proof, independent vector backing, no erasable bypass and promotion.",
+  "ASan_UBSan": "Passed; LSan unsupported.",
+  "installed": "Source and image verified; upgrade, rollback, reselection; two deterministic packages exact."
+}

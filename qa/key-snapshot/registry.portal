@@ -1,0 +1,47 @@
+fn route(i:i64)->str{
+ if i%19==0{return concat("zz-ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-",i64_text(i));}
+ return concat("route-",i64_text(i));
+}
+fn part(k:str)->i64{
+ var h:i64=0;
+ for j in range(0,len(k)){h=(h*131+byte(k,j))%1000000007;}
+ return (h*131+257)%1000000007;
+}
+fn digest(v:vec<str>,ordered:bool)->i64{
+ var h:i64=0;
+ for i in range(0,length(v)){
+  let p:i64=part(get(v,i));
+  if ordered{h=(h*1009+p)%1000000007;}else{h=(h+p)%1000000007;}
+ }
+ return h;
+}
+fn report(label:str,v:vec<str>,ordered:bool)->void{
+ print(label);print("\t");print_i64(length(v));print("\t");print_i64(digest(v,ordered));print("\n");return;
+}
+record RouteInfo {label:str;priority:i64;}
+fn local_snapshot()->result<vec<str>>{
+ arena{let m:map<RouteInfo>=map_new<RouteInfo>();map_store(m,"local-short",RouteInfo("local",1));map_store(m,"é",RouteInfo("local",2));let v:vec<str>=map_keys(m);return ok<vec<str>>(v);}
+}
+fn main()->i64{
+ if argc()!=2{return 2;}
+ let z:result<i64>=parse_i64(arg(1));if !is_ok(z){return 2;}
+ let n:i64=value(z);if n<0||n>100000{return 2;}
+ let m:map<RouteInfo>=map_new<RouteInfo>();
+ map_store(m,"",RouteInfo("empty",0));map_store(m,"é",RouteInfo("accent",1));map_store(m,"a\u0000b",RouteInfo("null",2));map_store(m,"aa",RouteInfo("double",3));
+ for i in range(0,n){arena{let k:str=route((i*37)%100003);map_store(m,k,RouteInfo("ready",i));}}
+ let sorted:vec<str>=map_keys(m);let unordered:vec<str>=map_keys_unordered(m);let range0:vec<str>=map_range_keys(m,"a","route-50000");
+ let h:i64=digest(sorted,true);let u:i64=digest(unordered,false);let r:i64=digest(range0,true);
+ report("sorted",sorted,true);report("unordered",unordered,false);report("range",range0,true);
+ arena{
+  for i in range(0,n/2+17){let k:str=concat("new-",i64_text(i));map_store(m,k,RouteInfo("new",i));}
+  map_store(m,"aa",RouteInfo("updated",99));
+ }
+ if digest(sorted,true)!=h||digest(unordered,false)!=u||digest(range0,true)!=r{return 3;}
+ report("current",map_keys(m),true);report("current-range",map_range_keys(m,"a","route-50000"),true);
+ set(sorted,0,"replacement");push(sorted,"append");
+ if !is_ok(map_find(m,""))||length(sorted)!=n+5{return 4;}
+ report("changed-vector",sorted,true);
+ let projected:result<vec<str>>=local_snapshot();if !is_ok(projected){return 5;}
+ let escaped:vec<str>=value(projected);report("escaped",escaped,true);
+ return 0;
+}

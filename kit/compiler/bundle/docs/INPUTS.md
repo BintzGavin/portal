@@ -258,3 +258,25 @@ the span. Argument evaluation order and existing errors/publication behavior
 are unchanged. A saved `buffer_value` result still owns its independent
 immutable bytes; saved string aliases and user-defined calls do not become borrowed.
 This adds no new API, no HTTP/FFI borrowing, and no concurrency guarantee.
+
+
+### Opt-in immutable map key snapshots in emitted C
+
+For native source-emission consumers, define `PORTAL_KEY_SNAPSHOT_SHARE=1`
+when compiling the emitted C to try reducing key-copy storage for map layouts
+whose keys are immutable arena bytes. The normal compiler build is unchanged.
+The vector owns its backing independently; only immutable string spans are
+shared, and only when the key arena is the same as or an ancestor of the
+vector arena. Erasable maps, unrelated owner lifetimes and other cases keep
+their existing copy paths. A returned vector copies promoted keys into its
+destination region. Sort order, range bounds and unordered membership are
+unchanged.
+
+For a simple local native program without extra host dependencies:
+
+    portal compiler emit-c program.portal > program.c
+    gcc -O2 -DPORTAL_KEY_SNAPSHOT_SHARE=1 -I "$PORTAL_HOME/current/lib" program.c -o program
+
+Use your actual managed installation home and the native dependencies of
+your program. Do not claim an ordinary `portal build` selects this profile.
+This is a scoped opt-in native path, not a new ownership or map API.

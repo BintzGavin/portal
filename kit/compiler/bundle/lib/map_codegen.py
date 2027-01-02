@@ -47,4 +47,42 @@ def emit(e,ct,copy,paths,erasable,ordered=False,unordered=False):
   ])
  if unordered:
   code.append(f'static GVec_str *{f}keys_unordered_{e}({n} *m){{GVec_str *v=lt_vec_new_str();if(m->n){{v->p=lt_resize_in(v->owner,NULL,m->n,sizeof(S));v->c=m->n;}}for(size_t i=0;i<m->c;i++)if(m->p[i].key.p)lt_vec_push_str(v,m->p[i].key);return v;}}')
+ # Opt-in static ownership proof, only in layouts whose keys are immutable
+ # arena bytes. Erasable layouts produce the exact original C.
+ if not erasable:
+  helper=f'''static GVec_str *{f}snapshot_{e}({n} *m,const S *ordered,size_t count,bool exact){{
+ GVec_str *v=lt_vec_new_str();
+ if(!count)return v;
+ size_t cap=0;
+ if(exact)cap=count;else while(cap<count)cap=lt_grow(cap);
+ v->p=lt_resize_in(v->owner,NULL,cap,sizeof(S));v->c=cap;
+ bool share=false;
+ /* m->key bytes have no individual free in this layout; retain only
+    immutable spans whose actual arena owner equals/outlives v's. */
+ for(Region *r=v->owner;r;r=r->parent)if(r==m->owner){{share=true;break;}}
+ if(ordered){{
+  for(size_t i=0;i<count;i++){{
+   S k=ordered[i];if(share)v->p[v->n++]=k;else lt_vec_push_str(v,k);
+  }}
+ }}else{{
+  for(size_t i=0;i<m->c;i++)if(m->p[i].key.p){{
+   S k=m->p[i].key;if(share)v->p[v->n++]=k;else lt_vec_push_str(v,k);
+  }}
+ }}
+ if(v->n!=count)lt_panic("map snapshot invariant");
+ return v;
+}}'''
+  replacements={
+   f'{f}keys_{e}':f'static GVec_str *{f}keys_{e}({n} *m){{GVec_str *v={f}snapshot_{e}(m,NULL,m->n,false);if(v->n>1)qsort(v->p,v->n,sizeof(S),lt_sort_cmp);return v;}}',
+   f'{f}range_{e}':f'static GVec_str *{f}range_{e}({n} *m,S low,S high){{if(!m->n||lt_cmp(low,high)>=0)return lt_vec_new_str();{f}ordered_{e}(m);size_t lo={f}bound_{e}(m,low),hi={f}bound_{e}(m,high);return {f}snapshot_{e}(m,m->ordered+lo,hi-lo,false);}}',
+   f'{f}keys_unordered_{e}':f'static GVec_str *{f}keys_unordered_{e}({n} *m){{return {f}snapshot_{e}(m,NULL,m->n,true);}}'
+  }
+  emitted=False
+  for i,line in enumerate(code):
+   for sym,fast in replacements.items():
+    if line.startswith('static GVec_str *'+sym+'('):
+     prefix=helper+'\n' if not emitted else ''
+     code[i]='#ifdef PORTAL_KEY_SNAPSHOT_SHARE\n'+prefix+fast+'\n#else\n'+line+'\n#endif'
+     emitted=True
+     break
  return code

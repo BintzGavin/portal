@@ -28,5 +28,19 @@ with tempfile.TemporaryDirectory(prefix='portal-map-native-') as d:
   assert q.returncode!=0 and b'stdio' in q.stderr;count+=1
   f=d/'old.portal';f.write_text('fn main()->i64{let m:map<i64>=map_new<i64>();map_store(m,"z",4);map_store(m,"a",2);let keys:vec<str>=map_keys(m);print(get(keys,0));return 0;}\n')
   old=run(args.baseline,'compiler',*mode,'emit-c',f);new=run(args.candidate,'compiler',*mode,'emit-c',f)
-  assert old.returncode==new.returncode==0 and old.stdout==new.stdout,(mode,old.stderr,new.stderr);count+=1
+  # RC81 intentionally emits a dormant opt-in native key snapshot branch.
+  # Confirm the full default C remains byte-for-byte unchanged after removing
+  # only that explicitly disabled branch; retain the original comparison for
+  # every other byte and for any baseline that already includes the profile.
+  def default_key_snapshot_c(data):
+   start=b'#ifdef PORTAL_KEY_SNAPSHOT_SHARE\n'
+   while start in data:
+    before,branch=data.split(start,1)
+    fast,rest=branch.split(b'\n#else\n',1)
+    assert b'#if' not in fast
+    fallback,after=rest.split(b'\n#endif',1)
+    assert b'#if' not in fallback
+    data=before+fallback+after
+   return data
+  assert old.returncode==new.returncode==0 and default_key_snapshot_c(old.stdout)==default_key_snapshot_c(new.stdout),(mode,old.stderr,new.stderr);count+=1
 print('PASS',count,'native map, output, diagnostics, effect and unchanged-code controls')

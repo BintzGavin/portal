@@ -3,8 +3,20 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.80.** [Native qualification](qa/release-qualification-rc80.json) and [independent application runner](qa/file-sink/run.py) cover nonescaping transient buffers written directly into synchronous Linux GNU file sinks. Source bundle manifest SHA-256: `c1956776ccc22ed4242c12881e8f18d200531d92b592f76ce6692d1f3aaa7e93`.
+**Current recorded release: 1.22.0-rc.81.** [Native qualification](qa/release-qualification-rc81.json) and [independent application runner](qa/key-snapshot/run.py) cover opt-in immutable non-erasing map key snapshots in native source emission. Source bundle manifest SHA-256: `f6db32f7c3dfad48ba12419d8fe97965d370b59410c858ea02e3433971bc1cea`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Native source-emission consumers can define `PORTAL_KEY_SNAPSHOT_SHARE=1` when compiling emitted C. The default C branch and ordinary build semantics remain unchanged. The vector owns its own backing and only shares immutable map key spans when the key arena provably outlives the vector. Erasable maps remain byte-identical; promotions copy string elements before ending a younger arena. Sorting, range bounds, unordered membership and mutation are unchanged.
+
+Fifty actual native builds, 162 independent correctness controls and 72 timings across stock/candidate, GCC/Clang, three frontend modes and two frozen ordinary programs plus an external frozen catalog passed. Disabled branches and erasable binaries were byte-identical. Focused ASan/UBSan checks passed (LeakSanitizer disabled due sandbox support). The final installed source/GCC and image/Clang profiles each passed 48 exact native opt-in/default controls. Existing map enumeration 30 controls and existing randomized range, ownership, worker and incremental-layout checks passed. The enumeration default-projection comparison removes only the deliberately disabled new preprocessor branch; previous raw generated C now contains that dormant branch.
+
+In the 65,537-key registry app, GCC median runtime fell 207.97 → 197.83 ms and peak measured RSS 29,830 → 25,472 KiB; Clang median runtime 209.29 → 187.99 ms and RSS 29,964 → 25,608 KiB (six paired repetitions each). Tracked peak blocks fell 571 → 190 and allocation calls 66,150 → 65,751 with all blocks/readers released. Binary size was unchanged. External frozen catalog 22.21 → 21.14 ms GCC and 21.28 → 19.57 ms Clang. Erasable binaries were exact, so minor observed runtime variation is not an optimization effect. These scoped measurements do not claim general map or language speed wins.
+
+Both installed profiles verified, managed upgrade/rollback/reselection passed, and two identical unsigned source archives have SHA-256 `5420c079db4aa03c0a07e225d241871f133e9106c67bb99f78ae04e4992c2005`.
+
+### Previous RC80 qualification
+
+**Previous recorded release: 1.22.0-rc.80.** [Native qualification](qa/release-qualification-rc80.json) and [independent application runner](qa/file-sink/run.py) cover nonescaping transient buffers written directly into synchronous Linux GNU file sinks. Source bundle manifest SHA-256: `c1956776ccc22ed4242c12881e8f18d200531d92b592f76ce6692d1f3aaa7e93`.
 
 Direct `buffer_value(b)` arguments to `writer_write`, `stage_write`, `txn_write` and `stage_write_at` no longer require a separate owned snapshot. The final byte span is consumed synchronously. Earlier argument expressions execute first, saved snapshots remain independent, and user functions and non-file consumers are not changed. Existing file publication/error semantics are unchanged.
 
