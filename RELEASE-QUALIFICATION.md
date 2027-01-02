@@ -3,8 +3,18 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.82.** [Native qualification](qa/release-qualification-rc82.json) and [actual C/Python host test](qa/native-export/run.py) cover the explicit native shared-library export command for trusted scalar/text modules on Linux x86-64 GNU. Source bundle manifest SHA-256: `1c7eb3d60b0774db5495f4f583906de982ab9b2a213b77db2d03f909807b6d78`.
+**Current recorded release: 1.22.0-rc.83.** [Native qualification](qa/release-qualification-rc83.json) and [actual C/Python host test](qa/native-record-export/run.py) cover the explicit ABI2 plain record export profile on Linux x86-64 GNU. Source bundle manifest SHA-256: `4b0879cc080134b6e22992e2dbb21d4af434266aeb98c737a2141b8d7fa819c6`.
 <!-- END CURRENT RELEASE PROOF -->
+
+ABI2 accepts only explicitly listed flat public root records with fixed-width integer and Boolean members. Generated C11/C++11 layout assertions and caller-owned pointer arguments/results use memberwise conversion; no Portal record layout is exposed. Invalid shape, checked error and captured trap leave record outputs untouched. ABI1 remains unchanged.
+
+Two independent ordinary applications exercised actual GCC and Clang C hosts with four threads and Python ctypes hosts, including null and invalid Boolean fields, checked failure, trap recovery, layout checks and 12 refused source/manifest cases. Source and installed source/image runs passed. The prior native ABI1 regression passed, including tracked arena cleanup, and the old scalar emitted C/header were identical. A legacy same-driver executable was byte-identical. Independent source review gave scoped GO; valid aligned host pointers remain required and no hostile native execution sandbox or additional platform is claimed.
+
+Managed upgrade, rollback and reselection passed; two identical unsigned source archives SHA-256 `c1ce9a593d43ace0c1ff756caa1409fc8552d5d6111c150a9369b283941ec145`.
+
+### Previous RC82 qualification
+
+**Previous recorded release: 1.22.0-rc.82.** [Native qualification](qa/release-qualification-rc82.json) and [actual C/Python host test](qa/native-export/run.py) cover the explicit native shared-library export command for trusted scalar/text modules on Linux x86-64 GNU. Source bundle manifest SHA-256: `1c7eb3d60b0774db5495f4f583906de982ab9b2a213b77db2d03f909807b6d78`.
 
 `portal native export SOURCE --manifest FILE --out NEW_DIRECTORY --cc gcc` builds a checked shared library, generated header and C, and exact source/manifest/artifact/symbol receipt. Public function exports are explicit; an existing destination is never replaced. The first qualified profile uses scalar and text arguments/results, caller-owned buffers, explicit errors and thread-local trap capture. It rejects resource, native bindings, task, I/O, foreign callback, record/collection and other effects outside the proven trusted subset. This is a host embedding capability, not an arbitrary-code sandbox or general host crash guarantee.
 

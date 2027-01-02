@@ -1,0 +1,15 @@
+pub record Device { channel:u32; enabled:bool; threshold:i64; offset:i64; code:i8; }
+pub record Reading { channel:u32; alert:bool; adjusted:i64; code:i8; }
+pub fn report(d:Device,raw:i64)->result<Reading>{
+ if !d.enabled{return err<Reading>("disabled");}
+ arena{
+  let adjusted:i64=try_i64_add(raw,d.offset)?;
+  return ok<Reading>(Reading(d.channel,adjusted>d.threshold,adjusted,d.code));
+ }
+}
+pub fn divide(d:Device,raw:i64)->result<Reading>{
+ arena{
+  let adjusted:i64=raw/d.offset;
+  return ok<Reading>(Reading(d.channel,false,adjusted,d.code));
+ }
+}

@@ -1,0 +1,1 @@
+{"abi":2,"prefix":"sensor","exports":["report","divide"],"records":["Device","Reading"]}

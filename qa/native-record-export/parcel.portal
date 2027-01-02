@@ -1,0 +1,9 @@
+pub record Parcel { mass:i64; distance:i64; priority:bool; zone:u16; }
+pub record Assessment { amount:i64; priority:bool; zone:u16; }
+pub fn assess(p:Parcel,surcharge:i64)->result<Assessment>{
+ if p.mass<0||p.distance<0||surcharge<0{return err<Assessment>("negative parcel");}
+ let base:i64=try_i64_mul(p.mass,p.distance)?;
+ let total:i64=try_i64_add(base,surcharge)?;
+ return ok<Assessment>(Assessment(total,p.priority,p.zone));
+}
+pub fn echo(p:Parcel)->result<Parcel>{return ok<Parcel>(p);}

@@ -1,4 +1,4 @@
-"""Checked native library exports for trusted scalar/text modules (Linux GNU)."""
+"""Checked native library exports for trusted scalar/text and explicit plain record modules (Linux GNU)."""
 from pathlib import Path
 import sys,re,json,hashlib
 PRIMS={'i64':'int64_t','u64':'uint64_t','i32':'int32_t','u32':'uint32_t','i16':'int16_t','u16':'uint16_t','i8':'int8_t','u8':'uint8_t','bool':'uint8_t'}
@@ -8,7 +8,9 @@ def need(ok,msg):
  if not ok:raise ValueError(msg)
 def generate(lib,path,source,manifest,read_source=None):
  # Explicit trusted source, no implicit package/export discovery.
- need(type(manifest) is dict and set(manifest)=={'abi','prefix','exports'} and type(manifest['abi']) is int and manifest['abi']==1,'invalid export manifest')
+ need(type(manifest) is dict and type(manifest.get('abi')) is int and ((manifest['abi']==1 and set(manifest)=={'abi','prefix','exports'}) or (manifest['abi']==2 and set(manifest)=={'abi','prefix','exports','records'})),'invalid export manifest')
+ abi=manifest['abi']; record_names=manifest.get('records',[])
+ need(type(record_names) is list and (abi==1 or 1<=len(record_names)<=16) and all(type(x) is str and NAMES.fullmatch(x) for x in record_names) and len(set(record_names))==len(record_names),'invalid or repeated ABI record names')
  prefix=manifest['prefix'];exports=manifest['exports']
  need(type(prefix) is str and NAMES.fullmatch(prefix) and type(exports) is list and 1<=len(exports)<=16,'invalid export names')
  need(all(type(x) is str and NAMES.fullmatch(x) and x not in ('main','abi','last_error','error_size') for x in exports) and len(set(exports))==len(exports),'invalid or repeated export')
@@ -25,19 +27,30 @@ def generate(lib,path,source,manifest,read_source=None):
   return read_source(p) if read_source else p.read_text()
  foreign={}
  program=core.load_project(path,root,foreign,read)
- need(not foreign and not program[0],'first export profile excludes records, native bindings and enum declarations')
+ if abi==1:need(not foreign and not program[0],'first export profile excludes records, native bindings and enum declarations')
+ else:need(not foreign,'export profile excludes native bindings')
+ # Only explicitly selected, flat public root records; no imported/generic/enum/opaque declarations.
+ records={}
+ if abi==2:
+  need({n for n,_ in program[0]}==set(record_names) and len(program[0])==len(record_names),'ABI2 requires explicit public root flat record declarations')
+  root_records=dict(decls)
+  for n,members in program[0]:
+   need(n in original.exports and n in root_records and members==root_records[n],'ABI2 records must be public declarations in root module')
+   need(1<=len(members)<=16 and all(NAMES.fullmatch(f) and t in PRIMS for f,t in members) and len({f for f,_ in members})==len(members),'ABI2 record fields must be unique fixed-width integers or Boolean')
+   need('record_'+n not in exports,'ABI2 record name conflicts with export symbol')
+   records[n]=members
  em=core.Emit(program,foreign)
  c=em.compile()
  report=core.effect_report.report(em,root)
  need(all(not f['transitive'] for f in report['functions']),'export profile excludes side effects, native code and unclassified calls')
  def admissible(t):
-  return t in PRIMS or t in ('str','void') or (t.startswith('result<') and t[7:-1] in set(PRIMS)|{'str'})
+  return t in PRIMS or t in records or t in ('str','void') or (t.startswith('result<') and t[7:-1] in set(PRIMS)|{'str'}|set(records))
  def walk(x):
   if not isinstance(x,(tuple,list)):return
   if isinstance(x,tuple) and x:
    if x[0] in ('call','gcall'):
     n=x[1]
-    need(n in em.function_bodies or n in SAFE,'export profile forbids call '+str(n))
+    need(n in em.function_bodies or n in SAFE or n in records,'export profile forbids call '+str(n))
    if x[0]=='defer':raise ValueError('export profile excludes defer')
    if x[0]=='def':need(admissible(x[3]),'export profile forbids local type '+str(x[3]))
   for y in x:walk(y)
@@ -52,21 +65,43 @@ def generate(lib,path,source,manifest,read_source=None):
  h=['#ifndef '+prefix.upper()+'_H','#define '+prefix.upper()+'_H','#include <stdint.h>','#include <stddef.h>','#ifdef __cplusplus','extern "C" {','#endif']
  codes={'OK':0,'APP_ERROR':1,'BAD_ARGUMENT':2,'TRAP':3,'MORE_SPACE':4,'REENTRY':5,'QUARANTINED':6}
  h.extend('#define '+prefix.upper()+'_'+k+' '+str(v) for k,v in codes.items())
- wrappers=[]
+ wrappers=[];c_records=[]
+ def record_type(n):return prefix+'_record_'+n
+ if records:
+  c_records=['#include <stdint.h>','#include <stddef.h>']
+  for n in record_names:
+   fields=records[n];ct=record_type(n)
+   c_records.append('typedef struct {'+''.join(PRIMS[t]+' m_'+f+';' for f,t in fields)+'} '+ct+';')
+   # Linux x86-64 GNU natural fixed-width member alignment. Fail compile for incompatible host packing.
+   offset=0;alignment=1;assertions=[]
+   for f,t in fields:
+    width=1 if t=='bool' else int(t[1:])//8
+    offset=(offset+width-1)//width*width;alignment=max(alignment,width)
+    assertions.append('(offsetof('+ct+',m_'+f+')=='+str(offset)+')');offset+=width
+   size=(offset+alignment-1)//alignment*alignment
+   assertions.append('(sizeof('+ct+')=='+str(size)+')')
+   cond='&&'.join(assertions)
+   c_records.extend(['#ifdef __cplusplus','static_assert('+cond+'&&alignof('+ct+')=='+str(alignment)+',"incompatible Portal ABI record layout");','#else','_Static_assert('+cond+'&&_Alignof('+ct+')=='+str(alignment)+',"incompatible Portal ABI record layout");','#endif'])
+  h.extend(c_records)
  def declare(s,body):
   h.append(s+';');wrappers.append(attr+s+'{'+body+'}')
- declare('uint32_t '+prefix+'_abi(void)','return UINT32_C(1);')
+ declare('uint32_t '+prefix+'_abi(void)','return UINT32_C('+str(abi)+');')
  declare('const uint8_t *'+prefix+'_last_error(void)','return lt_embed_error;')
  declare('size_t '+prefix+'_error_size(void)','return lt_embed_error_n;')
  for name in exports:
   need(name in em.function_bodies,'missing concrete function '+name)
   args,rt=em.sig[name]
-  need(rt.startswith('result<') and rt[7:-1] in set(PRIMS)|{'str'} and len(args)<=8,'export must return checked primitive/text result')
+  need(rt.startswith('result<') and rt[7:-1] in set(PRIMS)|{'str'}|set(records) and len(args)<=8,'export must return checked primitive/text result' if abi==1 else 'export must return checked primitive/text or explicit ABI record result')
   payload=rt[7:-1];cargs=[];call=[];guards=[]
   for i,t in enumerate(args):
    a='a'+str(i)
-   need(t in PRIMS or t=='str','unsupported export argument')
-   if t=='str':
+   need(t in PRIMS or t=='str' or t in records,'unsupported export argument')
+   if t in records:
+    cargs.append('const '+record_type(t)+' *'+a);guards.append('(!'+a+')')
+    for f,ft in records[t]:
+     if ft=='bool':guards.append('('+a+'->m_'+f+'>1)')
+    call.append('('+core.TYPES[t]+'){'+','.join('.m_'+f+'='+('('+a+'->m_'+f+'!=0)' if ft=='bool' else a+'->m_'+f) for f,ft in records[t])+'}')
+   elif t=='str':
     cargs.extend(['const uint8_t *'+a,'size_t '+a+'_n'])
     guards.append('('+a+'_n>1048576u||('+a+'_n&&!'+a+'))')
     call.append('(S){'+a+'_n?'+a+':(const unsigned char *)"",'+a+'_n}')
@@ -77,6 +112,8 @@ def generate(lib,path,source,manifest,read_source=None):
   if payload=='str':
    cargs.extend(['uint8_t *out','size_t capacity','size_t *written'])
    guards.extend(['(!written)','(capacity&&!out)'])
+  elif payload in records:
+   cargs.append(record_type(payload)+' *out');guards.append('(!out)')
   else:
    cargs.append(PRIMS[payload]+' *out');guards.append('(!out)')
   body='if(lt_embed_active==3)return 6;if(lt_embed_active)return 5;lt_embed_error_n=0;'
@@ -87,11 +124,17 @@ def generate(lib,path,source,manifest,read_source=None):
   if payload=='str':
    body+='size_t n=r.value.n;if(n>capacity){lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;*written=n;return 4;}'
    body+='if(n)memmove(out,r.value.p,n);lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;*written=n;return 0;'
+  elif payload in records:
+   # Evaluate all record members into a plain local before cleanup; publish fields only after success.
+   body+=record_type(payload)+' value={0};'
+   body+=''.join('value.m_'+f+'=r.value.m_'+f+';' for f,_ in records[payload])
+   body+='lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;'
+   body+=''.join('out->m_'+f+'=value.m_'+f+';' for f,_ in records[payload])+'return 0;'
   else:
    body+=PRIMS[payload]+' value=r.value;lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;*out=value;return 0;'
   declare('int '+prefix+'_'+name+'('+', '.join(cargs)+')',body)
  h.extend(['#ifdef __cplusplus','}','#endif','#endif'])
- return c+'\n'+'\n'.join(wrappers)+'\n','\n'.join(h)+'\n'
+ return c+'\n'+('\n'.join(c_records)+'\n' if c_records else '')+'\n'.join(wrappers)+'\n','\n'.join(h)+'\n'
 def unique(pairs):
  d={}
  for k,v in pairs:
@@ -102,7 +145,7 @@ def main(argv=None):
  from target_profile import detect,TargetError
  from portal_native_prepare import publish_absent
  from portal_core import Error as CompilerError
- p=argparse.ArgumentParser(prog='portal native export',description='Build checked C ABI exports from a trusted scalar/text Portal module.')
+ p=argparse.ArgumentParser(prog='portal native export',description='Build checked C ABI exports from a trusted Portal module (scalar/text or explicit plain records).')
  p.add_argument('source',type=Path);p.add_argument('--manifest',type=Path,required=True)
  p.add_argument('--out',type=Path,required=True);p.add_argument('--cc',default='gcc')
  a=p.parse_args(argv)
@@ -137,7 +180,8 @@ def main(argv=None):
    expected={prefix+'_'+x for x in ['abi','last_error','error_size',*manifest['exports']]}
    need(exports==expected,'unexpected exported native symbol set')
    artifacts={name:hashlib.sha256((stage/name).read_bytes()).hexdigest() for name in ('library.c','library.h',soname)}
-   receipt={'abi':1,'prefix':prefix,'exports':manifest['exports'],'target':target.triple,'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),'source_files':files,'artifacts':artifacts,'symbols':sorted(exports)}
+   receipt={'abi':manifest['abi'],'prefix':prefix,'exports':manifest['exports'],'target':target.triple,'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),'source_files':files,'artifacts':artifacts,'symbols':sorted(exports)}
+   if manifest['abi']==2:receipt['records']=manifest['records']
    (stage/'receipt.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
    publish_absent(stage,out)
   print(json.dumps(receipt,sort_keys=True));return 0

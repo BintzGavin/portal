@@ -116,12 +116,55 @@ must be valid and caller output scalars must not alias other buffers.
 Text inputs are bounded to 1 MiB. The trusted host owns authentication,
 thread scheduling and resource limits.
 
-The initial profile deliberately rejects side effects, native/foreign
-bindings, external calls, collections/records, deferred resources, and
-callbacks. The library can capture supported Portal traps and unwind its
+Both profiles deliberately reject side effects, native/foreign
+bindings, external calls, collections, deferred resources, and callbacks.
+ABI 1 excludes records; ABI 2 accepts only the explicit flat integer and Boolean
+records described below. The library can capture supported Portal traps and unwind its
 ordinary live arenas before returning. This is not OS process isolation or
 a guarantee against stack exhaustion, signals, malformed host pointers,
 hostile code, unbounded execution, or arbitrary native failure. Use the
 ordinary process boundary for untrusted programs. The supported target is
 Linux x86-64 GNU with GCC or Clang and `nm`. No external dependencies are
 installed automatically.
+
+
+### Export plain records with ABI 2
+
+A separate explicit manifest version supports caller-owned record arguments and
+checked record results. For example:
+
+```portal
+pub record Reading { channel:u32; value:i64; valid:bool; }
+pub fn echo(input:Reading)->result<Reading>{
+ return ok<Reading>(input);
+}
+```
+
+```json
+{"abi":2,"prefix":"reading","exports":["echo"],"records":["Reading"]}
+```
+
+Use the same `portal native export` command. The generated header declares
+`reading_record_Reading` and exposes a pointer-based checked function:
+
+```c
+reading_record_Reading input = {.m_channel=7,.m_value=42,.m_valid=1};
+reading_record_Reading output = {0};
+int status = reading_echo(&input, &output);
+```
+
+Record names must enumerate exactly the public record declarations in the
+root module: up to 16 records and 16 members per record. Members are fixed
+width signed/unsigned integers or Boolean bytes (0 or 1). Generated C11/C++11
+layout assertions reject incompatible struct packing. Fields are copied
+individually; no runtime record representation or ownership crosses the ABI.
+Pass valid, correctly aligned caller-owned pointers, with output storage
+separate from other inputs. On checked error, invalid shape, or a captured
+trap the output fields remain unchanged. Successful output padding has no
+specified value and must not be transmitted or compared as serialized data.
+
+The ABI receipt lists the selected record names and hashes the exact generated
+header and code. ABI 1 remains available with the original scalar/text
+contracts and generated output. Nested records, strings, floats, enums,
+opaque handles, callbacks and imported record declarations are outside ABI 2.
+These are trusted native libraries, not a process isolation boundary.

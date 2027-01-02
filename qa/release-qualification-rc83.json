@@ -1,0 +1,13 @@
+{
+  "release": "1.22.0-rc.83",
+  "baseline": "7ee4375506230c96f06b2f0d0cd9791eeb79e775",
+  "scope": "Explicit ABI2 flat public root record arguments and checked record results, Linux x86-64 GNU trusted C or Python hosts; ABI1 unchanged.",
+  "source_manifest_sha256": "4b0879cc080134b6e22992e2dbb21d4af434266aeb98c737a2141b8d7fa819c6",
+  "unsigned_source_archive_sha256": "c1ce9a593d43ace0c1ff756caa1409fc8552d5d6111c150a9369b283941ec145",
+  "native_export_module_sha256": "67fb2f4a701c0994d005de4de77f2c3a594304afb417fa275fa793d71939d769",
+  "native_hosts": "Actual two applications, GCC14.2 and Clang19.1.7 C pthread four-thread and Python ctypes tests passed on source and installed source/image profiles. Twelve negative source/manifest cases and layout checks; independent C/Python host outcomes.",
+  "ordinary_native": "GCC and Clang same-driver checked-total executable byte-identical to RC82; prior ABI1 generated C/header byte-exact; actual prior native ABI1 host, tracked cleanup, primitive widths, local imports and eight rejection controls passed.",
+  "independent": "Scoped source GO: exact independent hashes, pointer and Boolean guards, layout assertions and result copy only after runtime cleanup; no broad sandbox guarantee.",
+  "installed": "Source and image installed doctor and inventory passed; RC82\u2192RC83 upgrade, rollback RC82 and reselection RC83 verified.",
+  "deterministic_packages": true
+}
