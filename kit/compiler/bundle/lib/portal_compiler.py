@@ -40,6 +40,7 @@ import entropy_codegen
 import namespace_codegen
 import byte_codec_codegen
 import buffer_patch_codegen
+import buffer_stdout_codegen
 import reuse_codegen
 import iteration_scope
 import checked_select
@@ -520,7 +521,7 @@ def load_project(path,root,foreign=None,read_source=None):
                 for i,x in enumerate(a):
                     if ((n in ('parallel_map','parallel_read_map','parallel_try_map') and i==1) or (n=='map_accumulate' and i==4)) and x[0]=='name':args.append(('name',resolve(x[1])))
                     else:args.append(expr(x))
-                target=vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n)
+                target=vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or buffer_stdout_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n)
                 return ('call',hints.resolved_call(n,target),args)
             if k=='tcall':return ('tcall',resolve(e[1]),[ty(t) for t in e[2]],[expr(x) for x in e[3]])
             if k=='gcall':return ('gcall',e[1],ty(e[2]),[expr(x) for x in e[3]])
@@ -918,6 +919,19 @@ class Emit:
                 if args:args+=','
                 pre += [f'{TYPES[rt]} {v}={{0}};',f'{v}.ok=lt_{api}({args}&{v}.value,&{v}.error);']
                 return rt,v,pre
+            if n==map_codegen.QUALIFIED_UNORDERED or (n==map_codegen.UNORDERED and n not in self.sig):
+                if len(a)!=1:raise Error('map_keys_unordered wrong argument count')
+                mt,m,pre=self.materialize(self.expr(a[0]))
+                intmap=int_map_codegen.integer(mt)
+                if not intmap and not mt.startswith('map<'):raise Error('map_keys_unordered expects map<T>')
+                e=int_map_codegen.value(mt) if intmap else mt[4:-1];self.typecheck(mt,False)
+                if intmap:
+                    if not hasattr(self,'unordered_intmaps'):self.unordered_intmaps=set()
+                    self.unordered_intmaps.add(e)
+                    return 'vec<i64>',f'lt_gimap_keys_unordered_{e}({m})',pre
+                if not hasattr(self,'unordered_maps'):self.unordered_maps=set()
+                self.unordered_maps.add(e)
+                return 'vec<str>',f'lt_gmap_keys_unordered_{e}({m})',pre
             if n==map_codegen.QUALIFIED or (n==map_codegen.NAME and n not in self.sig):
                 if len(a)!=3:raise Error('map_range_keys wrong argument count')
                 mt,m,pre=self.materialize(self.expr(a[0]))
@@ -971,6 +985,8 @@ class Emit:
                 return environment_codegen.lower(self,n,a,TYPES,Error)
             if n==entropy_codegen.QUALIFIED or (n==entropy_codegen.NAME and n not in self.sig):
                 return entropy_codegen.lower(self,n,a,TYPES,Error)
+            if n==buffer_stdout_codegen.QUALIFIED or (n==buffer_stdout_codegen.NAME and n not in self.sig):
+                return buffer_stdout_codegen.lower(self,n,a,TYPES,Error)
             if n==buffer_patch_codegen.QUALIFIED or (n==buffer_patch_codegen.NAME and n not in self.sig):
                 return buffer_patch_codegen.lower(self,n,a,TYPES,Error)
             if n==affected.QUALIFIED or (n==affected.NAME and n not in self.sig):
@@ -1316,6 +1332,7 @@ class Emit:
         if getattr(self,'environment_used',False):c.insert(1,environment_codegen.runtime())
         if getattr(self,'entropy_used',False):c.insert(1,entropy_codegen.runtime())
         if getattr(self,'buffer_patch_used',False):c.insert(1,buffer_patch_codegen.runtime())
+        if getattr(self,'buffer_stdout_used',False):c.insert(1,buffer_stdout_codegen.runtime())
         if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False),getattr(self,'namespace_patch_used',False)))
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records) or any(x=='f32' for m in self.payload_enums.values() for x in m.values()):
             c.insert(1,'#include "float32_runtime.h"')
@@ -1403,9 +1420,9 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
                 return [f'{z}=lt_value_in(m->owner,{z});']
             return [q for f,ft in self.records.get(t,{}).items() for q in mapcopies(ft,z+'.m_'+f)]
         for e in sorted(self.maps):
-            c.extend(map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),map_fields[e],e in self.erased_maps,e in getattr(self,'range_maps',set())))
+            c.extend(map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),map_fields[e],e in self.erased_maps,e in getattr(self,'range_maps',set()),e in getattr(self,'unordered_maps',set())))
         for e in sorted(getattr(self,'intmaps',())):
-            c.extend(int_map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),intmap_fields[e],e in self.erased_intmaps,e in getattr(self,'range_intmaps',set())))
+            c.extend(int_map_codegen.emit(e,TYPES[e],''.join(mapcopies(e,'x')),intmap_fields[e],e in self.erased_intmaps,e in getattr(self,'range_intmaps',set()),e in getattr(self,'unordered_intmaps',set())))
         if self.share_values or any(op=='freeze' for op,_ in self.array_ops):
             c.insert(c.index('#include "runtime.h"')+1,pathlib.Path(__file__).resolve().with_name('value_storage.h').read_text())
         if self.array_ops:c.append(arrays.runtime(self,TYPES,Error))

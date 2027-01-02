@@ -1,0 +1,2 @@
+pub fn actual(m:map<i64>)->vec<str>{return map_keys_unordered(m);}
+pub fn send(b:buffer)->result<i64>{return buffer_stdout_write(b);}

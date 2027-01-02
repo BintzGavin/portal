@@ -107,3 +107,27 @@ existing named-worker capability allowlist.
 
 
 In an illustrative local whole-program comparison, two independent input-driven applications performed 12,007 varied vector edits. Their exact outputs agreed with independent oracles. The planner median wall time was 67.36 ms using the previous checked manual vector loop, 10.58 ms using the indexed edits and 35.00 ms using the installed Blood 0.0.30 comparator with its native vector API. The packet application measured 56.39 ms for the previous manual loop and 5.49 ms for indexed edits; no Blood packet counterpart was measured. For 137 planner edits, the respective medians were 2.82, 3.20 and 2.79 ms; small cases were startup dominated. These are fifteen randomized runs per variant including input, parsing and output. The implementations use different output buffering, so the observations do not establish general language, runtime or compiler speed superiority. Rust was not tested.
+
+## Unordered owned map key snapshots
+
+`map_keys_unordered(m: map<T>) -> vec<str>` and
+`map_keys_unordered(m: map<i64,T>) -> vec<i64>` return a fresh vector
+containing every key present at the call, exactly once, including the
+empty string and signed integer limits. No values or borrowed entry
+pointers are returned. Use it for order-independent reductions or when
+a later operation explicitly sorts the result. The enumeration order
+is unspecified and may vary with insertion, deletion, capacity,
+compiler/runtime version, or execution; never use it as a stable
+external order. `map_keys` remains sorted, and `map_range_keys` remains
+sorted and half-open.
+
+Construction scans the current hash table capacity, reserves the
+current key count, and uses the ordinary owning vector insertion path.
+It does not sort. The vector and its string keys are independent of later
+map mutation or erasure; editing the new vector does not change the map.
+An empty map returns a new empty vector. This operation is for typed
+string-key or typed i64-key maps, not the legacy fixed map spellings.
+Allocation exhaustion and representational overflow follow existing
+fatal collection allocation behavior. It is not a borrowing iterator,
+concurrent collection, or named parallel-worker feature. Normal
+lexical arena and vector-result promotion rules still apply.

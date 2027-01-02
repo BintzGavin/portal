@@ -135,3 +135,26 @@ does not grant new shared mutation or native pointer access.
 The native ordinary, typed, graph-v1 and ordinary/graph incremental routes
 on the supported GNU/Linux host use this API. Unrelated code does not
 emit the patch implementation.
+
+## Checked buffered standard output
+
+`buffer_stdout_write(b: buffer) -> result<i64>` synchronously writes the
+buffer's current bytes to stdout and flushes the C stdio stream. Success
+returns the number of bytes supplied from this buffer; an empty buffer
+still flushes pending stdout. It neither clears nor consumes the buffer.
+Embedded NUL bytes are preserved. The buffer's view is internal and is
+not retained. A stream already marked erroneous, a short write, or a
+failed flush returns an error under ordinary stdio semantics. A failure
+may already have emitted a prefix (or flushed earlier pending output):
+do not retry blindly. There is no transaction, fsync, thread ownership,
+or signal interception; a closed pipe may terminate the process with
+SIGPIPE under the host's ordinary policy. The existing program-exit
+stdout flush remains in effect and is not replaced by this call. This is
+an explicit stdio effect, unavailable in parallel workers.
+
+Use `buffer_append` and `buffer_integer` to build a bounded chunk;
+`buffer_stdout_write` checks the output boundary before the caller
+chooses to clear/reuse it. Existing `print(buffer_value(b))` already
+uses a synchronous no-copy read in direct calls, but retains its fatal
+write/flush semantics; no speed advantage is asserted over that
+existing buffered pattern. Avoid accumulating unbounded output.

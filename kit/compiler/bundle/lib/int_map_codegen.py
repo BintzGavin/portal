@@ -14,7 +14,7 @@ def parse(key,element,Error):
     if key=='i64':return typed(element)
     raise Error('map key type must be concrete str or i64')
 
-def emit(e,ct,copy,paths,erasable,ordered=False):
+def emit(e,ct,copy,paths,erasable,ordered=False,unordered=False):
     storage,assign,observe,drop=emit_policy(paths,erasable,copy)
     n='GIntMap_'+e;v='GIntEntry_'+e;f='lt_gimap_'
     fields=" I *ordered; size_t ordered_c; bool ordered_valid;" if ordered else ""
@@ -40,4 +40,6 @@ def emit(e,ct,copy,paths,erasable,ordered=False):
          f'static size_t {f}bound_{e}({n} *m,I key){{size_t lo=0,hi=m->n;while(lo<hi){{size_t mid=lo+(hi-lo)/2;if(m->ordered[mid]<key)lo=mid+1;else hi=mid;}}return lo;}}',
          f'static GVec_i64 *{f}range_{e}({n} *m,I low,I high){{GVec_i64 *v=lt_vec_new_i64();if(!m->n||low>=high)return v;{f}ordered_{e}(m);size_t lo={f}bound_{e}(m,low),hi={f}bound_{e}(m,high);for(size_t i=lo;i<hi;i++)lt_vec_push_i64(v,m->ordered[i]);return v;}}',
         ])
+    if unordered:
+        code.append(f'static GVec_i64 *{f}keys_unordered_{e}({n} *m){{GVec_i64 *v=lt_vec_new_i64();if(m->n){{v->p=lt_resize_in(v->owner,NULL,m->n,sizeof(I));v->c=m->n;}}for(size_t i=0;i<m->c;i++)if(m->used[i])lt_vec_push_i64(v,m->p[i].key);return v;}}')
     return code

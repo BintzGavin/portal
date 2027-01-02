@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.64
+# Portal source kit · 1.22.0-rc.65
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 

@@ -5,11 +5,14 @@ from map_storage import emit_policy
 
 NAME='map_range_keys'
 QUALIFIED='__m_intrinsic_'+NAME
+UNORDERED='map_keys_unordered'
+QUALIFIED_UNORDERED='__m_intrinsic_'+UNORDERED
 
 def resolve(name,local):
     if name==NAME and name not in local:return QUALIFIED
+    if name==UNORDERED and name not in local:return QUALIFIED_UNORDERED
 
-def emit(e,ct,copy,paths,erasable,ordered=False):
+def emit(e,ct,copy,paths,erasable,ordered=False,unordered=False):
  storage,assign,observe,drop=emit_policy(paths,erasable,copy)
  key='lt_map_key' if erasable else 'lt_copy_in'
  release='lt_release((void *)m->p[h].key.p);' if erasable else ''
@@ -42,4 +45,6 @@ def emit(e,ct,copy,paths,erasable,ordered=False):
    f'static size_t {f}bound_{e}({n} *m,S key){{size_t lo=0,hi=m->n;while(lo<hi){{size_t mid=lo+(hi-lo)/2;if(lt_cmp(m->ordered[mid],key)<0)lo=mid+1;else hi=mid;}}return lo;}}',
    f'static GVec_str *{f}range_{e}({n} *m,S low,S high){{GVec_str *v=lt_vec_new_str();if(!m->n||lt_cmp(low,high)>=0)return v;{f}ordered_{e}(m);size_t lo={f}bound_{e}(m,low),hi={f}bound_{e}(m,high);for(size_t i=lo;i<hi;i++)lt_vec_push_str(v,m->ordered[i]);return v;}}',
   ])
+ if unordered:
+  code.append(f'static GVec_str *{f}keys_unordered_{e}({n} *m){{GVec_str *v=lt_vec_new_str();if(m->n){{v->p=lt_resize_in(v->owner,NULL,m->n,sizeof(S));v->c=m->n;}}for(size_t i=0;i<m->c;i++)if(m->p[i].key.p)lt_vec_push_str(v,m->p[i].key);return v;}}')
  return code

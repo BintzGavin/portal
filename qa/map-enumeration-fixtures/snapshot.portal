@@ -1,0 +1,32 @@
+record Asset{label:str; count:i64;}
+fn temporary()->result<vec<str>>{
+ arena{
+  let local:map<Asset>=map_new<Asset>();
+  let b:buffer=buffer_new();for i in range(0,500){buffer_append(b,"X");}
+  buffer_append(b,"-owned");let key:str=buffer_value(b);
+  map_store(local,key,Asset("original",7));
+  map_store(local,"",Asset("empty",1));
+  map_store(local,"a\u0000z",Asset("nul",2));
+  let alias:map<Asset>=local;
+  let snapshot:vec<str>=map_keys_unordered(alias);
+  let erased:bool=map_erase(alias,key);
+  let erased2:bool=map_erase(local,"");
+  let erased3:bool=map_erase(local,"a\u0000z");
+  for i in range(0,300){map_store(local,i64_text(i),Asset("new",i));}
+  return ok<vec<str>>(snapshot);
+ }
+}
+fn main()->i64{
+ let probe:vec<str>=vec_reuse<str>();push(probe,"unrelated");
+ let r:result<vec<str>>=temporary();if !is_ok(r){return 1;}
+ let keys:vec<str>=value(r);if length(keys)!=3{return 2;}
+ sort(keys);
+ if !eq(get(keys,0),"")||len(get(keys,1))!=506||!eq(slice(get(keys,1),500,506),"-owned")||!eq(get(keys,2),"a\u0000z"){return 3;}
+ let m:map<i64,i64>=map_new<i64,i64>();let empty:vec<i64>=map_keys_unordered(m);if length(empty)!=0{return 4;}
+ map_store(m,-9223372036854775808,4);map_store(m,9223372036854775807,6);
+ let ik:vec<i64>=map_keys_unordered(m);let erased:bool=map_erase(m,-9223372036854775808);
+ for i in range(0,250){map_store(m,i,i);}
+ sort(ik);if length(ik)!=2||get(ik,0)!= -9223372036854775808||get(ik,1)!=9223372036854775807{return 5;}
+ set(keys,0,"edited");if !eq(get(probe,0),"unrelated"){return 6;}
+ print("ownership ok\n");return 0;
+}

@@ -1,0 +1,8 @@
+fn main()->i64{
+ let b:buffer=buffer_new();buffer_append(b,"A");buffer_byte(b,0);buffer_append(b,"Z");
+ let a:str=buffer_value(b);let result:result<i64>=buffer_stdout_write(b);
+ if !is_ok(result){if !eq(buffer_value(b),a){return 9;}return 4;}
+ if value(result)!=3||!eq(buffer_value(b),a){return 2;}
+ buffer_clear(b);let zero:result<i64>=buffer_stdout_write(b);if !is_ok(zero)||value(zero)!=0{return 3;}
+ return 0;
+}

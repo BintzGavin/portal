@@ -1,0 +1,10 @@
+use "lib.live" as lib;
+fn map_keys_unordered(m:map<i64>)->vec<str>{let v:vec<str>=vec_new<str>();push(v,"shadow");return v;}
+fn buffer_stdout_write(b:buffer)->result<i64>{return ok<i64>(77);}
+fn main()->i64{
+ let m:map<i64>=map_new<i64>();map_store(m,"original",3);
+ if !eq(get(map_keys_unordered(m),0),"shadow")||!eq(get(lib::actual(m),0),"original"){return 1;}
+ let b:buffer=buffer_new();buffer_append(b,"import ok\n");
+ if value(buffer_stdout_write(b))!=77||value(lib::send(b))!=10{return 2;}
+ return 0;
+}
