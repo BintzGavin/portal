@@ -140,6 +140,7 @@ def protocol(argv=None):
  p.add_argument('--preview',action='store_true',help='direct graph session builds and reuse to .portal/preview/NAME')
  p.add_argument('--graph-full',action='store_true',help='resident graph-v1 monolithic builds with validated reuse')
  p.add_argument('--events',action='store_true',help='opt in to Linux local change notifications for --graph-full')
+ p.add_argument('--generated-reuse',action='store_true',help='experimental exact generated-C/native artifact reuse after fresh graph validation')
  p.add_argument('--graph-incremental',action='store_true',help='graph-v1 projects only, reuse verified project and profile builds')
  p.add_argument('--roots',type=int,choices=range(1,5),help='stage --keep-build roots before tests with 1..4 isolated compiler workers')
  p.add_argument('--jobs',type=int,choices=range(1,9),help='parallel graph compiler limit, default 1')
@@ -159,6 +160,7 @@ def protocol(argv=None):
  if a.preview and not (a.graph_full or a.graph_incremental):p.error('--preview requires --graph-full or --graph-incremental')
  if a.graph_full and a.graph_incremental:p.error('choose one graph backend')
  if a.events and (not a.graph_full or a.revalidate):p.error('--events needs --graph-full without --revalidate')
+ if a.generated_reuse and (not a.graph_full or a.revalidate or a.events or a.keep_build):p.error('--generated-reuse needs --graph-full without --events, --revalidate or --keep-build')
  if a.jobs is not None and not a.graph_incremental:p.error('--jobs requires --graph-incremental')
  if a.object_dir is not None and (not a.graph_incremental or a.revalidate):
   p.error('object-dir requires --graph-incremental without --revalidate')
@@ -172,7 +174,7 @@ def protocol(argv=None):
    from portal_full import FullSession
    session=FullSession(session,a.cc or 'gcc',a.revalidate,
                        16 if a.cache_entries is None else a.cache_entries,
-                       8192 if a.cache_kib is None else a.cache_kib,a.events)
+                       8192 if a.cache_kib is None else a.cache_kib,a.events,a.generated_reuse)
   if a.graph_incremental:
    from portal_warm import GraphSession
    session=GraphSession(session,a.cc or 'gcc',a.revalidate,

@@ -1,0 +1,48 @@
+{
+  "release": "1.22.0-rc.79",
+  "baseline": "4a326dc94407239bf226978c1b1e60eaac1de526",
+  "scope": "Explicit deterministic stock Linux GNU GCC and Clang trusted resident graph-full native artifact reuse; default unchanged.",
+  "source_manifest_sha256": "67af96af3c1875d54ceb0bc6e3d5499fa00c6c4a77f8b9895ef8c6a4a01aac02",
+  "unsigned_source_archive_sha256": "10607feb4e9d636814e26ad4f6fa035517ed25986c132768c2a90d81b7f6b21c",
+  "programs": 6,
+  "matched_requests": 184,
+  "exact_status_and_executable_pairs": 92,
+  "generated_reuse_events": 56,
+  "equivalent_edit_pairs": 44,
+  "invalid_source_refusals": 24,
+  "real_output_integrity_and_flags_controls": "12 candidate corrupt output rebuilds, 12 candidate optimization-change rebuilds; exact source hit and fresh session miss retained. New local include shadow causes actual build failure, old output unchanged, restore builds correctly.",
+  "median_ms": {
+    "gcc": {
+      "equivalent": {
+        "base": 252.4710504999348,
+        "candidate": 116.53897749965836
+      },
+      "live_change": {
+        "base": 270.5383659999825,
+        "candidate": 271.97439749988916
+      },
+      "invalid_dead": {
+        "base": 16.393704500387685,
+        "candidate": 16.409124999881897
+      }
+    },
+    "clang-19": {
+      "equivalent": {
+        "base": 397.9508980000901,
+        "candidate": 132.31797100024778
+      },
+      "live_change": {
+        "base": 345.210563999899,
+        "candidate": 424.398280999867
+      },
+      "invalid_dead": {
+        "base": 17.862377500023285,
+        "candidate": 17.294645000220044
+      }
+    }
+  },
+  "installed": "Matched GCC source and Clang local image; actual application oracles, two active-shard gzip oracles, managed upgrade/rollback/reselection.",
+  "independent_source_review": "Scoped GO for deterministic stock toolchains; exact fresh frontend and preprocessor plus dependency/path/driver/output verification.",
+  "two_unsigned_packages_byte_identical": true,
+  "receipt_sha256": "874e5c6bc3f804c2f9d044ef68592064be9216cddcc27e0f1a9934b5c5af6440"
+}

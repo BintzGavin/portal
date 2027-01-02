@@ -76,12 +76,12 @@ class Guard:
             return False
 
 
-from portal_receipts import sha
+from portal_receipts import sha,identity
 
 class FullSession(GraphSession):
     monolithic = True
 
-    def __init__(self, base, cc, revalidate, entries, kib, events):
+    def __init__(self, base, cc, revalidate, entries, kib, events, generated_reuse=False):
         super().__init__(base, cc, revalidate, entries, kib)
         self.requested = cc
         self.events = events
@@ -90,6 +90,8 @@ class FullSession(GraphSession):
         self.reused = False
         self.last = None
         self.hits = 0
+        self.generated_reuse=generated_reuse
+        self.generated_hits=0
         if events:
             self.sdk_guard.arm(self.sdk_files, self.sdk_files)
             super().verify_sdk()
@@ -99,8 +101,10 @@ class FullSession(GraphSession):
             super().verify_sdk()
 
     def info(self):
-        return dict(**self.results.info(), executable_reused=self.reused, event_hits=self.hits,
+        result=dict(**self.results.info(), executable_reused=self.reused, event_hits=self.hits,
                     file_watches=self.sdk_guard.count+self.native_guard.count)
+        if self.generated_reuse:result['generated_hits']=self.generated_hits
+        return result
 
     def check_native(self, entry):
         obs = self.last[1] if self.last and self.last[0] == entry.native else entry.unpack()
@@ -166,6 +170,9 @@ class FullSession(GraphSession):
             data = self.journal.read()
             if data and not result.stderr:
                 observed = json.loads(data)
+                if observed.get('generated_reused'):
+                    self.reused=True
+                    self.generated_hits+=1
                 out = root/layout_names.cache(root)/self.base.output_dir.rsplit('/',1)[-1]/json.loads(observed['inputs'])[0]
                 if result.stdout == ('Built '+str(out.relative_to(root))+'\n').encode():
                     self.results.commit(key, source, observed, out, keep_image=False)
@@ -194,6 +201,71 @@ class FullSession(GraphSession):
                 self.journal.flush()
         return SimpleNamespace(returncode=status)
 
+    def generated_proof(self, base, flags, source):
+        """Extra native preprocessor check for explicit generated reuse."""
+        if source.stat().st_size > 2*1024*1024:
+            return None
+        # Keep actual C driver/target/optimization/include flags. Omit
+        # link-only arguments; those remain bound in the native profile.
+        ppflags=[f for f in flags if f!='-s' and not f.startswith('-Wl,')]
+        env=dict(os.environ,TMPDIR=str(source.parent))
+        try:
+            p=subprocess.run([*base,*ppflags,'-E','-P'],capture_output=True,env=env)
+            if p.returncode or p.stderr or len(p.stdout)>16*1024*1024:
+                return None
+            return dict(c=sha(source),pp=hashlib.sha256(p.stdout).hexdigest(),
+                        environment=hashlib.sha256(json.dumps(dict(os.environ),sort_keys=True,separators=(',',':')).encode()).hexdigest())
+        except (OSError,ValueError,subprocess.SubprocessError):
+            return None
+
+    def try_generated(self, proof, profile, output):
+        """Re-stage a previously compiled identical native input, never a
+        source result. The ordinary build transaction still publishes it."""
+        previous=self.previous
+        if proof is None or not previous or previous.get('generated')!=proof:
+            return False
+        if previous.get('compiler',[])[:4]!=profile:
+            return False
+        created=False;accepted=False
+        try:
+            paths=previous['paths'];hashes,headers=previous['dependencies']
+            if not paths or not headers or not hashes or not same(paths):
+                return False
+            # Exact content of every recorded native dependency, not merely
+            # the headers. Existing resolved/search path stamps catch shadows.
+            if any(sha(p)!=h for p,h in hashes.items()):
+                return False
+            name,mode=json.loads(previous['inputs'])
+            if name!=output.name or type(mode) is not int or not mode&0o100 or mode&0o7000:
+                return False
+            old=output.parent.parent/name
+            fd=os.open(old,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+            with os.fdopen(fd,'rb') as inp:
+                st=os.fstat(inp.fileno())
+                if not stat.S_ISREG(st.st_mode) or stat.S_IMODE(st.st_mode)!=mode:
+                    return False
+                h=hashlib.sha256()
+                with output.open('xb') as dst:
+                    created=True
+                    while True:
+                        chunk=inp.read(1024*1024)
+                        if not chunk:break
+                        h.update(chunk);dst.write(chunk)
+                    if h.hexdigest()!=previous['output']:
+                        return False
+                    os.fchmod(dst.fileno(),mode)
+                if identity(old)!=[st.st_dev,st.st_ino,st.st_mode,st.st_size,st.st_mtime_ns,st.st_ctime_ns] or not same(paths):
+                    return False
+            self.current.update(paths=paths,compiler=previous['compiler'],
+                                dependencies=previous['dependencies'],generated=proof,generated_reused=True)
+            accepted=True
+            return True
+        except (OSError,TypeError,KeyError,ValueError,AttributeError):
+            return False
+        finally:
+            if created and not accepted:
+                output.unlink(missing_ok=True)
+
     def observe(self, base, flags, output, links, source, target):
         """Trace the real monolithic compile and link. Never trust an incomplete scan."""
         from incremental import dependency_paths
@@ -202,6 +274,11 @@ class FullSession(GraphSession):
             self.current['cacheable'] = False
             subprocess.run(command,check=True)
             return
+        if self.generated_reuse:
+            proof=self.generated_proof(base,flags,source)
+            profile=[target.triple,[arg for arg in base if arg!=str(source)],flags,links]
+            if self.try_generated(proof,profile,output):return
+            if proof is not None:self.current['generated']=proof
         dep = source.with_suffix('.d')
         extra = ['-MD','-MF',str(dep),'-MT','lt_dependency_graph','-Wl,-t']
         result = subprocess.run(command+extra, stdout=subprocess.PIPE,

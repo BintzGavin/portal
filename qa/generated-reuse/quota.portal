@@ -1,0 +1,44 @@
+fn bad(reason:str)->i64{print(format("error:{}\n",reason));return 2;}
+fn valid_decimal(s:str,signed:bool)->bool{
+    let n:i64=len(s);if n==0{return false;}
+    var at:i64=0;
+    if signed&&byte(s,0)==45{at=1;}
+    if n-at<1||n-at>7{return false;}
+    if n-at>1&&byte(s,at)==48{return false;}
+    for i in range(at,n){let c:i64=byte(s,i);if c<48||c>57{return false;}}
+    return true;
+}
+fn valid_name(s:str)->bool{
+    let n:i64=len(s);if n<1||n>16{return false;}
+    for i in range(0,n){let c:i64=byte(s,i);
+        if !((c>=48&&c<=57)||(c>=65&&c<=90)||(c>=97&&c<=122)||c==95){return false;}}
+    return true;
+}
+fn main()->i64{
+    if argc()<2||argc()>1002{return bad("usage");}
+    let cap:str=arg(1);if !valid_decimal(cap,false){return bad("limit");}
+    let lim:i64=value(parse_i64(cap));if lim>1000000{return bad("limit");}
+    let values:map<i64>=map_new<i64>();let names:vec<str>=vec_new<str>();
+    var total:i64=0;
+    for i in range(2,argc()){
+        let s:str=arg(i);let sep:i64=find_byte(s,0,len(s),58);
+        if sep==len(s){return bad("argument");}
+        let name:str=slice(s,0,sep);let raw:str=slice(s,sep+1,len(s));
+        if !valid_name(name)||!valid_decimal(raw,true){return bad("argument");}
+        let delta:i64=value(parse_i64(raw));
+        if delta< -1000000||delta>1000000{return bad("argument");}
+        let old:result<i64>=map_find(values,name);
+        var prior:i64=0;
+        if is_ok(old){prior=value(old);}else{
+            if length(names)==128{return bad("names");}
+            push(names,name);
+        }
+        let now:i64=prior+delta;let next:i64=total+delta;
+        if now<0||next<0{return bad("underflow");}
+        if now>1000000||next>lim{return bad("capacity");}
+        map_store(values,name,now);total=next;
+    }
+    print(format("ok total={}\n",total));
+    for i in range(0,length(names)){let name:str=get(names,i);print(format("{}={}\n",name,value(map_find(values,name))));}
+    return 0;
+}

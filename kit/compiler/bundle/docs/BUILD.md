@@ -46,3 +46,27 @@ A cold build or common ABI edit can require many native C translation units to p
 The ordinary complete dependency scan and object inputs are retained. The profile uses distinctly keyed native objects. Header dependencies are checked for changed bytes before and after precompiled-header preparation; an observed change fails closed before publishing objects. Exact cache hits and fewer than four missing objects do not prepare a header. Unknown, script or overridden toolchains, context-sensitive generated or dependency macros, oversize artifacts, unqualified drivers, prepared native, existing reachable-prototype mode, shared/resident builds and parallel jobs fall back to ordinary compilation. If native artifact preparation fails or a compiler does not accept its use, the original native source and flags are used. The artifact is limited to 32 MiB, exists only during that build, and is removed by the existing temporary-directory lifecycle.
 
 On 16 independent paired local application cohorts, the median elapsed-time ratios versus ordinary incremental compilation were 0.723 for cold builds and 0.749 for common-layout rebuilds; exact warm, body-only edit and restored-cache ratios were 1.078, 1.017 and 1.007. All measured output and native artifact comparisons matched. These measurements are scoped to the qualified Linux x86-64 drivers and workloads; there is no universal build or runtime speed claim. Defaults remain unchanged. The profile is not combined with reachable-prototype pruning or parallel native jobs.
+
+## Experimental resident native artifact identity reuse
+
+`portal build-session --graph-full --generated-reuse` (with the existing
+SDK/workspace arguments) is an explicit Linux GNU development profile.
+On a source edit, the ordinary complete Portal frontend still runs,
+including all type, ownership, effect and closed-program validation.
+Only if the resulting generated C and native preprocessor output exactly
+match a previously successful native build, compiler/target/flags/link
+profile, environment and complete observed native dependency contents
+and search-path identities match, and the previous local executable
+bytes/mode match, may the existing atomic build stage re-use that executable.
+The profile never reuses a failed source check or a different C program.
+
+This is not a semantic AST cache and does not skip validation. It may
+help comments, whitespace, local refactors or edits to dead closed-program
+functions. Changed live generated code always builds natively. The
+extra preprocessor pass and complete dependency content checks add cost
+to misses, so this is not a default throughput promise. The existing
+same-source receipt reuse remains unchanged. The profile is resident,
+single-writer with ordinary deterministic stock GCC or Clang (not custom wrappers or plugins), no native binding, no debug, without --events or
+--revalidate; no cross-project or hermetic artifact cache. Existing bounded receipt
+limits apply. The status field generated_hits is cumulative within the
+opt-in session. No additional platform claim.

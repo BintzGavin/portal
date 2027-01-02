@@ -59,6 +59,7 @@ class Results:
         fields = ['compiler', 'dependencies', 'paths']
         if 'prepared' in observed:
             fields.append('prepared')
+        if 'generated' in observed:fields.append('generated')
         native = encode({k: observed[k] for k in fields})
         charge = (512 + len(os.fsencode(key[0])) + len(key[1]) + len(source)
                   + len(observed['inputs']) + len(observed['output']))
