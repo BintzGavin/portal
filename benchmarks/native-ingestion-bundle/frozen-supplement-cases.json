@@ -1,0 +1,30 @@
+[
+  {
+    "task": "ingest",
+    "name": "ingest-leading-zero",
+    "rc": 0,
+    "input_sha": "b5ec17c8fe1cd1985d4c9dbfebe602b040281af0262394e1a7815cd5e00ae659",
+    "oracle_sha": "ecf62e58bd1e64231c6db09ca152bb99ddbe1f74094e16582a7bfc4ea1e21aa6"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-numeric-overflow",
+    "rc": 2,
+    "input_sha": "2044b4dc60ee17e3c562d776b182ff84557123f9e72a8f0c0f048fcfb116a555",
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-exact-cap",
+    "rc": 0,
+    "input_sha": "749bc26057a3af658ccda7cb8879ce06b8727ef3270a1ef33b51431c7cead9ac",
+    "oracle_sha": "bd9511f0b81e9daee5622b7125a3c8b49507d159665dce6f4141132312d23142"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-over-cap",
+    "rc": 2,
+    "input_sha": "1803af8b5f046b2cf6a3bf4fec08c6ffde2de3fc9c2b28653183fd0ecfd31b94",
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

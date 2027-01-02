@@ -1,0 +1,5 @@
+Package {
+ name: "bundle_inspect"
+ entry: "bundle_inspect.main"
+ caps: [.Fs, .Env, .Stdio]
+}

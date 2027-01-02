@@ -1,0 +1,204 @@
+[
+  {
+    "case": "bundle-large",
+    "samples": [
+      {
+        "total_cpu_ms": 12.377286,
+        "checksum_cpu_ms": 10.643423
+      },
+      {
+        "total_cpu_ms": 12.187474,
+        "checksum_cpu_ms": 10.38301
+      },
+      {
+        "total_cpu_ms": 12.047745,
+        "checksum_cpu_ms": 10.467248
+      },
+      {
+        "total_cpu_ms": 12.300472,
+        "checksum_cpu_ms": 10.611205
+      },
+      {
+        "total_cpu_ms": 11.416274,
+        "checksum_cpu_ms": 9.988019
+      },
+      {
+        "total_cpu_ms": 12.314032,
+        "checksum_cpu_ms": 10.699118
+      },
+      {
+        "total_cpu_ms": 12.378088,
+        "checksum_cpu_ms": 10.947025
+      },
+      {
+        "total_cpu_ms": 11.415864,
+        "checksum_cpu_ms": 9.982253
+      },
+      {
+        "total_cpu_ms": 12.186183,
+        "checksum_cpu_ms": 10.521575
+      },
+      {
+        "total_cpu_ms": 11.86919,
+        "checksum_cpu_ms": 10.443611
+      },
+      {
+        "total_cpu_ms": 12.891884,
+        "checksum_cpu_ms": 11.089968
+      },
+      {
+        "total_cpu_ms": 12.449725,
+        "checksum_cpu_ms": 10.901234
+      },
+      {
+        "total_cpu_ms": 12.740059,
+        "checksum_cpu_ms": 10.69029
+      },
+      {
+        "total_cpu_ms": 15.965705,
+        "checksum_cpu_ms": 14.100402
+      },
+      {
+        "total_cpu_ms": 12.772786,
+        "checksum_cpu_ms": 10.677254
+      },
+      {
+        "total_cpu_ms": 12.273903,
+        "checksum_cpu_ms": 10.788583
+      },
+      {
+        "total_cpu_ms": 12.472748,
+        "checksum_cpu_ms": 10.515209
+      },
+      {
+        "total_cpu_ms": 12.791424,
+        "checksum_cpu_ms": 11.138927
+      },
+      {
+        "total_cpu_ms": 11.58698,
+        "checksum_cpu_ms": 10.079039
+      },
+      {
+        "total_cpu_ms": 12.513119,
+        "checksum_cpu_ms": 10.859986
+      },
+      {
+        "total_cpu_ms": 12.420631,
+        "checksum_cpu_ms": 10.42297
+      },
+      {
+        "total_cpu_ms": 12.613108,
+        "checksum_cpu_ms": 10.681628
+      },
+      {
+        "total_cpu_ms": 11.89632,
+        "checksum_cpu_ms": 10.022906
+      }
+    ],
+    "median": {
+      "total_cpu_ms": 12.377286,
+      "checksum_cpu_ms": 10.643423
+    }
+  },
+  {
+    "case": "bundle-exact-cap",
+    "samples": [
+      {
+        "total_cpu_ms": 19.172044,
+        "checksum_cpu_ms": 16.47491
+      },
+      {
+        "total_cpu_ms": 17.144412,
+        "checksum_cpu_ms": 15.620378
+      },
+      {
+        "total_cpu_ms": 17.400854,
+        "checksum_cpu_ms": 15.880291
+      },
+      {
+        "total_cpu_ms": 16.863171,
+        "checksum_cpu_ms": 15.506037
+      },
+      {
+        "total_cpu_ms": 17.625489,
+        "checksum_cpu_ms": 16.107189
+      },
+      {
+        "total_cpu_ms": 17.286995,
+        "checksum_cpu_ms": 15.57251
+      },
+      {
+        "total_cpu_ms": 16.952686,
+        "checksum_cpu_ms": 15.435717
+      },
+      {
+        "total_cpu_ms": 17.697186,
+        "checksum_cpu_ms": 15.628744
+      },
+      {
+        "total_cpu_ms": 18.571038,
+        "checksum_cpu_ms": 17.130951
+      },
+      {
+        "total_cpu_ms": 23.276631,
+        "checksum_cpu_ms": 20.567299
+      },
+      {
+        "total_cpu_ms": 23.608686,
+        "checksum_cpu_ms": 16.922338
+      },
+      {
+        "total_cpu_ms": 18.233305,
+        "checksum_cpu_ms": 16.552363
+      },
+      {
+        "total_cpu_ms": 17.410118,
+        "checksum_cpu_ms": 15.882923
+      },
+      {
+        "total_cpu_ms": 28.200591,
+        "checksum_cpu_ms": 20.351249
+      },
+      {
+        "total_cpu_ms": 21.111529,
+        "checksum_cpu_ms": 19.425918
+      },
+      {
+        "total_cpu_ms": 20.813737,
+        "checksum_cpu_ms": 17.845764
+      },
+      {
+        "total_cpu_ms": 23.877182,
+        "checksum_cpu_ms": 21.36596
+      },
+      {
+        "total_cpu_ms": 19.235438,
+        "checksum_cpu_ms": 17.610377
+      },
+      {
+        "total_cpu_ms": 20.495285,
+        "checksum_cpu_ms": 18.432444
+      },
+      {
+        "total_cpu_ms": 21.956345,
+        "checksum_cpu_ms": 19.733121
+      },
+      {
+        "total_cpu_ms": 20.496078,
+        "checksum_cpu_ms": 18.844055
+      },
+      {
+        "total_cpu_ms": 18.547102,
+        "checksum_cpu_ms": 16.882668
+      },
+      {
+        "total_cpu_ms": 19.437479,
+        "checksum_cpu_ms": 17.128199
+      }
+    ],
+    "median": {
+      "total_cpu_ms": 19.172044,
+      "checksum_cpu_ms": 16.922338
+    }
+  }
+]

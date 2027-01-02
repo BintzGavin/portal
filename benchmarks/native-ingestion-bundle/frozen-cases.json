@@ -1,0 +1,494 @@
+[
+  {
+    "task": "ingest",
+    "name": "ingest-empty",
+    "rc": 0,
+    "args": [
+      "s0.txt"
+    ],
+    "hashes": {
+      "s0.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "aliases": [],
+    "oracle_sha": "32b27d00547883cd4aa513866bed8320ac07f647fb84f5a47ab8c67d77dd0d67"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-small",
+    "rc": 0,
+    "args": [
+      "s0.txt",
+      "s1.txt",
+      "s2.txt"
+    ],
+    "hashes": {
+      "s0.txt": "2bceb263b6801b3b51b2c3b0071ec65383a4413ba114e1a008911c40de79f47b",
+      "s1.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "s2.txt": "5a7bee7820e75e3a1431dc772e8e4c9bf319ebfb789ab8a99f22b1e68a76f7bd"
+    },
+    "aliases": [],
+    "oracle_sha": "63bdbe1090aed2da7237e0f62250b8fde0d9f4dbb660a80317d17cda9388b100"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-dense",
+    "rc": 0,
+    "args": [
+      "s0.txt",
+      "s1.txt",
+      "s2.txt",
+      "s3.txt",
+      "s4.txt",
+      "s5.txt",
+      "s6.txt",
+      "s7.txt",
+      "s8.txt",
+      "s9.txt",
+      "s10.txt",
+      "s11.txt"
+    ],
+    "hashes": {
+      "s0.txt": "22638ffd42591cb0e57999e97c05414d7f39b82a549e4bf9d50d7808ae827b57",
+      "s1.txt": "5131d7bb309f9e2918d45c9ac116ca928974e177144c6eac84f13747411082fa",
+      "s2.txt": "7382a01546ed7cfee5046b75917ee800b23853f9ece7c4dba3b928e8a5bedb81",
+      "s3.txt": "c609821b2f2f777aba2d22c62f8172164978a8a81d698733dfeab4ec00fc16b7",
+      "s4.txt": "b9374a44a1a0bc2e42d43eef2fe10b4ffa15f0342fd812952c3728fb3b5d7786",
+      "s5.txt": "b00d9316abfa237dce468debf4b50075aff130770c81db6ba31dff4e3431643a",
+      "s6.txt": "a69bf610ebb4d47f90f2c95045550ea89a3cfd00aa22c82539dcc5907d031105",
+      "s7.txt": "24769af76c645fec9032d02411accf14d99c751b3a01f772a6ccf565cb9db3e0",
+      "s8.txt": "3af92ed19f307f92d27ace9c94d6a5d60087d9f91ec001d0aa5c161d322a7910",
+      "s9.txt": "3308206bb2b3129e93aca9d4c142d699f3f4ca7c5861a76d79317f7c4675a11c",
+      "s10.txt": "61ffd5b9070054b2584b7829da991b53ad0052c87ef47cbbb6aee567700c7989",
+      "s11.txt": "fe4c10cf944368f118bad40d5df18abbf3506ba7c8c3822c1ac008d1e25c5a17"
+    },
+    "aliases": [],
+    "oracle_sha": "eca4b33804fa5f633577af07c7318c778f5047957055d3b20d5883f58e3ee60a"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-skew",
+    "rc": 0,
+    "args": [
+      "s0.txt",
+      "s1.txt",
+      "s2.txt",
+      "s3.txt",
+      "s4.txt",
+      "s5.txt",
+      "s6.txt",
+      "s7.txt"
+    ],
+    "hashes": {
+      "s0.txt": "c1e0e0f8c4b8f3ebb087d144834e20dabb67cdacacc4dba61fd1c47d5dfd0907",
+      "s1.txt": "2337f859b32e9b581cc3ea8f7c04bc9a6f8377690a8a7ca1620736f7396c4a82",
+      "s2.txt": "6f49852e773461f013ec43c829f65d3c8946fb412faebef7772b0e447638d533",
+      "s3.txt": "27027404b6f0e4a70c5fa2300fb7919797480a9776152faa09ba06e5941448ba",
+      "s4.txt": "49402cc1e4ba6a868c04ad83143be182339f80ca3e5d52e8781ec5facf7ab7ba",
+      "s5.txt": "c0a5edfe43cc66df0d80874da9ecb8c294c33e0669aaab8ba416ae0d01f30304",
+      "s6.txt": "826acf1c1a6e4e111cfe88ec15fc7b4ea592e58a978eb1671fc9508e961f2507",
+      "s7.txt": "4930e4ef2a2eac10f9d59f30789c8d67d7b81dedb52c1497393d99c3e75febdb"
+    },
+    "aliases": [],
+    "oracle_sha": "06ac783f70734f249a4c7219ff3f90fc7bccba97ac3690fa8ed7d4c4106caaff"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-boundary",
+    "rc": 0,
+    "args": [
+      "s0.txt"
+    ],
+    "hashes": {
+      "s0.txt": "ed772490961faad137f11d9f9b62f50efd1b59d74677c9259ee6610d24f0e81f"
+    },
+    "aliases": [],
+    "oracle_sha": "bca79e0df7ebc0ce7a334fd55ad0a1d17fe33b0bd73096bf8e803a1a983aae86"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-no-final",
+    "rc": 0,
+    "args": [
+      "s0.txt"
+    ],
+    "hashes": {
+      "s0.txt": "84167f3b1cb6350d0db48e8d4359175ac376d7900c0be135719d10287e1f8db7"
+    },
+    "aliases": [],
+    "oracle_sha": "44f417677d7332b8ba854c79ec7942996ad48fa005c4cd81dd3f688905e389e3"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-duplicate-path",
+    "rc": 0,
+    "args": [
+      "s0.txt",
+      "s0.txt"
+    ],
+    "hashes": {
+      "s0.txt": "41912244554878bbf7e5d2229e643eae81197531648d2e687302682e5fdf92e7",
+      "s1.txt": "41912244554878bbf7e5d2229e643eae81197531648d2e687302682e5fdf92e7"
+    },
+    "aliases": [],
+    "oracle_sha": "c57888cdb31b7053470d38f128ca2da87f39611c6be6ba00827b2ca110b3129d"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-blank",
+    "rc": 2,
+    "args": [
+      "s0.txt",
+      "s1.txt"
+    ],
+    "hashes": {
+      "s0.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "s1.txt": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-plus",
+    "rc": 2,
+    "args": [
+      "s0.txt",
+      "s1.txt"
+    ],
+    "hashes": {
+      "s0.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "s1.txt": "2be5b899a1b7fe4a747baeb088f0b554b89c67772af1a62dbb8b6b890e5e85aa"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-range",
+    "rc": 2,
+    "args": [
+      "s0.txt",
+      "s1.txt"
+    ],
+    "hashes": {
+      "s0.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "s1.txt": "65d4fffab71d99994a126b515ae8855626532ae187e884c9a42414deb8c57481"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-utf8",
+    "rc": 2,
+    "args": [
+      "s0.txt",
+      "s1.txt"
+    ],
+    "hashes": {
+      "s0.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "s1.txt": "6f79fb6332d3d9ca1c2bab7506d20bc092b80467975abe84ce34de43d82ad140"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-oversize",
+    "rc": 2,
+    "args": [
+      "s0.txt",
+      "s1.txt"
+    ],
+    "hashes": {
+      "s0.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "s1.txt": "876fbdd267730e38f4e0da493fb926377fec85fa02e5e83e0c9be04475ab0a4f"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-crlf",
+    "rc": 2,
+    "args": [
+      "s0.txt",
+      "s1.txt"
+    ],
+    "hashes": {
+      "s0.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "s1.txt": "df4e26a04a444901b95afef44e4a96cfae34690fff2ad2c66389c70079cdff2b"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-missing",
+    "rc": 2,
+    "args": [
+      "s0.txt",
+      "missing.txt"
+    ],
+    "hashes": {
+      "s0.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "ingest",
+    "name": "ingest-symlink",
+    "rc": 2,
+    "args": [
+      "link.txt"
+    ],
+    "hashes": {
+      "s0.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "aliases": [
+      [
+        "link.txt",
+        "s0.txt"
+      ]
+    ],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-empty",
+    "rc": 0,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "1396235cdbd76f56c1ac32704364ff91ebf0750aec6fdf1f42ea80a070d963c1"
+    },
+    "aliases": [],
+    "oracle_sha": "7211c62d76813b69817274b10e7a5d8956621ebf7edb35d8d22245ed2f8c7c2a"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-small",
+    "rc": 0,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "f86a139c8b2b34afd032662a873f8956a2811a3238c10762235c3004acc05b3c"
+    },
+    "aliases": [],
+    "oracle_sha": "e3c27a574a4e8bc1e3d686296dd91992e044f61e79ac3f933591124547b2c0a2"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-large",
+    "rc": 0,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "789a6d64d288f7f82d685d8d7e57ecfcf3215564737a3be28b9f2f430020d66f"
+    },
+    "aliases": [],
+    "oracle_sha": "2cc301e36d8b5725741d693d04e6e046e0c9a42a69e4e17d0a7ce32179a59a7e"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-maxcount",
+    "rc": 0,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "a325402a385b0b712752948bdf572f5ecfe54f1c6c51e1604f444417aae464df"
+    },
+    "aliases": [],
+    "oracle_sha": "b544000d8bcc26cec84456849f7121038400ccb448206b2e51bec2403e289049"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-maxpayload",
+    "rc": 0,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "1327ee45155014d39cf7a22a74efab76bca420f27e5b44a283bfca1753b4bc92"
+    },
+    "aliases": [],
+    "oracle_sha": "5ad45077ed144d534fdbb7fffef4405b601f0b0d637e00ea0147bfcc4b56ddd9"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-magic",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "1c52554802b8cb7a7701d698e38e03590f17ff19ba683d154c13ba30e4d3014f"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-short",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "7731f220a74dfff94bf535be82eded2592bdbe1e0a4bef871d607af4163e6991"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-count",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "0956593a26a67808b0f405248bdac73ae568eef3ecebac23875202b7938ff26a"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-truncated-table",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "4c8893752d733fc97d612900db655071d9bbfc46c31e5bcd6f93c660eb5e5e23"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-truncated-payload",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "3ee3716a784d2d8f5da8106081087a31c7d51c6696f2c35f10223923577c1fe4"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-trailing",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "bce53daa7e2e2c580dad6844b27692edfc6eb391d8f8a6bb198c4853699ce9ab"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-checksum",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "81109d667cfa45a7f05facda8f2d2923e627b03640f52f79daa2ea1132363ea6"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-duplicate",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "3b6805f837822c2ae2ca4141c566c9cb2c56df3e5e199a6ae8cc7761e46fbfa6"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-overlap",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "71cfbcacf30958b20c61ab64a17ea4def48fe1fac4f88f71d92180b525b6e68e"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-offset-max",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "8efd1873085a4a33e3a0ce668cb19ce1e22b25a2a53c8e839a0f5772bb2bc3ef"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-length-max",
+    "rc": 2,
+    "args": [
+      "bundle.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "6cbf0dcd4a996a2094972ad39470a69335600b13f61cfbb8d8c42d21f65ca950"
+    },
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-symlink",
+    "rc": 2,
+    "args": [
+      "link.bin"
+    ],
+    "hashes": {
+      "bundle.bin": "843f1e426bfe01c2efcab9d5bfec7c450a7b7e597ec6ff508264cff78361ffc7"
+    },
+    "aliases": [
+      [
+        "link.bin",
+        "bundle.bin"
+      ]
+    ],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "task": "bundle",
+    "name": "bundle-missing",
+    "rc": 2,
+    "args": [
+      "missing.bin"
+    ],
+    "hashes": {},
+    "aliases": [],
+    "oracle_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

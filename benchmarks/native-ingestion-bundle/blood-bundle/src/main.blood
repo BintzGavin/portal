@@ -1,0 +1,31 @@
+namespace bundle_inspect;
+struct Entry{size:u64,checksum:u64}
+struct Invalid{}
+fn word(data:[u8],at:u64)->u64{
+ std.bytes.load_u32_le(data,at).to_u64()
+}
+fn inspect(data:[u8])->str fails {Invalid}{
+ if data.len()<8||data[0]!=67||data[1]!=66||data[2]!=88||data[3]!=49{fail Invalid{}};
+ let count=word(data,4);if count>4096||8+16*count>data.len(){fail Invalid{}};
+ let entries:Map<u64,Entry>=Map.new();let cursor=8+16*count;let total=0u64;
+ for i in 0..count{
+  let at=8+16*i;let id=word(data,at);let pos=word(data,at+4);let n=word(data,at+8);let check=word(data,at+12);
+  if pos!=cursor||n>65536||n>data.len()-cursor||entries.contains(id){fail Invalid{}};
+  let a=1u64;let b=0u64;
+  for j in pos..(pos+n){a=(a+data[j].to_u64())%65521;b=(b+a)%65521};
+  if b*65536+a!=check{fail Invalid{}};
+  entries.insert(id,Entry{size:n,checksum:check});cursor=cursor+n;total=total+n
+ };
+ if cursor!=data.len(){fail Invalid{}};
+ let keys=entries.keys();keys.sort();let output=std.text.Builder.new();
+ for id in keys{let row=try{entries.get(id)?}catch{std.NotFound{..}=>fail Invalid{}};output.push_str("${id}\t${row.size}\t${row.checksum}\n")};
+ output.push_str("TOTAL\t${count}\t${total}\n");output.finish()
+}
+pub fn main()->u8 needs {std.sys.Fs,std.sys.Env,std.sys.Stdio}{
+ let args=std.os.args();if args.len()!=1{return 1};
+ try{
+  let raw=std.sys.Fs.read_regular_bounded_nofollow(args[0],4194304)?;
+  let report=inspect(raw.view_of())?;
+  std.sys.Stdio.write_out(report)?;0
+ }catch{std.sys.IoError{..}=>2,Invalid{}=>2}
+}

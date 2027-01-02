@@ -1,0 +1,37 @@
+{
+  "portal_version": "1.22.0-rc.67",
+  "portal_public_commit": "d869b3912a5ec2fb25451b6036407058937a2764",
+  "blood_version": "0.0.30 (#b47e811c, store vintage #0a10e4f8)",
+  "toolchain_sha256": {
+    "blood": "40aa10632fa7fbcbbbd40fef9c830db6f9e4e7b67546ec5d76a7f82db5a077d4",
+    "blood-0.0.30-linux-x86_64.tar.gz": "634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab",
+    "clang": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
+    "portal_bundle_SHA256SUMS": "ee0bca512c5d76ec23d81cbd1f994b64c71526811346be2728168d8451b6f17b"
+  },
+  "portal_driver": "GCC 14.2.0",
+  "blood_driver": "Debian clang 19.1.7 (3+b1)",
+  "os": "Linux x86_64 GNU",
+  "blood_threads": 4,
+  "blood_build_jobs": 1,
+  "compiler_opt": "O2",
+  "blood_lto": "off",
+  "build_repetitions": 3,
+  "runtime_repetitions": 21,
+  "clean_build_native_invocations": 468,
+  "notes": [
+    "Fresh local Blood DB and cache for every build; installed standard archive retained. OS cache not flushed.",
+    "Tree RSS summed sampled descendants, may double count shared pages. Runtime peak RSS via child wait4.",
+    "Results are for two synthetic applications, not a language-wide performance claim."
+  ],
+  "first_attempts": {
+    "portal": {
+      "ingest": "first build and native outputs passed",
+      "bundle": "first build passed, valid small bundle exited 2 due read_chunk request exceeding 1 MiB; app-only correction to bounded buffer_read_chunk loop"
+    },
+    "blood": {
+      "ingest": "compiler rejected missing Scheduler package capability; added explicit capability",
+      "bundle": "compiler rejected unchecked Map.get NotFound; caught failure"
+    }
+  },
+  "python_version": "3.12.16"
+}

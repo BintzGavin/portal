@@ -1,0 +1,26 @@
+namespace shard_ingest;
+struct Summary{ok:bool,count:i64,sum:i64,low:i64,high:i64}
+fn bad()->Summary{Summary{ok:false,count:0,sum:0,low:0,high:0}}
+fn collect(path:str)->Summary needs {std.sys.Fs}{
+ let raw=try{std.sys.Fs.read_regular_bounded_nofollow(path,262144)?}catch{std.sys.IoError{..}=>{return bad()}};
+ let data=raw.view_of();let i=0u64;let count=0i64;let sum=0i64;let low=0i64;let high=0i64;
+ while i<data.len(){
+  let negative=false;if data[i]==45{negative=true;i=i+1};
+  let n=0i64;let digits=0u64;
+  while i<data.len()&&data[i]!=10{
+   let b=data[i];if b<48||b>57{return bad()};n=n*10+b.to_i64()-48;digits=digits+1;if n>1000000{return bad()};i=i+1
+  };
+  if digits==0{return bad()};if negative{n= -n};if count==0||n<low{low=n};if count==0||n>high{high=n};
+  count=count+1;sum=sum+n;if i<data.len(){i=i+1}
+ };
+ Summary{ok:true,count,sum,low,high}
+}
+pub fn main()->u8 needs {std.sys.Fs,std.sys.Env,std.sys.Stdio}{
+ let args=std.os.args();if args.len()<1||args.len()>16{return 1};
+ let stats=provide {std.tasks.PoolTasks}{std.tasks.par_map(args,collect)};
+ for r in stats{if !r.ok{return 2}};
+ let output=std.text.Builder.new();let count=0i64;let sum=0i64;
+ for i in 0..stats.len(){let q=stats[i];output.push_str("${i}\t${q.count}\t${q.sum}\t${q.low}\t${q.high}\n");count=count+q.count;sum=sum+q.sum};
+ output.push_str("TOTAL\t${count}\t${sum}\n");
+ try{std.sys.Stdio.write_out(output.finish())?;0}catch{std.sys.IoError{..}=>2}
+}

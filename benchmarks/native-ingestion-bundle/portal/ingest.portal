@@ -1,0 +1,31 @@
+record Summary{count:i64;sum:i64;low:i64;high:i64;}
+fn collect(path:str)->result<Summary>{
+ let reader:reader=try_open_regular(path)?;
+ let raw:result<str>=read_chunk(reader,262145);
+ let closed:result<i64>=reader_close(reader);
+ if !is_ok(raw)||!is_ok(closed){return err<Summary>("read failed");}
+ let text:str=value(raw);if len(text)>262144{return err<Summary>("input limit");}
+ var i:i64=0;var count:i64=0;var sum:i64=0;var low:i64=0;var high:i64=0;
+ while i<len(text){
+  var negative:bool=false;if byte(text,i)==45{negative=true;i=i+1;}
+  var n:i64=0;var digits:i64=0;
+  while i<len(text)&&byte(text,i)!=10{
+   let b:i64=byte(text,i);if b<48||b>57{return err<Summary>("bad reading");}
+   n=n*10+b-48;digits=digits+1;if n>1000000{return err<Summary>("reading range");}i=i+1;
+  }
+  if digits==0{return err<Summary>("empty reading");}
+  if negative{n= -n;}if count==0||n<low{low=n;}if count==0||n>high{high=n;}
+  count=count+1;sum=sum+n;if i<len(text){i=i+1;}
+ }
+ return ok<Summary>(Summary(count,sum,low,high));
+}
+fn main()->i64{
+ if argc()<2||argc()>17{return 1;}
+ let paths:vec<str>=vec_new<str>();for i in range(1,argc()){push(paths,arg(i));}
+ let stats:vec<Summary>=vec_new<Summary>();
+ let result:result<i64>=parallel_try_map(paths,collect,4,0,stats);
+ if !is_ok(result)||length(stats)!=length(paths){return 2;}
+ let out:buffer=buffer_new();var count:i64=0;var sum:i64=0;
+ for i in range(0,length(stats)){let q:Summary=get(stats,i);buffer_integer(out,i);buffer_append(out,"\t");buffer_integer(out,q.count);buffer_append(out,"\t");buffer_integer(out,q.sum);buffer_append(out,"\t");buffer_integer(out,q.low);buffer_append(out,"\t");buffer_integer(out,q.high);buffer_append(out,"\n");count=count+q.count;sum=sum+q.sum;}
+ buffer_append(out,"TOTAL\t");buffer_integer(out,count);buffer_append(out,"\t");buffer_integer(out,sum);buffer_append(out,"\n");let written:result<i64>=buffer_stdout_write(out);if !is_ok(written){return 2;}return 0;
+}

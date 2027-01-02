@@ -1,0 +1,86 @@
+[
+  {
+    "lang": "portal",
+    "task": "ingest",
+    "case": "directory",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "portal",
+    "task": "ingest",
+    "case": "fifo",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "portal",
+    "task": "ingest",
+    "case": "dangling",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "blood",
+    "task": "ingest",
+    "case": "directory",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "blood",
+    "task": "ingest",
+    "case": "fifo",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "blood",
+    "task": "ingest",
+    "case": "dangling",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "portal",
+    "task": "bundle",
+    "case": "directory",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "portal",
+    "task": "bundle",
+    "case": "fifo",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "portal",
+    "task": "bundle",
+    "case": "dangling",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "blood",
+    "task": "bundle",
+    "case": "directory",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "blood",
+    "task": "bundle",
+    "case": "fifo",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  },
+  {
+    "lang": "blood",
+    "task": "bundle",
+    "case": "dangling",
+    "rc": 2,
+    "within_timeout_seconds": 3
+  }
+]

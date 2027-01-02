@@ -1,0 +1,42 @@
+[
+  {
+    "lang": "portal",
+    "case": "ingest-leading-zero",
+    "rc": 0
+  },
+  {
+    "lang": "blood",
+    "case": "ingest-leading-zero",
+    "rc": 0
+  },
+  {
+    "lang": "portal",
+    "case": "ingest-numeric-overflow",
+    "rc": 2
+  },
+  {
+    "lang": "blood",
+    "case": "ingest-numeric-overflow",
+    "rc": 2
+  },
+  {
+    "lang": "portal",
+    "case": "bundle-exact-cap",
+    "rc": 0
+  },
+  {
+    "lang": "blood",
+    "case": "bundle-exact-cap",
+    "rc": 0
+  },
+  {
+    "lang": "portal",
+    "case": "bundle-over-cap",
+    "rc": 2
+  },
+  {
+    "lang": "blood",
+    "case": "bundle-over-cap",
+    "rc": 2
+  }
+]

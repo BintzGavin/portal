@@ -1,0 +1,5 @@
+Package {
+ name: "shard_ingest"
+ entry: "shard_ingest.main"
+ caps: [.Fs, .Env, .Stdio, .Scheduler]
+}

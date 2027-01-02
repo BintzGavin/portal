@@ -1,0 +1,150 @@
+[
+  {
+    "case": "ingest-empty",
+    "rc": 0
+  },
+  {
+    "case": "ingest-small",
+    "rc": 0
+  },
+  {
+    "case": "ingest-dense",
+    "rc": 0
+  },
+  {
+    "case": "ingest-skew",
+    "rc": 0
+  },
+  {
+    "case": "ingest-boundary",
+    "rc": 0
+  },
+  {
+    "case": "ingest-no-final",
+    "rc": 0
+  },
+  {
+    "case": "ingest-duplicate-path",
+    "rc": 0
+  },
+  {
+    "case": "ingest-blank",
+    "rc": 2
+  },
+  {
+    "case": "ingest-plus",
+    "rc": 2
+  },
+  {
+    "case": "ingest-range",
+    "rc": 2
+  },
+  {
+    "case": "ingest-utf8",
+    "rc": 2
+  },
+  {
+    "case": "ingest-oversize",
+    "rc": 2
+  },
+  {
+    "case": "ingest-crlf",
+    "rc": 2
+  },
+  {
+    "case": "ingest-missing",
+    "rc": 2
+  },
+  {
+    "case": "ingest-symlink",
+    "rc": 2
+  },
+  {
+    "case": "bundle-empty",
+    "rc": 0
+  },
+  {
+    "case": "bundle-small",
+    "rc": 0
+  },
+  {
+    "case": "bundle-large",
+    "rc": 0
+  },
+  {
+    "case": "bundle-maxcount",
+    "rc": 0
+  },
+  {
+    "case": "bundle-maxpayload",
+    "rc": 0
+  },
+  {
+    "case": "bundle-magic",
+    "rc": 2
+  },
+  {
+    "case": "bundle-short",
+    "rc": 2
+  },
+  {
+    "case": "bundle-count",
+    "rc": 2
+  },
+  {
+    "case": "bundle-truncated-table",
+    "rc": 2
+  },
+  {
+    "case": "bundle-truncated-payload",
+    "rc": 2
+  },
+  {
+    "case": "bundle-trailing",
+    "rc": 2
+  },
+  {
+    "case": "bundle-checksum",
+    "rc": 2
+  },
+  {
+    "case": "bundle-duplicate",
+    "rc": 2
+  },
+  {
+    "case": "bundle-overlap",
+    "rc": 2
+  },
+  {
+    "case": "bundle-offset-max",
+    "rc": 2
+  },
+  {
+    "case": "bundle-length-max",
+    "rc": 2
+  },
+  {
+    "case": "bundle-symlink",
+    "rc": 2
+  },
+  {
+    "case": "bundle-missing",
+    "rc": 2
+  },
+  {
+    "case": "ingest-leading-zero",
+    "rc": 0
+  },
+  {
+    "case": "ingest-numeric-overflow",
+    "rc": 2
+  },
+  {
+    "case": "bundle-exact-cap",
+    "rc": 0
+  },
+  {
+    "case": "bundle-over-cap",
+    "rc": 2
+  }
+]

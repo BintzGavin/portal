@@ -1,0 +1,30 @@
+record Entry{id:i64;size:i64;checksum:i64;}
+fn inspect(path:str)->result<vec<Entry>>{
+ let file:reader=try_open_regular(path)?;let data:buffer=buffer_new();var used:i64=0;
+ while used<=4194304{
+  var ask:i64=4194305-used;if ask>1048576{ask=1048576;}
+  let wrote:result<i64>=buffer_read_chunk(data,file,ask);if !is_ok(wrote){return err<vec<Entry>>("read failed");}
+  let amount:i64=value(wrote);used=used+amount;if amount==0{break;}
+ }
+ let closed:result<i64>=reader_close(file);if !is_ok(closed)||used>4194304{return err<vec<Entry>>("input limit");}
+ let text:str=buffer_take(data);
+ if len(text)<8||!eq(slice(text,0,4),"CBX1"){return err<vec<Entry>>("header");}
+ let count:i64=read_u32_le(text,4)?;if count>4096||8+16*count>len(text){return err<vec<Entry>>("table");}
+ let rows:vec<Entry>=vec_new<Entry>();let seen:map<i64,i64>=map_new<i64,i64>();var cursor:i64=8+16*count;
+ for i in range(0,count){
+  let at:i64=8+16*i;let id:i64=read_u32_le(text,at)?;let pos:i64=read_u32_le(text,at+4)?;let n:i64=read_u32_le(text,at+8)?;let check:i64=read_u32_le(text,at+12)?;
+  if pos!=cursor||n>65536||n>len(text)-cursor||!map_add(seen,id,1){return err<vec<Entry>>("entry");}
+  var a:i64=1;var b:i64=0;
+  for j in range(pos,pos+n){a=(a+byte(text,j))%65521;b=(b+a)%65521;}
+  if b*65536+a!=check{return err<vec<Entry>>("checksum");}
+  push(rows,Entry(id,n,check));cursor=cursor+n;
+ }
+ if cursor!=len(text){return err<vec<Entry>>("trailing bytes");}
+ sort(rows,"id");return ok<vec<Entry>>(rows);
+}
+fn main()->i64{
+ if argc()!=2{return 1;}let result:result<vec<Entry>>=inspect(arg(1));if !is_ok(result){return 2;}
+ let rows:vec<Entry>=value(result);let out:buffer=buffer_new();var total:i64=0;
+ for i in range(0,length(rows)){let r:Entry=get(rows,i);buffer_integer(out,r.id);buffer_append(out,"\t");buffer_integer(out,r.size);buffer_append(out,"\t");buffer_integer(out,r.checksum);buffer_append(out,"\n");total=total+r.size;}
+ buffer_append(out,"TOTAL\t");buffer_integer(out,length(rows));buffer_append(out,"\t");buffer_integer(out,total);buffer_append(out,"\n");let written:result<i64>=buffer_stdout_write(out);if !is_ok(written){return 2;}return 0;
+}
