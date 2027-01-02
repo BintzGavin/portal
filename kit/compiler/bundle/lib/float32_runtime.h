@@ -21,8 +21,8 @@ static float lt_f32_div(float a,float b){float out;S err;if(!lt_try_f32_div(a,b,
 static bool lt_parse_f32(S s,float *out,S *err){
  if(!lt_decimal_lexeme(s)){*err=lt_s("invalid f32 decimal",sizeof("invalid f32 decimal")-1);return false;}
  if(s.n==SIZE_MAX){*err=lt_s("f32 decimal too long",sizeof("f32 decimal too long")-1);return false;}
- char *z=lt_alloc(s.n+1);memcpy(z,s.p,s.n);z[s.n]=0;
- char *end;float x=strtof(z,&end);bool consumed=end==z+s.n;lt_release(z);
+ char small[128];char *z=s.n<sizeof small?small:lt_alloc(s.n+1);memcpy(z,s.p,s.n);z[s.n]=0;
+ char *end;float x=strtof(z,&end);bool consumed=end==z+s.n;if(z!=small)lt_release(z);
  if(!consumed){*err=lt_s("invalid f32 decimal",sizeof("invalid f32 decimal")-1);return false;}
  return lt_f32_checked(x,out,err);
 }

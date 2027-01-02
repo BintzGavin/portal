@@ -1,0 +1,22 @@
+fn main()->i64{
+ if argc()!=2{return 2;}
+ let opened:result<reader>=try_open_regular(arg(1));if !is_ok(opened){return 2;}
+ let input:reader=value(opened);var accepted:i64=0;var rejected:i64=0;var positive:i64=0;var balance:i64=0;var weighted:i64=0;var done:bool=false;
+ while !done{arena{
+  let line:result<str>=read_line(input);if !is_ok(line){return 3;}
+  if len(value(line))==0{done=true;}else{
+   let fields:vec<str>=split_whitespace(value(line));
+   if length(fields)!=3{rejected=rejected+1;}else{
+    let id:result<i64>=parse_i64(get(fields,0));let measured:result<f64>=parse_f64(get(fields,1));let expected:result<f64>=parse_f64(get(fields,2));
+    if !is_ok(id)||!is_ok(measured)||!is_ok(expected){rejected=rejected+1;}else{
+     let quarter:result<i64>=f64_to_i64((value(measured)-value(expected))*4.0);
+     if !is_ok(quarter){rejected=rejected+1;}else{
+      accepted=accepted+1;balance=balance+value(quarter);weighted=weighted+value(id)*value(quarter);if value(quarter)>0{positive=positive+1;}
+     }
+    }
+   }
+  }
+ }}
+ let closed:result<i64>=reader_close(input);if !is_ok(closed){return 5;}
+ print_i64(accepted);print(" ");print_i64(rejected);print(" ");print_i64(positive);print(" ");print_i64(balance);print(" ");print_i64(weighted);print("\n");return 0;
+}

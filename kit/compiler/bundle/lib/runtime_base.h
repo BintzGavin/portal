@@ -226,8 +226,8 @@ static bool lt_decimal_lexeme(S s){
 static bool lt_parse_f64(S s,F *out,S *err){
  if(!lt_decimal_lexeme(s)){*err=lt_s("invalid f64 decimal",sizeof("invalid f64 decimal")-1);return false;}
  if(s.n==SIZE_MAX){*err=lt_s("f64 decimal too long",sizeof("f64 decimal too long")-1);return false;}
- char *z=lt_alloc(s.n+1);memcpy(z,s.p,s.n);z[s.n]=0;
- char *end;F x=strtod(z,&end);bool consumed=end==z+s.n;lt_release(z);
+ char small[128];char *z=s.n<sizeof small?small:lt_alloc(s.n+1);memcpy(z,s.p,s.n);z[s.n]=0;
+ char *end;F x=strtod(z,&end);bool consumed=end==z+s.n;if(z!=small)lt_release(z);
  if(!consumed){*err=lt_s("invalid f64 decimal",sizeof("invalid f64 decimal")-1);return false;}
  return lt_f64_checked(x,out,err);
 }

@@ -1,0 +1,114 @@
+{
+  "release": "1.22.0-rc.73",
+  "scope": "Linux x86-64 GNU, existing supported native decimal conversion; GCC and Clang source and local image",
+  "source_manifest_sha256": "afa039c14b6180253f78de652236e5e9a8100879716ae39fbd0b7cdd6fa8785f",
+  "unsigned_source_package_sha256": "49d0c50a9e3ccf8adcac48f7459b4721238a472fcd1cc6b614548c272f966d33",
+  "direct_native_controls_per_profile_driver": 330,
+  "installed_profiles": 2,
+  "drivers": 2,
+  "actual_application_oracles_per_profile_driver": 24,
+  "legacy_binary32_json_cases_per_mode": 77,
+  "legacy_modes": 3,
+  "tracked_large_allocations": {
+    "telemetry": [
+      600011,
+      203733
+    ],
+    "reconciliation": [
+      598436,
+      200883
+    ]
+  },
+  "tracked_blocks_readers": 0,
+  "timing": {
+    "runs": 240,
+    "method": "fresh native processes, warm OS cache, randomized paired order, per-child wait4 CPU/RSS; frozen fixtures",
+    "groups": [
+      {
+        "driver": "gcc",
+        "app": "telemetry",
+        "size": "5003",
+        "baseline_wall_ms": 2.338,
+        "candidate_wall_ms": 2.237,
+        "baseline_cpu_ms": 2.192,
+        "candidate_cpu_ms": 2.118,
+        "binary_bytes": 22840
+      },
+      {
+        "driver": "gcc",
+        "app": "telemetry",
+        "size": "200003",
+        "baseline_wall_ms": 64.824,
+        "candidate_wall_ms": 59.55,
+        "baseline_cpu_ms": 62.552,
+        "candidate_cpu_ms": 59.212,
+        "binary_bytes": 22840
+      },
+      {
+        "driver": "gcc",
+        "app": "reconciliation",
+        "size": "5003",
+        "baseline_wall_ms": 1.911,
+        "candidate_wall_ms": 1.857,
+        "baseline_cpu_ms": 1.748,
+        "candidate_cpu_ms": 1.739,
+        "binary_bytes": 18728
+      },
+      {
+        "driver": "gcc",
+        "app": "reconciliation",
+        "size": "200003",
+        "baseline_wall_ms": 41.021,
+        "candidate_wall_ms": 36.447,
+        "baseline_cpu_ms": 40.568,
+        "candidate_cpu_ms": 36.182,
+        "binary_bytes": 18728
+      },
+      {
+        "driver": "clang",
+        "app": "telemetry",
+        "size": "5003",
+        "baseline_wall_ms": 2.209,
+        "candidate_wall_ms": 2.165,
+        "baseline_cpu_ms": 2.083,
+        "candidate_cpu_ms": 2.067,
+        "binary_bytes": 22840
+      },
+      {
+        "driver": "clang",
+        "app": "telemetry",
+        "size": "200003",
+        "baseline_wall_ms": 61.363,
+        "candidate_wall_ms": 56.887,
+        "baseline_cpu_ms": 61.018,
+        "candidate_cpu_ms": 56.439,
+        "binary_bytes": 22840
+      },
+      {
+        "driver": "clang",
+        "app": "reconciliation",
+        "size": "5003",
+        "baseline_wall_ms": 1.935,
+        "candidate_wall_ms": 1.743,
+        "baseline_cpu_ms": 1.803,
+        "candidate_cpu_ms": 1.556,
+        "binary_bytes": 18728
+      },
+      {
+        "driver": "clang",
+        "app": "reconciliation",
+        "size": "200003",
+        "baseline_wall_ms": 38.423,
+        "candidate_wall_ms": 36.165,
+        "baseline_cpu_ms": 38.031,
+        "candidate_cpu_ms": 35.803,
+        "binary_bytes": 18728
+      }
+    ]
+  },
+  "independent_source_review": "GO; grammar, native conversion, locale, finite checks and long region fallback unchanged; no new TU state",
+  "native_existing_f32_json_float_wire_shards": "passed",
+  "managed_lifecycle": "upgrade RC72, rollback, reselect and native oracle passed",
+  "two_unsigned_packages": "byte-identical, all five expected files verified",
+  "general_speed_claim": null
+}

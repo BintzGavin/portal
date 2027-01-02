@@ -1,0 +1,21 @@
+record Reading { id:i64; level:f32; target:f64; }
+fn main()->i64{
+ if argc()!=2{return 2;}
+ let opened:result<reader>=try_open_regular(arg(1));if !is_ok(opened){return 2;}
+ let input:reader=value(opened);var ok_count:i64=0;var rejected:i64=0;var alerts:i64=0;var alert_ids:i64=0;var negzero:i64=0;var done:bool=false;
+ while !done{arena{
+  let line:result<str>=read_line(input);if !is_ok(line){return 3;}
+  if len(value(line))==0{done=true;}else{
+   let decoded:result<Reading>=json_decode<Reading>(value(line));
+   if !is_ok(decoded){rejected=rejected+1;}else{
+    let row:Reading=value(decoded);let level:result<f64>=f32_to_f64(row.level);
+    if !is_ok(level){return 4;}
+    ok_count=ok_count+1;
+    if row.level==0f32&&f32_signbit(row.level){negzero=negzero+1;}
+    if value(level)>row.target{alerts=alerts+1;alert_ids=alert_ids+row.id;}
+   }
+  }
+ }}
+ let closed:result<i64>=reader_close(input);if !is_ok(closed){return 5;}
+ print_i64(ok_count);print(" ");print_i64(rejected);print(" ");print_i64(alerts);print(" ");print_i64(alert_ids);print(" ");print_i64(negzero);print("\n");return 0;
+}
