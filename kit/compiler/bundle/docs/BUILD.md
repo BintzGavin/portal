@@ -168,3 +168,26 @@ header and code. ABI 1 remains available with the original scalar/text
 contracts and generated output. Nested records, strings, floats, enums,
 opaque handles, callbacks and imported record declarations are outside ABI 2.
 These are trusted native libraries, not a process isolation boundary.
+
+
+### Link a static native archive
+
+To link Portal code into an ordinary C or C++ application without a separate
+Portal shared library, select the static output format:
+
+```sh
+portal native export quote.portal --manifest exports.json --out native-quote --format static --cc gcc
+cc -std=c11 -I native-quote host.c native-quote/libquote.a -pthread -o host
+```
+
+The static output contains the position-independent archive `libquote.a`,
+the same generated header and C, and a receipt identifying the single compiled
+object member and its SHA-256. The same ABI 1 or ABI 2 manifest, status and
+caller-owned buffer contracts apply. Use distinct symbol prefixes for separate
+libraries in the same application. Link the archive after the consumer source
+or object. The target is Linux x86-64 GNU with local `ar` and `nm`.
+
+The archive can be linked into an application's own shared bridge; Python
+ctypes loads that bridge, not the archive file directly. This does not request
+a fully static libc executable. Without `--format static`, the original
+shared library output and receipt remain unchanged.

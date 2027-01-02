@@ -1,0 +1,13 @@
+{
+  "release": "1.22.0-rc.84",
+  "baseline": "97dd643e8454289e63b274ecc4eb8abad1f9794c",
+  "scope": "Explicit native --format static option, position-independent GNU archive, trusted ABI1 and ABI2 host modules on Linux x86-64 GNU. No fully static libc or same-prefix coexistence guarantee.",
+  "source_manifest_sha256": "c3cbc0e40b5169181947ca179a0b58e942d8bcc14fa147ce851f5d35483d6a57",
+  "unsigned_source_archive_sha256": "3ffff529a34b6895107bd3870c8ae9d5eed23c70f2c76f44f2722160bf03a709",
+  "native_export_module_sha256": "3bd7cc02fa140a6133c7aa5ed3694fcd7a7177afc523fff90d4bd5cb730aa307",
+  "native_hosts": "Actual three native modules, ABI1/2 with GCC14.2 and Clang19.1.7: deterministic same-input archive creation, direct C/C++ links, library-local TLS, Python ctypes application shared bridge, member/hash/symbol and failure controls. Source and both installed profiles passed.",
+  "ordinary_native": "Existing shared output/receipt C/header exact, actual previous ABI1 and ABI2 native QA passed, same-driver ordinary checked-total executables byte identical.",
+  "independent": "Scoped source GO with six independently identical C and header pairs and existing destination/invalid option refusal; no hostile execution guarantee.",
+  "installed": "Source and image installed doctor/inventory passed; RC83 upgrade to RC84, rollback and reselect verified.",
+  "deterministic_packages": true
+}

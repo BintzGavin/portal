@@ -148,6 +148,7 @@ def main(argv=None):
  p=argparse.ArgumentParser(prog='portal native export',description='Build checked C ABI exports from a trusted Portal module (scalar/text or explicit plain records).')
  p.add_argument('source',type=Path);p.add_argument('--manifest',type=Path,required=True)
  p.add_argument('--out',type=Path,required=True);p.add_argument('--cc',default='gcc')
+ p.add_argument('--format',choices=('shared','static'),default='shared',help='shared ELF library (default) or PIC static archive')
  a=p.parse_args(argv)
  try:
   # Explicit native target and fresh output identity. No shell invocation.
@@ -168,20 +169,42 @@ def main(argv=None):
    return b.decode('utf-8')
   lib=Path(__file__).resolve().parent
   c,h=generate(lib,source,src,manifest,read_source)
-  prefix=manifest['prefix'];soname='lib'+prefix+'.so'
+  prefix=manifest['prefix'];soname='lib'+prefix+('.a' if a.format=='static' else '.so')
   with tempfile.TemporaryDirectory(prefix='.portal-native-export-',dir=parent) as temp:
    stage=Path(temp)/'result';stage.mkdir()
    (stage/'library.c').write_text(c);(stage/'library.h').write_text(h)
-   cmd=[cc,'-std=c11','-Werror=return-type','-Werror=implicit-function-declaration','-O2','-fPIC','-fvisibility=hidden','-shared','-Wl,-z,defs','-pthread',*target.link_flags,'-I',str(lib),str(stage/'library.c'),'-o',str(stage/soname)]
-   subprocess.run(cmd,capture_output=True,check=True,timeout=120)
-   nm=shutil.which('nm');need(nm is not None,'nm is required to check exported native symbols')
-   sym=subprocess.run([nm,'-D','--defined-only',str(stage/soname)],capture_output=True,text=True,check=True,timeout=15)
-   exports={line.split()[-1] for line in sym.stdout.splitlines() if line.strip()}
+   nm=None;static_proof=None
+   if a.format=='shared':
+    cmd=[cc,'-std=c11','-Werror=return-type','-Werror=implicit-function-declaration','-O2','-fPIC','-fvisibility=hidden','-shared','-Wl,-z,defs','-pthread',*target.link_flags,'-I',str(lib),str(stage/'library.c'),'-o',str(stage/soname)]
+    subprocess.run(cmd,capture_output=True,check=True,timeout=120)
+    nm=shutil.which('nm');need(nm is not None,'nm is required to check exported native symbols')
+    sym=subprocess.run([nm,'-D','--defined-only',str(stage/soname)],capture_output=True,text=True,check=True,timeout=15)
+    exports={line.split()[-1] for line in sym.stdout.splitlines() if line.strip()}
+   else:
+    ar=shutil.which('ar');need(ar is not None,'ar is required for static native exports')
+    nm=shutil.which('nm');need(nm is not None,'nm is required to check exported native symbols')
+    obj=Path(temp)/'library.o'
+    cmd=[cc,'-std=c11','-Werror=return-type','-Werror=implicit-function-declaration','-O2','-fPIC','-fvisibility=hidden','-fno-ident','-ffunction-sections','-fdata-sections','-pthread','-I',str(lib),'-c',str(stage/'library.c'),'-o',str(obj)]
+    subprocess.run(cmd,capture_output=True,check=True,timeout=120)
+    sym=subprocess.run([nm,'-g','--defined-only','--format=posix',str(obj)],capture_output=True,text=True,check=True,timeout=15)
+    exports={line.split()[0] for line in sym.stdout.splitlines() if line.strip()}
+    subprocess.run([ar,'rcsD',str(stage/soname),str(obj)],capture_output=True,check=True,timeout=120)
+    members=subprocess.run([ar,'t',str(stage/soname)],capture_output=True,text=True,check=True,timeout=15).stdout.splitlines()
+    need(members==['library.o'],'unexpected static archive members')
+    archived=subprocess.run([ar,'p',str(stage/soname),'library.o'],capture_output=True,check=True,timeout=15).stdout
+    need(archived==obj.read_bytes(),'static archive member differs from compiled object')
+    # Link every member in isolation, without stripping or section collection, to catch unresolved runtime dependencies.
+    probe=Path(temp)/'link-proof.so'
+    subprocess.run([cc,'-shared','-Wl,-z,defs','-pthread','-Wl,--whole-archive',str(stage/soname),'-Wl,--no-whole-archive','-o',str(probe)],capture_output=True,check=True,timeout=120)
+    psym=subprocess.run([nm,'-D','--defined-only',str(probe)],capture_output=True,text=True,check=True,timeout=15)
+    need({line.split()[-1] for line in psym.stdout.splitlines() if line.strip()}==exports,'static archive link exports differ from object')
+    static_proof={'format':'static','archive_member':'library.o','archive_member_sha256':hashlib.sha256(archived).hexdigest(),'link_flags':['-pthread']}
    expected={prefix+'_'+x for x in ['abi','last_error','error_size',*manifest['exports']]}
    need(exports==expected,'unexpected exported native symbol set')
    artifacts={name:hashlib.sha256((stage/name).read_bytes()).hexdigest() for name in ('library.c','library.h',soname)}
    receipt={'abi':manifest['abi'],'prefix':prefix,'exports':manifest['exports'],'target':target.triple,'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),'source_files':files,'artifacts':artifacts,'symbols':sorted(exports)}
    if manifest['abi']==2:receipt['records']=manifest['records']
+   if static_proof is not None:receipt.update(static_proof)
    (stage/'receipt.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
    publish_absent(stage,out)
   print(json.dumps(receipt,sort_keys=True));return 0

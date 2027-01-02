@@ -3,8 +3,18 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.83.** [Native qualification](qa/release-qualification-rc83.json) and [actual C/Python host test](qa/native-record-export/run.py) cover the explicit ABI2 plain record export profile on Linux x86-64 GNU. Source bundle manifest SHA-256: `4b0879cc080134b6e22992e2dbb21d4af434266aeb98c737a2141b8d7fa819c6`.
+**Current recorded release: 1.22.0-rc.84.** [Native qualification](qa/release-qualification-rc84.json) and [actual static archive host tests](qa/native-static-export/run.py) cover explicit native static library output on Linux x86-64 GNU. Source bundle manifest SHA-256: `c3cbc0e40b5169181947ca179a0b58e942d8bcc14fa147ce851f5d35483d6a57`.
 <!-- END CURRENT RELEASE PROOF -->
+
+`portal native export --format static` emits a conventional deterministic position-independent archive with a single compiled member, generated C and header, and receipt hashing exact source, manifest, member, artifacts and symbols. The default shared output and ABI1/ABI2 contracts remain unchanged. Use unique prefixes when linking multiple libraries; this is not a fully static libc or arbitrary-code sandbox.
+
+Actual GCC and Clang C/C++ native applications linked the archives directly. Two different libraries retained separate TLS error state, recovered after checked traps, and linked into a Python ctypes-loadable application bridge. Member identity, symbol and strict full-archive link checks, repeated deterministic archives and failed publication controls passed. Both installed profiles passed, and earlier actual ABI1/ABI2 host suites and same-driver ordinary executable comparisons remained unchanged. Independent source review gave scoped GO.
+
+Managed upgrade, rollback and reselection passed; two identical unsigned source archives SHA-256 `3ffff529a34b6895107bd3870c8ae9d5eed23c70f2c76f44f2722160bf03a709`.
+
+### Previous RC83 qualification
+
+**Previous recorded release: 1.22.0-rc.83.** [Native qualification](qa/release-qualification-rc83.json) and [actual C/Python host test](qa/native-record-export/run.py) cover the explicit ABI2 plain record export profile on Linux x86-64 GNU. Source bundle manifest SHA-256: `4b0879cc080134b6e22992e2dbb21d4af434266aeb98c737a2141b8d7fa819c6`.
 
 ABI2 accepts only explicitly listed flat public root records with fixed-width integer and Boolean members. Generated C11/C++11 layout assertions and caller-owned pointer arguments/results use memberwise conversion; no Portal record layout is exposed. Invalid shape, checked error and captured trap leave record outputs untouched. ABI1 remains unchanged.
 
