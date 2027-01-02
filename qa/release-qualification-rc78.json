@@ -1,0 +1,18 @@
+{
+  "release": "1.22.0-rc.78",
+  "baseline": "37f799c2924f4faa82984debd7dfc024cdf49651",
+  "scope": "Linux GNU, bounded single-member streaming gzip, optional native zlib; no new platform or universal performance claim.",
+  "source_manifest_sha256": "c4826377dd2556efe321d4da87a36abb913406aaae4a0b31a3745a0a33118198",
+  "unsigned_source_archive_sha256": "cd25b7672eb7f9d405b37c5afa28b3a1cfcc481552717e488a40a364dcc35349",
+  "candidate_native_builds": 12,
+  "candidate_native_exact_and_negative_controls": 174,
+  "installed_profiles": 2,
+  "installed_native_builds": 24,
+  "installed_exact_and_negative_controls": 348,
+  "direct_native": "GCC and Clang + ASan/UBSan, 253 controls each plus lifecycle/fault; zero tracked blocks/readers; LeakSanitizer not available under ptrace.",
+  "legacy_and_discovery": "9 identical generated-C controls, 9 invalid ownership/worker controls, effects discovery; 6 installed legacy gzip reader controls.",
+  "shards": "Audited closure 47c7115ad28d85e7dfdbd58854710af57b7a03e41c0597723f039c92457566ed; GCC source and Clang image active 3 shards, independent inflate oracle, reuse all 3, include override fallback.",
+  "managed_upgrade_rollback_reselection": "passed",
+  "independent_source_review": "GO",
+  "two_unsigned_packages_byte_identical": true
+}

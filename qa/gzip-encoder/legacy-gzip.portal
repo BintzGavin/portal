@@ -1,0 +1,19 @@
+fn main()->i64{
+ let r:reader=value(__g_gzip_open(arg(1),100000));
+ let line:result<str>=read_line(r);if !is_ok(line)||!eq(value(line),"head\n"){return 1;}
+ let b:buffer=buffer_new();buffer_append(b,"prefix:");
+ let alias:buffer=b;let before:str=buffer_value(alias);
+ if is_ok(buffer_read_chunk(alias,r,0))||is_ok(buffer_read_chunk(alias,r,1048577)){return 2;}
+ if !eq(buffer_value(b),before){return 3;}
+ let part:result<i64>=buffer_read_chunk(b,r,3);if !is_ok(part)||value(part)!=3{return 4;}
+ if !eq(before,"prefix:")||!eq(buffer_value(alias),"prefix:A\u0000B"){return 5;}
+ arena{
+  let v:result<str>=read_chunk_view(r,1);if !is_ok(v)||!eq(value(v),"C"){return 6;}
+  if is_ok(buffer_read_chunk(b,r,2))||!eq(buffer_value(b),"prefix:A\u0000B"){return 7;}
+ }
+ let last:result<i64>=buffer_read_chunk(alias,r,1048576);
+ if !is_ok(last)||value(last)!=2||!eq(buffer_value(b),"prefix:A\u0000BDE"){return 8;}
+ let eof:result<i64>=buffer_read_chunk(b,r,7);if !is_ok(eof)||value(eof)!=0{return 9;}
+ let done:result<i64>=reader_close(r);if !is_ok(done)||is_ok(buffer_read_chunk(b,r,1)){return 10;}
+ print(buffer_value(b));return 0;
+}

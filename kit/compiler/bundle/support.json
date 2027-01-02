@@ -1,5 +1,5 @@
 {
-  "kit": "1.22.0-rc.77",
+  "kit": "1.22.0-rc.78",
   "interfaces": {
     "cli": 1,
     "edition": "graph-v1",

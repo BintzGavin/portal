@@ -1,0 +1,27 @@
+fn compress_file(src:str,dst:str,chunk:i64,level:i64)->result<bool>{
+ let r:reader=try_open_regular(src)?;
+ let stage:staged_writer=stage_begin(dst)?;
+ let enc:gzip_encoder=gzip_encoder_begin(level)?;
+ let out:buffer=buffer_new();var done:bool=false;
+ while !done{arena{
+  let data:str=read_chunk(r,chunk)?;
+  if len(data)==0{done=true;}else{
+   let produced:i64=gzip_encoder_write(enc,out,data)?;
+   if produced!=len(buffer_value(out)){return err<bool>("output count mismatch");}
+   let written:i64=stage_write(stage,buffer_value(out))?;
+   buffer_clear(out);
+  }
+ }}
+ let closed:i64=reader_close(r)?;
+ let finished:i64=gzip_encoder_finish(enc,out)?;
+ let last:i64=stage_write(stage,buffer_value(out))?;
+ return stage_commit(stage);
+}
+fn main()->i64{
+ if argc()!=5{return 2;}
+ let count:result<i64>=parse_i64(arg(3));let level:result<i64>=parse_i64(arg(4));
+ if !is_ok(count)||!is_ok(level){return 2;}
+ let r:result<bool>=compress_file(arg(1),arg(2),value(count),value(level));
+ if !is_ok(r){eprint(error(r));return 3;}
+ if !value(r){return 4;}return 0;
+}

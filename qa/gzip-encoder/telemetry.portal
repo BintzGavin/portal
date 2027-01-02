@@ -1,0 +1,29 @@
+fn export(src:str,dst:str)->result<bool>{
+ let r:reader=try_open_regular(src)?;
+ let stage:staged_writer=stage_begin(dst)?;
+ let enc:gzip_encoder=gzip_encoder_begin(6)?;
+ let out:buffer=buffer_new();
+ let first:i64=gzip_encoder_write(enc,out,"station\tvalue\n")?;
+ var done:bool=false;
+ while !done{arena{
+  let line:str=read_record(r,10,4096)?;
+  if len(line)==0{done=true;}else{
+   if len(line)>=2&&byte(line,0)==65&&byte(line,1)==9{
+    let n:i64=gzip_encoder_write(enc,out,slice(line,2,len(line)))?;
+   }
+   if len(buffer_value(out))>=32768{
+    let n:i64=stage_write(stage,buffer_value(out))?;buffer_clear(out);
+   }
+  }
+ }}
+ let closed:i64=reader_close(r)?;
+ let last:i64=gzip_encoder_finish(enc,out)?;
+ let n:i64=stage_write(stage,buffer_value(out))?;
+ return stage_commit(stage);
+}
+fn main()->i64{
+ if argc()!=3{return 2;}
+ let r:result<bool>=export(arg(1),arg(2));
+ if !is_ok(r){eprint(error(r));return 3;}
+ if !value(r){return 4;}return 0;
+}

@@ -1,0 +1,39 @@
+fn make_encoder(level:i64)->result<gzip_encoder>{return gzip_encoder_begin(level);}
+fn feed_encoder(enc:gzip_encoder,out:buffer,data:str)->result<i64>{return gzip_encoder_write(enc,out,data);}
+fn finish_encoder(enc:gzip_encoder,out:buffer)->result<i64>{return gzip_encoder_finish(enc,out);}
+fn abort_encoder(enc:gzip_encoder)->result<i64>{return gzip_encoder_abort(enc);}
+fn new_output()->buffer{return buffer_new();}
+fn flush_out(stage:staged_writer,out:buffer)->result<i64>{let n:i64=stage_write(stage,buffer_value(out))?;buffer_clear(out);return ok<i64>(n);}
+fn open_source(path:str)->result<reader>{return try_open_regular(path);}
+fn open_stage(path:str)->result<staged_writer>{return stage_begin(path);}
+fn close_source(r:reader)->result<i64>{return reader_close(r);}
+fn publish(stage:staged_writer)->result<bool>{return stage_commit(stage);}
+fn read_bytes(r:reader,n:i64)->result<str>{return read_chunk(r,n);}
+fn chunk_ok(n:i64)->bool{return n>0&&n<=1048576;}
+fn compress_file(src:str,dst:str,chunk:i64,level:i64)->result<bool>{
+ let r:reader=open_source(src)?;
+ let stage:staged_writer=open_stage(dst)?;
+ let enc:gzip_encoder=make_encoder(level)?;
+ let out:buffer=new_output();var done:bool=false;
+ if !chunk_ok(chunk){let aborted:i64=abort_encoder(enc)?;return err<bool>("invalid chunk");}
+ while !done{arena{
+  let data:str=read_bytes(r,chunk)?;
+  if len(data)==0{done=true;}else{
+   let produced:i64=feed_encoder(enc,out,data)?;
+   if produced!=len(buffer_value(out)){return err<bool>("output count mismatch");}
+   let written:i64=flush_out(stage,out)?;
+  }
+ }}
+ let closed:i64=close_source(r)?;
+ let finished:i64=finish_encoder(enc,out)?;
+ let last:i64=flush_out(stage,out)?;
+ return publish(stage);
+}
+fn main()->i64{
+ if argc()!=5{return 2;}
+ let count:result<i64>=parse_i64(arg(3));let level:result<i64>=parse_i64(arg(4));
+ if !is_ok(count)||!is_ok(level){return 2;}
+ let r:result<bool>=compress_file(arg(1),arg(2),value(count),value(level));
+ if !is_ok(r){eprint(error(r));return 3;}
+ if !value(r){return 4;}return 0;
+}

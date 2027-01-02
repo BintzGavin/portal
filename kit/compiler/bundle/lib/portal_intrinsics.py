@@ -10,6 +10,7 @@ import parts_codegen
 import order_codegen
 import vector_edits
 import byte_ring_codegen
+import gzip_encoder_codegen
 import buffer_stdout_codegen
 import task_codegen
 import json_codec
@@ -77,6 +78,10 @@ def rows(compiler, origin):
         labels={'byte_ring_new':('capacity',),'byte_ring_length':('q',),'byte_ring_space':('q',),'byte_ring_append':('q','data'),'byte_ring_peek':('q','count'),'byte_ring_take':('q','count'),'byte_ring_discard':('q','count'),'byte_ring_byte':('q','index'),'byte_ring_find':('q','byte','start')}
         signature=name+'('+', '.join(label+': '+t for label,t in zip(labels[name],params))+') -> '+result
         entry(name,form(signature,len(params)),['Fixed bounded region-owned byte FIFO. Capacity1..1048576; operations validate before mutation, read results are independent owned byte snapshots; no worker or live-policy sharing.'],byte_ring_codegen,'lower')
+    for name,(params,result) in gzip_encoder_codegen.OPS.items():
+        labels={'gzip_encoder_begin':('level',),'gzip_encoder_write':('encoder','out','data'),'gzip_encoder_finish':('encoder','out'),'gzip_encoder_abort':('encoder',)}
+        signature=name+'('+', '.join(label+': '+t for label,t in zip(labels[name],params))+') -> '+result
+        entry(name,form(signature,len(params)),['Region-owned single-member gzip; level -1 or 0..9; write accepts up to 1 MiB, returns output bytes appended. Finish writes trailer and closes. Codec errors restore logical output length and poison encoder; no implicit I/O or worker/live-policy sharing. Linux GNU scope.'],gzip_encoder_codegen,'lower')
     entry('map_new',[form('map_new<T>() -> map<T>',0,'map_new<i64>()'),form('map_new<str,T>() -> map<T>',0),form('map_new<i64,T>() -> map<i64,T>',0,'map_new<i64,str>()')],['Explicit <T> is the value type; shorthand keys are str. Two-argument forms take concrete str or i64 keys. Values must be plain scalar/string/record data or a direct payload enum.'])
     for name,syntax,arity,note in (
         ('map_store','map_store(m: map<T>, key: str, value: T) -> void',3,'Insert or replace.'),

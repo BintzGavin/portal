@@ -45,6 +45,7 @@ import byte_codec_codegen
 import buffer_patch_codegen
 import stage_position_codegen
 import byte_ring_codegen
+import gzip_encoder_codegen
 import buffer_stdout_codegen
 import reuse_codegen
 import iteration_scope
@@ -424,6 +425,7 @@ def load(path,root,seen,stack,modules=None,foreign=None,read_source=None,parser_
 def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,portal_signatures=None,portal_intern=None,package_api=None,package_lock=None,observer=None):
     namespace_codegen.clear_patch_type(TYPES)
     byte_ring_codegen.clear_type(TYPES)
+    gzip_encoder_codegen.clear_type(TYPES)
 
     portal_signatures=portal_signatures if portal_signatures is not None else {}
     initial=parse_file(path,read_source,parser_factory);_,(uses,_,_)=initial
@@ -477,7 +479,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                     raise hints.import_error(Error,n,aliases,modules,origin)
                 return modules[aliases[alias]][2][symbol]
             if n in local:return local[n]
-            if n in fault_codegen.OPS or n in BUILTINS or n in TYPES or n==namespace_codegen.PATCH_RESULT or n==byte_ring_codegen.TYPE or n in ('vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'):return n
+            if n in fault_codegen.OPS or n in BUILTINS or n in TYPES or n==namespace_codegen.PATCH_RESULT or n==byte_ring_codegen.TYPE or n==gzip_encoder_codegen.TYPE or n in ('vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'):return n
             raise hints.unresolved(Error('unknown local module symbol '+n),'name.symbol',n,(*visible,*local,*BUILTINS))
         def enum_part(owner,variant):
             if '::' in owner:
@@ -552,7 +554,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 n,a=e[1:]
                 enum=enum_reference(n) if '::' in n else None
                 if enum is not None:return (k,enum,[expr(x,bound) for x in a])
-                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or stage_position_codegen.resolve(n,local) or byte_ring_codegen.resolve(n,local) or buffer_stdout_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
+                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or stage_position_codegen.resolve(n,local) or byte_ring_codegen.resolve(n,local) or gzip_encoder_codegen.resolve(n,local) or buffer_stdout_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
                 if observer is not None and n not in bound:observer.site(p,function,n,target)
                 return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
             if k=='tcall':
@@ -634,6 +636,7 @@ class Emit:
         foreign=foreign or {}
         namespace_codegen.clear_patch_type(TYPES)
         byte_ring_codegen.clear_type(TYPES)
+        gzip_encoder_codegen.clear_type(TYPES)
 
         (records,fs),self.generic_labels=specialize(program,TYPES,{**BUILTINS,**{n:(ffi_local.signature(key) if key[0]=='local' else FOREIGN_ABI[key]) for n,key in foreign.items()}},Error)
         records=presence.materialize(records,fs,Error)
@@ -648,6 +651,7 @@ class Emit:
         self.fs=fs;self.sig=dict(BUILTINS);self.scope=[];self.loop=0;self.loop_regions=[];self.arenas=[];self.counter=0;self.region=0;self.records={'TxnData':{'missing':'bool','data':'str','handle':'file_txn'},'CsvRow':{'done':'bool','fields':'vec_str'},'DirectoryListing':{'names':'vec_str','kinds':'vec_i64','sizes':'vec_i64'},'FileMetadata':{'kind':'i64','size':'i64'},'ProcessResult':{'exit_code':'i64','signal':'i64','timed_out':'bool','output_limited':'bool','stdout':'str','stderr':'str'}};self.native_records={'TxnData','CsvRow','DirectoryListing','FileMetadata','ProcessResult'};self.process_used=False;self.directory_used=False;self.stdin_used=False;self.csv_used=False;self.jdoc_used=False;self.service_used=False;self.vecs=set();self.vec_fills=set();self.maps=set();self.results=set();self.parallel={};self.scoped={};self.task_used=False;self.regular_read_used=False;self.record_read_used=False;self.binary_write_used=False;self.unicode_used=set();self.json_ops=set();self.function_bodies={n:b for n,p,r,b in fs}
         namespace_codegen.activate_patch_type(self,records,fs,foreign,TYPES,Error)
         byte_ring_codegen.activate(records,fs,foreign,TYPES,Error,self.opaque_resources)
+        gzip_encoder_codegen.activate(records,fs,foreign,TYPES,Error,self.opaque_resources)
         self.foreign=foreign
         self.enums={};self.enum_values={};self.payload_enums={};self.payload_constructors={}
         for n,key in self.foreign.items():
@@ -757,7 +761,7 @@ class Emit:
                 self.typecheck(e,False)
                 self.results.add(e);TYPES[t]='Result___pc_vec_'+item
                 return t
-            if e not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','reader','stdin_reader','writer','staged_writer','policy','database','statement','http_server','http_request','http_response','json_doc') and not (self.portal_frozen and e=='frozen_i64') and e not in self.records and e not in self.enums and e not in self.opaque_resources and not (e==byte_ring_codegen.TYPE and TYPES.get(e)==byte_ring_codegen.CTYPE):raise Error("result payload type is not currently supported")
+            if e not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','reader','stdin_reader','writer','staged_writer','policy','database','statement','http_server','http_request','http_response','json_doc') and not (self.portal_frozen and e=='frozen_i64') and e not in self.records and e not in self.enums and e not in self.opaque_resources and not (e==byte_ring_codegen.TYPE and TYPES.get(e)==byte_ring_codegen.CTYPE) and not (e==gzip_encoder_codegen.TYPE and TYPES.get(e)==gzip_encoder_codegen.CTYPE):raise Error("result payload type is not currently supported")
             self.results.add(e);TYPES[t]='Result_'+e
         if t not in TYPES or (not void and t=='void'):raise Error(f"unknown/invalid type {t}")
         return t
@@ -1059,6 +1063,8 @@ class Emit:
                 return buffer_stdout_codegen.lower(self,n,a,TYPES,Error)
             if n in byte_ring_codegen.QUALIFIED or (n in byte_ring_codegen.OPS and n not in self.sig):
                 return byte_ring_codegen.lower(self,n,a,TYPES,Error)
+            if n in gzip_encoder_codegen.QUALIFIED or (n in gzip_encoder_codegen.OPS and n not in self.sig):
+                return gzip_encoder_codegen.lower(self,n,a,TYPES,Error)
             if n==buffer_patch_codegen.QUALIFIED or (n==buffer_patch_codegen.NAME and n not in self.sig):
                 return buffer_patch_codegen.lower(self,n,a,TYPES,Error)
             if n==stage_position_codegen.QUALIFIED or (n==stage_position_codegen.NAME and n not in self.sig):
@@ -1473,6 +1479,7 @@ class Emit:
         if getattr(self,'entropy_used',False):c.insert(1,entropy_codegen.runtime())
         if getattr(self,'buffer_patch_used',False):c.insert(1,buffer_patch_codegen.runtime())
         if TYPES.get(byte_ring_codegen.TYPE)==byte_ring_codegen.CTYPE:c.insert(1,byte_ring_codegen.runtime())
+        if TYPES.get(gzip_encoder_codegen.TYPE)==gzip_encoder_codegen.CTYPE:c.insert(1,gzip_encoder_codegen.runtime())
         if getattr(self,'buffer_stdout_used',False):c.insert(1,buffer_stdout_codegen.runtime())
         if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False),getattr(self,'namespace_patch_used',False),short_span_reuse))
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records) or any(x=='f32' for m in self.payload_enums.values() for x in m.values()):
@@ -1604,6 +1611,7 @@ static void lt_result_vec_rehome(Region *dest,Region *owner,void *raw){if(!raw)r
             if hasattr(self,'local_thunks'):c += [self.local_thunk_sig(key)+';' for key in self.local_thunks]
         if getattr(self,'math_used',False):c.insert(0,'#define LT_FINITE_MATH 1')
         if self.gzip_used:c.insert(0,'#define LT_GZIP_READER 1')
+        if getattr(self,'gzip_encoder_used',False):c.insert(0,'#define LT_GZIP_ENCODER 1')
         if self.record_read_used:c.insert(0,'#define LT_RECORD_READ 1')
         if getattr(self,'inputs',False):c.insert(0,'#define LT_INPUTS 1')
         if self.regular_read_used:c.insert(0,'#define LT_REGULAR_READ 1')
@@ -1693,7 +1701,7 @@ REQUIRED_C11=('-std=c11','-Werror=return-type','-Werror=implicit-function-declar
 
 def system_links(emitter,foreign,darwin=False):
     emitter=getattr(emitter,'link_view',emitter)
-    return (['-lm'] if getattr(emitter,'math_used',False) else [])+(['-lz'] if emitter.gzip_used else [])+ffi_native.links({n:k for n,k in foreign.items() if k[0]!='local'})+((['-lsqlite3'] if darwin else ['-l:libsqlite3.so.0']) if emitter.sqlite_used else [])+(['-ldl'] if emitter.policy_used else [])
+    return (['-lm'] if getattr(emitter,'math_used',False) else [])+(['-lz'] if emitter.gzip_used or getattr(emitter,'gzip_encoder_used',False) else [])+ffi_native.links({n:k for n,k in foreign.items() if k[0]!='local'})+((['-lsqlite3'] if darwin else ['-l:libsqlite3.so.0']) if emitter.sqlite_used else [])+(['-ldl'] if emitter.policy_used else [])
 
 def main(load_program=None, *, check_dependencies=None, native_bundle=None, emitter_type=None, jobs=1, full_driver=None, source_guard=None):
     p=argparse.ArgumentParser(prog='portal compiler');p.add_argument('command',choices=['build','check','emit-c','build-policy','effects']);p.add_argument('source',type=pathlib.Path);p.add_argument('-o',type=pathlib.Path);p.add_argument('--opt',choices=['O0','O1','O2','O3','Os'],default='O2');p.add_argument('--cc',default='gcc');p.add_argument('--incremental-dir',type=pathlib.Path);p.add_argument('--short-span-reuse',action='store_true',help='experimental Linux x86_64 GNU monolithic immutable span profile');p.add_argument('--debug',action='store_true',help='native Linux debug symbols and statement source map (monolithic only)');p.add_argument('--source-root',type=pathlib.Path,help='opt-in local module root (defaults to entry directory)');p.add_argument('--fast-policy',action='store_true',help='opt-in compact scalar native policy lowering, fallback to ordinary runtime');p.add_argument('--allow-effects',help='optional comma-separated entry effect categories (or none)');p.add_argument('--local-header',type=pathlib.Path);p.add_argument('--local-object',type=pathlib.Path);p.add_argument('--local-library',choices=['curl'],action='append',default=[]);p.add_argument('--effects-report-out',type=pathlib.Path,help='emit-c only: atomically write the checked per-function effects JSON report to a NEW path');a=p.parse_args()
@@ -1782,6 +1790,7 @@ def main(load_program=None, *, check_dependencies=None, native_bundle=None, emit
         if emitter.process_used and (target.os,target.libc)!=('linux','gnu'):raise Error('process_run requires Linux GNU target')
         if getattr(emitter,'namespace_used',False) and (target.os,target.libc)!=('linux','gnu'):raise Error('namespace operations require Linux GNU target')
         if emitter.gzip_used and (target.os,target.libc)!=('linux','gnu'):raise Error('gzip readers require Linux GNU target')
+        if getattr(emitter,'gzip_encoder_used',False) and (target.os,target.libc)!=('linux','gnu'):raise Error('gzip encoder requires Linux GNU target')
         if emitter.stdin_used and not ((target.os=='linux' and target.libc=='gnu') or target.os=='darwin'):raise Error('stdin streaming requires Linux GNU or macOS target')
         if emitter.directory_used and not ((target.os=='linux' and target.libc=='gnu') or target.os=='darwin'):raise Error('directory metadata requires Linux GNU or macOS target')
         if emitter.csv_used and not ((target.os=='linux' and target.libc=='gnu') or target.os=='darwin'):raise Error('CSV streaming requires Linux GNU or macOS target')

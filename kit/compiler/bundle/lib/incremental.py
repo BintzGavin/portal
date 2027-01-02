@@ -218,7 +218,7 @@ def prototype_plan(header, prototypes, units, shared, dependencies, *, native=Fa
 # Exact reviewed emitter/runtime closure (all compiler lib files except this
 # scheduler and bytecode caches). Updating runtime/codegen must re-audit
 # translation-unit-owned state before enabling this experimental partition.
-_SHARD_AUDITED_CLOSURE='81979e86c595d479a86668d0926b93e90f7e6891c956a66a1da4d188da0a13a0'
+_SHARD_AUDITED_CLOSURE='47c7115ad28d85e7dfdbd58854710af57b7a03e41c0597723f039c92457566ed'
 _SHARD_TU_STATE=re.compile(r'\b(?:lt_http_pool_(?:next|done)|lt_http_request_drop|lt_pool_(?:active|poison|ready_sent))\b')
 _SHARD_TOOL_OVERRIDES=('CPATH','C_INCLUDE_PATH','COMPILER_PATH','GCC_EXEC_PREFIX','SDKROOT',
                        'CLANG_CONFIG_FILE_SYSTEM_DIR','CLANG_CONFIG_FILE_USER_DIR','LD_PRELOAD','LD_AUDIT')
@@ -500,7 +500,7 @@ LT_TLS size_t lt_regular_open;
         try:
             command=[args.cc,*thread_flags,*objs,*staged,'-s','-Wl,--gc-sections','-o',stage]
             if '#define LT_FINITE_MATH 1' in lines:command.append('-lm')
-            if '#define LT_GZIP_READER 1' in lines:command.append('-lz')
+            if '#define LT_GZIP_READER 1' in lines or '#define LT_GZIP_ENCODER 1' in lines:command.append('-lz')
             if session is None:subprocess.run(command,check=True)
             else:
                 trace=subprocess.run([*command,'-Wl,-t'],stdout=subprocess.PIPE,check=True)

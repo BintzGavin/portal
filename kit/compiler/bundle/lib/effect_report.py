@@ -4,6 +4,7 @@ Effects are categories, not a proof of purity, determinism, or native safety.
 import re
 import vector_edits
 import byte_ring_codegen
+import gzip_encoder_codegen
 import parts_codegen
 import numeric_codegen
 import presence
@@ -37,7 +38,7 @@ PLAIN.update(byte_codec_codegen.OPS)
 PLAIN.update(byte_codec_codegen.QUALIFIED)
 PLAIN.update(numeric_codegen.OPS)
 PLAIN.update(numeric_codegen.QUALIFIED)
-GROUPS['mutable_collection']+=' '+' '.join(parts_codegen.COLLECTION)+' '+' '.join(byte_ring_codegen.OPS)+' '+' '.join(byte_ring_codegen.QUALIFIED)
+GROUPS['mutable_collection']+=' '+' '.join(parts_codegen.COLLECTION)+' '+' '.join(byte_ring_codegen.OPS)+' '+' '.join(byte_ring_codegen.QUALIFIED)+' '+' '.join(gzip_encoder_codegen.OPS)+' '+' '.join(gzip_encoder_codegen.QUALIFIED)
 import math_codegen
 PLAIN.update(math_codegen.OPS)
 PLAIN.update(math_codegen.QUALIFIED)

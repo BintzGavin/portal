@@ -211,3 +211,39 @@ search for a delimiter. Consume only complete records. For contiguous
 whole-file parsing, the existing byte spans and fixed-width readers may
 be faster than allocating each queued record; the byte ring removes
 manual prefix compaction but does not promise universal throughput gains.
+
+## Streaming gzip encoding
+
+The contextually activated native type `gzip_encoder` supports a single
+gzip member in the current Linux GNU zlib scope:
+
+- `gzip_encoder_begin(level:i64)->result<gzip_encoder>` accepts -1 (zlib
+  default) or 0 through 9.
+- `gzip_encoder_write(enc:gzip_encoder,out:buffer,bytes:str)->result<i64>`
+  consumes at most 1 MiB of input per call and appends available encoded
+  bytes to the supplied buffer. The return is bytes appended, not input
+  consumed; zero may mean zlib is buffering input, not EOF.
+- `gzip_encoder_finish(enc:gzip_encoder,out:buffer)->result<i64>` appends
+  the final compressed bytes and trailer, and closes the encoder. An empty
+  member is valid. Only successful finish produces a complete member.
+- `gzip_encoder_abort(enc:gzip_encoder)->result<i64>` discards an active
+  encoder. Region teardown also closes unfinished encoders. Aliases share
+  the same closed or failed state; no concurrent sharing.
+
+Input size/level errors leave the logical output and encoder unchanged.
+Actual codec errors restore the prior logical output length (capacity
+may grow), close/poison the encoder and prevent further use.
+Allocation failure retains ordinary fatal behavior. Output buffering is
+caller-controlled; clear or move the buffer after writing its bytes.
+No implicit file or network I/O, flush, automatic commit, or output
+rollback after the caller has separately written earlier bytes. Use an
+existing staged writer for atomic publication after successful finish.
+Header mtime is zero, OS 255 and no original path. Compressed bytes may
+differ between zlib versions or chunk schedules; verify decompressed bytes
+and trailer, not a universal compressed-file hash.
+
+The encoder owns zlib state in its lexical region; do not return it across
+arena teardown. It is not a plain record field or worker-shared resource,
+and is unavailable in named workers and live policies. Operations report
+mutable_collection. Current qualification is Linux GNU ordinary, typed,
+graph and graph incremental; no additional platform claim.
