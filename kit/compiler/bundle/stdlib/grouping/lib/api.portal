@@ -1,0 +1,34 @@
+pub record TextGroups{keys:str[];members:i64[][];}
+pub fn group_str(input:vec<str>)->result<TextGroups>{
+ let n:i64=length(input);
+ if n>262144{return err<TextGroups>("group input limit");}
+ arena{
+  let unique:vec<str>=vec_new<str>();let ids:vec<i64>=vec_new<i64>();let ordinals:vec<i64>=vec_new<i64>();
+  let lookup:map<i64>=map_new<i64>();
+  for i in range(0,n){
+   let key:str=get(input,i);let known:result<i64>=map_find(lookup,key);
+   var group:i64=0;
+   if is_ok(known){group=value(known);}
+   else{group=length(unique);map_store(lookup,key,group);push(unique,key);}
+   push(ids,group);push(ordinals,i);
+  }
+  return ok<TextGroups>(TextGroups(freeze<str>(unique)?,group_dense<i64>(length(unique),ids,ordinals)?));
+ }
+}
+pub record IntegerGroups{keys:i64[];members:i64[][];}
+pub fn group_i64(input:vec<i64>)->result<IntegerGroups>{
+ let n:i64=length(input);
+ if n>262144{return err<IntegerGroups>("group input limit");}
+ arena{
+  let unique:vec<i64>=vec_new<i64>();let ids:vec<i64>=vec_new<i64>();let ordinals:vec<i64>=vec_new<i64>();
+  let lookup:map<i64,i64>=map_new<i64,i64>();
+  for i in range(0,n){
+   let key:i64=get(input,i);let known:result<i64>=map_find(lookup,key);
+   var group:i64=0;
+   if is_ok(known){group=value(known);}
+   else{group=length(unique);map_store(lookup,key,group);push(unique,key);}
+   push(ids,group);push(ordinals,i);
+  }
+  return ok<IntegerGroups>(IntegerGroups(freeze<i64>(unique)?,group_dense<i64>(length(unique),ids,ordinals)?));
+ }
+}

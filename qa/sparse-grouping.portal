@@ -1,0 +1,36 @@
+use "pkg:groups" as groups;
+fn text_snapshot()->result<groups::TextGroups>{
+ arena{
+  let keys:vec<str>=vec_reuse<str>();let b:buffer=buffer_new();
+  for i in range(0,600){buffer_append(b,"Z");}buffer_append(b,"end");let long:str=buffer_value(b);
+  push(keys,"");push(keys,long);push(keys,"A\u0000B");push(keys,"");push(keys,"A\u0000B");push(keys,long);
+  let result:groups::TextGroups=groups::group_str(keys)?;
+  let alias:vec<str>=keys;set(alias,0,"changed");set(alias,1,"replacement");
+  for i in range(0,900){push(alias,i64_text(i));}
+  return ok<groups::TextGroups>(result);
+ }
+}
+fn main()->i64{
+ if argc()==2&&eq(arg(1),"limit"){
+  let v:vec<i64>=vec_new<i64>();for i in range(0,262144){push(v,i-5000);}
+  let r:result<groups::IntegerGroups>=groups::group_i64(v);if !is_ok(r){return 10;}
+  let g:groups::IntegerGroups=value(r);
+  if count_of<i64>(g.keys)!=262144||count_of<i64[]>(g.members)!=262144{return 11;}
+  if value(item_at<i64>(g.keys,262143))!=257143||value(item_at<i64>(value(item_at<i64[]>(g.members,262143)),0))!=262143{return 12;}
+  push(v,0);let denied:result<groups::IntegerGroups>=groups::group_i64(v);if is_ok(denied)||!eq(error(denied),"group input limit"){return 13;}
+  print("limit ok\n");return 0;
+ }
+ let r:result<groups::TextGroups>=text_snapshot();if !is_ok(r){return 1;}let g:groups::TextGroups=value(r);
+ if count_of<str>(g.keys)!=3||count_of<i64[]>(g.members)!=3{return 2;}
+ if !eq(value(item_at<str>(g.keys,0)),"")||len(value(item_at<str>(g.keys,1)))!=603||!eq(value(item_at<str>(g.keys,2)),"A\u0000B"){return 3;}
+ let a:i64[]=value(item_at<i64[]>(g.members,0));let b:i64[]=value(item_at<i64[]>(g.members,1));let c:i64[]=value(item_at<i64[]>(g.members,2));
+ if count_of<i64>(a)!=2||count_of<i64>(b)!=2||count_of<i64>(c)!=2{return 4;}
+ if value(item_at<i64>(a,0))!=0||value(item_at<i64>(a,1))!=3||value(item_at<i64>(b,0))!=1||value(item_at<i64>(b,1))!=5||value(item_at<i64>(c,0))!=2||value(item_at<i64>(c,1))!=4{return 5;}
+ let nums:vec<i64>=vec_new<i64>();let empty:groups::IntegerGroups=value(groups::group_i64(nums));
+ if count_of<i64>(empty.keys)!=0||count_of<i64[]>(empty.members)!=0{return 6;}
+ push(nums,9223372036854775807);push(nums,-9223372036854775808);push(nums,9223372036854775807);push(nums,0);
+ let ng:groups::IntegerGroups=value(groups::group_i64(nums));set(nums,0,0);
+ if count_of<i64>(ng.keys)!=3||value(item_at<i64>(ng.keys,0))!=9223372036854775807||value(item_at<i64>(ng.keys,1))!= -9223372036854775808||value(item_at<i64>(value(item_at<i64[]>(ng.members,0)),1))!=2{return 7;}
+ let absent:result<i64[]>=item_at<i64[]>(ng.members,3);if is_ok(absent){return 8;}
+ print("ownership ok\n");return 0;
+}
