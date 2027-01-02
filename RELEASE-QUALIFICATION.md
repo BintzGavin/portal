@@ -3,8 +3,16 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.86.** [Native qualification](qa/release-qualification-rc86.json) and [independent application tests](qa/generic-argument-inference/run.py) cover conservative argument-only generic type inference on Linux x86-64 GNU. Source bundle manifest SHA-256: `b75ea32613e3f598280e7bbd314c6656c7710fedc5551177cdb5853078b7f382`.
+**Current recorded release: 1.22.0-rc.87.** [Native qualification](qa/release-qualification-rc87.json) and [actual diagnostic tests](qa/generic-diagnostics/run.py) cover structured generic inference evidence on Linux x86-64 GNU. Source bundle manifest SHA-256: `9d93fac8cb3b965127c35700114e66da389c2bdc3ba4f33bc8ccaa56419677fc`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Generic inference errors can include a versioned packet describing missing, conflicting, incompatible shape and arity cases, with exact declaration/location and raw resolved type identities. Full and compact views retain byte spans, and shared project roots group only complete identical source-bound evidence. Truncated or unlocated packets stay separate. No inference behavior or automatic repair changed.
+
+Actual CLI full/compact, typed callable, ordinary and graph checks, physical serial/parallel groups and two corrected native applications passed GCC and pinned Clang 19. Independent actual compiler controls passed on unseen Unicode/CRLF, argument origin and unknown/not-needed/unchecked cases. Existing call diagnostics and parallel project checks passed. Both managed installed profiles, upgrade, rollback and reselection passed. Two identical unsigned source archives SHA-256 `c5f66499af549ced2de4532753c373e0ea8f66a65e3f1c56a2be11c13721ad92`.
+
+### Previous RC86 qualification
+
+**Previous recorded release: 1.22.0-rc.86.** [Native qualification](qa/release-qualification-rc86.json) and [independent application tests](qa/generic-argument-inference/run.py) cover conservative argument-only generic type inference on Linux x86-64 GNU. Source bundle manifest SHA-256: `b75ea32613e3f598280e7bbd314c6656c7710fedc5551177cdb5853078b7f382`.
 
 Generic function calls can infer all type parameters from known argument types, using the same existing monomorphization and checked lowering. Explicit calls remain available. Return context, unknown/conflicting bindings, coercion and polymorphic recursion do not establish new inference behavior.
 

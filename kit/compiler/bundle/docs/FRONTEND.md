@@ -16,6 +16,8 @@ Use `portal fast` for the optional [build choices](BUILD.md) or [a session](TEST
 
 Switch to the previous 1.19 kit for the previous dispatch implementation. Stop existing sessions before switching.
 
+For generic argument inference failures, the JSON diagnostic and compact assist output include versioned compiler evidence. Shared root failures are grouped only when the complete source-bound packet matches; truncated or unlocated packets remain distinct. This is diagnostic evidence, not a repair or change in type inference.
+
 ## Function-scope deferred cleanup
 
 Use `defer` to register a named Portal function that returns `void` in the current lexical block. Arguments are evaluated immediately, once, in source order. Registered calls execute in reverse order on block exit, including normal fallthrough, return, checked error propagation with `?`, and loop break or continue. A registration in a loop body belongs to that iteration.

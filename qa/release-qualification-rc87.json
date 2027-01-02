@@ -1,0 +1,31 @@
+{
+  "release": "1.22.0-rc.87",
+  "baseline": "4ac7bd12cbfd0aefa32a741bf9195e4ec2ab07ce",
+  "scope": "Add versioned structured evidence to generic argument inference failures; no inference, runtime, automatic edits, target or ABI change.",
+  "source_manifest_sha256": "9d93fac8cb3b965127c35700114e66da389c2bdc3ba4f33bc8ccaa56419677fc",
+  "kit_manifest_sha256": "64b18e00606667d9bed0270c7a6859d1795b24fc6b4adc46fa36a98f0320f552",
+  "unsigned_source_archive_sha256": "c5f66499af549ced2de4532753c373e0ea8f66a65e3f1c56a2be11c13721ad92",
+  "source_controls": {
+    "gcc": "passed",
+    "clang_19_pinned": "passed",
+    "actual_full_compact_and_physical_group": "passed",
+    "legacy_call_diagnostics": "38 CLI and two corrected native applications passed",
+    "legacy_parallel_project": "manifest order, native GCC invocation and bounds passed",
+    "same_source_successful_generated_c": "exact baseline in two applications and independent unseen call"
+  },
+  "installed": {
+    "source_gcc": "passed",
+    "image_clang19": "passed",
+    "managed_upgrade_rollback_reselect": "passed",
+    "log_sha256": {
+      "installed-source.log": "83afe4581b89179fae51b8db0627cab51bb79cae3882f766888cf67012f009b4",
+      "installed-image.log": "83afe4581b89179fae51b8db0627cab51bb79cae3882f766888cf67012f009b4",
+      "source-lifecycle.log": "639fabc42468f3e3f10c060677134c5165fa8bf6c081fbb0cd05bf53f8c433d7",
+      "image-lifecycle.log": "e53506743d1049786c43e664e66182a725bfe1eb3a4241ffe4e6c3c1887fd43a",
+      "legacy-diagnostics.log": "2701b93aad190614fdea34acafa83039a2dc61e4591aab179415af37643b0b0b",
+      "legacy-parallel.log": "9fcc7fb79f854025bf0612b11d4c6a835815b515b496ebf8297df08bb171d0f5"
+    }
+  },
+  "independent_review": "Actual source and virtual compiler GO: exact six recipe files, Unicode/CRLF source span, unknown/notNeeded/unchecked, raw nominal identities and bounded grouping; no proposed repair.",
+  "limitations": "Linux x86-64 GNU source release qualification only; no broad speed or production-readiness claim."
+}

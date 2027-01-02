@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 import portal_fast
-from portal_assist import span
+from portal_assist import span, generic_context
 
 
 def failure_handler(root, side):
@@ -31,6 +31,9 @@ def failure_handler(root, side):
         item = dict(code=code, file=str(file.relative_to(root)),
                     span=[pos['startByte'],pos['endByte']],
                     line=pos['line'], column=pos['column'], message=message)
+        info=getattr(exc,'assist',None)
+        if info and info[0]==code and str(info[1])==str(path) and info[2]==token and 'generic' in info[3]:
+            item['generic']=generic_context(info[3]['generic'],root=root)
         side.write(json.dumps([item,hashlib.sha256(raw).hexdigest(),str(exc)]).encode())
         side.flush()
     return failure
@@ -71,10 +74,14 @@ def check(root, sources, args, compile_source, results=None):
         elif result.point:
             item, sha = result.point
             key = (sha, json.dumps(item, sort_keys=True))
-            if key in seen:
+            generic=item.get('generic')
+            # A bounded packet may omit a distinct type/argument identity.
+            # Never collapse truncated or unlocated generic evidence.
+            groupable=generic is None or (not generic.get('truncated') and 'declaration' in generic)
+            if groupable and key in seen:
                 row['cause'] = seen[key]
                 continue
-            seen[key] = len(issues)
+            if groupable:seen[key] = len(issues)
         else:
             item = dict(code='compiler', message=(result.stdout+result.stderr).rstrip()
                         or 'compiler exited '+str(result.returncode))

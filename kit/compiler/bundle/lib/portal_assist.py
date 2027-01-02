@@ -41,6 +41,24 @@ def span(raw, token):
     return dict(line=token.line, column=token.column, startByte=start, endByte=end)
 
 
+def generic_context(packet, *, files=None, root=None):
+    # Declaration is a location from the checked template, not a source edit.
+    result=dict(packet)
+    declaration=result.get('declaration')
+    if declaration:
+        path=declaration.get('path')
+        if not path or (files is not None and path not in files):
+            result.pop('declaration',None)
+        elif root is not None:
+            file=Path(path)
+            if not file.is_absolute() or not file.is_relative_to(root):
+                result.pop('declaration',None)
+            else:
+                result['declaration']={k:v for k,v in declaration.items() if k!='path'}
+                result['declaration']['file']=str(file.relative_to(root))
+    return result
+
+
 def describe(exc, message, files):
     info = anchor = None
     visited = set()
@@ -57,6 +75,7 @@ def describe(exc, message, files):
         token, path = anchor, anchor.source
     diag = dict(code=code, message=message)
     diag.update((k, data[k]) for k in ('actual', 'expected', 'call') if k in data)
+    if 'generic' in data:diag['generic']=generic_context(data['generic'],files=files)
     if path is None or str(path) not in files:
         return diag, None
     raw = files[str(path)]
@@ -64,7 +83,7 @@ def describe(exc, message, files):
     if not pos:
         return diag, None
     diag.update(path=str(path), precision='statement' if token is anchor else 'token', **pos)
-    if token is anchor or set(layout_names.VENDORS).intersection(Path(path).parts):
+    if code=='generic.inference' or token is anchor or set(layout_names.VENDORS).intersection(Path(path).parts):
         return diag, None
     left, right = pos['startByte'], pos['endByte']
     replacement = suggestion(token, data)

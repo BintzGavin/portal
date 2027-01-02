@@ -1,0 +1,91 @@
+{
+  "shared": {
+    "common.portal": "pub fn choose<T>(a:T,b:T,flag:bool)->T{if flag{return a;}return b;}\n",
+    "inventory.portal": "use \"common.portal\" as common;\npub fn total(n:i64)->i64{print(\"é\");return common::choose(n,\"wrong\",true);}\n",
+    "main.portal": "use \"inventory.portal\" as inv;fn main()->i64{return inv::total(3);}\n",
+    "test.portal": "use \"inventory.portal\" as inv;fn main()->i64{return inv::total(4);}\n",
+    "healthy.portal": "use \"common.portal\" as common;fn main()->i64{return common::choose(1,0,false);}\n"
+  },
+  "distinct": {
+    "choices.portal": "pub fn choose<T>(a:T,b:T)->T{return a;}\n",
+    "shop.portal": "use \"choices.portal\" as choices;\npub fn process<U>(x:U)->U{return choices::choose(x,1u8);}\n",
+    "alpha.portal": "use \"shop.portal\" as shop;fn main()->i64{return shop::process(3);}\n",
+    "beta.portal": "use \"shop.portal\" as shop;fn main()->i64{let x:str=shop::process(\"abc\");return 0;}\n",
+    "gamma.portal": "use \"shop.portal\" as shop;fn main()->i64{return shop::process(7);}\n",
+    "delta.portal": "use \"shop.portal\" as shop;fn main()->i64{let b:u8=shop::process(1u8);if b!=1u8{return 1;}return 0;}\n"
+  },
+  "controls": [
+    {
+      "name": "missing",
+      "files": {
+        "base.portal": "pub fn unavailable<T>(n:i64)->result<T>{return err<T>(\"empty\");}\n",
+        "main.portal": "use \"base.portal\" as lib;\r\nfn main()->i64{print(\"é\");let r:result<i64>=lib::unavailable(7);return 0;}\r\n"
+      },
+      "reason": "missing",
+      "callee": "unavailable"
+    },
+    {
+      "name": "unknown",
+      "files": {
+        "base.portal": "pub fn retain<T>(x:T)->T{return x;}\n",
+        "main.portal": "use \"base.portal\" as lib;fn main()->i64{let x:i64?=lib::retain(present<i64>(1));return 0;}\n"
+      },
+      "reason": "missing",
+      "callee": "retain"
+    },
+    {
+      "name": "shape",
+      "files": {
+        "base.portal": "pub fn head<T>(rows:vec<T>)->result<T>{return try_get(rows,0);}\n",
+        "main.portal": "use \"base.portal\" as lib;fn main()->i64{let r:result<i64>=lib::head(1);return 0;}\n"
+      },
+      "reason": "shape",
+      "callee": "head"
+    },
+    {
+      "name": "arity",
+      "files": {
+        "base.portal": "pub fn choose<T>(a:T,b:T)->T{return a;}\n",
+        "main.portal": "use \"base.portal\" as lib;fn main()->i64{return lib::choose(1);}\n"
+      },
+      "reason": "arity",
+      "callee": "choose"
+    },
+    {
+      "name": "nominal",
+      "files": {
+        "east.portal": "pub record Task{n:i64;}\n",
+        "west.portal": "pub record Task{n:i64;}\n",
+        "base.portal": "pub fn choose<T>(a:T,b:T)->T{return a;}\n",
+        "main.portal": "use \"east.portal\" as east;use \"west.portal\" as west;use \"base.portal\" as lib;fn main()->i64{let a:east::Task=east::Task(3);let b:west::Task=west::Task(4);let x:east::Task=lib::choose(a,b);return x.n;}\n"
+      },
+      "reason": "conflict",
+      "callee": "choose"
+    },
+    {
+      "name": "bounded",
+      "files": {
+        "base.portal": "pub fn many<T>(a0:T,a1:T,a2:T,a3:T,a4:T,a5:T,a6:T,a7:T,a8:T,a9:T,a10:T,a11:T,a12:T,a13:T,a14:T,a15:T,a16:T,a17:T,a18:T,a19:T)->T{return a0;}\n",
+        "main.portal": "use \"base.portal\" as lib;fn main()->i64{return lib::many(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,\"bad\");}\n"
+      },
+      "reason": "conflict",
+      "callee": "many"
+    },
+    {
+      "name": "typed_callable",
+      "files": {
+        "base.portal": "pub fn apply<T,U>(op:fn(T)->U,x:T)->U{return op(x);}\n",
+        "main.portal": "use \"base.portal\" as lib;fn main()->i64{let op:fn(i64)->str=lambda()(x:i64)->str{return i64_text(x);};let s:str=lib::apply(op,\"bad\");return 0;}\n"
+      },
+      "reason": "conflict",
+      "callee": "apply",
+      "typed": true
+    }
+  ],
+  "truncated": {
+    "base.portal": "pub fn many<T>(a0:T,a1:T,a2:T,a3:T,a4:T,a5:T,a6:T,a7:T,a8:T,a9:T,a10:T,a11:T,a12:T,a13:T,a14:T,a15:T,a16:T,a17:T,a18:T,a19:T)->T{return a0;}\n",
+    "overflow.portal": "use \"base.portal\" as lib;pub fn run()->i64{return lib::many(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,\"bad\");}\n",
+    "alpha.portal": "use \"overflow.portal\" as over;fn main()->i64{return over::run();}\n",
+    "beta.portal": "use \"overflow.portal\" as over;fn main()->i64{return over::run();}\n"
+  }
+}
