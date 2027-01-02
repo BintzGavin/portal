@@ -6,6 +6,7 @@ reachable instantiation, including lexical arena and transitive worker effects.
 """
 import int_map_codegen
 import payload_enums
+import box_codegen
 import hashlib
 from source_locations import carry
 
@@ -49,7 +50,18 @@ def specialize(program, native_types, builtins, Error, *, signatures, intern, re
     labels = {}
     scalars = {'i8','i16','i32','u8','u16','u32','u64','i64','bool','str'} | ({'f64'} if 'f64' in native_types else set()) | ({'f32'} if 'f32' in native_types else set()) | (concrete_records-payload_types)
 
+    # The box profile still excludes generic records; named functions have
+    # no runtime polymorphism, and their concrete types reach the same Box Plan.
+    box_profile=box_codegen.active(program)
+    box_nominals={n for n in concrete_records if '<' not in n and not n.startswith(('__g_','__pc_'))}
     def typearg(t):
+        if box_profile:
+            if box_codegen.is_box(t):return box_codegen.inner(t) in box_nominals
+            if t in box_nominals:return True
+            if t.startswith('result<') and t.endswith('>'):
+                item=t[7:-1]
+                if box_codegen.is_box(item):return box_codegen.inner(item) in box_nominals
+                if item in box_nominals:return True
         if t in payload_types:return False
         if t.startswith('__g_array_'):return typearg(t[len('__g_array_'):])
         if t.startswith('__g_presence_'):return typearg(t[len('__g_presence_'):])
@@ -87,7 +99,7 @@ def specialize(program, native_types, builtins, Error, *, signatures, intern, re
     inference=None
     if templates:
         from generic_inference import ArgumentInference
-        inference=ArgumentInference(records,ordinary,builtins,templates,resolved_returns,subst,Error,signatures=signatures,record_templates=record_templates)
+        inference=ArgumentInference(records,ordinary,builtins,templates,resolved_returns,subst,Error,signatures=signatures,record_templates=record_templates,box_profile=box_profile)
 
     def instantiate(name, args):
         if name not in templates:

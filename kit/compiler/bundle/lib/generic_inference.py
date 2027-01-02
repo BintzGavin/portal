@@ -12,7 +12,8 @@ _LITERAL={'num':'i64','float':'f64','str':'str','bool':'bool'}
 _WRAPPERS=('__g_array_','__g_presence_')
 
 class ArgumentInference:
-    def __init__(self,records,ordinary,builtins,templates,returns,subst,Error,*,signatures=None,record_templates=None):
+    def __init__(self,records,ordinary,builtins,templates,returns,subst,Error,*,signatures=None,record_templates=None,box_profile=False):
+        self.box_profile=box_profile
         self.records={n:dict(m) for n,m in records}
         self.functions={n:r for n,_,r,_ in ordinary}
         self.builtins=builtins
@@ -174,6 +175,8 @@ class ArgumentInference:
         if k=='gcall':
             n,t,_=e[1:];t=self.subst(t,env)
             if n in ('ok','err'):return 'result<'+t+'>'
+            if self.box_profile and n=='box_new':return 'box<'+t+'>'
+            if self.box_profile and n=='box_value':return t
             if n in ('vec_new','vec_reuse'):return 'vec<'+t+'>'
             if n=='read_vector':return 'result<vec<'+t+'>>'
             if n=='buffer_write_vector':return 'result<i64>'
@@ -205,6 +208,10 @@ class ArgumentInference:
         if n in self.functions:return self.functions[n]
         if n in self.builtins:return self.builtins[n][1]
         if n in self.records:return n
+        if self.box_profile and '::' in n:
+            owner,var=n.rsplit('::',1)
+            field=self.records.get(owner,{}).get(var,'')
+            if payload_enums.is_payload(field) and len(args)==1:return owner
         if '<' in n and split_type_app(n)[0] in self.record_templates:return n
         if n=='__g_f32_literal':return 'f32'
         if n.startswith('__g_width_literal_') and n[len('__g_width_literal_'):] in _NUMERIC:return n[len('__g_width_literal_'):]

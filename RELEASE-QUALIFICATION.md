@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.104.** [Qualification](qa/release-qualification-rc104.json) and [immutable nominal box evidence](qa/immutable-boxes/EVIDENCE.md) cover local typed/graph immutable recursive values and checked results. Verified source bundle manifest SHA-256: 1c1cf8d540bb2aaf2e1996838ac8498e6c8eb50053809239ac9f23e8a2052ec6.
+**Current recorded release: 1.22.0-rc.105.** [Qualification](qa/release-qualification-rc105.json) and [named generic immutable box evidence](qa/generic-immutable-boxes/EVIDENCE.md) cover local typed/graph reusable named functions over immutable nominal boxes and checked results. Verified source bundle manifest SHA-256: c993440231a3b3bfd4819d96b8fc1a6a82a9bece2aba31973da724bcb64b8939.
 <!-- END CURRENT RELEASE PROOF -->
+
+Both extracted managed source/GCC and image/Clang passed 12 native candidate app rows, four stock RC104 baseline rows, eight tracked lifetime rows, 32 refusal rows, 16 generated-C parity checks, graph incremental edit/restore and upgrade, rollback and reselection. The separately frozen invoice/audit application passed four native and four tracked rows plus ten negative controls on exact candidate source. Two deterministic unsigned archives matched SHA-256 820c1b30b4d121d6f257e7ad6141546a84ad830f6af53fdbb20dca88ed1cb5c2. No new foreign ABI or performance claim.
+
+### Previous RC104 qualification
+
+**Previous recorded release: 1.22.0-rc.104.** [Qualification](qa/release-qualification-rc104.json) and [immutable nominal box evidence](qa/immutable-boxes/EVIDENCE.md) cover local typed/graph immutable recursive values and checked results. Verified source bundle manifest SHA-256: 1c1cf8d540bb2aaf2e1996838ac8498e6c8eb50053809239ac9f23e8a2052ec6.
 
 Both extracted managed source/GCC and image/Clang passed 12 native application rows, 16 tracked lifetime rows, 56 refusal rows, eight legacy parity checks, graph incremental edit/restore and upgrade, rollback and reselection. The separately frozen independent BOM application passed four native and four tracked rows on exact candidate source. Two deterministic unsigned archives matched SHA-256 7ecd3dfd7e26833154c968d0cb2df84b9090f00b42e2b01b6ac19a50b55ccc87. No new foreign ABI or general performance claim.
 

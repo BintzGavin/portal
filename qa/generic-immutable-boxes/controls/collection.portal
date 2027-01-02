@@ -1,0 +1,3 @@
+enum Node { End; Next(box<Node>); }
+fn collect<T>(x:T)->vec<T>{let v:vec<T>=vec_new<T>();push(v,x);return v;}
+fn main()->i64{let root:box<Node>=box_new<Node>(Node::End);let v:vec<box<Node>>=collect(root);return 0;}

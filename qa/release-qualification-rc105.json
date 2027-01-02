@@ -1,0 +1,70 @@
+{
+  "release": "1.22.0-rc.105",
+  "baseline": "bca4131625f4d69e6134edbbb72fd46f769668d3",
+  "source_manifest_sha256": "c993440231a3b3bfd4819d96b8fc1a6a82a9bece2aba31973da724bcb64b8939",
+  "kit_manifest_sha256": "119500c87139e5483fed5d2ba35200f05919458d034b42a637566a9e465267a2",
+  "archive_sha256": "820c1b30b4d121d6f257e7ad6141546a84ad830f6af53fdbb20dca88ed1cb5c2",
+  "source_hashes": {
+    "box_codegen.py": "4e75388d9e24bc19738ebad879b823128080750a47afe086b702a63b527ef95a",
+    "portal_generic_core.py": "dd2ccce50117fd152d1a1af1f213dacb782221d05d1974d9b6ee62595a16adfa",
+    "generic_inference.py": "4610d2531607d2baee9fa7e7c8aa7093a07f9c64e04026ae1ddb2076a5c7744d"
+  },
+  "public_fixture_sha256": {
+    "reuse/main.portal": "27e0ac954dcfe195c378e547f75574ab5691c6af883559ef5842ef326de82d09",
+    "reuse/reuse.portal": "4620db735f3829a411647148f4cf9c01250a881604e2b229a6d6a7212c093b7b",
+    "reuse/monomorphic.portal": "4c1e6a5485181014907898b9b8b12f990472633733ea69e1b8059d04ba7e9919",
+    "reuse/expected.txt": "c8d85a56b31e40ab566448322e78808e37ca9ee01f8f271a89e47eddcbaf4b13",
+    "controls/callable.portal": "4269e2fa9c198346dadaf240bb5038ccc8106f169cc9eb1cd4fd0b5c09f57327",
+    "controls/collection.portal": "85c9df32faa3c80051a6c4d140b5d72ff0dacbaeb5fd76f3216319f5d7f5f12f",
+    "controls/escape.portal": "b84835c13018a19e5661ca3267033936bb9047768a22a98a4cef412c93df2baa",
+    "controls/generic-record.portal": "f95f92101701dbac9d84b4aa70e0dda30727c50947efa80306dd3b39a83420d3",
+    "controls/identity.portal": "50dcd162219a59e1f69223b9795b533151afe43e193da1cc5eea8c2f1ca504b6",
+    "controls/mismatch.portal": "08433c0bf3b2cdd9800bc4b8fb7194b55d704079e495436547a2d77ee873e3c7",
+    "controls/nested-result.portal": "a9a461608b647b331686eb891b2e3e709a050cc84eb1607715086b988f4ebda1",
+    "controls/non-nominal.portal": "6ef14afd9d9a5eceb4312ac123511ff0a976b34bcfa52da84d473200761ea64c",
+    "controls/old-callback.portal": "adeb7f6fb96bf2d7b45c7f8fa1956ee2e1a910d3b7927f9f6b25e690c52b6720",
+    "controls/old-generic.portal": "fd2332f4427c70aec46cd44f631333e7f00504f4f1328c81c7a08115f9f2cc2a",
+    "controls/reserved.portal": "0ab0133321a569a1dcc0bcb9eb910c7258f10d81a70cf03db1064623a2dfa90b"
+  },
+  "actual_installed_profiles": [
+    "source/GCC",
+    "image/Clang"
+  ],
+  "native_app_rows": 12,
+  "rc104_baseline_native_rows": 4,
+  "tracked_lifetime_rows": 8,
+  "refusals": 32,
+  "legacy_parity_rows": 16,
+  "graph_incremental_edit_restore_sequences": 2,
+  "managed_upgrade_rollback_reselection": "passed",
+  "independent_heldout": {
+    "scope": "Separate pre-frozen invoice/audit application; private fixture not published",
+    "native_ordinary_rows": 4,
+    "tracked_rows": 4,
+    "negative_controls": 10,
+    "status": "passed on exact candidate source before packaging"
+  },
+  "limitations": [
+    "Existing Linux GNU GCC/Clang targets only; local typed/graph named generic functions over concrete immutable nominal boxes and supported checked results. No generic records, box-containing collections, foreign ABI, classic, mutable box reference, callable/worker/native/retained/policy coexistence expansion.",
+    "No performance claim."
+  ],
+  "evidence_sha256": {
+    "generic-immutable-boxes/controls/callable.portal": "4269e2fa9c198346dadaf240bb5038ccc8106f169cc9eb1cd4fd0b5c09f57327",
+    "generic-immutable-boxes/controls/collection.portal": "85c9df32faa3c80051a6c4d140b5d72ff0dacbaeb5fd76f3216319f5d7f5f12f",
+    "generic-immutable-boxes/controls/escape.portal": "b84835c13018a19e5661ca3267033936bb9047768a22a98a4cef412c93df2baa",
+    "generic-immutable-boxes/controls/generic-record.portal": "f95f92101701dbac9d84b4aa70e0dda30727c50947efa80306dd3b39a83420d3",
+    "generic-immutable-boxes/controls/identity.portal": "50dcd162219a59e1f69223b9795b533151afe43e193da1cc5eea8c2f1ca504b6",
+    "generic-immutable-boxes/controls/mismatch.portal": "08433c0bf3b2cdd9800bc4b8fb7194b55d704079e495436547a2d77ee873e3c7",
+    "generic-immutable-boxes/controls/nested-result.portal": "a9a461608b647b331686eb891b2e3e709a050cc84eb1607715086b988f4ebda1",
+    "generic-immutable-boxes/controls/non-nominal.portal": "6ef14afd9d9a5eceb4312ac123511ff0a976b34bcfa52da84d473200761ea64c",
+    "generic-immutable-boxes/controls/old-callback.portal": "adeb7f6fb96bf2d7b45c7f8fa1956ee2e1a910d3b7927f9f6b25e690c52b6720",
+    "generic-immutable-boxes/controls/old-generic.portal": "fd2332f4427c70aec46cd44f631333e7f00504f4f1328c81c7a08115f9f2cc2a",
+    "generic-immutable-boxes/controls/reserved.portal": "0ab0133321a569a1dcc0bcb9eb910c7258f10d81a70cf03db1064623a2dfa90b",
+    "generic-immutable-boxes/installed-lifecycle.json": "d13ab2f33fdb16b7548b0eab4419aa642537163837e3d9df98afa01060870987",
+    "generic-immutable-boxes/qualify.py": "a56e99c655b3ff6ce404d1623b44aa130d71f63c9a267ab2882f28d45e5eec49",
+    "generic-immutable-boxes/reuse/expected.txt": "c8d85a56b31e40ab566448322e78808e37ca9ee01f8f271a89e47eddcbaf4b13",
+    "generic-immutable-boxes/reuse/main.portal": "27e0ac954dcfe195c378e547f75574ab5691c6af883559ef5842ef326de82d09",
+    "generic-immutable-boxes/reuse/monomorphic.portal": "4c1e6a5485181014907898b9b8b12f990472633733ea69e1b8059d04ba7e9919",
+    "generic-immutable-boxes/reuse/reuse.portal": "4620db735f3829a411647148f4cf9c01250a881604e2b229a6d6a7212c093b7b"
+  }
+}

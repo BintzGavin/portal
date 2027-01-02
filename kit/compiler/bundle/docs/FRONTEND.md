@@ -127,6 +127,25 @@ does not enable this feature. Only explicit box edges break recursive layouts;
 inline cycles and nonnominal targets are rejected. No mutable box dereference,
 assignment of a shorter-lived reference into an outer arena, nested result
 wrappers, box-containing vectors/maps, optional/frozen-array wrappers, generic
-declarations/specializations, first-class callable values, named workers,
+record declarations, first-class callable values, named workers, or
 native/retained bindings or policy coexistence is introduced in the box profile.
 This is not a new foreign ABI or general garbage collector.
+
+### Named generic functions over immutable boxes
+
+Local typed and graph-v1 programs may reuse named generic functions with
+concrete ordinary nominal values, their boxes and supported checked results.
+For example, a helper can build or read any eligible concrete nominal box:
+
+    fn snapshot<T>(item:T)->box<T> {
+        arena { return box_new<T>(item); }
+    }
+    fn read<T>(item:box<T>)->T { return box_value<T>(item); }
+
+Use explicit `snapshot::<Chain>(Chain::End)` or argument-only inference
+`snapshot(Chain::End)`. Generic functions are finitely specialized before
+ordinary concrete box and region checks. Type parameters do not become runtime
+tags, erased pointers or new C layouts. A specialization must still have a
+concrete ordinary nominal box target, satisfy all region/lifetime rules and
+respect the one-result-layer boundary. Generic records and box-containing
+collections are not supported. Existing monomorphic box code does not change.

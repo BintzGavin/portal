@@ -1,0 +1,4 @@
+record A{n:i64;}
+record B{n:i64;}
+fn read<T>(x:box<T>)->T{return box_value<T>(x);}
+fn main()->i64{let x:box<A>=box_new<A>(A(1));let y:B=read::<B>(x);return 0;}

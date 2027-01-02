@@ -1,0 +1,3 @@
+record A{n:i64;}
+fn make<T>(x:T)->box<T>{return box_new<T>(x);}
+fn main()->i64{let x:box<i64>=make(1);return 0;}

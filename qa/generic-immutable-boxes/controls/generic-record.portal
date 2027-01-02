@@ -1,0 +1,3 @@
+enum Node { End; Next(box<Node>); }
+record Holder<T>{x:T;}
+fn main()->i64{let x:box<Node>=box_new<Node>(Node::End);let h:Holder<box<Node>>=Holder::<box<Node>>(x);return 0;}

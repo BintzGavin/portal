@@ -1,0 +1,3 @@
+enum Node { End; Next(box<Node>); }
+fn wrap<T>(x:T)->result<T>{return ok<T>(x);}
+fn main()->i64{let x:box<Node>=box_new<Node>(Node::End);let r:result<box<Node>>=wrap(x);let q:result<result<box<Node>>>=wrap(r);return 0;}

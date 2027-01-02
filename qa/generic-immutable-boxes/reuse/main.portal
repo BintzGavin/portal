@@ -1,0 +1,40 @@
+use "reuse.portal" as rules;
+record Item { sku:str; cents:i64; }
+record Combo { left:box<Order>; right:box<Order>; }
+enum Order { Line(Item); Pair(Combo); }
+record Branch { primary:box<Config>; fallback:box<Config>; }
+enum Config { Name(str); Dual(Branch); }
+fn make_order(qty:i64)->result<box<Order>>{
+ arena {
+  let a:box<Order>=rules::checked_box(Order::Line(Item("cable",425)),true,"cable")?;
+  let b:box<Order>=rules::checked_box::<Order>(Order::Line(Item("jack",qty)),qty>=0,"jack")?;
+  return rules::checked_box(Order::Pair(Combo(a,b)),true,"order");
+ }
+}
+fn price(root:box<Order>)->i64{
+ match rules::read_box(root){
+  Order::Line(item){return item.cents;}
+  Order::Pair(p){return price(p.left)+price(p.right);}
+ }
+}
+fn settings(use_primary:bool)->result<box<Config>>{
+ arena {
+  let a:box<Config>=rules::checked_box(Config::Name(concat("main-","floor")),true,"site")?;
+  let b:box<Config>=rules::checked_box(Config::Name("backup"),true,"site")?;
+  let dual:box<Config>=rules::checked_box(Config::Dual(Branch(a,b)),true,"site")?;
+  let chosen:Config=rules::read_box(dual);
+  match chosen {
+   Config::Name(n){return ok<box<Config>>(dual);}
+   Config::Dual(d){return ok<box<Config>>(rules::choose(d.primary,d.fallback,use_primary));}
+  }
+ }
+}
+fn report(qty:i64,primary:bool)->void{
+ let o:result<box<Order>>=make_order(qty);
+ if is_ok(o){print_i64(price(value(o)));}else{print(error(o));}
+ print(",");
+ let c:box<Config>=value(settings(primary));
+ match rules::read_box(c){Config::Name(n){print(n);} Config::Dual(d){print("unexpected");}}
+ print("\n");
+}
+fn main()->i64{report(750,true);report(-1,false);report(0,false);return 0;}

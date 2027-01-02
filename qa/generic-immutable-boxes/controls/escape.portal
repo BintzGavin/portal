@@ -1,0 +1,3 @@
+enum Node { End; Next(box<Node>); }
+fn identity<T>(x:T)->T{arena{return x;}}
+fn main()->i64{var root:box<Node>=box_new<Node>(Node::End);arena{root=identity(box_new<Node>(Node::Next(root)));}return 0;}

@@ -1,0 +1,11 @@
+pub fn checked_box<T>(item:T,valid:bool,label:str)->result<box<T>>{
+  arena {
+    if !valid { return err<box<T>>(concat("disabled:",label)); }
+    return ok<box<T>>(box_new<T>(item));
+  }
+}
+pub fn choose<T>(first:box<T>,second:box<T>,use_first:bool)->box<T>{
+  if use_first {return first;}
+  return second;
+}
+pub fn read_box<T>(item:box<T>)->T{return box_value<T>(item);}

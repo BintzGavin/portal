@@ -72,12 +72,12 @@ def precheck(program,Error,*,signatures=None,native=False):
     if not active(program):return False
     ts,targets,ops,generic,callable_value=scan(program)
     if native:raise Error('typed boxes unavailable with native/retained bindings or policy')
-    if generic:raise Error('typed box profile excludes generic declarations and explicit generic specializations')
+    if any('<' in n for n,_ in program[0]):raise Error('typed box profile excludes generic record declarations')
     if callable_value or signatures:raise Error('typed box profile excludes first-class callable values')
     if ops&WORKERS:raise Error('typed box profile excludes named worker dispatch')
     if any(t.startswith(WRAPPERS) or any(x in t for x in WRAPPERS) for t in ts):
         raise Error('typed box profile excludes optional/frozen-array wrappers')
-    if any(n in ('box','box_new','box_value') for n,_ in program[0]) or any(n in OPS for n,_,_,_ in program[1]):
+    if any(n in ('box','box_new','box_value') for n,_ in program[0]) or any(n.split('<',1)[0] in OPS for n,_,_,_ in program[1]):
         raise Error('typed box name collides with reserved box operation')
     if not targets:raise Error('box requires one concrete nominal target')
     return True

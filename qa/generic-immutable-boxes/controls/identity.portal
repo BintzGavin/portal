@@ -1,0 +1,13 @@
+record Pair { left:box<Node>; right:box<Node>; }
+enum Node { End(str); Link(Pair); }
+fn identity<T>(x:T)->T{arena{return x;}}
+fn obtain<T>(x:T)->result<T>{arena{return ok<T>(identity(x));}}
+fn main()->i64{
+ let root:box<Node>=box_new<Node>(Node::End("root"));
+ let wrapped:box<Node>=identity(root);
+ let both:Pair=identity::<Pair>(Pair(wrapped,root));
+ let result:result<box<Node>>=obtain(both.left);
+ let again:result<box<Node>>=identity(result);
+ match box_value<Node>(value(again)){Node::End(s){print(s);} Node::Link(p){print("bad");}}
+ return 0;
+}

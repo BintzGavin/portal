@@ -1,0 +1,63 @@
+record Item { sku:str; cents:i64; }
+record Combo { left:box<Order>; right:box<Order>; }
+enum Order { Line(Item); Pair(Combo); }
+record Branch { primary:box<Config>; fallback:box<Config>; }
+enum Config { Name(str); Dual(Branch); }
+fn make_order(qty:i64)->result<box<Order>>{
+ arena {
+  let a:box<Order>=checked_box_Order(Order::Line(Item("cable",425)),true,"cable")?;
+  let b:box<Order>=checked_box_Order(Order::Line(Item("jack",qty)),qty>=0,"jack")?;
+  return checked_box_Order(Order::Pair(Combo(a,b)),true,"order");
+ }
+}
+fn price(root:box<Order>)->i64{
+ match read_box_Order(root){
+  Order::Line(item){return item.cents;}
+  Order::Pair(p){return price(p.left)+price(p.right);}
+ }
+}
+fn settings(use_primary:bool)->result<box<Config>>{
+ arena {
+  let a:box<Config>=checked_box_Config(Config::Name(concat("main-","floor")),true,"site")?;
+  let b:box<Config>=checked_box_Config(Config::Name("backup"),true,"site")?;
+  let dual:box<Config>=checked_box_Config(Config::Dual(Branch(a,b)),true,"site")?;
+  let chosen:Config=read_box_Config(dual);
+  match chosen {
+   Config::Name(n){return ok<box<Config>>(dual);}
+   Config::Dual(d){return ok<box<Config>>(choose_Config(d.primary,d.fallback,use_primary));}
+  }
+ }
+}
+fn report(qty:i64,primary:bool)->void{
+ let o:result<box<Order>>=make_order(qty);
+ if is_ok(o){print_i64(price(value(o)));}else{print(error(o));}
+ print(",");
+ let c:box<Config>=value(settings(primary));
+ match read_box_Config(c){Config::Name(n){print(n);} Config::Dual(d){print("unexpected");}}
+ print("\n");
+}
+fn main()->i64{report(750,true);report(-1,false);report(0,false);return 0;}
+
+fn checked_box_Order(item:Order,valid:bool,label:str)->result<box<Order>>{
+  arena {
+    if !valid { return err<box<Order>>(concat("disabled:",label)); }
+    return ok<box<Order>>(box_new<Order>(item));
+  }
+}
+fn choose_Order(first:box<Order>,second:box<Order>,use_first:bool)->box<Order>{
+  if use_first {return first;}
+  return second;
+}
+fn read_box_Order(item:box<Order>)->Order{return box_value<Order>(item);}
+
+fn checked_box_Config(item:Config,valid:bool,label:str)->result<box<Config>>{
+  arena {
+    if !valid { return err<box<Config>>(concat("disabled:",label)); }
+    return ok<box<Config>>(box_new<Config>(item));
+  }
+}
+fn choose_Config(first:box<Config>,second:box<Config>,use_first:bool)->box<Config>{
+  if use_first {return first;}
+  return second;
+}
+fn read_box_Config(item:box<Config>)->Config{return box_value<Config>(item);}
