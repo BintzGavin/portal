@@ -70,3 +70,58 @@ single-writer with ordinary deterministic stock GCC or Clang (not custom wrapper
 --revalidate; no cross-project or hermetic artifact cache. Existing bounded receipt
 limits apply. The status field generated_hits is cumulative within the
 opt-in session. No additional platform claim.
+
+## Checked native library exports
+
+Embed a trusted scalar/text Portal module in an ordinary Linux x86-64 GNU
+C or Python host. The module has no `main`; explicitly select public checked
+functions and a symbol prefix:
+
+```json
+{"abi":1,"prefix":"quote","exports":["total"]}
+```
+
+```portal
+pub fn total(units:i64,price:i64)->result<i64>{
+ return try_i64_mul(units,price);
+}
+```
+
+```sh
+portal native export quote.portal --manifest exports.json --out native-quote --cc gcc
+```
+
+The command builds a local `libquote.so`, `library.h`, emitted C and a receipt
+with exact local source, manifest, output and symbol hashes. The destination
+must not exist. A normal executable build is unchanged. The initial ABI
+supports signed/unsigned integers, Boolean 0/1 and text byte inputs; exported
+functions return a checked primitive or text result. C callers supply valid
+pointers and caller-owned output. For a text result, insufficient capacity
+returns the required length without modifying the output buffer.
+
+| Status | Meaning |
+| --- | --- |
+| 0 | Success; output valid. |
+| 1 | Checked application error. |
+| 2 | Invalid supported argument shape (null/length/Boolean). |
+| 3 | Captured Portal runtime trap; a later call on this thread can proceed. |
+| 4 | Insufficient output space; required byte length returned. |
+| 5 | Reentry rejected. |
+| 6 | Unexpected internal cleanup invariant; discard outputs and do not invoke this library on that thread again. |
+
+Use the generated `<prefix>_last_error()` byte pointer and
+`<prefix>_error_size()` immediately after a failure; copy the bounded,
+thread-local bytes before making another call on that thread. Host pointers
+must be valid and caller output scalars must not alias other buffers.
+Text inputs are bounded to 1 MiB. The trusted host owns authentication,
+thread scheduling and resource limits.
+
+The initial profile deliberately rejects side effects, native/foreign
+bindings, external calls, collections/records, deferred resources, and
+callbacks. The library can capture supported Portal traps and unwind its
+ordinary live arenas before returning. This is not OS process isolation or
+a guarantee against stack exhaustion, signals, malformed host pointers,
+hostile code, unbounded execution, or arbitrary native failure. Use the
+ordinary process boundary for untrusted programs. The supported target is
+Linux x86-64 GNU with GCC or Clang and `nm`. No external dependencies are
+installed automatically.

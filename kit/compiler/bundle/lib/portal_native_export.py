@@ -1,0 +1,146 @@
+"""Checked native library exports for trusted scalar/text modules (Linux GNU)."""
+from pathlib import Path
+import sys,re,json,hashlib
+PRIMS={'i64':'int64_t','u64':'uint64_t','i32':'int32_t','u32':'uint32_t','i16':'int16_t','u16':'uint16_t','i8':'int8_t','u8':'uint8_t','bool':'uint8_t'}
+SAFE={'ok','err','is_ok','value','error','try_i64_add','try_i64_sub','try_i64_mul','try_i64_div','try_i64_mod','try_i64_neg','i64_text','parse_i64','concat','len','byte','slice','eq','cmp','valid_utf8','try_u8_from_i64'}
+NAMES=re.compile(r'[A-Za-z][A-Za-z0-9_]{0,63}\Z')
+def need(ok,msg):
+ if not ok:raise ValueError(msg)
+def generate(lib,path,source,manifest,read_source=None):
+ # Explicit trusted source, no implicit package/export discovery.
+ need(type(manifest) is dict and set(manifest)=={'abi','prefix','exports'} and type(manifest['abi']) is int and manifest['abi']==1,'invalid export manifest')
+ prefix=manifest['prefix'];exports=manifest['exports']
+ need(type(prefix) is str and NAMES.fullmatch(prefix) and type(exports) is list and 1<=len(exports)<=16,'invalid export names')
+ need(all(type(x) is str and NAMES.fullmatch(x) and x not in ('main','abi','last_error','error_size') for x in exports) and len(set(exports))==len(exports),'invalid or repeated export')
+ sys.path.insert(0,str(lib))
+ import portal_core as core
+ path=path.resolve();root=path.parent
+ original=core.Parser(source,str(path));uses,decls,functions=original.program()
+ need(not any(f[0]=='main' for f in functions),'export module must not declare main')
+ need(all(x in original.exports for x in exports),'export must be pub in root source')
+ stub=source+'\nfn main()->i64{return 0;}\n'
+ def read(p):
+  p=Path(p).resolve()
+  if p==path:return stub
+  return read_source(p) if read_source else p.read_text()
+ foreign={}
+ program=core.load_project(path,root,foreign,read)
+ need(not foreign and not program[0],'first export profile excludes records, native bindings and enum declarations')
+ em=core.Emit(program,foreign)
+ c=em.compile()
+ report=core.effect_report.report(em,root)
+ need(all(not f['transitive'] for f in report['functions']),'export profile excludes side effects, native code and unclassified calls')
+ def admissible(t):
+  return t in PRIMS or t in ('str','void') or (t.startswith('result<') and t[7:-1] in set(PRIMS)|{'str'})
+ def walk(x):
+  if not isinstance(x,(tuple,list)):return
+  if isinstance(x,tuple) and x:
+   if x[0] in ('call','gcall'):
+    n=x[1]
+    need(n in em.function_bodies or n in SAFE,'export profile forbids call '+str(n))
+   if x[0]=='defer':raise ValueError('export profile excludes defer')
+   if x[0]=='def':need(admissible(x[3]),'export profile forbids local type '+str(x[3]))
+  for y in x:walk(y)
+ for n,params,rt,body in em.fs:
+  need(all(admissible(t) for _,t in params) and admissible(rt),'export profile forbids signature '+n)
+  walk(body)
+ # Main is a compiler-only stub not a visible ELF symbol.
+ entry='int main(int argc,char **argv){lt_thread_init();lt_argc_=argc;lt_argv_=argv; I r=f_main(); if(fflush(stdout))lt_panic("flush failed"); if(r<0||r>255)lt_panic("invalid exit status"); lt_arena_end(&lt_root); lt_memory_audit(); return (int)r;}\n'
+ need(c.endswith(entry),'unexpected generated entry')
+ c='#define PORTAL_EMBEDDED_EXPORT 1\n'+c[:-len(entry)]
+ attr='__attribute__((visibility("default"))) '
+ h=['#ifndef '+prefix.upper()+'_H','#define '+prefix.upper()+'_H','#include <stdint.h>','#include <stddef.h>','#ifdef __cplusplus','extern "C" {','#endif']
+ codes={'OK':0,'APP_ERROR':1,'BAD_ARGUMENT':2,'TRAP':3,'MORE_SPACE':4,'REENTRY':5,'QUARANTINED':6}
+ h.extend('#define '+prefix.upper()+'_'+k+' '+str(v) for k,v in codes.items())
+ wrappers=[]
+ def declare(s,body):
+  h.append(s+';');wrappers.append(attr+s+'{'+body+'}')
+ declare('uint32_t '+prefix+'_abi(void)','return UINT32_C(1);')
+ declare('const uint8_t *'+prefix+'_last_error(void)','return lt_embed_error;')
+ declare('size_t '+prefix+'_error_size(void)','return lt_embed_error_n;')
+ for name in exports:
+  need(name in em.function_bodies,'missing concrete function '+name)
+  args,rt=em.sig[name]
+  need(rt.startswith('result<') and rt[7:-1] in set(PRIMS)|{'str'} and len(args)<=8,'export must return checked primitive/text result')
+  payload=rt[7:-1];cargs=[];call=[];guards=[]
+  for i,t in enumerate(args):
+   a='a'+str(i)
+   need(t in PRIMS or t=='str','unsupported export argument')
+   if t=='str':
+    cargs.extend(['const uint8_t *'+a,'size_t '+a+'_n'])
+    guards.append('('+a+'_n>1048576u||('+a+'_n&&!'+a+'))')
+    call.append('(S){'+a+'_n?'+a+':(const unsigned char *)"",'+a+'_n}')
+   else:
+    cargs.append(PRIMS[t]+' '+a)
+    if t=='bool':guards.append('('+a+'>1)');call.append('('+a+'!=0)')
+    else:call.append(a)
+  if payload=='str':
+   cargs.extend(['uint8_t *out','size_t capacity','size_t *written'])
+   guards.extend(['(!written)','(capacity&&!out)'])
+  else:
+   cargs.append(PRIMS[payload]+' *out');guards.append('(!out)')
+  body='if(lt_embed_active==3)return 6;if(lt_embed_active)return 5;lt_embed_error_n=0;'
+  body+='if('+('||'.join(guards))+'){lt_embed_record(lt_s("invalid host argument",21));return 2;}'
+  body+='lt_thread_init();lt_embed_active=1;if(setjmp(lt_embed_target)){if(lt_embed_active==3)return 6;lt_embed_active=0;return 3;}'
+  body+=core.TYPES[rt]+' r=f_'+name+'('+','.join(call)+');'
+  body+='if(!r.ok){lt_embed_record(r.error);lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;return 1;}'
+  if payload=='str':
+   body+='size_t n=r.value.n;if(n>capacity){lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;*written=n;return 4;}'
+   body+='if(n)memmove(out,r.value.p,n);lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;*written=n;return 0;'
+  else:
+   body+=PRIMS[payload]+' value=r.value;lt_embed_active=2;lt_arena_end(&lt_root);lt_embed_active=0;*out=value;return 0;'
+  declare('int '+prefix+'_'+name+'('+', '.join(cargs)+')',body)
+ h.extend(['#ifdef __cplusplus','}','#endif','#endif'])
+ return c+'\n'+'\n'.join(wrappers)+'\n','\n'.join(h)+'\n'
+def unique(pairs):
+ d={}
+ for k,v in pairs:
+  need(k not in d,'duplicate manifest field');d[k]=v
+ return d
+def main(argv=None):
+ import argparse, os, shutil, subprocess, tempfile
+ from target_profile import detect,TargetError
+ from portal_native_prepare import publish_absent
+ from portal_core import Error as CompilerError
+ p=argparse.ArgumentParser(prog='portal native export',description='Build checked C ABI exports from a trusted scalar/text Portal module.')
+ p.add_argument('source',type=Path);p.add_argument('--manifest',type=Path,required=True)
+ p.add_argument('--out',type=Path,required=True);p.add_argument('--cc',default='gcc')
+ a=p.parse_args(argv)
+ try:
+  # Explicit native target and fresh output identity. No shell invocation.
+  source=a.source.resolve(strict=True);root=source.parent
+  manifest_bytes=a.manifest.read_bytes()
+  manifest=json.loads(manifest_bytes.decode('utf-8'),object_pairs_hook=unique)
+  out=a.out.absolute();need(out.name not in ('','.','..'),'use a new output directory');parent=out.parent.resolve(strict=True)
+  out=parent/out.name
+  need(not out.exists() and not out.is_symlink(),'use a new output directory')
+  cc=shutil.which(a.cc);need(cc is not None,'C driver not found')
+  target=detect(cc);need((target.os,target.libc)==('linux','gnu') and target.triple.startswith('x86_64-'),'native exports currently require Linux x86-64 GNU')
+  source_bytes=source.read_bytes();src=source_bytes.decode('utf-8');files={source.name:hashlib.sha256(source_bytes).hexdigest()};captured={source:source_bytes}
+  def read_source(path):
+   path=Path(path).resolve(strict=True)
+   need(path.is_relative_to(root),'export modules must stay within source directory')
+   if path not in captured:captured[path]=path.read_bytes()
+   b=captured[path];files[path.relative_to(root).as_posix()]=hashlib.sha256(b).hexdigest()
+   return b.decode('utf-8')
+  lib=Path(__file__).resolve().parent
+  c,h=generate(lib,source,src,manifest,read_source)
+  prefix=manifest['prefix'];soname='lib'+prefix+'.so'
+  with tempfile.TemporaryDirectory(prefix='.portal-native-export-',dir=parent) as temp:
+   stage=Path(temp)/'result';stage.mkdir()
+   (stage/'library.c').write_text(c);(stage/'library.h').write_text(h)
+   cmd=[cc,'-std=c11','-Werror=return-type','-Werror=implicit-function-declaration','-O2','-fPIC','-fvisibility=hidden','-shared','-Wl,-z,defs','-pthread',*target.link_flags,'-I',str(lib),str(stage/'library.c'),'-o',str(stage/soname)]
+   subprocess.run(cmd,capture_output=True,check=True,timeout=120)
+   nm=shutil.which('nm');need(nm is not None,'nm is required to check exported native symbols')
+   sym=subprocess.run([nm,'-D','--defined-only',str(stage/soname)],capture_output=True,text=True,check=True,timeout=15)
+   exports={line.split()[-1] for line in sym.stdout.splitlines() if line.strip()}
+   expected={prefix+'_'+x for x in ['abi','last_error','error_size',*manifest['exports']]}
+   need(exports==expected,'unexpected exported native symbol set')
+   artifacts={name:hashlib.sha256((stage/name).read_bytes()).hexdigest() for name in ('library.c','library.h',soname)}
+   receipt={'abi':1,'prefix':prefix,'exports':manifest['exports'],'target':target.triple,'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),'source_files':files,'artifacts':artifacts,'symbols':sorted(exports)}
+   (stage/'receipt.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
+   publish_absent(stage,out)
+  print(json.dumps(receipt,sort_keys=True));return 0
+ except (ValueError,OSError,TargetError,CompilerError,subprocess.SubprocessError) as exc:
+  print('portal native export: '+str(exc),file=sys.stderr);return 1
+if __name__=='__main__':sys.exit(main())

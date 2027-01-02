@@ -1,0 +1,24 @@
+// Ordinary trusted library logic; no main, no native side effects.
+pub fn shipment(mass:i64,distance:i64,surcharge:i64)->result<i64>{
+ if mass<0||distance<0||surcharge<0{return err<i64>("negative quote input");}
+ let cost:i64=try_i64_mul(mass,distance)?;
+ return try_i64_add(cost,surcharge);
+}
+pub fn pack_label(prefix:str,reference:i64)->result<str>{
+ arena{
+  if len(prefix)>80{return err<str>("label too long");}
+  return ok<str>(concat(concat(prefix,":"),i64_text(reference)));
+ }
+}
+pub fn unit_price(total:i64,units:i64)->result<i64>{
+ arena{
+  let scratch:str=concat("price:",i64_text(total));
+  if len(scratch)<1{return err<i64>("unexpected empty");}
+  // Intentional trap control exercises live child arena cleanup.
+  return ok<i64>(total/units);
+ }
+}
+pub fn first_byte(raw:str)->result<u8>{
+ if len(raw)==0{return err<u8>("empty bytes");}
+ return ok<u8>(value(try_u8_from_i64(byte(raw,0))));
+}

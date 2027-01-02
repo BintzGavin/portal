@@ -3,8 +3,18 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.81.** [Native qualification](qa/release-qualification-rc81.json) and [independent application runner](qa/key-snapshot/run.py) cover opt-in immutable non-erasing map key snapshots in native source emission. Source bundle manifest SHA-256: `f6db32f7c3dfad48ba12419d8fe97965d370b59410c858ea02e3433971bc1cea`.
+**Current recorded release: 1.22.0-rc.82.** [Native qualification](qa/release-qualification-rc82.json) and [actual C/Python host test](qa/native-export/run.py) cover the explicit native shared-library export command for trusted scalar/text modules on Linux x86-64 GNU. Source bundle manifest SHA-256: `1c7eb3d60b0774db5495f4f583906de982ab9b2a213b77db2d03f909807b6d78`.
 <!-- END CURRENT RELEASE PROOF -->
+
+`portal native export SOURCE --manifest FILE --out NEW_DIRECTORY --cc gcc` builds a checked shared library, generated header and C, and exact source/manifest/artifact/symbol receipt. Public function exports are explicit; an existing destination is never replaced. The first qualified profile uses scalar and text arguments/results, caller-owned buffers, explicit errors and thread-local trap capture. It rejects resource, native bindings, task, I/O, foreign callback, record/collection and other effects outside the proven trusted subset. This is a host embedding capability, not an arbitrary-code sandbox or general host crash guarantee.
+
+Actual independent C and Python ctypes hosts repeated success, checked failures, intentional arithmetic traps after allocations, invalid argument shapes and buffer sizing across four host threads, then recovered on the same thread with unchanged outputs. Both GCC and Clang actual native libraries exported exactly seven intended symbols and used libc only in the sample. Focused ASan/UBSan passed with LeakSanitizer unavailable in the sandbox; direct tracked C tests asserted zero live TLS blocks/readers and no root arena links after each host sequence, including traps and subsequent calls. Both final installed profiles exercised imported helper source pins, nine signed/unsigned/Boolean primitive widths, eight refused unsafe or malformed sources/manifests and no replacement of an existing directory. Same-driver ordinary executable comparison with RC81 was byte-identical. Independent source review scoped GO for the trusted explicit subset.
+
+Managed source/image profiles verified; upgrade, rollback and reselection passed. Two identical unsigned source archives SHA-256 `4cc70e14363256d23e2553115e717aebcb20b95614410587d7f010f378e1f8b4`. No prebuilt native binary or registry distribution is included.
+
+### Previous RC81 qualification
+
+**Previous recorded release: 1.22.0-rc.81.** [Native qualification](qa/release-qualification-rc81.json) and [independent application runner](qa/key-snapshot/run.py) cover opt-in immutable non-erasing map key snapshots in native source emission. Source bundle manifest SHA-256: `f6db32f7c3dfad48ba12419d8fe97965d370b59410c858ea02e3433971bc1cea`.
 
 Native source-emission consumers can define `PORTAL_KEY_SNAPSHOT_SHARE=1` when compiling emitted C. The default C branch and ordinary build semantics remain unchanged. The vector owns its own backing and only shares immutable map key spans when the key arena provably outlives the vector. Erasable maps remain byte-identical; promotions copy string elements before ending a younger arena. Sorting, range bounds, unordered membership and mutation are unchanged.
 

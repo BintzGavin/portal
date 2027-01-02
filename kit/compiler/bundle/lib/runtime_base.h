@@ -41,7 +41,7 @@ struct Region {Block *head; Region *parent; Reader *borrowed_reader; StringChunk
 #endif
 };
 union Block {max_align_t align; struct {Region *owner; Block *prev,*next; void(*drop)(void*);} h;};
-#ifdef LT_PARALLEL
+#if defined(LT_PARALLEL) || defined(PORTAL_EMBEDDED_EXPORT)
 #include <pthread.h>
 static _Thread_local Region lt_root;
 static _Thread_local Region *lt_region;
@@ -79,7 +79,38 @@ struct Reader {FILE *f; char *line; size_t cap; Region *borrowed_by;
 typedef struct {FILE *f;} Writer;
 static int lt_argc_; static char **lt_argv_;
 static S lt_s(const char *p,size_t n){return (S){(const unsigned char *)p,n};}
-static void lt_fail(S s){fwrite(s.p,1,s.n,stderr); fputc('\n',stderr);
+#ifdef PORTAL_EMBEDDED_EXPORT
+#include <setjmp.h>
+/* Narrow trusted numeric/text export profile. Only ordinary region-owned
+ * allocations, no host callbacks, scoped tasks, or resource destructors.
+ * Unwind while lexical Region frames are live, before the nonlocal jump. */
+static LT_TLS jmp_buf lt_embed_target;
+static LT_TLS unsigned lt_embed_active;
+static LT_TLS size_t lt_embed_error_n;
+static LT_TLS unsigned char lt_embed_error[256];
+static void lt_arena_end(Region *r);
+static void lt_embed_record(S s){
+ size_t n=s.n<sizeof(lt_embed_error)?s.n:sizeof(lt_embed_error);
+ if(n)memmove(lt_embed_error,s.p,n);lt_embed_error_n=n;
+}
+static void lt_embed_unwind(S s){
+ lt_embed_record(s);
+ if(lt_embed_active==2){
+  /* A violated runtime cleanup invariant is not a recoverable invocation.
+     Quarantine this thread's library state; never touch dead arena links. */
+  lt_embed_active=3;lt_region=NULL;
+  longjmp(lt_embed_target,1);
+ }
+ lt_embed_active=2;
+ while(lt_region)lt_arena_end(lt_region);
+ longjmp(lt_embed_target,1);
+}
+#endif
+static void lt_fail(S s){
+#ifdef PORTAL_EMBEDDED_EXPORT
+ if(lt_embed_active==1||lt_embed_active==2)lt_embed_unwind(s);
+#endif
+fwrite(s.p,1,s.n,stderr); fputc('\n',stderr);
 #ifdef LT_DEBUG_SOURCE
  void *frames[32]; int n=backtrace(frames,32);
  for(int i=1;i<n;i++)fprintf(stderr,"portal debug frame: %p\n",(void*)((uintptr_t)frames[i]-1));

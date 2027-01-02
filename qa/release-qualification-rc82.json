@@ -1,0 +1,19 @@
+{
+  "release": "1.22.0-rc.82",
+  "baseline": "cb814285734e997a42e8b90d424b16d7364b3c63",
+  "scope": "Explicit native shared-library ABI for trusted scalar/text checked functions on Linux x86-64 GNU; no arbitrary FFI or hostile host safety.",
+  "source_manifest_sha256": "1c7eb3d60b0774db5495f4f583906de982ab9b2a213b77db2d03f909807b6d78",
+  "unsigned_source_archive_sha256": "4cc70e14363256d23e2553115e717aebcb20b95614410587d7f010f378e1f8b4",
+  "candidate_runtime_sha256": "17adc7d9af14acbff3298f9e0399fa87674fbdbd97ac06ae4bf782bcbcaf6704",
+  "native_export_module_sha256": "61b73aa3334eaf253e84ba6c2d58e0b54e4bce2ce57589c37dcb248c6f9839a2",
+  "native_hosts": "GCC + Clang source prototypes and final installed CLI: 1,011 C host suites; 1,002 Python host suites per profile, checked scalar and raw bytes, trap recovery after live child arena, 4 threads; actual 7 intended ELF symbols.",
+  "tracked": "Four-thread direct generated C with LT_TRACK asserts zero live region blocks/readers and root links at end of every C sequence (GCC and Clang).",
+  "sanitizers": "Actual GCC ASan+UBSan C and library fixture passed, LSan disabled in sandbox.",
+  "abi_widths": "Nine numeric/Boolean primitive ABI echoes min/zero/max, invalid bool refused with output unchanged.",
+  "rejected": "Eight malformed or unsupported export cases on each installed profile; existing output directory unchanged.",
+  "imported_helper": "Actual local imported checked function succeeds and overflow returns checked error, exact root/helper pins.",
+  "default": "Same-driver executable bytes identical to RC81.",
+  "independent": "Scoped source GO, trusted scalar/text only, no arbitrary host safety claim.",
+  "installed": "Both installed source and image, lifecycle upgrade/rollback/reselection verified.",
+  "deterministic_packages": true
+}
