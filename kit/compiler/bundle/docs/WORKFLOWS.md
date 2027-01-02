@@ -168,3 +168,10 @@ does not execute commands, inspect the filesystem, read environment
 variables, expand globs or grant authorization. Implement application
 validation (including required options, numeric parsing, ranges and
 mutually exclusive choices) separately.
+
+## Call an HTTP API from a native program
+
+The optional [HTTP(S) client](HTTP.md) is a pinned local source package over
+a curated host libcurl adapter. Ordinary and typed monolithic builds link
+libcurl only when an explicit adapter declaration is imported. Other builds,
+including the earlier loopback-only HTTP API, retain their existing profiles.

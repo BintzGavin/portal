@@ -1,0 +1,7 @@
+fn main()->i64{
+ let args:vec_str=vec_str();push_str(args,"--silent");push_str(args,"--show-error");push_str(args,"--max-time");push_str(args,"1");push_str(args,"--proxy");push_str(args,"");push_str(args,"--proto");push_str(args,"=http,https");push_str(args,"--max-filesize");push_str(args,"1024");push_str(args,"--write-out");push_str(args,"%{http_code}");push_str(args,arg(1));
+ let r:result<ProcessResult>=process_run("/usr/bin/curl",args,1500,2048);
+ if !is_ok(r){return 1;}let p:ProcessResult=value(r);
+ if p.exit_code!=0||p.timed_out||p.output_limited||len(p.stdout)<3{return 1;}
+ let split:i64=len(p.stdout)-3;print(slice(p.stdout,split,len(p.stdout)));print(":");print(slice(p.stdout,0,split));print("\n");return 0;
+}

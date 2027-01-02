@@ -72,6 +72,13 @@
         "Linux getrandom system call and glibc sys/random.h (no extra link library)"
       ],
       "required_for": "optional OS entropy API"
+    },
+    {
+      "components": [
+        "libcurl development headers and shared library (7.85+ API, async DNS and TLS enabled; tested 8.14.1)",
+        "host default TLS trust store or explicitly supplied trusted CA file"
+      ],
+      "required_for": "optional http standard package and curated curl::request_bytes adapter"
     }
   ],
   "included": [
@@ -93,7 +100,7 @@
       "version": "15.1.0"
     }
   ],
-  "kit": "1.22.0-rc.107",
+  "kit": "1.22.0-rc.108",
   "packages": [
     {
       "manifest_sha256": "2789a3edcfbaabc201df1e110b3dd92d973b4ac918b25fa5fbd73d3326a9ff8a",
@@ -153,6 +160,12 @@
       "manifest_sha256": "f98fb4c6cac53676190cdbe57776c875602293ce77e92ed15abd9f11c0770691",
       "name": "gzip",
       "path": "stdlib/gzip/portal-package.json",
+      "version": "0.1.0"
+    },
+    {
+      "manifest_sha256": "f4ca247fe339de0deb0ff1b3262bf39a80e341a18193ce12946fe6996a287672",
+      "name": "http",
+      "path": "stdlib/http/portal-package.json",
       "version": "0.1.0"
     },
     {

@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.107 · source release scope
+# Portal 1.22.0-rc.108 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -193,3 +193,16 @@ box-vector sorting/fill/reuse, serialization, unsupported wrappers, generic
 records, first-class callables, named workers and native/retained/policy
 coexistence remain excluded from these box-collection profiles. No new foreign
 ABI or target.
+
+## Optional outbound HTTP(S) client
+
+The [http@0.1.0 source package](HTTP.md) is qualified on the existing Linux GNU
+ordinary and explicitly typed monolithic compiler with host libcurl 8.14.1
+development headers/runtime, asynchronous DNS and TLS. It exposes owned
+HTTP response status, raw response headers and binary body with explicit
+bounds, checked failure, verified TLS, no automatic redirects or proxy use.
+Only explicit use selects the optional libcurl link and network_http effect
+in addition to curated_native. Existing loopback HTTP and curated crypto remain
+unchanged. Direct graph-v1 curated native admission, incremental builds,
+named workers, local/retained native bindings and live policy stay excluded.
+No new target or generalized performance claim.

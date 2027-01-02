@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.107.** [Qualification](qa/release-qualification-rc107.json) and [owning immutable box-map evidence](qa/owning-box-maps/EVIDENCE.md) cover local typed/graph owning maps, normal keyed operations and checked results. Verified source bundle manifest SHA-256: 5402158705f0b84393401a060baf50c36a8e52ae1e1b7abf0f0797328e56b102.
+**Current recorded release: 1.22.0-rc.108.** [Qualification](qa/release-qualification-rc108.json) and [optional standard HTTP client evidence](qa/standard-http-client/EVIDENCE.md) cover checked outbound HTTP(S) in ordinary/typed monolithic programs. Verified source bundle manifest SHA-256: ade3394e932bcc3be7cf464e2470e7fa99525b08e798d00baae323eb00f04955.
 <!-- END CURRENT RELEASE PROOF -->
+
+Both extracted managed source/GCC and image/Clang passed four native HTTP application rows, four tracked rows, 16 old loopback/crypto native rows, 12 generated-C parity checks, package lock controls, effects and direct graph refusals, and upgrade, rollback and reselection. Two separately frozen independent applications passed eight native and eight tracked rows on exact selected source, matching expected request counts, plus two graph refusals. Two deterministic unsigned archives matched SHA-256 374bc146c164b91129822fe0e982f36b36d0b21272cfa688bfb3a0e3d384d987. Local HTTP/TLS tests only; no broadened graph-native policy or generalized performance claim.
+
+### Previous RC107 qualification
+
+**Previous recorded release: 1.22.0-rc.107.** [Qualification](qa/release-qualification-rc107.json) and [owning immutable box-map evidence](qa/owning-box-maps/EVIDENCE.md) cover local typed/graph owning maps, normal keyed operations and checked results. Verified source bundle manifest SHA-256: 5402158705f0b84393401a060baf50c36a8e52ae1e1b7abf0f0797328e56b102.
 
 Both extracted managed source/GCC and image/Clang passed 16 native candidate apps, 16 tracked rows, 36 stock/current unchanged map/vector native rows, 48 refusal rows, 18 generated-C parity checks, graph incremental edit/restore and upgrade, rollback and reselection. Two separately frozen independent applications passed eight native and eight tracked rows on exact candidate source, with four stock feature refusals. Two deterministic unsigned archives matched SHA-256 756d6ee11b029a3363e01461d3715c95e2864cbe85b5ebd59db05bdc6d985e80. No new foreign ABI or performance claim.
 

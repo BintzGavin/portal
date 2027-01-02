@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.107
+# Portal source kit · 1.22.0-rc.108
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -89,6 +89,17 @@ Generic inference failures in `portal assist --compact` include a versioned `gen
 ## Encode binary data for text protocols
 
 Use `base64_encode(bytes)` to carry binary bytes in a JSON string, or `hex_encode(bytes)` to print a binary identifier. Their matching decoders return `result<str>` and reject invalid input without a partial result. See [binary byte encodings](TEXT.md#binary-byte-encodings) for the strict padding and alphabet rules.
+
+## Call an HTTP API
+
+Pin the optional local source package with `portal add-stdlib http@0.1.0`.
+Use `use "pkg:http" as http;` and `http::fetch(url,timeout_ms,max_bytes)`
+or `http::request` with method, headers and body. It returns an owned
+`result<Response>` with status, raw response headers and exact body bytes.
+The host must provide libcurl development headers/runtime and TLS trust for
+this package; the SDK itself installs no system dependency. See
+[HTTP(S) client](HTTP.md) for bounds, effects, verified TLS and ordinary/typed
+monolithic scope. Existing graph-native preparation rules remain unchanged.
 
 ## Next steps
 

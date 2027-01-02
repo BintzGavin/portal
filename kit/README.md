@@ -1,4 +1,4 @@
-# Portal · 1.22.0-rc.107
+# Portal · 1.22.0-rc.108
 
 Portal source release candidate for Linux GNU, with native programs, reusable packages, a local offline installer and source inspection tools. Original project source is licensed under Apache-2.0. [Unicode data notices](compiler/bundle/docs/NOTICES.md) accompany separately licensed tables. The documented support matrix records tested environments; this source candidate is unsigned.
 
@@ -20,6 +20,7 @@ Next follow the [three examples](compiler/bundle/docs/PORTAL-GETTING-STARTED.md)
 
 * [Selective impact and entry cases](compiler/bundle/docs/IMPACT.md)
 * [Reusable source packages](compiler/bundle/docs/PACKAGE.md)
+* [Optional HTTP(S) client and host dependency](compiler/bundle/docs/HTTP.md)
 * [Project packaging and a C handoff](compiler/bundle/docs/WORKFLOWS.md)
 * [Notice packet preparation and verification](compiler/bundle/docs/NOTICES.md)
 * [Version selection, rollback and reproducible packaging](RELEASE.md)

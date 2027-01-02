@@ -27,7 +27,8 @@ C_ABI={k:([PORTAL_TYPES[t] for t in a],f'result<{PORTAL_TYPES[r]}>') for k,(a,r,
 # Curated span adapters use fixed declarations and host headers. A source
 # declaration selects the optional dependency; unrelated programs never link it.
 C_ABI[('crypto','sha256')]=(['str'],'result<str>')
-LIBRARIES={'zlib':('-lz','ffi_zlib.h'),'m':('-lm',None),'crypto':('-lcrypto','ffi_crypto.h')}
+C_ABI[('curl','request_bytes')]=(['str','str','vec_str','str','i64','i64','str'],'result<str>')
+LIBRARIES={'zlib':('-lz','ffi_zlib.h'),'m':('-lm',None),'crypto':('-lcrypto','ffi_crypto.h'),'curl':('-lcurl','ffi_curl.h')}
 
 def libraries(foreign):return list(dict.fromkeys(k[0] for k in foreign.values()))
 def links(foreign):return [LIBRARIES[k][0] for k in libraries(foreign)]

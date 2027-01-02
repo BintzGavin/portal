@@ -1,0 +1,216 @@
+[
+  {
+    "profile": "source",
+    "driver": "gcc",
+    "old_slot": "5402158705f0b84393401a060baf50c36a8e52ae1e1b7abf0f0797328e56b102",
+    "new_slot": "ade3394e932bcc3be7cf464e2470e7fa99525b08e798d00baae323eb00f04955",
+    "old_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true,
+    "package": {
+      "name": "http",
+      "version": "0.1.0",
+      "sha256": "6e9c956fcad263341b566070485a67a86ec746f807d029407a7055603b63498f",
+      "lock_mutation_refused": true,
+      "installed_source_sha256": "6528be2156e078f27a8265a939f05497fe9737497d5d03fc31c9c3450ff1b1b3"
+    },
+    "native_exact_app_rows": [
+      {
+        "mode": "ordinary",
+        "stdout_sha256": "e0d2f29b66a3458cb7b78112ac8e12fa510dcf0e6026ec21fb0d4b84767781b6",
+        "link": "optional libcurl present"
+      },
+      {
+        "mode": "typed",
+        "stdout_sha256": "e0d2f29b66a3458cb7b78112ac8e12fa510dcf0e6026ec21fb0d4b84767781b6",
+        "link": "optional libcurl present"
+      }
+    ],
+    "lifetime": [
+      {
+        "mode": "ordinary",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=9 allocation_calls=31"
+      },
+      {
+        "mode": "typed",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=9 allocation_calls=31"
+      }
+    ],
+    "old_native_rows": 8,
+    "legacy_parity": [
+      {
+        "mode": "ordinary",
+        "case": "old-loopback.portal",
+        "source_sha256": "12ca712cb7f8f7128a9c4b80cf3d3b6c15b225c7cc2dd54b1c9dc896f0d5823c"
+      },
+      {
+        "mode": "ordinary",
+        "case": "old-native.portal",
+        "source_sha256": "a5a2e4ca000fdbb9092044c866be17d045fa4c565813fc8793a9a600b504a958"
+      },
+      {
+        "mode": "ordinary",
+        "case": "old-loopback-live.portal",
+        "source_sha256": "c84fa7dba5f6324bf7e74a7ef342a24aa4e572600940c0e2b99e00088ccc2958"
+      },
+      {
+        "mode": "typed",
+        "case": "old-loopback.portal",
+        "source_sha256": "12ca712cb7f8f7128a9c4b80cf3d3b6c15b225c7cc2dd54b1c9dc896f0d5823c"
+      },
+      {
+        "mode": "typed",
+        "case": "old-native.portal",
+        "source_sha256": "a5a2e4ca000fdbb9092044c866be17d045fa4c565813fc8793a9a600b504a958"
+      },
+      {
+        "mode": "typed",
+        "case": "old-loopback-live.portal",
+        "source_sha256": "c84fa7dba5f6324bf7e74a7ef342a24aa4e572600940c0e2b99e00088ccc2958"
+      }
+    ],
+    "effects": [
+      {
+        "mode": "ordinary",
+        "effects": [
+          "arguments",
+          "curated_native",
+          "mutable_collection",
+          "network_http",
+          "stdio"
+        ],
+        "network_only_omission_refused": true
+      },
+      {
+        "mode": "typed",
+        "effects": [
+          "arguments",
+          "curated_native",
+          "mutable_collection",
+          "network_http",
+          "stdio"
+        ],
+        "network_only_omission_refused": true
+      }
+    ],
+    "graph_refusals": 2,
+    "subprocess_local_baseline": true
+  },
+  {
+    "profile": "image",
+    "driver": "clang",
+    "old_slot": "775511bf5596feec4a8eeb80d410c3435743f0384c527a4244e517bf5003cce6",
+    "new_slot": "5403a65d304024d6df655e2ef0afaa91f37cab1f546a5180dfb51b9fd8c7b32c",
+    "old_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_doctor": {
+      "target": "x86_64-pc-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "upgrade": true,
+    "rollback": true,
+    "reselection": true,
+    "package": {
+      "name": "http",
+      "version": "0.1.0",
+      "sha256": "6e9c956fcad263341b566070485a67a86ec746f807d029407a7055603b63498f",
+      "lock_mutation_refused": true,
+      "installed_source_sha256": "6528be2156e078f27a8265a939f05497fe9737497d5d03fc31c9c3450ff1b1b3"
+    },
+    "native_exact_app_rows": [
+      {
+        "mode": "ordinary",
+        "stdout_sha256": "e0d2f29b66a3458cb7b78112ac8e12fa510dcf0e6026ec21fb0d4b84767781b6",
+        "link": "optional libcurl present"
+      },
+      {
+        "mode": "typed",
+        "stdout_sha256": "e0d2f29b66a3458cb7b78112ac8e12fa510dcf0e6026ec21fb0d4b84767781b6",
+        "link": "optional libcurl present"
+      }
+    ],
+    "lifetime": [
+      {
+        "mode": "ordinary",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=9 allocation_calls=31"
+      },
+      {
+        "mode": "typed",
+        "tracked": "tracked blocks=0 readers=0 peak_blocks=9 allocation_calls=31"
+      }
+    ],
+    "old_native_rows": 8,
+    "legacy_parity": [
+      {
+        "mode": "ordinary",
+        "case": "old-loopback.portal",
+        "source_sha256": "12ca712cb7f8f7128a9c4b80cf3d3b6c15b225c7cc2dd54b1c9dc896f0d5823c"
+      },
+      {
+        "mode": "ordinary",
+        "case": "old-native.portal",
+        "source_sha256": "a5a2e4ca000fdbb9092044c866be17d045fa4c565813fc8793a9a600b504a958"
+      },
+      {
+        "mode": "ordinary",
+        "case": "old-loopback-live.portal",
+        "source_sha256": "c84fa7dba5f6324bf7e74a7ef342a24aa4e572600940c0e2b99e00088ccc2958"
+      },
+      {
+        "mode": "typed",
+        "case": "old-loopback.portal",
+        "source_sha256": "12ca712cb7f8f7128a9c4b80cf3d3b6c15b225c7cc2dd54b1c9dc896f0d5823c"
+      },
+      {
+        "mode": "typed",
+        "case": "old-native.portal",
+        "source_sha256": "a5a2e4ca000fdbb9092044c866be17d045fa4c565813fc8793a9a600b504a958"
+      },
+      {
+        "mode": "typed",
+        "case": "old-loopback-live.portal",
+        "source_sha256": "c84fa7dba5f6324bf7e74a7ef342a24aa4e572600940c0e2b99e00088ccc2958"
+      }
+    ],
+    "effects": [
+      {
+        "mode": "ordinary",
+        "effects": [
+          "arguments",
+          "curated_native",
+          "mutable_collection",
+          "network_http",
+          "stdio"
+        ],
+        "network_only_omission_refused": true
+      },
+      {
+        "mode": "typed",
+        "effects": [
+          "arguments",
+          "curated_native",
+          "mutable_collection",
+          "network_http",
+          "stdio"
+        ],
+        "network_only_omission_refused": true
+      }
+    ],
+    "graph_refusals": 2,
+    "subprocess_local_baseline": true
+  }
+]

@@ -1,0 +1,2 @@
+extern "crypto" fn sha256(data:str)->result<str>;
+fn main()->i64{let r:result<str>=sha256("abc");if is_ok(r){print_i64(len(value(r)));}return 0;}

@@ -1,0 +1,50 @@
+// Optional native HTTP(S), synchronous and bounded. No shell or redirect.
+extern "curl" fn request_bytes(method:str,url:str,headers:vec_str,body:str,timeout_ms:i64,max_bytes:i64,ca_file:str)->result<str>;
+pub record Response{status:i64;headers:str;body:str;}
+fn decode(frame:str)->result<Response>{
+ if len(frame)<7{return err<Response>("invalid HTTP response frame");}
+ let status:i64=parse_i64(slice(frame,0,3))?;
+ let n:i64=read_u32_le(frame,3)?;
+ if status<100||status>599||n>len(frame)-7{return err<Response>("invalid HTTP response frame");}
+ return ok<Response>(Response(status,slice(frame,7,7+n),slice(frame,7+n,len(frame))));
+}
+pub fn request_with_ca(method:str,url:str,headers:vec<str>,body:str,timeout_ms:i64,max_bytes:i64,ca_file:str)->result<Response>{
+ arena{
+  if length(headers)>64{return err<Response>("HTTP request header limit");}
+  var total:i64=0;
+  for i in range(0,length(headers)){let n:i64=len(get(headers,i));if n>8192||n>32768-total{return err<Response>("HTTP request header limit");}total=total+n;}
+  let native:vec_str=vec_str();
+  for i in range(0,length(headers)){push_str(native,get(headers,i));}
+  let frame:str=request_bytes(method,url,native,body,timeout_ms,max_bytes,ca_file)?;
+  return decode(frame);
+ }
+}
+pub fn request(method:str,url:str,headers:vec<str>,body:str,timeout_ms:i64,max_bytes:i64)->result<Response>{
+ return request_with_ca(method,url,headers,body,timeout_ms,max_bytes,"");
+}
+pub fn fetch(url:str,timeout_ms:i64,max_bytes:i64)->result<Response>{
+ arena{let headers:vec<str>=vec_new<str>();return request("GET",url,headers,"",timeout_ms,max_bytes);}
+}
+fn folded(c:i64)->i64{if c>=65&&c<=90{return c+32;}return c;}
+fn eq_header(a:str,b:str)->bool{
+ if len(a)!=len(b){return false;}
+ for i in range(0,len(a)){if folded(byte(a,i))!=folded(byte(b,i)){return false;}}
+ return true;
+}
+pub fn header(response:Response,name:str)->result<str>{
+ let raw:str=response.headers;
+ var i:i64=find_byte(raw,0,len(raw),10)+1;
+ while i<len(raw){
+  let next:i64=find_byte(raw,i,len(raw),10);var end:i64=next;
+  if end>i&&byte(raw,end-1)==13{end=end-1;}
+  let split:i64=find_byte(raw,i,end,58);
+  if split<end&&eq_header(slice(raw,i,split),name){
+   var start:i64=split+1;
+   while start<end&&(byte(raw,start)==32||byte(raw,start)==9){start=start+1;}
+   while end>start&&(byte(raw,end-1)==32||byte(raw,end-1)==9){end=end-1;}
+   return ok<str>(slice(raw,start,end));
+  }
+  i=next+1;
+ }
+ return err<str>("HTTP header missing");
+}

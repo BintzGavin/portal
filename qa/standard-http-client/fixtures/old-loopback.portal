@@ -1,0 +1,1 @@
+fn main()->i64{let response:result<http_response>=http_call(1234,"GET","/","");if is_ok(response){print_i64(http_response_status(value(response)));}return 0;}

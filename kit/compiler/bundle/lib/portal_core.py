@@ -649,6 +649,8 @@ class Emit:
         self.portal_frozen=TYPES.get("frozen_i64")=="PCFrozenI64 *"
         self.debug=debug;self.diagnostics=diagnostics
         foreign=foreign or {}
+        if any(k[0]=='curl' for k in foreign.values()) and (any(k[0]=='local' for k in foreign.values()) or getattr(self,'opaque_resources',None)):
+            raise Error('HTTP client cannot mix with local or retained native bindings')
         self.box_plan=None
         box_active=box_codegen.active(program)
         if box_active:
@@ -1889,6 +1891,7 @@ def main(load_program=None, *, check_dependencies=None, native_bundle=None, emit
         if emitter.task_used and (target.os!='linux' or target.libc!='gnu'):raise Error('structured tasks require Linux GNU target')
         if emitter.local_foreign and not ((target.os,target.libc)==('linux','gnu') or (target.os=='darwin' and target.triple.lower().startswith('arm64-apple-darwin'))):raise Error('local C binding requires Linux GNU or Darwin ARM64 target')
         if a.local_library and (target.os,target.libc)!=('linux','gnu'):raise Error('curl host linkage candidate requires Linux GNU')
+        if any(k[0]=='curl' for k in foreign.values()) and (target.os,target.libc)!=('linux','gnu'):raise Error('HTTP client requires Linux GNU target')
         if emitter.sqlite_used and not ((target.os=='linux' and target.libc=='gnu') or target.os=='darwin'):raise Error('SQLite requires Linux GNU or macOS target')
         if (emitter.policy_used or emitter.policy_module) and (target.os!='linux' or target.libc!='gnu'):raise Error('live policy requires Linux GNU target')
         runtime_links=system_links(emitter,foreign,target.os=='darwin')

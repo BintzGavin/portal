@@ -1,0 +1,29 @@
+use "client.portal" as http;
+fn report(r:result<http::Response>)->void{
+ if is_ok(r){let x:http::Response=value(r);print_i64(x.status);print(":");print(x.body);}
+ else{print("transport-error");}
+ print("\n");
+}
+fn test_failed(r:result<http::Response>)->void{if is_ok(r){print("unexpected\n");}else{print("refused\n");}}
+fn main()->i64{
+ let base:str=arg(1);let tls:str=arg(2);let wrong_tls:str=arg(3);let trust:str=arg(4);
+ let empty:vec<str>=vec_new<str>();let headers:vec<str>=vec_new<str>();push(headers,"Authorization: Bearer synthetic-local");push(headers,"Content-Type: application/octet-stream");
+ let health:result<http::Response>=http::request("GET",concat(base,"/health"),empty,"",1000,1024);report(health);
+ if is_ok(health){print(value(http::header(value(health),"x-trace")));print("\n");}
+ let echo:result<http::Response>=http::request("POST",concat(base,"/echo"),headers,"A\u0000B\n",1000,1024);
+ if is_ok(echo){let v:http::Response=value(echo);print_i64(v.status);print(":");print_i64(len(v.body));print(":");print_i64(byte(v.body,1));print("\n");}else{print("echo-failed\n");}
+ report(http::request("GET",concat(base,"/error"),empty,"",1000,1024));
+ report(http::request("GET",concat(base,"/redirect"),empty,"",1000,1024));
+ report(http::request("GET",concat(base,"/chunked"),empty,"",1000,1024));
+ report(http::request("HEAD",concat(base,"/health"),empty,"",1000,0));
+ test_failed(http::request("GET",concat(base,"/large"),empty,"",1000,4));
+ test_failed(http::request("GET",concat(base,"/slow"),empty,"",30,1024));
+ test_failed(http::request("GET",concat(base,"/drop"),empty,"",1000,1024));
+ test_failed(http::request("GET","file:///not-read",empty,"",1000,1024));
+ let malicious:vec<str>=vec_new<str>();push(malicious,"X-Test: x\r\nInjected: y");
+ test_failed(http::request("GET",concat(base,"/health"),malicious,"",1000,1024));
+ test_failed(http::request("GET",concat(tls,"/health"),empty,"",1000,1024));
+ report(http::request_with_ca("GET",concat(tls,"/health"),empty,"",1000,1024,trust));
+ test_failed(http::request_with_ca("GET",concat(wrong_tls,"/health"),empty,"",1000,1024,trust));
+ return 0;
+}

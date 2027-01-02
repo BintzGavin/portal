@@ -1,0 +1,62 @@
+{
+  "release": "1.22.0-rc.108",
+  "baseline": "d86e9a56f6227661e3b5d303d866c476d0491dc2",
+  "source_manifest_sha256": "ade3394e932bcc3be7cf464e2470e7fa99525b08e798d00baae323eb00f04955",
+  "kit_manifest_sha256": "47325965f9f240722f0d06084e11b0dbedd2967562e18ffe549ad7b81506c5e0",
+  "archive_sha256": "374bc146c164b91129822fe0e982f36b36d0b21272cfa688bfb3a0e3d384d987",
+  "source_hashes": {
+    "lib/ffi_native.py": "f510fe4a0eaa91afc972f0bdd5e1632c14ea933c911cb6f202a016efaba12a5e",
+    "lib/effect_report.py": "3a0010f629dde00ed3e988121345b6f756f528bd1690cd84808f55f75a41726a",
+    "lib/portal_compiler.py": "b4d6c49506e76a408fc6b4190679765a3b36ebacc0d6a55e78b6d02cd1272847",
+    "lib/portal_core.py": "9022b4636c28fd519501c0ce9ae833490a93edb2093207227c103802e4fb71a0",
+    "lib/ffi_curl.h": "4a8ceb22aff6ca46a273f70563ad5f9bbc76e72d3c3301c76e11bfb88d0c95c9",
+    "stdlib/http/lib/api.portal": "6528be2156e078f27a8265a939f05497fe9737497d5d03fc31c9c3450ff1b1b3",
+    "stdlib/http/portal-package.json": "f4ca247fe339de0deb0ff1b3262bf39a80e341a18193ce12946fe6996a287672"
+  },
+  "public_fixture_sha256": {
+    "fixtures/client-app.portal": "bf0241aef2fc98373c410b7d353053fc923456413217c1bbd4d91f5da00e8215",
+    "fixtures/client.portal": "6528be2156e078f27a8265a939f05497fe9737497d5d03fc31c9c3450ff1b1b3",
+    "fixtures/expected.txt": "e0d2f29b66a3458cb7b78112ac8e12fa510dcf0e6026ec21fb0d4b84767781b6",
+    "fixtures/old-loopback.portal": "9f6ef98b4d5b118808b779297f08546a5eb8553ebe4ccfcec0e935ce65fc934d",
+    "fixtures/old-native.portal": "feea2e5fe15906d6a351894e7b0bc1be02ee5a2560513ac4b91f7444ae10b013",
+    "fixtures/server.py": "984b445d709257140ed26813ac5e83fe897c44593c2625569e53d4a11311d1c6",
+    "fixtures/subprocess-baseline.portal": "099ea5ffcc75bce1d8e586eed64e60c2f3ae3b932057dc668b976143121b4d03"
+  },
+  "actual_installed_profiles": [
+    "source/GCC",
+    "image/Clang"
+  ],
+  "native_app_rows": 4,
+  "tracked_lifetime_rows": 4,
+  "old_native_rows": 16,
+  "legacy_parity_rows": 12,
+  "effect_controls": 4,
+  "graph_refusals": 4,
+  "package_lock_install_and_mutation_controls": 2,
+  "subprocess_local_baselines": 2,
+  "managed_upgrade_rollback_reselection": "passed",
+  "independent_heldout": {
+    "scope": "Two separately frozen independent ordinary applications; private fixtures not published",
+    "native_rows": 8,
+    "tracked_rows": 8,
+    "expected_request_counts": "passed",
+    "graph_refusals": 2,
+    "status": "passed on exact selected source before packaging",
+    "installed_rerun": "not executed in this public-only qualification"
+  },
+  "limitations": [
+    "Existing Linux GNU ordinary and explicitly typed monolithic targets with optional host libcurl 8.14.1 tested. No graph direct curated native, worker, policy, local/retained native binding mix or incremental expansion. TLS peer and hostname verification retained, explicit CA does not bypass verification. HTTP/S only, no automatic redirects/proxy, no network isolation or streaming/throughput claim.",
+    "Tests used local synthetic loopback HTTP and local CA/leaf; no external requests."
+  ],
+  "evidence_sha256": {
+    "standard-http-client/fixtures/client-app.portal": "bf0241aef2fc98373c410b7d353053fc923456413217c1bbd4d91f5da00e8215",
+    "standard-http-client/fixtures/client.portal": "6528be2156e078f27a8265a939f05497fe9737497d5d03fc31c9c3450ff1b1b3",
+    "standard-http-client/fixtures/expected.txt": "e0d2f29b66a3458cb7b78112ac8e12fa510dcf0e6026ec21fb0d4b84767781b6",
+    "standard-http-client/fixtures/old-loopback.portal": "9f6ef98b4d5b118808b779297f08546a5eb8553ebe4ccfcec0e935ce65fc934d",
+    "standard-http-client/fixtures/old-native.portal": "feea2e5fe15906d6a351894e7b0bc1be02ee5a2560513ac4b91f7444ae10b013",
+    "standard-http-client/fixtures/server.py": "984b445d709257140ed26813ac5e83fe897c44593c2625569e53d4a11311d1c6",
+    "standard-http-client/fixtures/subprocess-baseline.portal": "099ea5ffcc75bce1d8e586eed64e60c2f3ae3b932057dc668b976143121b4d03",
+    "standard-http-client/installed-lifecycle.json": "7e00b7afebadda43b47954b29f6dfb85a6ce7bd95423724b675d345cd23b53e4",
+    "standard-http-client/qualify.py": "037b7785e43ee5c93b67f220feffb53b72d36e4c2887f7e62b61a57af75defaf"
+  }
+}

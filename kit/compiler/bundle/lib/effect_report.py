@@ -45,7 +45,7 @@ PLAIN.update(math_codegen.QUALIFIED)
 PLAIN.update(parts_codegen.TEXT)
 PLAIN.update(k for k,v in parts_codegen.QUALIFIED.items() if v in parts_codegen.TEXT)
 CLASS={name:effect for effect,names in GROUPS.items() for name in names.split()}
-CATEGORIES=set(GROUPS)|{'curated_native','local_native','unknown'}
+CATEGORIES=set(GROUPS)|{'curated_native','local_native','unknown','network_http'}
 
 def report(emitter,root):
  bodies=emitter.function_bodies
@@ -67,6 +67,8 @@ def report(emitter,root):
     elif target in emitter.foreign:
      category='local_native' if emitter.foreign[target][0]=='local' else 'curated_native'
      direct[owner].add(category);sites[owner].append((category,target,line))
+     if emitter.foreign[target][:2]==('curl','request_bytes'):
+      direct[owner].add('network_http');sites[owner].append(('network_http',target,line))
      if category=='local_native':
       for t in emitter.foreign[target][2]:
        if t.startswith('__pc_sig_') and t+'_call' in bodies:calls[owner].add(t+'_call')
