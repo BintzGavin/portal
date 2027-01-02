@@ -1,0 +1,75 @@
+record Inner { id:u16; active:bool; }
+record Cell { value:i64; detail:Inner; }
+record Named { label:str; id:i64; }
+enum State { Waiting; Ready; }
+enum Event { Idle; Payload(Named); }
+fn merge<T>(dst:vec<T>,src:vec<T>)->result<i64>{return try_extend(dst,src);}
+fn valid_event(x:Event)->bool{
+ match x{Event::Idle{return false;}Event::Payload(v){return eq(v.label,"event-owned")&&v.id==42;}}
+}
+fn destination(a:vec<i64>, log:vec<i64>)->vec<i64>{
+ push(log,1);push(a,11);return a;
+}
+fn sourcearg(b:vec<i64>, log:vec<i64>)->vec<i64>{
+ push(log,2);push(b,22);return b;
+}
+fn main()->i64 {
+ let d:vec<i64>=vec_new<i64>();let s:vec<i64>=vec_new<i64>();
+ if value(try_extend(d,s))!=0||length(d)!=0{return 1;}
+ push(d,4);push(s,7);push(s,9);
+ if value(try_extend(d,s))!=2||length(d)!=3||get(d,1)!=7||get(d,2)!=9{return 2;}
+ set(s,0,33);if get(d,1)!=7{return 3;}
+ let alias:vec<i64>=d;
+ if value(try_extend(d,alias))!=3||length(d)!=6||get(d,3)!=4||get(d,4)!=7||get(d,5)!=9{return 4;}
+ let log:vec<i64>=vec_new<i64>();let a:vec<i64>=vec_new<i64>();let b:vec<i64>=vec_new<i64>();
+ if value(try_extend(destination(a,log),sourcearg(b,log)))!=1{return 5;}
+ if length(log)!=2||get(log,0)!=1||get(log,1)!=2||length(a)!=2||get(a,0)!=11||get(a,1)!=22{return 6;}
+ let pd:vec<Cell>=vec_new<Cell>();let ps:vec<Cell>=vec_new<Cell>();push(ps,Cell(-7,Inner(65535u16,true)));
+ if value(try_extend(pd,ps))!=1{return 7;}
+ set(ps,0,Cell(99,Inner(0u16,false)));
+ if get(pd,0).value!=-7||get(pd,0).detail.id!=65535u16||!get(pd,0).detail.active{return 8;}
+ let ld:vec_i64=vec_i64();push_i64(ld,42);if value(try_extend(ld,ld))!=1||len_i64(ld)!=2||get_i64(ld,1)!=42{return 9;}
+ let ls:vec_str=vec_str();let lt:vec_str=vec_str();push_str(ls,"abc");push_str(lt,"x");
+ if value(try_extend(lt,ls))!=1||value(try_extend(lt,lt))!=2||len_str(lt)!=4||!eq(get_str(lt,3),"abc"){return 10;}
+ let text:vec<str>=vec_new<str>();
+ arena{
+  let tmp:vec<str>=vec_new<str>();let payload:buffer=buffer_new();var i:i64=0;
+  while i<700{buffer_byte(payload,65);i=i+1;}
+  push(tmp,buffer_value(payload));push(tmp,"small");
+  if value(try_extend(text,tmp))!=2{return 11;}
+  set(tmp,0,"corrupt attempt");set(tmp,1,"new");
+ }
+ if len(get(text,0))!=700||byte(get(text,0),699)!=65||!eq(get(text,1),"small"){return 12;}
+ let reuse_dst:vec<str>=vec_reuse<str>();push(reuse_dst,"first");push(reuse_dst,"retired");
+ let old:str=get(reuse_dst,0);
+ if !is_ok(try_pop(reuse_dst)){return 13;}
+ if value(try_extend(reuse_dst,reuse_dst))!=1||length(reuse_dst)!=2||!eq(get(reuse_dst,1),"first"){return 14;}
+ set(reuse_dst,0,"updated");if !eq(old,"first")||!eq(get(reuse_dst,1),"first"){return 15;}
+ arena{
+  let reuse_src:vec<str>=vec_reuse<str>();push(reuse_src,"inside");
+  if value(try_extend(text,reuse_src))!=1{return 16;}
+  set(reuse_src,0,"later");
+ }
+ if !eq(get(text,2),"inside"){return 17;}
+ if value(try_extend(reuse_dst,text))!=3||length(reuse_dst)!=5||!eq(get(reuse_dst,4),"inside"){return 18;}
+ let rd:vec<Named>=vec_reuse<Named>();
+ arena{
+  let rs:vec<Named>=vec_reuse<Named>();push(rs,Named(concat("region","-owned"),7));
+  if value(try_extend(rd,rs))!=1{return 19;}
+  set(rs,0,Named("changed",9));
+ }
+ if !eq(get(rd,0).label,"region-owned")||get(rd,0).id!=7{return 20;}
+ if value(try_extend(rd,rd))!=1||!eq(get(rd,1).label,"region-owned"){return 21;}
+ let states:vec<State>=vec_new<State>();push(states,State::Ready);
+ if value(merge(states,states))!=1||get(states,1)!=State::Ready{return 22;}
+ let events:vec<Event>=vec_new<Event>();
+ arena{
+  let es:vec<Event>=vec_new<Event>();
+  push(es,Event::Payload(Named(concat("event","-owned"),42)));
+  if value(try_extend(events,es))!=1{return 23;}
+  set(es,0,Event::Idle);
+ }
+ if !valid_event(get(events,0)){return 24;}
+ if value(try_extend(events,events))!=1||!valid_event(get(events,1)){return 25;}
+ print("OK");return 0;
+}

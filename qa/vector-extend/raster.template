@@ -1,0 +1,38 @@
+fn append_batch(dst:vec<u16>,src:vec<u16>)->result<i64>{
+ APPEND_POD
+}
+fn assemble(input:str)->result<vec<u16>>{
+ if len(input)%4!=0{return err<vec<u16>>("invalid raster runs");}
+ let pixels:vec<u16>=vec_new<u16>();
+ var pos:i64=0;
+ while pos<len(input){
+  arena{
+   let run:i64=read_u16_le(input,pos)?;
+   let sample:u16=try_u16(read_u16_le(input,pos+2)?)?;
+   let strip:vec<u16>=vec_filled<u16>(run,sample)?;
+   append_batch(pixels,strip)?;
+  }
+  pos=pos+4;
+ }
+ return ok<vec<u16>>(pixels);
+}
+fn main()->i64{
+ let parsed:result<vec<u16>>=assemble(read_file(arg(1)));
+ if !is_ok(parsed){eprint(error(parsed));return 2;}
+ let pixels:vec<u16>=value(parsed);
+ if eq(arg(2),"raw"){
+  let output:buffer=buffer_new();var i:i64=0;
+  while i<length(pixels){
+   let ok:result<i64>=buffer_write_int(output,value(try_u16_i64(get(pixels,i))),2,false,false);
+   if !is_ok(ok){return 3;}i=i+1;
+  }
+  print(buffer_value(output));return 0;
+ }
+ var min:i64=65535;var max:i64=0;var total:i64=0;var weighted:i64=0;var i:i64=0;
+ while i<length(pixels){
+  let v:i64=value(try_u16_i64(get(pixels,i)));
+  if v<min{min=v;}if v>max{max=v;}
+  total=total+v;weighted=weighted+(i%257+1)*v;i=i+1;
+ }
+ print_i64(length(pixels));print(",");print_i64(min);print(",");print_i64(max);print(",");print_i64(total);print(",");print_i64(weighted);return 0;
+}

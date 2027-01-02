@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.96.** [Qualification](qa/release-qualification-rc96.json) and [JSON span evidence](qa/json-span-hot-path/EVIDENCE.md) cover the measured native JSON scanner and escaped-run copy optimization. Source bundle manifest SHA-256: `009f2f7953840523a55e3b3c8d16768faeac13e6ccf375d4a120705880118966`.
+**Current recorded release: 1.22.0-rc.97.** [Qualification](qa/release-qualification-rc97.json) and [native vector append evidence](qa/vector-extend/EVIDENCE.md) cover checked same-type mutable vector append. Source bundle manifest SHA-256: `b3327f32668f370ebc2613138d93142d0f791e34c28b370bc769c3b54a1d755a`.
 <!-- END CURRENT RELEASE PROOF -->
+
+The new try_extend intrinsic snapshots source and destination lengths after argument evaluation, duplicates the original prefix on self-append, reserves once, and retains existing text/reusable-cell/active-enum ownership. Representational capacity refusal precedes destination mutation. Reference-free values use contiguous native copying. The measured source raster aggregate improved 1.24× GCC and 1.47× Clang whole CPU; installed repeat 1.35× and 1.43×. Nested text remained near parity. Isolated fresh million-element append removed 16 reallocs and preallocated bulk copying approached direct memmove. Native ownership, alias, refusal, old array/vector C parity, incremental reuse and installed lifecycle passed. Two independently built unsigned source archives matched SHA-256 `5cdd625676dd4e418669bb8ea30a90a8b5da27931d908870b68cc1c916cedd11`. No blanket speed, memory, worker or platform claim.
+
+### Previous RC96 qualification
+
+**Previous recorded release: 1.22.0-rc.96.** [Qualification](qa/release-qualification-rc96.json) and [JSON span evidence](qa/json-span-hot-path/EVIDENCE.md) cover the measured native JSON scanner and escaped-run copy optimization. Source bundle manifest SHA-256: `009f2f7953840523a55e3b3c8d16768faeac13e6ccf375d4a120705880118966`.
 
 Native DOM reports and typed multilingual catalogs improved with exact canonical byte outputs. On the measured host, pinned 25-pair child CPU medians improved 2.21–2.51× for reports and 1.63–1.82× for typed catalog. Dense short-field CPU controls were near parity or modest gain; a slower contended installed wall cohort remains recorded. Native malformed/error-offset and frozen numeric JSON controls, scanner guard pages, ownership, prior hex C/binary parity and ordinary/graph incremental invalidation passed. The source/image RC95 upgrade, rollback and reselection rebuilt exact executables and verified inventory. Two independently built unsigned source archives matched SHA-256 `21df8ca60f027544787ab3087f9127972052ced4adbc2c8cb2648c1f21aca2ca`. No altered JSON limits or universal speed claim.
 

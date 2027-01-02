@@ -1,0 +1,10 @@
+fn destination(x:vec<i64>,log:vec<i64>)->vec<i64>{push(log,1);push(x,11);return x;}
+fn sourcearg(x:vec<i64>,log:vec<i64>)->vec<i64>{push(log,2);push(x,22);return x;}
+fn main()->i64{
+ let x:vec<i64>=vec_new<i64>();let log:vec<i64>=vec_new<i64>();push(x,5);
+ let count:result<i64>=try_extend(destination(x,log),sourcearg(x,log));
+ if !is_ok(count)||value(count)!=3||length(x)!=6{return 1;}
+ if length(log)!=2||get(log,0)!=1||get(log,1)!=2{return 2;}
+ if get(x,0)!=5||get(x,1)!=11||get(x,2)!=22||get(x,3)!=5||get(x,4)!=11||get(x,5)!=22{return 3;}
+ print("OK");return 0;
+}

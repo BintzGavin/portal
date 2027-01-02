@@ -1,0 +1,113 @@
+{
+  "compiler": "Debian clang version 19.1.7 (3+b1)",
+  "cases": [
+    {
+      "mode": "ordinary",
+      "case": "legacy",
+      "old_generated_c_sha256": "850f1632bdd03888808d00a5b5d40d6e1da3732e5998ee493b82f7a05b569644"
+    },
+    {
+      "mode": "ordinary",
+      "case": "reuse",
+      "old_generated_c_sha256": "17e8ee991ea4f9e7517053e49122ba5249f1d643cf53e88adc4ebdd4199b84ec"
+    },
+    {
+      "mode": "ordinary",
+      "case": "frozen",
+      "old_generated_c_sha256": "ba5cfd112ec11c712057c4c7ff3b012157b93111a0bb0b3fb75a043549ca67a2"
+    },
+    {
+      "mode": "ordinary",
+      "case": "payload",
+      "old_generated_c_sha256": "8a0eefe44a0ccb5c4029d628659d883052b2955002853f078a61405c63f37143"
+    },
+    {
+      "mode": "ordinary",
+      "controls": "PASS",
+      "negatives": 6,
+      "imported_and_local_shadow": "PASS",
+      "effect": "mutable_collection"
+    },
+    {
+      "mode": "typed",
+      "case": "legacy",
+      "old_generated_c_sha256": "850f1632bdd03888808d00a5b5d40d6e1da3732e5998ee493b82f7a05b569644"
+    },
+    {
+      "mode": "typed",
+      "case": "reuse",
+      "old_generated_c_sha256": "17e8ee991ea4f9e7517053e49122ba5249f1d643cf53e88adc4ebdd4199b84ec"
+    },
+    {
+      "mode": "typed",
+      "case": "frozen",
+      "old_generated_c_sha256": "ba5cfd112ec11c712057c4c7ff3b012157b93111a0bb0b3fb75a043549ca67a2"
+    },
+    {
+      "mode": "typed",
+      "case": "payload",
+      "old_generated_c_sha256": "8a0eefe44a0ccb5c4029d628659d883052b2955002853f078a61405c63f37143"
+    },
+    {
+      "mode": "typed",
+      "controls": "PASS",
+      "negatives": 6,
+      "imported_and_local_shadow": "PASS",
+      "effect": "mutable_collection"
+    },
+    {
+      "mode": "graph",
+      "case": "legacy",
+      "old_generated_c_sha256": "fa2f5bc1dc4d72a5014d4ec0227fb5a0f92086c519fd422d20bab6622c35af17"
+    },
+    {
+      "mode": "graph",
+      "case": "reuse",
+      "old_generated_c_sha256": "5e00eb96d24940062d2439cec0a9cca1fb40f4bb0fd71c888d8f55acc9d20ad1"
+    },
+    {
+      "mode": "graph",
+      "case": "frozen",
+      "old_generated_c_sha256": "d2a7101c98695c742a16f64fed2fed3dc590ac52b93c86dfa6133f72a5879025"
+    },
+    {
+      "mode": "graph",
+      "case": "payload",
+      "old_generated_c_sha256": "833158ec65dd3be3c2cfb56749f43ab11106389201c3d88c5348483bccc2aa53"
+    },
+    {
+      "mode": "graph",
+      "controls": "PASS",
+      "negatives": 6,
+      "imported_and_local_shadow": "PASS",
+      "effect": "mutable_collection"
+    },
+    {
+      "native_overflow_stack_alias": "PASS",
+      "tracked_owner_controls": true,
+      "tracked_stdout": "OK",
+      "tracked_stderr": "tracked blocks=0 readers=0 peak_blocks=46 allocation_calls=59\n"
+    },
+    {
+      "mode": [
+        "ordinary"
+      ],
+      "incremental_compiled": [
+        3,
+        0
+      ],
+      "native_exact": "42"
+    },
+    {
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "incremental_compiled": [
+        2,
+        0
+      ],
+      "native_exact": "42"
+    }
+  ]
+}

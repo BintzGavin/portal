@@ -1,0 +1,38 @@
+[
+  {
+    "profile": "source",
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "baseline_slot": "009f2f7953840523a55e3b3c8d16768faeac13e6ccf375d4a120705880118966",
+    "candidate_slot": "b3327f32668f370ebc2613138d93142d0f791e34c28b370bc769c3b54a1d755a",
+    "upgrade": true,
+    "rollback_old_intrinsic_refusal": true,
+    "rollback_preserves_candidate_executable": true,
+    "reselection_rebuilt_candidate_executable": true,
+    "prior_json_generated_c_parity": true,
+    "prior_json_executable_sha256": "70eb6d73bf820c0a6c8d75d927e556f1c811d5368f4652d1232e5e11a16e4dbb",
+    "candidate_executable_sha256": "4cb8a5d9325981400f5d6c22dc8b5f8056cf06492b2a727ab4587d967c41b663",
+    "verified_inventory_after_use": true,
+    "native_qualification_receipt": "source-installed-qualification.json",
+    "native_qualification_sha256": "2563ae88d3568bf19d1c2fe33296eb98126c5473c8381eab489cc3c1f3186d26",
+    "app_receipt": "source-installed-apps.json",
+    "app_receipt_sha256": "be68508f0c54896c12205d3c966b82d99c59bfe1ffa9673b68fcc29180fb8691"
+  },
+  {
+    "profile": "image",
+    "compiler": "Debian clang version 19.1.7 (3+b1)",
+    "baseline_slot": "271d6291869dd99d85ed6650b54eb044ac7b0ff2d44dc73424f61d9fe43b6cdf",
+    "candidate_slot": "3f2a20e940c72fb27c265c5592bceb0451960d44b90b52b23451671bb8d736cb",
+    "upgrade": true,
+    "rollback_old_intrinsic_refusal": true,
+    "rollback_preserves_candidate_executable": true,
+    "reselection_rebuilt_candidate_executable": true,
+    "prior_json_generated_c_parity": true,
+    "prior_json_executable_sha256": "1347d6d1ee03ba15e621cb9a1cb5233faaca19a7dac17979a7802a55856fd13d",
+    "candidate_executable_sha256": "5db4793f7a5d97ace14165199d6a3bbd177e867081fe4f796196e63d4d181415",
+    "verified_inventory_after_use": true,
+    "native_qualification_receipt": "image-installed-qualification.json",
+    "native_qualification_sha256": "f174462058c3a52b9e0b45fb63a4d0ade6008cab6d14a77b3571dc97695a6a8b",
+    "app_receipt": "image-installed-apps.json",
+    "app_receipt_sha256": "a0046f73d21e153734f9bdd8b1b408ae04c5b7bbc9bfec98b34b831b33783da7"
+  }
+]

@@ -1,0 +1,29 @@
+record Label { title:str; lang:str; }
+record Item { sku:str; label:Label; count:i64; }
+fn append_batch(dst:vec<Item>,src:vec<Item>)->result<i64>{
+ APPEND_TEXT
+}
+fn assemble(input:str)->result<vec<Item>>{
+ let items:vec<Item>=vec_new<Item>();
+ let lines:vec<str>=split(input,"\n");
+ var i:i64=0;
+ while i<length(lines){
+  arena{
+   let line:str=get(lines,i);
+   if len(line)>0{
+    let batch:vec<Item>=vec_new<Item>();
+    json_append<Item>(line,batch)?;
+    append_batch(items,batch)?;
+   }
+  }
+  i=i+1;
+ }
+ return ok<vec<Item>>(items);
+}
+fn main()->i64{
+ let parsed:result<vec<Item>>=assemble(read_file(arg(1)));
+ if !is_ok(parsed){eprint(error(parsed));return 2;}
+ let items:vec<Item>=value(parsed);
+ let encoded:result<str>=json_encode_array<Item>(items);
+ if !is_ok(encoded){return 3;}print(value(encoded));return 0;
+}

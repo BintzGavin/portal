@@ -844,5 +844,55 @@
       }
     },
     "scope": "Measured JSON DOM and typed codec shared bounded plain-span scanning and bulk escaped-run append. SSE2/CPU-gated AVX2 and portable word fallback; strict UTF-8, parser byte offsets, surrogate handling, ownership and JSON limits unchanged. No general speed, platform, or dense-escape claim."
+  },
+  "rc97_checked_vector_extend": {
+    "baseline": "154112bc89aa6318b8baf7f528ccbb5c65bf7e70",
+    "paths": {
+      "bin/portal": {
+        "before": "5622e3237561847743be1f77bc227c19b5bdbd87b30696432ff6e58143f4f8d5",
+        "after": "381ece14e0aed53fd923d4b3052f07726f3a04ec7ab9ac0951689a0dba3bff5b"
+      },
+      "bin/portal-classic": {
+        "before": "aaba71cc3b1f4640e90c6704b003221e334b9c964237f0fb024bee604434a187",
+        "after": "bbc7aa590d303e11c0ca5d4bafb1a3e3bc372b4cc0560ebd5034585bca792ab1"
+      },
+      "bin/portal-notices": {
+        "before": "2181647e0c68d50d37b93b8ce1e5eae87ae086505c32251e91e044548ffb5b03",
+        "after": "3be48ebd449cb260bb91fe2d18c3d0a22d7f1b232c3a642b245b3ec92d6fc1a8"
+      },
+      "docs/PORTAL-GETTING-STARTED.md": {
+        "before": "b408997d00a4657612dd0f5e5af1b6aa3a272105ec0c823cbbc6caf5acc4178c",
+        "after": "e40daab72d217d7a0a63920ad5bd3597ec7749a88288e4c57d17653fe0ce9e75"
+      },
+      "docs/SUPPORT.md": {
+        "before": "f185438673de37817424ddd35d504135f08ffbfead4b0ba6be34b6586db45283",
+        "after": "d4cb7cd53876bc11ac7b00db9ef8bb3035b83206d2ffd0f5b87a3998b7c3ceab"
+      },
+      "docs/VECTOR-EXTEND.md": {
+        "before": null,
+        "after": "8097ea5b4078307e3d0bd667aaac5cfc310fe0f2bcd523344b685da3e87a8768"
+      },
+      "lib/effect_report.py": {
+        "before": "58f82d719614061f53eadbe48119960f25e5c2a58b1b98a7c7b6d6b8f084db9d",
+        "after": "21af7fa7f4148ef26f6a57cb65a410bf55cc627763e588abb1eb182e6ef0fc85"
+      },
+      "lib/portal_intrinsics.py": {
+        "before": "7bd7438923c3a659d489bf28a94f7b2e16b3476a83ecd325dfb3d3ed62846253",
+        "after": "75956cdfd8f08d43a6f2e0a19d3d725da90aecb75d5b3c0418550e8e45e2665b"
+      },
+      "lib/portal_lsp.py": {
+        "before": "02816b39dd2585ceba250a47a6712bf747d20cb81fff66e92622edba865ab89b",
+        "after": "fb2e797fb21fcaa87c72ffad9a7d190fdca4b1e403ee79198daf35b480a70b25"
+      },
+      "lib/vector_edits.py": {
+        "before": "06154e61fc1ef42604026941c27b1c782e7baf08df470d365b222f4336bb5022",
+        "after": "7d32abd2832c5b706aa856ab465729b416877ae27fead9889047b52273315d5e"
+      },
+      "support.json": {
+        "before": "6585bf758f4a916183d48bf36c2dc5176ca9923d8c3f232b204616d11b0cde37",
+        "after": "c176c9cdcc87c6e8837a6589f59e58b6f74d5b7ad6afae8fdd60a9108d8b6505"
+      }
+    },
+    "scope": "Checked same-type mutable vector append, original-prefix self alias, representational bounds before mutation, one reserve and contiguous reference-free copy, existing owning insertion for text, reusable and direct payload enum values. No new worker/FFI, allocation failure, wrapper or container-sharing semantics."
   }
 }

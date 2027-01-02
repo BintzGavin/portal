@@ -1,0 +1,2 @@
+fn append_text(dst:vec<str>,src:vec<str>)->result<i64>{return try_extend(dst,src);}
+fn main()->i64{let x:vec<str>=vec_reuse<str>();push(x,"x");return 0;}

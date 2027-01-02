@@ -1,7 +1,7 @@
 """Checked vector edits shared by canonical and callable native emitters."""
 
 INDEXED = ('try_insert', 'try_remove', 'try_swap_remove')
-NAMES = ('try_pop', 'vec_swap', 'sort', 'lower_bound', 'upper_bound', *INDEXED)
+NAMES = ('try_pop', 'try_extend', 'vec_swap', 'sort', 'lower_bound', 'upper_bound', *INDEXED)
 # Qualify builtin calls in imported source. A same-named user function in
 # the entry file must never capture calls inside a library module.
 QUALIFIED = {'__m_intrinsic_' + n:n for n in NAMES}
@@ -14,6 +14,8 @@ def resolve(name, local):
 
 def lower(emitter, name, args, types, error):
     op = QUALIFIED.get(name, name)
+    if op == 'try_extend':
+        return extend_lower(emitter,args,types,error)
     if op in INDEXED:
         return indexed_lower(emitter,op,args,types,error)
     if op == 'sort':
@@ -144,4 +146,66 @@ def indexed_lower(emitter, op, args, types, error):
             pre += [f'{vec}->cells[{last}]={cell}; }}']
         take=f'lt_vec_take_{element}({vec})' if managed else f'{vec}->p[--{vec}->n]'
         pre += ['}',f'{result}.ok=true;{result}.value={take};','}']
+    return rt,result,pre
+
+
+def extend_lower(em, args, types, error):
+    """Checked vector append. Snapshot lengths after both arguments evaluate.
+
+    Pure value storage may move as a contiguous block; text-bearing values
+    use ordinary owning insertion, including reusable cells.
+    """
+    if len(args)!=2:raise error('try_extend: wrong argument count')
+    vt,dst,pre=em.materialize(em.expr(args[0]))
+    legacy=vt in ('vec_i64','vec_str')
+    if legacy:element=vt[4:]
+    elif vt.startswith('vec<') and vt.endswith('>'):element=vt[4:-1]
+    else:raise error('try_extend: expected vector')
+    st,src,more=em.materialize(em.expr(args[1]));em.need(st,vt);pre+=more
+    import fixed_widths as fw
+    memo={}
+    def plain(t):
+        if t in (*fw.WIDTHS,'i64','f32','f64','bool','str'):return True
+        if t.startswith(('__g_presence_','__g_array_','__pc_')):return False
+        if t in em.enums:return t not in em.payload_enums
+        if t not in memo:
+            memo[t]=False
+            memo[t]=(t in em.records and t not in em.native_records
+                     and all(plain(x) for x in em.records[t].values()))
+        return memo[t]
+    if not plain(element) and element not in em.payload_enums:raise error('try_extend: expected plain scalar, text, enum or nominal record elements, or a direct payload enum')
+    em.typecheck(vt,False);rt='result<i64>';em.typecheck(rt,False)
+    managed=not legacy and element in getattr(em,'reuse',())
+    result,old,count,limit,needed,cap,i=(em.fresh()for _ in range(7))
+    stem='lt_' if legacy else 'lt_vec_'
+    pre += [f'{types[rt]} {result}={{0}};',
+            f'size_t {old}={dst}->n,{count}={src}->n;',
+            f'size_t {limit}=(SIZE_MAX-sizeof(Block))/sizeof(*{dst}->p);',
+            f'if({limit}>(uint64_t)INT64_MAX){limit}=(size_t)INT64_MAX;']
+    if managed:
+        pre += [f'if({dst}->reuse && {limit}>(SIZE_MAX-sizeof(Block))/sizeof(LTCell *)) {limit}=(SIZE_MAX-sizeof(Block))/sizeof(LTCell *);']
+    pre += [f'if({old}>{limit}||{count}>{limit}-{old}){{{result}.error=lt_s("vector allocation overflow",26);}}else{{',
+            f'size_t {needed}={old}+{count};',
+            f'if({needed}>{dst}->c){{',
+            f'size_t {cap}={dst}->c;',
+            f'if(!{cap}){cap}={limit}<16?{limit}:16;',
+            f'while({cap}<{needed}){cap}={cap}>{limit}/2?{needed}:{cap}*2;']
+    if legacy:
+        pre += [f'{dst}->p=lt_resize_in({dst}->owner,{dst}->p,{cap},sizeof(*{dst}->p));']
+    else:
+        pre += [f'{dst}->p=lt_builder_grow({dst}->owner,{dst}->p,{old},{cap},sizeof(*{dst}->p),&{dst}->scratch);']
+    if managed:
+        pre += [f'if({dst}->reuse){{{dst}->cells=lt_resize_in({dst}->owner,{dst}->cells,{cap},sizeof(LTCell *));',
+                f'for(size_t {i}={dst}->c;{i}<{cap};{i}++){dst}->cells[{i}]=NULL;}}']
+    pre += [f'{dst}->c={cap};','}']
+    if not em.reference(element) and element not in em.payload_enums:
+        # Read the source backing only after reserve; dst==src sees the
+        # updated allocation and copies just its original prefix.
+        pre += [f'if({count})memmove({dst}->p+{old},{src}->p,{count}*sizeof(*{dst}->p));',
+                f'{dst}->n={needed};']
+    else:
+        # The original prefix is not retired or modified even for self
+        # append. Ordinary insertion copies/promotes each immediate value.
+        pre += [f'for(size_t {i}=0;{i}<{count};{i}++){stem}push_{element}({dst},{src}->p[{i}]);']
+    pre += [f'{result}.ok=true;{result}.value=(I){count};','}']
     return rt,result,pre

@@ -1,0 +1,947 @@
+{
+  "1024:fresh": {
+    "items": 1024,
+    "reps": 20000,
+    "samples": {
+      "stock": [
+        {
+          "elapsed_s": 0.026649359,
+          "malloc_calls": 20000,
+          "realloc_calls": 120000
+        },
+        {
+          "elapsed_s": 0.026133402,
+          "malloc_calls": 20000,
+          "realloc_calls": 120000
+        },
+        {
+          "elapsed_s": 0.021240416,
+          "malloc_calls": 20000,
+          "realloc_calls": 120000
+        },
+        {
+          "elapsed_s": 0.020572787,
+          "malloc_calls": 20000,
+          "realloc_calls": 120000
+        },
+        {
+          "elapsed_s": 0.027566762,
+          "malloc_calls": 20000,
+          "realloc_calls": 120000
+        },
+        {
+          "elapsed_s": 0.025902841,
+          "malloc_calls": 20000,
+          "realloc_calls": 120000
+        },
+        {
+          "elapsed_s": 0.024438878,
+          "malloc_calls": 20000,
+          "realloc_calls": 120000
+        }
+      ],
+      "bulk": [
+        {
+          "elapsed_s": 0.001170555,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.002263401,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.000998124,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.001262671,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.001037867,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.00217294,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.001183585,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        }
+      ],
+      "reserve-loop": [
+        {
+          "elapsed_s": 0.013554542,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.017064736,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.014042298,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.014783243,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.013714141,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.018459858,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.014205833,
+          "malloc_calls": 20000,
+          "realloc_calls": 0
+        }
+      ]
+    },
+    "medians": {
+      "stock": {
+        "s_per_append": 1.29514205e-06,
+        "malloc_per_append": 1.0,
+        "realloc_per_append": 6.0
+      },
+      "bulk": {
+        "s_per_append": 5.9179250000000004e-08,
+        "malloc_per_append": 1.0,
+        "realloc_per_append": 0.0
+      },
+      "reserve-loop": {
+        "s_per_append": 7.1029165e-07,
+        "malloc_per_append": 1.0,
+        "realloc_per_append": 0.0
+      }
+    },
+    "bulk_speedup": 21.885070358275915,
+    "bulk_gib_s": 32.2300237467102
+  },
+  "1024:preallocated": {
+    "items": 1024,
+    "reps": 20000,
+    "samples": {
+      "stock": [
+        {
+          "elapsed_s": 0.020460372,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.023354689,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.022499589,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.023995294,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.024955722,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.022311378,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.024343946,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ],
+      "bulk": [
+        {
+          "elapsed_s": 0.000946575,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.000927148,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.000760729,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.000837253,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.000924268,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.00079865,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.001014202,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ],
+      "reserve-loop": [
+        {
+          "elapsed_s": 0.015898741,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.032920014,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.017332824,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.027866174,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.021438502,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.014883832,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.018007306,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ],
+      "floor": [
+        {
+          "elapsed_s": 0.001028222,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.001241051,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.00093154,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.001218074,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.00101823,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.001722412,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.00081645,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ]
+    },
+    "medians": {
+      "stock": {
+        "s_per_append": 1.16773445e-06,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      },
+      "bulk": {
+        "s_per_append": 4.62134e-08,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      },
+      "reserve-loop": {
+        "s_per_append": 9.003653e-07,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      },
+      "floor": {
+        "s_per_append": 5.14111e-08,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      }
+    },
+    "bulk_speedup": 25.268308542543938,
+    "bulk_gib_s": 41.27263159197332,
+    "bulk_vs_floor": 0.8988992649447298
+  },
+  "1048576:fresh": {
+    "items": 1048576,
+    "reps": 64,
+    "samples": {
+      "stock": [
+        {
+          "elapsed_s": 0.085957339,
+          "malloc_calls": 64,
+          "realloc_calls": 1024
+        },
+        {
+          "elapsed_s": 0.142021099,
+          "malloc_calls": 64,
+          "realloc_calls": 1024
+        },
+        {
+          "elapsed_s": 0.07597863,
+          "malloc_calls": 64,
+          "realloc_calls": 1024
+        },
+        {
+          "elapsed_s": 0.065763421,
+          "malloc_calls": 64,
+          "realloc_calls": 1024
+        },
+        {
+          "elapsed_s": 0.066842361,
+          "malloc_calls": 64,
+          "realloc_calls": 1024
+        },
+        {
+          "elapsed_s": 0.088196594,
+          "malloc_calls": 64,
+          "realloc_calls": 1024
+        },
+        {
+          "elapsed_s": 0.068829513,
+          "malloc_calls": 64,
+          "realloc_calls": 1024
+        }
+      ],
+      "bulk": [
+        {
+          "elapsed_s": 0.004892436,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.003789688,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.005918893,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.003482471,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.005543077,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.004406705,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.004863345,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        }
+      ],
+      "reserve-loop": [
+        {
+          "elapsed_s": 0.125263345,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.054504339,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.050555151,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.04698531,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.054616889,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.050866882,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.067793235,
+          "malloc_calls": 64,
+          "realloc_calls": 0
+        }
+      ]
+    },
+    "medians": {
+      "stock": {
+        "s_per_append": 0.00118716609375,
+        "malloc_per_append": 1.0,
+        "realloc_per_append": 16.0
+      },
+      "bulk": {
+        "s_per_append": 7.5989765625e-05,
+        "malloc_per_append": 1.0,
+        "realloc_per_append": 0.0
+      },
+      "reserve-loop": {
+        "s_per_append": 0.000851630296875,
+        "malloc_per_append": 1.0,
+        "realloc_per_append": 0.0
+      }
+    },
+    "bulk_speedup": 15.622710295074688,
+    "bulk_gib_s": 25.7024743257984
+  },
+  "1048576:preallocated": {
+    "items": 1048576,
+    "reps": 64,
+    "samples": {
+      "stock": [
+        {
+          "elapsed_s": 0.068409138,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.071208594,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.061291355,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.083504204,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.069773154,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.071999306,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.076346676,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ],
+      "bulk": [
+        {
+          "elapsed_s": 0.003597414,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.003600677,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.003458094,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.003042595,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.002806684,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.004156405,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.003109617,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ],
+      "reserve-loop": [
+        {
+          "elapsed_s": 0.047711082,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.069786761,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.047797129,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.044109376,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.043753753,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.061087556,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.044534626,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ],
+      "floor": [
+        {
+          "elapsed_s": 0.004585954,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.003616188,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.002976049,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.003720566,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.003304956,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.00381501,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.00348043,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ]
+    },
+    "medians": {
+      "stock": {
+        "s_per_append": 0.00111263428125,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      },
+      "bulk": {
+        "s_per_append": 5.403271875e-05,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      },
+      "reserve-loop": {
+        "s_per_append": 0.00074548565625,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      },
+      "floor": {
+        "s_per_append": 5.65029375e-05,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      }
+    },
+    "bulk_speedup": 20.59186187535677,
+    "bulk_gib_s": 36.14707986538249,
+    "bulk_vs_floor": 0.9562815871298727
+  },
+  "16777216:fresh": {
+    "items": 16777216,
+    "reps": 8,
+    "samples": {
+      "stock": [
+        {
+          "elapsed_s": 0.248994665,
+          "malloc_calls": 8,
+          "realloc_calls": 160
+        },
+        {
+          "elapsed_s": 0.226395596,
+          "malloc_calls": 8,
+          "realloc_calls": 160
+        },
+        {
+          "elapsed_s": 0.438693452,
+          "malloc_calls": 8,
+          "realloc_calls": 160
+        },
+        {
+          "elapsed_s": 0.498246915,
+          "malloc_calls": 8,
+          "realloc_calls": 160
+        },
+        {
+          "elapsed_s": 0.204727089,
+          "malloc_calls": 8,
+          "realloc_calls": 160
+        },
+        {
+          "elapsed_s": 0.219177877,
+          "malloc_calls": 8,
+          "realloc_calls": 160
+        },
+        {
+          "elapsed_s": 0.200942341,
+          "malloc_calls": 8,
+          "realloc_calls": 160
+        }
+      ],
+      "bulk": [
+        {
+          "elapsed_s": 0.166327165,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.118704735,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.117809905,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.109800382,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.108070392,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.125124543,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.107668394,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        }
+      ],
+      "reserve-loop": [
+        {
+          "elapsed_s": 0.228721859,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.201419431,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.261609625,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.192322488,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.181180459,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.184010839,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.185526443,
+          "malloc_calls": 8,
+          "realloc_calls": 0
+        }
+      ]
+    },
+    "medians": {
+      "stock": {
+        "s_per_append": 0.0282994495,
+        "malloc_per_append": 1.0,
+        "realloc_per_append": 20.0
+      },
+      "bulk": {
+        "s_per_append": 0.014726238125,
+        "malloc_per_append": 1.0,
+        "realloc_per_append": 0.0
+      },
+      "reserve-loop": {
+        "s_per_append": 0.024040311,
+        "malloc_per_append": 1.0,
+        "realloc_per_append": 0.0
+      }
+    },
+    "bulk_speedup": 1.9217025597295914,
+    "bulk_gib_s": 2.1220626567859466
+  },
+  "16777216:preallocated": {
+    "items": 16777216,
+    "reps": 8,
+    "samples": {
+      "stock": [
+        {
+          "elapsed_s": 0.122141799,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.149699549,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.141387867,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.132746168,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.128458837,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.142439336,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.131105573,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ],
+      "bulk": [
+        {
+          "elapsed_s": 0.023655473,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.024223791,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.025158923,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.025885067,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.026408218,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.027630209,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.029235632,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ],
+      "reserve-loop": [
+        {
+          "elapsed_s": 0.093462648,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.087710462,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.092850304,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.10623083,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.094837125,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.136571205,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.11396223,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ],
+      "floor": [
+        {
+          "elapsed_s": 0.024687423,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.025444349,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.027815885,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.027373742,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.030184284,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.029308049,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        },
+        {
+          "elapsed_s": 0.036736231,
+          "malloc_calls": 0,
+          "realloc_calls": 0
+        }
+      ]
+    },
+    "medians": {
+      "stock": {
+        "s_per_append": 0.016593271,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      },
+      "bulk": {
+        "s_per_append": 0.003235633375,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      },
+      "reserve-loop": {
+        "s_per_append": 0.011854640625,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      },
+      "floor": {
+        "s_per_append": 0.003476985625,
+        "malloc_per_append": 0.0,
+        "realloc_per_append": 0.0
+      }
+    },
+    "bulk_speedup": 5.12829145854635,
+    "bulk_gib_s": 9.658078149846009,
+    "bulk_vs_floor": 0.9305857785937784
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "GCC": "PASS",
+  "Clang": "PASS",
+  "tracked_blocks": 0,
+  "tracked_readers": 0,
+  "allocation_calls": 0,
+  "contract": "Representational overflow on a reference-bearing reusable vector leaves destination, source, backing and cell pointer unchanged; empty source succeeds without mutation."
+}

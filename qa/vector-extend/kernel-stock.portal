@@ -1,0 +1,4 @@
+fn append_batch(dst:vec<u16>,src:vec<u16>)->result<i64>{
+ let n:i64=length(src);var i:i64=0;while i<n{push(dst,get(src,i));i=i+1;}return ok<i64>(n);
+}
+fn main()->i64{return 0;}

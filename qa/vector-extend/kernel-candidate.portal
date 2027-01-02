@@ -1,0 +1,4 @@
+fn append_batch(dst:vec<u16>,src:vec<u16>)->result<i64>{
+ return try_extend(dst,src);
+}
+fn main()->i64{return 0;}

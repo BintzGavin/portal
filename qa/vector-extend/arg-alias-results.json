@@ -1,0 +1,46 @@
+[
+  {
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "mode": [
+      "ordinary"
+    ],
+    "source_alias_argument_order": "PASS"
+  },
+  {
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "mode": [
+      "--callables"
+    ],
+    "source_alias_argument_order": "PASS"
+  },
+  {
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "mode": [
+      "--edition",
+      "graph-v1"
+    ],
+    "source_alias_argument_order": "PASS"
+  },
+  {
+    "compiler": "Debian clang version 19.1.7 (3+b1)",
+    "mode": [
+      "ordinary"
+    ],
+    "source_alias_argument_order": "PASS"
+  },
+  {
+    "compiler": "Debian clang version 19.1.7 (3+b1)",
+    "mode": [
+      "--callables"
+    ],
+    "source_alias_argument_order": "PASS"
+  },
+  {
+    "compiler": "Debian clang version 19.1.7 (3+b1)",
+    "mode": [
+      "--edition",
+      "graph-v1"
+    ],
+    "source_alias_argument_order": "PASS"
+  }
+]
