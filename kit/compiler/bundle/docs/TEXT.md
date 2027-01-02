@@ -32,3 +32,45 @@ Four native builtins convert arbitrary bytes (including NUL and malformed UTF-8)
 This reads a Base64-only file, not a MIME or PEM wrapper. Use a JSON field for encoded binary data, or hexadecimal for text trace identifiers. These are byte encodings, not encryption or hashing. Decoder errors are `invalid base64` and `invalid hex`; no partial decoded value is returned.
 
 Each operation uses time linear in input length and one output allocation for nonempty valid input. Decoders validate all input before allocating. Output is immutable and owned by the current region under the existing arena rules; return from an arena follows existing owned-return copying. Encoders trap on size overflow, and allocator exhaustion remains fatal as elsewhere. Bound untrusted input before use; no streaming or implicit whitespace normalization is provided. Local declarations retain precedence. The operations add no external effects; ordinary, typed and graph-v1 monolithic builds plus ordinary/graph incremental builds and local named-worker use are exercised on Linux GNU.
+
+## Bounded byte patterns
+
+Pin the optional source package with
+`portal add-stdlib patterns@0.1.0 --alias pat`. It supplies a small,
+explicit matcher for filtering already obtained names, labels or other
+arbitrary byte strings. For example:
+
+    use "pkg:pat" as pat;
+    fn main()->i64{
+      let selected:result<bool>=pat::matches("reports/*.csv","reports/jan.csv");
+      if !is_ok(selected){return 2;}
+      if value(selected){print("selected\n");}
+      return 0;
+    }
+
+The pattern matches the **entire input**. `*` matches zero or more bytes,
+`?` matches exactly one byte, and a backslash quotes only star, question mark
+or backslash. Every other byte is literal; empty matches only empty, and
+consecutive stars have the same meaning as one. Matching is case-sensitive
+and ignores locale. Slash, leading dot, newline, NUL and non-UTF-8 bytes are
+ordinary bytes; a question mark can match a byte within a UTF-8 character.
+There is no character-class or regular-expression syntax. Portal source
+string escaping is separate (e.g. `"\\?"` in source denotes one literal
+question mark pattern).
+
+`validate(pattern:str)->result<bool>` returns true on a valid pattern or
+an error. `matches(pattern:str,data:str)->result<bool>` validates first,
+then returns true or false, or one of these domain errors:
+`pattern limit` (more than 256 pattern bytes), `pattern escape` (dangling
+backslash or quoting any other byte), or `pattern input limit` (more than
+4096 input bytes). These limits include escaped bytes, not Unicode characters.
+No partial match or implicit truncation is returned.
+
+The source matcher uses constant auxiliary state and no recursive
+backtracking or per-match collection. It retries the suffix after the
+latest star, with worst-case O(pattern bytes × input bytes) work, bounded
+by the limits above. It is not a claim of linear-time matching for every
+input. It neither enumerates nor accesses the filesystem, interprets
+shell expressions, nor performs path containment or authorization. Apply
+it only to explicit values obtained under the application's own policy.
+The package introduces no compiler or runtime ABI change.

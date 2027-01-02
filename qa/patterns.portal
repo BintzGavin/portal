@@ -1,0 +1,22 @@
+use "pkg:pat" as pat;
+fn read_span(r:reader)->result<str>{
+ let h:str=read_chunk(r,2)?;
+ if len(h)!=2{return err<str>("bad header");}
+ let n:i64=value(read_u16_le(h,0));
+ if n==0{return ok<str>("");}
+ let data:str=read_chunk(r,n)?;
+ if len(data)!=n{return err<str>("bad body");}
+ return ok<str>(data);
+}
+fn main()->i64{
+ let opened:result<reader>=open_input(arg(1));if !is_ok(opened){return 2;}let r:reader=value(opened);
+ let total:result<i64>=parse_i64(arg(2));if !is_ok(total){return 2;}
+ for i in range(0,value(total)){arena{
+  let p:result<str>=read_span(r);let s:result<str>=read_span(r);
+  if !is_ok(p)||!is_ok(s){return 2;}
+  let m:result<bool>=pat::matches(value(p),value(s));
+  if !is_ok(m){print("E");}else if value(m){print("1");}else{print("0");}
+ }}
+ let tail:result<str>=read_chunk(r,1);if !is_ok(tail)||len(value(tail))!=0{return 2;}
+ if !is_ok(reader_close(r)){return 2;}return 0;
+}

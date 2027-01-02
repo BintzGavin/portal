@@ -1,0 +1,41 @@
+// Anchored arbitrary-byte wildcard matching. The only metabytes are *, ?,
+// and backslash (which quotes exactly those three bytes).
+pub fn validate(pattern:str)->result<bool>{
+ if len(pattern)>256{return err<bool>("pattern limit");}
+ var p:i64=0;
+ while p<len(pattern){
+  if byte(pattern,p)==92{
+   p=p+1;
+   if p==len(pattern){return err<bool>("pattern escape");}
+   let c:i64=byte(pattern,p);
+   if c!=42&&c!=63&&c!=92{return err<bool>("pattern escape");}
+  }
+  p=p+1;
+ }
+ return ok<bool>(true);
+}
+pub fn matches(pattern:str,data:str)->result<bool>{
+ let valid:bool=validate(pattern)?;
+ if len(data)>4096{return err<bool>("pattern input limit");}
+ let pn:i64=len(pattern);let dn:i64=len(data);
+ var p:i64=0;var i:i64=0;
+ // After the latest star, retry the suffix against the next possible input
+ // start. Older stars need not be revisited: the latest can consume more.
+ var restart:i64=-1;var consumed:i64=0;
+ while i<dn{
+  if p<pn{
+   let c:i64=byte(pattern,p);
+   if c==42{
+    restart=p+1;consumed=i;p=p+1;continue;
+   }
+   if c==63{p=p+1;i=i+1;continue;}
+   if c==92{
+    if byte(pattern,p+1)==byte(data,i){p=p+2;i=i+1;continue;}
+   }else if c==byte(data,i){p=p+1;i=i+1;continue;}
+  }
+  if restart<0{return ok<bool>(false);}
+  consumed=consumed+1;i=consumed;p=restart;
+ }
+ while p<pn&&byte(pattern,p)==42{p=p+1;}
+ return ok<bool>(p==pn);
+}
