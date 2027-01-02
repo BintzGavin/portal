@@ -852,8 +852,9 @@ class Emit:
             if self.arenas:
                 saved=self.fresh();pre.append(f'S {saved}=lt_copy_in({self.arenas[0]}.parent,{error});');error=saved
                 pre+=self.scope_unwind(0)
-            elif self.deferred_calls:
+            elif self.has_defer():
                 saved=self.fresh();pre.append(f'S {saved}={error};');error=saved
+                pre+=self.scope_unwind(0)
             pre+=list(reversed(self.deferred_calls))
             carry=f',.code={v}.code' if self.faults else ''
             pre += [f'return ({TYPES[self.ret]}){{.ok=false,.error={error}{carry}}};','}']
@@ -1224,18 +1225,33 @@ class Emit:
             return [line for f,ft in self.records[t].items() for line in self.scope_return_copy(ft,v+'.m_'+f,dest)]
         if int_map_codegen.integer(t):raise Error('owned reference cannot return across arena: '+presence.readable(t))
         raise Error('owned reference cannot return across arena: '+t)
-    def scope_unwind(self,depth):
-        return [f'lt_arena_end(&{r});' for r in reversed(self.arenas[depth:])]
+    def has_nested_defer(self):
+        return any(calls for _,calls in self.cleanup_frames[1:])
+    def has_defer(self):
+        return bool(self.deferred_calls or self.has_nested_defer())
+    def scope_unwind(self,depth,blocks=1):
+        # The top-level function defer list is emitted separately, preserving
+        # its established position after arena teardown. For a nested exit,
+        # each block cleanup must run before ending the arena active at entry.
+        out=[];active=len(self.arenas)
+        for frame_depth,calls in reversed(self.cleanup_frames[blocks:]):
+            while active>frame_depth:
+                active-=1;out.append(f'lt_arena_end(&{self.arenas[active]});')
+            out.extend(reversed(calls))
+        while active>depth:
+            active-=1;out.append(f'lt_arena_end(&{self.arenas[active]});')
+        return out
     def block(self,ss,new_scope=True):
         function_body=not new_scope and len(self.scope)==1
         if new_scope:self.scope.append({})
+        calls=self.deferred_calls if function_body else []
+        self.cleanup_frames.append((len(self.arenas),calls))
         c=['{']
         for pos,s in enumerate(ss):
             before=len(c)
             try:
                 k=s[0]
                 if k=='defer':
-                    if not function_body:raise Error('defer is restricted to direct function-body statements')
                     _,call=s
                     target,args=call[1:]
                     if any(target in frame for frame in self.scope) or target not in self.function_bodies:
@@ -1247,7 +1263,7 @@ class Emit:
                         got,temporary,pre=self.materialize(self.expr(arg));self.need(got,want)
                         c+=pre;vals.append(temporary)
                     # Register only after all eager arguments succeeded.
-                    self.deferred_calls.append(f'f_{target}({",".join(vals)});')
+                    calls.append(f'f_{target}({",".join(vals)});')
                 elif k=='def':
                     _,m,n,t,e=s
                     self.typecheck(t,False)
@@ -1311,21 +1327,23 @@ class Emit:
                     c+=iteration_scope.emit_loop(self,ss,pos)
                 elif k in ('break','continue'):
                     if not self.loop:raise Error(k+" outside loop")
-                    c+=self.scope_unwind(self.loop_regions[-1])+[k+';']
+                    c+=self.scope_unwind(self.loop_regions[-1],self.loop_blocks[-1])+[k+';']
                 elif k=='return':
                     if s[1] is None:
                         self.need('void',self.ret);c+=self.scope_unwind(0)+list(reversed(self.deferred_calls))+['return;']
                     else:
                         t,e,pre=self.expr(s[1]);self.need(t,self.ret);c+=pre
-                        if t=='void' and self.deferred_calls:
+                        if t=='void' and self.has_defer():
                             c.append(e+';')
                             c+=self.scope_unwind(0)+list(reversed(self.deferred_calls))
                             c.append('return;')
                         else:
-                            if self.arenas or self.deferred_calls:
+                            if self.arenas or self.has_defer():
                                 v=self.fresh();c.append(f'{TYPES[t]} {v} = {e};')
                                 if self.arenas:
                                     c+=self.scope_return_copy(t,v,self.arenas[0]+'.parent')
+                                    c+=self.scope_unwind(0)
+                                elif self.has_nested_defer():
                                     c+=self.scope_unwind(0)
                                 e=v
                             c+=list(reversed(self.deferred_calls))
@@ -1340,7 +1358,8 @@ class Emit:
                     error=Error(f'{where}: {exc}');error.located=True;error.assist_anchor=s;error.location=where;error.location_detail=str(exc);raise error from exc
                 raise
             if self.debug: c[before:]=annotate(s,c[before:])
-        if function_body and self.ret=='void':c+=list(reversed(self.deferred_calls))
+        if not function_body or self.ret=='void':c+=list(reversed(calls))
+        self.cleanup_frames.pop()
         c.append('}')
         if new_scope:self.scope.pop()
         return '\n'.join(c)
@@ -1420,6 +1439,8 @@ class Emit:
         for f in self.fs:
             self.local_slots=0
             self.deferred_calls=[]
+            self.cleanup_frames=[]
+            self.loop_blocks=[]
             self.origins={}
             self.stable_reads=()
             self.facts=Facts(self)

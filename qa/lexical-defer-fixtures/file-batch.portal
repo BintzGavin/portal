@@ -1,0 +1,30 @@
+fn mark(audit:vec<i64>,id:i64)->void{push(audit,id);}
+fn close_file(r:reader,audit:vec<i64>,id:i64)->void{
+ let c:result<i64>=reader_close(r);
+ if is_ok(c){push(audit,id);}else{push(audit,-1000-id);}
+}
+fn reject()->result<i64>{return err<i64>("bad record");}
+fn scan(paths:vec<str>,audit:vec<i64>)->result<i64>{
+ defer mark(audit,999);
+ var total:i64=0;
+ for i in range(0,length(paths)){arena{
+  let r:reader=open_input(get(paths,i))?;
+  defer close_file(r,audit,i);
+  let data:str=read_chunk(r,128)?;
+  if len(data)==0{continue;}
+  if byte(data,0)==66{break;}
+  if byte(data,0)==33{reject()?;}
+  total=total+len(data);
+ }}
+ return ok<i64>(total);
+}
+fn main()->i64{
+ let paths:vec<str>=vec_new<str>();for i in range(1,argc()){push(paths,arg(i));}
+ let audit:vec<i64>=vec_new<i64>();
+ let result:result<i64>=scan(paths,audit);
+ if is_ok(result){print("ok:");print_i64(value(result));}
+ else{print("err:");print(error(result));}
+ print("|");
+ for i in range(0,length(audit)){if i>0{print(",");}print_i64(get(audit,i));}
+ print("\n");return 0;
+}

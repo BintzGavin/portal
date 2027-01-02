@@ -1,0 +1,46 @@
+fn mark(a:vec<i64>,id:i64)->void{push(a,id);}
+fn pair(a:vec<i64>,x:i64,y:i64)->void{push(a,x);push(a,y);}
+fn eager(a:vec<i64>,id:i64,fail:bool)->result<i64>{
+ push(a,id);if fail{return err<i64>("arg failed");}return ok<i64>(id+100);
+}
+fn result_value(a:vec<i64>)->result<str>{
+ defer mark(a,90);
+ var n:i64=1;
+ if true{
+  defer mark(a,n);n=2;
+  arena{
+   defer mark(a,3);
+   if true{defer mark(a,4);return ok<str>(concat("real-","return"));}
+  }
+ }
+ return err<str>("unreachable");
+}
+fn argument_failure(a:vec<i64>)->result<i64>{
+ defer mark(a,91);
+ if true{
+  defer mark(a,5);
+  defer pair(a,eager(a,6,false)?,eager(a,7,true)?);
+  defer mark(a,8);
+ }
+ return ok<i64>(0);
+}
+fn loop(a:vec<i64>)->void{
+ defer mark(a,92);
+ for i in range(0,3){
+  defer mark(a,10+i);
+  if i==0{defer mark(a,20);continue;}
+  arena{
+   defer mark(a,30+i);
+   if i==1{defer mark(a,40);break;}
+  }
+ }
+ push(a,50);
+}
+fn main()->i64{
+ let a:vec<i64>=vec_new<i64>();let r:result<str>=result_value(a);
+ if !is_ok(r)||!eq(value(r),"real-return"){return 1;}
+ let x:result<i64>=argument_failure(a);if is_ok(x)||!eq(error(x),"arg failed"){return 2;}
+ loop(a);
+ for i in range(0,length(a)){if i>0{print(",");}print_i64(get(a,i));}
+ print("\n");return 0;
+}

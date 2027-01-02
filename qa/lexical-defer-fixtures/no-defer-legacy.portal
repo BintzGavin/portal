@@ -1,0 +1,5 @@
+fn work(n:i64)->result<str>{
+ var out:str="";
+ arena{let x:str=concat("item-",i64_text(n));return ok<str>(x);}
+}
+fn main()->i64{let r:result<str>=work(7);if !is_ok(r){return 1;}print(value(r));return 0;}

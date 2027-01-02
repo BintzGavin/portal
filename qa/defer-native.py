@@ -13,9 +13,6 @@ with tempfile.TemporaryDirectory(prefix='portal-defer-qa-') as temp:
  N=Path(temp);legacy=N/'legacy.portal';legacy.write_text('fn defer(x:i64)->i64{return x;}fn main()->i64{return defer(0);}')
  bad=N/'bad.portal';exe=N/'run';c=N/'emitted.c'
  negative=[
-  'fn f()->void{}fn main()->i64{if true{defer f();}return 0;}',
-  'fn f()->void{}fn main()->i64{for i in range(0,2){defer f();}return 0;}',
-  'fn f()->void{}fn main()->i64{arena{defer f();}return 0;}',
   'fn f()->i64{return 0;}fn main()->i64{defer f();return 0;}',
   'fn main()->i64{defer print("no");return 0;}',
   'fn f(x:i64)->void{}fn main()->i64{defer f();return 0;}',
@@ -29,7 +26,7 @@ with tempfile.TemporaryDirectory(prefix='portal-defer-qa-') as temp:
   prior=hashlib.sha256(exe.read_bytes()).digest()
   for body in negative:
    bad.write_text(body);run(P,'compiler',*mode,'build',bad,'--cc',a.cc,'-o',exe,code=1);assert hashlib.sha256(exe.read_bytes()).digest()==prior
-  print(mode,'three native fixtures, zero tracked resources, exact legacy C, seven retained-artifact negative controls PASS',flush=True)
+  print(mode,'three native fixtures, zero tracked resources, exact legacy C, four retained-artifact negative controls PASS',flush=True)
  for mode in [modes[0],modes[2]]:
   d=N/('graph' if mode else 'ordinary');shutil.copytree(F/'imported',d);src=d/'main.portal';dep=d/'cleanup.portal';cache=d/'cache';e={**E,'PORTAL_INCREMENTAL_PROTOTYPES':'reachable'}
   cmd=[P,'compiler',*mode,'build',src,'--cc',a.cc,'-o',exe,'--incremental-dir',cache]

@@ -181,7 +181,13 @@ class Lower:
         k=e[0]
         if k=='pc_lambda':
             _,captures,params,r,sig,body=e
-            if any(s[0]=='defer' for s in body):raise portal_compiler.Error('defer unavailable in lambda body')
+            pending=list(body)
+            while pending:
+                node=pending.pop()
+                if isinstance(node,(tuple,list)):
+                    if isinstance(node,tuple) and node and node[0]=='defer':
+                        raise portal_compiler.Error('defer unavailable in lambda body')
+                    pending.extend(node)
             pnames=[n for n,_ in params]
             if len(set(captures))!=len(captures) or len(set(pnames))!=len(pnames) or set(captures)&set(pnames):
                 raise portal_compiler.Error('duplicate/shadowed lambda capture or parameter')

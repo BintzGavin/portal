@@ -149,6 +149,7 @@ def emit_loop(emitter, stmts, pos):
         emitter.stable_reads=choice
     emitter.loop+=1
     emitter.loop_regions.append(emitter.region)
+    emitter.loop_blocks.append(len(emitter.cleanup_frames))
     lines=['for (;;) {']
     cleanup=''
     if scoped:
@@ -172,6 +173,7 @@ def emit_loop(emitter, stmts, pos):
         emitter.region-=1
     lines.append('}')
     emitter.loop_regions.pop()
+    emitter.loop_blocks.pop()
     emitter.loop-=1
     emitter.reader_blocks=parent
     emitter.stable_reads=previous

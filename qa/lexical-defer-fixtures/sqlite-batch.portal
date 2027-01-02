@@ -1,0 +1,36 @@
+fn mark(audit:vec<i64>,id:i64)->void{push(audit,id);}
+fn close_db(db:database,audit:vec<i64>,id:i64)->void{
+ let c:result<i64>=db_close(db);
+ if is_ok(c){push(audit,id*10+2);}else{push(audit,-1000-id);}
+}
+fn close_stmt(st:statement,audit:vec<i64>,id:i64)->void{
+ let c:result<i64>=stmt_close(st);
+ if is_ok(c){push(audit,id*10+1);}else{push(audit,-2000-id);}
+}
+fn report(path:str,ids:vec<i64>,audit:vec<i64>)->result<i64>{
+ defer mark(audit,999);
+ var total:i64=0;
+ for i in range(0,length(ids)){arena{
+  let db:database=db_open_mode(path,"read-only")?;
+  defer close_db(db,audit,i);
+  let st:statement=db_prepare(db,"SELECT value FROM jobs WHERE id = ?")?;
+  defer close_stmt(st,audit,i);
+  stmt_bind_i64(st,1,get(ids,i))?;
+  let status:i64=stmt_step(st)?;
+  if status==0{continue;}
+  let n:i64=stmt_i64(st,0)?;
+  if n==-1{break;}
+  total=total+n;
+ }}
+ return ok<i64>(total);
+}
+fn main()->i64{
+ let ids:vec<i64>=vec_new<i64>();for i in range(2,argc()){push(ids,value(parse_i64(arg(i))));}
+ let audit:vec<i64>=vec_new<i64>();
+ let result:result<i64>=report(arg(1),ids,audit);
+ if is_ok(result){print("ok:");print_i64(value(result));}
+ else{print("err:");print(error(result));}
+ print("|");
+ for i in range(0,length(audit)){if i>0{print(",");}print_i64(get(audit,i));}
+ print("\n");return 0;
+}

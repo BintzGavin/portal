@@ -1,0 +1,13 @@
+fn mark(a:vec<i64>,id:i64)->void{push(a,id);}
+fn fail_demo()->result<i64>{return err<i64>("no");}
+fn work(a:vec<i64>,bad:bool)->result<str>{
+ var n:i64=4;defer mark(a,n);n=5;defer mark(a,n);
+ arena{if bad{fail_demo()?;}return ok<str>(concat("x","y"));}
+}
+fn main()->i64{
+ let a:vec<i64>=vec_new<i64>();
+ let okv:result<str>=work(a,false);let errorv:result<str>=work(a,true);
+ if !is_ok(okv)||!eq(value(okv),"xy")||is_ok(errorv)||!eq(error(errorv),"no"){return 1;}
+ for i in range(0,length(a)){if i>0{print(",");}print_i64(get(a,i));}
+ print("\n");return 0;
+}

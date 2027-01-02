@@ -3,8 +3,16 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.64.** The [installed qualification](qa/release-qualification-rc64.json) and [native vector edits runner](qa/indexed-vector-edits.py) passed on the Linux/GCC source-only and managed frontend image profiles. Source bundle manifest SHA-256: `669d84ff0bf509d68f7e3eda8722485c046f968da18aeffb00e086c4bae48efb`.
+**Current recorded release: 1.22.0-rc.71.** The [installed qualification](qa/release-qualification-rc71.json) and [lexical cleanup runner](qa/lexical-defer-native.py) passed on Linux x86-64 using GCC and Clang with source and locally precompiled frontend installations. Source bundle manifest SHA-256: `48f11826c156515bc9e74808d604e7a45c6d07fc734cb1b4377e5745c20378b4`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Ordinary named functions now support lexical `defer` in conditionals, loop bodies and nested arenas. The two independent native applications repeatedly open and close actual files and SQLite databases/statements, with normal fallthrough, early return, checked error, break and continue. Across both installed profiles, 156 new native executions and 12 exact legacy emitted-C controls passed. Both SQLite test databases remained byte-identical. Existing deferred cleanup, tracked resource accounting, retained artifacts and incremental edit controls passed. Experimental function sharding retained its exact default-disabled bytes, active/warm/edit behavior and conservative translation-unit state fallback.
+
+Two independently rebuilt unsigned source packages were byte-identical, with SHA-256 `0d9d6cc142ad6f74a72e16c8a1d31b2d6744688ad3da83321d153054151f24ed`. Managed upgrade from RC70, rollback and reselection passed; the old compiler refused the new lexical syntax. These tests establish scoped language behavior, not global performance or new operating-system support.
+
+### Previous RC64 qualification
+
+**Current recorded release: 1.22.0-rc.64.** The [installed qualification](qa/release-qualification-rc64.json) and [native vector edits runner](qa/indexed-vector-edits.py) passed on the Linux/GCC source-only and managed frontend image profiles. Source bundle manifest SHA-256: `669d84ff0bf509d68f7e3eda8722485c046f968da18aeffb00e086c4bae48efb`.
 
 The existing typed and legacy mutable vectors support recoverable `try_insert`, `try_remove` and `try_swap_remove`. The first two preserve sequence order; the last moves the final slot into the removed position. Invalid indexes fail without modifying the vector after normal argument evaluation. Removal returns the existing element with the established ownership/snapshot semantics. See the [ordering and vector guide](kit/compiler/bundle/docs/ORDERING.md).
 

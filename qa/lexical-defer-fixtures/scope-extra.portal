@@ -1,0 +1,44 @@
+fn mark(a:vec<i64>,id:i64)->void{push(a,id);}
+fn pair(a:vec<i64>,x:i64,y:i64)->void{push(a,x);push(a,y);}
+fn eager(a:vec<i64>,id:i64,fail:bool)->result<i64>{
+ push(a,id);if fail{return err<i64>("first failed");}return ok<i64>(id+100);
+}
+fn fail_bool()->result<bool>{return err<bool>("condition failed");}
+fn normally(a:vec<i64>)->void{
+ defer mark(a,100);
+ if true{let label:i64=1;defer mark(a,label);defer mark(a,2);}
+ else{defer mark(a,999);}
+ if false{defer mark(a,999);}
+ else{let label:i64=3;defer mark(a,label);}
+ for i in range(0,2){
+  defer mark(a,70+i);
+  for j in range(0,2){defer mark(a,80+j);break;}
+  push(a,60+i);
+ }
+}
+fn void_return(a:vec<i64>)->void{
+ defer mark(a,101);if true{defer mark(a,102);return mark(a,103);}
+}
+fn if_fail(a:vec<i64>)->result<i64>{
+ defer mark(a,104);
+ if true{defer mark(a,105);if fail_bool()?{defer mark(a,999);}}
+ return ok<i64>(0);
+}
+fn while_fail(a:vec<i64>)->result<i64>{
+ defer mark(a,106);
+ if true{defer mark(a,107);while fail_bool()?{defer mark(a,999);}}
+ return ok<i64>(0);
+}
+fn first_eager(a:vec<i64>)->result<i64>{
+ defer mark(a,108);
+ if true{defer mark(a,109);defer pair(a,eager(a,110,true)?,eager(a,999,false)?);}
+ return ok<i64>(0);
+}
+fn main()->i64{
+ let a:vec<i64>=vec_new<i64>();normally(a);void_return(a);
+ let x:result<i64>=if_fail(a);let y:result<i64>=while_fail(a);let z:result<i64>=first_eager(a);
+ if is_ok(x)||is_ok(y)||is_ok(z)||!eq(error(x),"condition failed")||!eq(error(y),"condition failed")||!eq(error(z),"first failed"){return 1;}
+ for i in range(0,length(a)){if i>0{print(",");}print_i64(get(a,i));}
+ print("\n");return 0;
+}
+

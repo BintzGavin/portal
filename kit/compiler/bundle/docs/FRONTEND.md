@@ -18,7 +18,7 @@ Switch to the previous 1.19 kit for the previous dispatch implementation. Stop e
 
 ## Function-scope deferred cleanup
 
-Use `defer` at the direct top level of a function to register a named Portal function that returns `void`. The arguments are evaluated immediately, once, in source order. Registered calls execute in reverse order when the current function returns, propagates a checked error with `?`, or reaches the end of a void function.
+Use `defer` to register a named Portal function that returns `void` in the current lexical block. Arguments are evaluated immediately, once, in source order. Registered calls execute in reverse order on block exit, including normal fallthrough, return, checked error propagation with `?`, and loop break or continue. A registration in a loop body belongs to that iteration.
 
 ```portal
 fn mark(label:str)->void { print(label); }
@@ -36,6 +36,8 @@ fn main()->i64 {
 
 This prints `worksecondfirst7`. A deferred cleanup can close a reader or release another resource through a named wrapper that explicitly handles its checked result. Imported named Portal functions are supported. Existing calls to a function named `defer(...)` keep their meaning.
 
-A return value is evaluated before cleanup. Nested arena values must be promoted or not escape under the existing ownership rules; nested arenas unwind before the registered function-scope cleanups. Captured mutable handles preserve their identity rather than creating snapshots. If an argument propagates an error before its call is registered, only earlier cleanups run.
+A return value is evaluated before cleanup. A block within an arena runs its registered cleanup before that arena ends. Outer block and function cleanup follows in lexical order; existing function-scope cleanup ordering is unchanged. Nested arena values must still be promoted or not escape under the existing ownership rules. Captured mutable handles preserve their identity rather than creating snapshots. If an argument propagates an error before its call is registered, only earlier cleanups run.
 
-Registration inside conditionals, nested arenas or loops, lambda bodies, named workers, policies and prepared opaque-resource functions is not supported by this static function-scope form. A cleanup must be a named ordinary Portal void function, not an intrinsic, native callback or ignored checked result. Process termination, traps and external side-effect rollback are not guaranteed.
+Registration is supported in ordinary named functions, conditional branches, loop bodies, and nested arena blocks. Lambda bodies, named workers, policies, and prepared opaque-resource functions remain unsupported. A cleanup must be a named ordinary Portal void function, not an intrinsic, native callback or ignored checked result. Process termination, traps and external side-effect rollback are not guaranteed.
+
+For example, an ordinary file-processing loop can register cleanup after opening a reader, then use `continue`, `break`, or `?` without duplicating the close path. The cleanup wrapper must handle its own checked result.

@@ -1,0 +1,21 @@
+{
+  "release": "1.22.0-rc.71",
+  "scope": "Linux x86-64 native GCC and Clang, locally installed source and frontend image",
+  "source_manifest_sha256": "48f11826c156515bc9e74808d604e7a45c6d07fc734cb1b4377e5745c20378b4",
+  "unsigned_source_package_sha256": "0d9d6cc142ad6f74a72e16c8a1d31b2d6744688ad3da83321d153054151f24ed",
+  "independent_source_review": "GO for supported lexical semantics; experimental sharding closure re-audited; independent read-only renderer inspected actual emitted code but could not compile a new executable",
+  "native_execution_controls": 156,
+  "cohorts": 4,
+  "editions": [
+    "ordinary",
+    "callables",
+    "graph-v1"
+  ],
+  "legacy_emitted_c_controls": 12,
+  "sqlite_database_unchanged": true,
+  "old_defer_native_groups": "source and image: actual tracked resource accounting, four retained-artifact negative controls, exact legacy C, incremental cold/warm/edit, effect graph",
+  "experimental_shards": "actual active/warm/body/ABI/failed artifact/jobs4/CPATH/unknown library/native pool A/A and unsupported combinations PASS",
+  "managed_lifecycle": "upgrade, rollback, refusal of new lexical fixture under RC70, reselect RC71, installed inventory verified",
+  "unsigned_packages": "two independently rebuilt identical; five expected output files verified",
+  "performance_claim": null
+}
