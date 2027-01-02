@@ -66,6 +66,38 @@ The new readers and writer use the fixed-width u64 type, so they inherit the cur
 
 Use trusted stable regular files; concurrent external writers can change the bytes during a read and this API does not supply a coherent snapshot. The buffer is mutable and retains the existing ownership rules; earlier owned snapshots remain independent. The operation reports both file_read and mutable_collection; a read-enabled worker can use its own local reader and buffer. Pure workers and live policies cannot read files. No extra sharing or synchronization semantics are added.
 
+## Append a sequential stream read to a reusable buffer
+
+`buffer_read_chunk(out:buffer, reader:reader, count:i64)->result<i64>` appends
+up to count bytes from the existing sequential reader directly to the caller's
+buffer. Count is 1–1,048,576 bytes. A successful return is the number appended,
+which may be shorter than count; zero is EOF. This works with existing ordinary
+readers including regular files, supported nonregular streams and gzip readers.
+
+Closed or borrowed readers and invalid counts return errors before starting a
+read. On a read error the logical buffer bytes and length remain unchanged,
+even if the underlying host read produced a prefix. Capacity may grow, and
+the sequential stream may already have consumed bytes or set its error
+indicator. It does not rewind, clear errors or roll back the underlying stream.
+Callers must treat failed streams according to their existing reader policy.
+Previously owned buffer snapshots remain independent. Allocation failures
+retain the existing fatal runtime behavior.
+
+```portal
+fn copy_chunk(out:buffer,r:reader)->result<i64>{
+  return buffer_read_chunk(out,r,65536);
+}
+```
+
+Use this with `buffer_clear` for bounded reusable parsing and with the
+existing output APIs for streaming copies. Use `buffer_read_at` instead when
+you need an absolute offset without consuming the sequential stream. Both
+operations report file_read and mutable_collection; the new sequential
+operation does not introduce named-worker or live-policy permissions.
+The initial native qualification is Linux GNU ordinary, typed and graph-v1,
+including ordinary/graph incremental. This is no whole-stream transaction,
+snapshot, new host ABI or general throughput guarantee.
+
 ## Overwrite a fixed byte range in a buffer
 
 `buffer_patch(out:buffer,offset:i64,bytes:str)->result<i64>` overwrites

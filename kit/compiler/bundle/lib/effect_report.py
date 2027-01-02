@@ -18,7 +18,7 @@ GROUPS={
  'stdio': 'print print_i64 eprint flush stdin_open stdin_read_chunk stdin_read_line stdin_read_record stdin_close',
  'process_exit': 'fail',
  'local_process': 'process_run process_communicate __m_intrinsic_process_communicate',
- 'file_read': 'open_input read_at __m_intrinsic_open_input __m_intrinsic_read_at buffer_read_at __m_intrinsic_buffer_read_at reader_seek reader_tell __m_intrinsic_reader_seek __m_intrinsic_reader_tell __g_fault_load __g_gzip_open list_directory stat_entry csv_read read_file try_read_file try_open try_open_regular read_line read_record read_line_view read_chunk read_chunk_view reader_regular reader_close read_entry_bounded __m_intrinsic_read_entry_bounded',
+ 'file_read': 'open_input read_at __m_intrinsic_open_input __m_intrinsic_read_at buffer_read_at __m_intrinsic_buffer_read_at buffer_read_chunk __m_intrinsic_buffer_read_chunk reader_seek reader_tell __m_intrinsic_reader_seek __m_intrinsic_reader_tell __g_fault_load __g_gzip_open list_directory stat_entry csv_read read_file try_read_file try_open try_open_regular read_line read_record read_line_view read_chunk read_chunk_view reader_regular reader_close read_entry_bounded __m_intrinsic_read_entry_bounded',
  'file_write': 'stage_begin stage_write stage_commit stage_abort writer_create writer_write writer_flush writer_close directory_create entry_move entry_unlink directory_remove entry_patch __m_intrinsic_entry_patch __m_intrinsic_directory_create __m_intrinsic_entry_move __m_intrinsic_entry_unlink __m_intrinsic_directory_remove',
  'file_transaction': 'txn_open txn_write txn_close',
  'sqlite': 'db_changes __m_intrinsic_db_changes db_open db_open_mode db_close db_exec db_prepare stmt_param_count stmt_bind_i64 stmt_bind_f64 stmt_bind_text stmt_bind_blob stmt_bind_null stmt_blob stmt_blob_size stmt_is_null stmt_step stmt_i64 stmt_f64 stmt_text stmt_reset stmt_close',
@@ -70,8 +70,8 @@ def report(emitter,root):
        if t.startswith('__pc_sig_') and t+'_call' in bodies:calls[owner].add(t+'_call')
     elif target in CLASS:
      category=CLASS[target];direct[owner].add(category);sites[owner].append((category,'map_new' if target=='__g_imap_new' else target,line))
-     if target in ('buffer_read_at','__m_intrinsic_buffer_read_at'):
-      direct[owner].add('mutable_collection');sites[owner].append(('mutable_collection','buffer_read_at',line))
+     if target in ('buffer_read_at','__m_intrinsic_buffer_read_at','buffer_read_chunk','__m_intrinsic_buffer_read_chunk'):
+      direct[owner].add('mutable_collection');sites[owner].append(('mutable_collection',target.removeprefix('__m_intrinsic_'),line))
      if target=='map_accumulate':calls[owner].add(node[2][4][1])
      if target in ('parallel_map','parallel_read_map','parallel_try_map'):
       cb=node[2][1][1];calls[owner].add(cb)
