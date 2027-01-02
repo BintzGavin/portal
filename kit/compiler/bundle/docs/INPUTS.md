@@ -158,3 +158,56 @@ chooses to clear/reuse it. Existing `print(buffer_value(b))` already
 uses a synchronous no-copy read in direct calls, but retains its fatal
 write/flush semantics; no speed advantage is asserted over that
 existing buffered pattern. Avoid accumulating unbounded output.
+
+## Bounded binary byte ring
+
+For incremental protocol parsing, a fixed-capacity byte FIFO retains only
+the pending bytes. It is independent of file, socket, stdin or transport
+semantics. The caller chooses how bytes arrive and when records are ready.
+
+    let q:byte_ring=value(byte_ring_new(4096));
+    let appended:result<i64>=byte_ring_append(q,"abc");
+    let first:result<str>=byte_ring_take(q,2);
+    print(value(first)); // ab
+
+The region-owned native type is contextual: existing unrelated user
+declarations named byte_ring or the same-named functions retain their
+meaning unless a conflicting native intrinsic is actually selected. The
+usual local module resolution still applies.
+
+| Operation | Result and behavior |
+| --- | --- |
+| byte_ring_new(capacity:i64) | result<byte_ring>; fixed empty queue, capacity 1..1,048,576 bytes |
+| byte_ring_length(q) | i64 pending byte count |
+| byte_ring_space(q) | i64 remaining capacity |
+| byte_ring_append(q,data:str) | result<i64> appended length; entire chunk or no mutation if insufficient space |
+| byte_ring_peek(q,count:i64) | result<str> exact prefix snapshot; no consumption |
+| byte_ring_take(q,count:i64) | result<str> exact owned prefix; consumes only on success |
+| byte_ring_discard(q,count:i64) | result<i64> consumed length without copying |
+| byte_ring_byte(q,index:i64) | result<i64> unsigned raw byte at zero-based logical index |
+| byte_ring_find(q,byte:i64,start:i64) | result<i64> first matching logical index at or after start; length if absent |
+
+All bytes are arbitrary binary, without UTF-8 or delimiter rules. A zero
+append, peek, take or discard succeeds; peek/take/discard require count
+from zero through length, byte requires index from zero through length-1,
+find requires byte from 0 through 255 and start from zero through length.
+Domain failures return checked errors before mutation. The queue never grows
+or silently drops bytes. Normal allocation failure retains the existing
+fatal allocator behavior.
+
+Aliases refer to the same queue. Peek/take return independent owned bytes
+in the current region, not a borrowed view of mutable queue storage. Those
+returned snapshots remain unchanged after later overwrite/reuse and can
+escape regions by the existing ordinary string-promotion rules. Snapshot
+allocations are separate from the fixed queue capacity; consume in bounded
+arenas for long streams. A queue handle follows the normal ownership
+rules, and cannot escape its owning arena or enter record/vector/map
+payloads, captured callables, named workers or live policy modules.
+No thread sharing, new native ABI, synchronization or I/O is introduced.
+Operations report mutable_collection.
+
+Append arbitrary input fragments then inspect the logical length/bytes or
+search for a delimiter. Consume only complete records. For contiguous
+whole-file parsing, the existing byte spans and fixed-width readers may
+be faster than allocating each queued record; the byte ring removes
+manual prefix compaction but does not promise universal throughput gains.

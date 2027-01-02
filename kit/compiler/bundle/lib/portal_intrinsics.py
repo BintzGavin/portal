@@ -9,6 +9,7 @@ import numeric_codegen
 import parts_codegen
 import order_codegen
 import vector_edits
+import byte_ring_codegen
 import buffer_stdout_codegen
 import task_codegen
 import json_codec
@@ -72,6 +73,10 @@ def rows(compiler, origin):
         entry(name,[form(f'{name}(v: vec<K>, key: K) -> i64',2),form(f'{name}(v: vec<K>, key: K, descending: bool) -> i64',3),form(f'{name}(v: vec<R>, field: str, key: K) -> i64',3),form(f'{name}(v: vec<R>, field: str, key: K, descending: bool) -> i64',4)],['Ordered native numeric or text keys, including legacy scalar vectors. Record field must be literal nested field path on plain nominal data. Input must already be sorted consistently; no scan or mutation. Returns an index in [0,length(v)].'],order_codegen,'bound_lower')
     entry('sort_str',form('sort_str(v: vec_str | vec<str>) -> void',1),['Sorts in place using byte order. The legacy fixed declaration is separately visible.'],order_codegen,'lower')
     entry('buffer_stdout_write',form('buffer_stdout_write(b: buffer) -> result<i64>',1),['Writes and flushes stdout synchronously; reports byte count or error, without consuming the buffer. Failure may have emitted a prefix; no retry or transaction guarantee.'],buffer_stdout_codegen,'lower')
+    for name,(params,result) in byte_ring_codegen.OPS.items():
+        labels={'byte_ring_new':('capacity',),'byte_ring_length':('q',),'byte_ring_space':('q',),'byte_ring_append':('q','data'),'byte_ring_peek':('q','count'),'byte_ring_take':('q','count'),'byte_ring_discard':('q','count'),'byte_ring_byte':('q','index'),'byte_ring_find':('q','byte','start')}
+        signature=name+'('+', '.join(label+': '+t for label,t in zip(labels[name],params))+') -> '+result
+        entry(name,form(signature,len(params)),['Fixed bounded region-owned byte FIFO. Capacity1..1048576; operations validate before mutation, read results are independent owned byte snapshots; no worker or live-policy sharing.'],byte_ring_codegen,'lower')
     entry('map_new',[form('map_new<T>() -> map<T>',0,'map_new<i64>()'),form('map_new<str,T>() -> map<T>',0),form('map_new<i64,T>() -> map<i64,T>',0,'map_new<i64,str>()')],['Explicit <T> is the value type; shorthand keys are str. Two-argument forms take concrete str or i64 keys. Values must be plain scalar/string/record data or a direct payload enum.'])
     for name,syntax,arity,note in (
         ('map_store','map_store(m: map<T>, key: str, value: T) -> void',3,'Insert or replace.'),

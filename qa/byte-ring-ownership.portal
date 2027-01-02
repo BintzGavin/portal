@@ -1,0 +1,29 @@
+fn saved(q:byte_ring)->result<str>{
+ arena{return byte_ring_peek(q,3);}
+}
+fn main()->i64{
+ let bad:result<byte_ring>=byte_ring_new(0);if is_ok(bad)||!eq(error(bad),"byte ring capacity"){return 1;}
+ let neg:result<byte_ring>=byte_ring_new(-1);let large:result<byte_ring>=byte_ring_new(1048577);if is_ok(neg)||is_ok(large){return 2;}
+ let rr:result<byte_ring>=byte_ring_new(7);if !is_ok(rr){return 3;}let q:byte_ring=value(rr);let alias:byte_ring=q;
+ if byte_ring_length(q)!=0||byte_ring_space(q)!=7{return 4;}
+ if value(byte_ring_append(alias,"abcde"))!=5||byte_ring_length(q)!=5{return 5;}
+ let old:result<str>=saved(q);if !is_ok(old)||!eq(value(old),"abc"){return 6;}
+ if value(byte_ring_discard(q,4))!=4{return 7;}
+ if value(byte_ring_append(q,"F\u0000GHIJ"))!=6||byte_ring_length(alias)!=7||byte_ring_space(q)!=0{return 8;}
+ if !eq(value(byte_ring_peek(q,7)),"eF\u0000GHIJ"){return 9;}
+ let full:result<i64>=byte_ring_append(q,"X");if is_ok(full)||!eq(error(full),"byte ring full"){return 10;}
+ let badpeek:result<str>=byte_ring_peek(q,8);let badtake:result<str>=byte_ring_take(q,-1);let baddiscard:result<i64>=byte_ring_discard(q,8);
+ if is_ok(badpeek)||is_ok(badtake)||is_ok(baddiscard)||byte_ring_length(q)!=7{return 11;}
+ if value(byte_ring_find(q,0,0))!=2||value(byte_ring_find(q,74,0))!=6||value(byte_ring_find(q,74,7))!=7||value(byte_ring_find(q,255,0))!=7{return 12;}
+ let badbyte:result<i64>=byte_ring_byte(q,7);let badfind:result<i64>=byte_ring_find(q,256,0);let badstart:result<i64>=byte_ring_find(q,1,-1);
+ if is_ok(badbyte)||is_ok(badfind)||is_ok(badstart)||value(byte_ring_byte(q,2))!=0{return 13;}
+ let taken:result<str>=byte_ring_take(q,7);if !is_ok(taken)||byte_ring_length(q)!=0{return 14;}
+ for i in range(0,80){arena{let a:result<i64>=byte_ring_append(q,"1234567");let d:result<i64>=byte_ring_discard(q,7);if !is_ok(a)||!is_ok(d){return 15;}}}
+ if !eq(value(taken),"eF\u0000GHIJ")||!eq(value(old),"abc"){return 16;}
+ if value(byte_ring_append(q,""))!=0||value(byte_ring_discard(q,0))!=0||!eq(value(byte_ring_take(q,0)),""){return 17;}
+ let tiny:byte_ring=value(byte_ring_new(1));if value(byte_ring_append(tiny,"a"))!=1||!eq(value(byte_ring_take(tiny,1)),"a"){return 18;}
+ let max:byte_ring=value(byte_ring_new(1048576));let b:buffer=buffer_new();for i in range(0,1048576){buffer_byte(b,i%256);}
+ if value(byte_ring_append(max,buffer_value(b)))!=1048576||value(byte_ring_byte(max,1048575))!=255{return 19;}
+ if value(byte_ring_find(max,255,1048321))!=1048575||byte_ring_space(max)!=0{return 20;}
+ print("ring ownership ok\n");return 0;
+}

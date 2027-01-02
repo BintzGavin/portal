@@ -1,0 +1,24 @@
+fn render_i64(r:result<i64>)->void{if is_ok(r){print_i64(value(r));}else{print("err");}}
+fn render_str(r:result<str>)->void{if is_ok(r){print(hex_encode(value(r)));}else{print("err");}}
+fn main()->i64{
+ if argc()!=3{return 1;}let cap:result<i64>=parse_i64(arg(1));if !is_ok(cap){return 2;}
+ let ring:result<byte_ring>=byte_ring_new(value(cap));if !is_ok(ring){return 2;}let q:byte_ring=value(ring);
+ let raw:result<str>=read_entry_bounded(arg(2),"input",4194304);if !is_ok(raw){return 3;}
+ let data:str=value(raw);let rows:vec<str>=split(data,"\n");var n:i64=length(rows);if eq(get(rows,n-1),""){n=n-1;}
+ for i in range(0,n){arena{
+  let fields:vec<str>=split(get(rows,i),"\t");let op:str=get(fields,0);
+  if eq(op,"A"){let decoded:result<str>=hex_decode(get(fields,1));if !is_ok(decoded){return 4;}render_i64(byte_ring_append(q,value(decoded)));}
+  else{
+   let n:i64=value(parse_i64(get(fields,1)));
+   if eq(op,"P"){render_str(byte_ring_peek(q,n));}
+   else if eq(op,"T"){render_str(byte_ring_take(q,n));}
+   else if eq(op,"D"){render_i64(byte_ring_discard(q,n));}
+   else if eq(op,"B"){render_i64(byte_ring_byte(q,n));}
+   else if eq(op,"F"){let start:i64=value(parse_i64(get(fields,2)));render_i64(byte_ring_find(q,n,start));}
+   else{return 5;}
+  }
+  print("\t");print_i64(byte_ring_length(q));print("\t");print_i64(byte_ring_space(q));print("\t");
+  render_str(byte_ring_peek(q,byte_ring_length(q)));print("\n");
+ }}
+ return 0;
+}

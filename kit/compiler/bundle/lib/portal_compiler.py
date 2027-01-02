@@ -40,6 +40,7 @@ import entropy_codegen
 import namespace_codegen
 import byte_codec_codegen
 import buffer_patch_codegen
+import byte_ring_codegen
 import buffer_stdout_codegen
 import reuse_codegen
 import iteration_scope
@@ -414,6 +415,8 @@ def load(path,root,seen,stack,modules=None,foreign=None,read_source=None,initial
     stack.remove(p);return rec+records,out+fs
 def load_project(path,root,foreign=None,read_source=None):
     namespace_codegen.clear_patch_type(TYPES)
+    byte_ring_codegen.clear_type(TYPES)
+
     initial=parse_file(path,read_source);_,(uses,_,_)=initial
     if not any(isinstance(u,tuple) for u in uses):return load(path,root,set(),set(),foreign=foreign,read_source=read_source,initial=initial if path==path.resolve() else None)
     # Explicit module mode: each file has a separate internal symbol table.
@@ -463,7 +466,7 @@ def load_project(path,root,foreign=None,read_source=None):
                     raise hints.import_error(Error,n,aliases,modules,origin)
                 return modules[aliases[alias]][2][symbol]
             if n in local:return local[n]
-            if n in fault_codegen.OPS or n in BUILTINS or n in TYPES or n==namespace_codegen.PATCH_RESULT or n in ('vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'):return n
+            if n in fault_codegen.OPS or n in BUILTINS or n in TYPES or n==namespace_codegen.PATCH_RESULT or n==byte_ring_codegen.TYPE or n in ('vec_new','map_new','map_store','map_add','map_find','map_erase','map_keys','map_length','map_accumulate','ok','err','push','get','try_get','set','length','same_vec','is_ok','value','error','parallel_map','parallel_read_map','parallel_try_map'):return n
             raise hints.unresolved(Error('unknown local module symbol '+n),'name.symbol',n,(*visible,*local,*BUILTINS))
         def enum_part(owner,variant):
             if '::' in owner:
@@ -521,7 +524,7 @@ def load_project(path,root,foreign=None,read_source=None):
                 for i,x in enumerate(a):
                     if ((n in ('parallel_map','parallel_read_map','parallel_try_map') and i==1) or (n=='map_accumulate' and i==4)) and x[0]=='name':args.append(('name',resolve(x[1])))
                     else:args.append(expr(x))
-                target=vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or buffer_stdout_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n)
+                target=vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or byte_ring_codegen.resolve(n,local) or buffer_stdout_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n)
                 return ('call',hints.resolved_call(n,target),args)
             if k=='tcall':return ('tcall',resolve(e[1]),[ty(t) for t in e[2]],[expr(x) for x in e[3]])
             if k=='gcall':return ('gcall',e[1],ty(e[2]),[expr(x) for x in e[3]])
@@ -580,6 +583,8 @@ class Emit:
         self.debug=debug;self.diagnostics=diagnostics
         foreign=foreign or {}
         namespace_codegen.clear_patch_type(TYPES)
+        byte_ring_codegen.clear_type(TYPES)
+
         (records,fs),self.generic_labels=specialize(program,TYPES,{**BUILTINS,**{n:(ffi_local.signature(key) if key[0]=='local' else FOREIGN_ABI[key]) for n,key in foreign.items()}},Error)
         records=presence.materialize(records,fs,Error)
         self.payload_record_types=payload_enums.record_payload_types(records)
@@ -592,6 +597,7 @@ class Emit:
         self.stage_used=False
         self.fs=fs;self.sig=dict(BUILTINS);self.scope=[];self.loop=0;self.loop_regions=[];self.arenas=[];self.counter=0;self.region=0;self.records={'TxnData':{'missing':'bool','data':'str','handle':'file_txn'},'CsvRow':{'done':'bool','fields':'vec_str'},'DirectoryListing':{'names':'vec_str','kinds':'vec_i64','sizes':'vec_i64'},'FileMetadata':{'kind':'i64','size':'i64'},'ProcessResult':{'exit_code':'i64','signal':'i64','timed_out':'bool','output_limited':'bool','stdout':'str','stderr':'str'}};self.native_records={'TxnData','CsvRow','DirectoryListing','FileMetadata','ProcessResult'};self.process_used=False;self.directory_used=False;self.stdin_used=False;self.csv_used=False;self.jdoc_used=False;self.service_used=False;self.vecs=set();self.vec_fills=set();self.maps=set();self.results=set();self.parallel={};self.scoped={};self.task_used=False;self.regular_read_used=False;self.record_read_used=False;self.binary_write_used=False;self.unicode_used=set();self.json_ops=set();self.function_bodies={n:b for n,p,r,b in fs}
         namespace_codegen.activate_patch_type(self,records,fs,foreign,TYPES,Error)
+        byte_ring_codegen.activate(records,fs,foreign,TYPES,Error)
         self.foreign=foreign
         self.enums={};self.enum_values={};self.payload_enums={};self.payload_constructors={}
         for n,key in self.foreign.items():
@@ -697,7 +703,7 @@ class Emit:
             elif self.batch_result(e):
                 self.typecheck(e,False);self.results.add(e);TYPES[t]='Result___pc_vec_'+e[4:-1]
             else:
-                if e not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','reader','stdin_reader','writer','staged_writer','policy','database','statement','http_server','http_request','http_response','json_doc') and e not in self.records and e not in self.enums:raise Error("result payload type is not currently supported")
+                if e not in ('u8','u16','u32','u64','i8','i16','i32','i64','f32','f64','bool','str','reader','stdin_reader','writer','staged_writer','policy','database','statement','http_server','http_request','http_response','json_doc') and e not in self.records and e not in self.enums and not (e==byte_ring_codegen.TYPE and TYPES.get(e)==byte_ring_codegen.CTYPE):raise Error("result payload type is not currently supported")
                 self.results.add(e);TYPES[t]='Result_'+e
         if t not in TYPES or (not void and t=='void'):raise Error(f"unknown/invalid type {t}")
         return t
@@ -987,6 +993,8 @@ class Emit:
                 return entropy_codegen.lower(self,n,a,TYPES,Error)
             if n==buffer_stdout_codegen.QUALIFIED or (n==buffer_stdout_codegen.NAME and n not in self.sig):
                 return buffer_stdout_codegen.lower(self,n,a,TYPES,Error)
+            if n in byte_ring_codegen.QUALIFIED or (n in byte_ring_codegen.OPS and n not in self.sig):
+                return byte_ring_codegen.lower(self,n,a,TYPES,Error)
             if n==buffer_patch_codegen.QUALIFIED or (n==buffer_patch_codegen.NAME and n not in self.sig):
                 return buffer_patch_codegen.lower(self,n,a,TYPES,Error)
             if n==affected.QUALIFIED or (n==affected.NAME and n not in self.sig):
@@ -1336,6 +1344,7 @@ class Emit:
         if getattr(self,'environment_used',False):c.insert(1,environment_codegen.runtime())
         if getattr(self,'entropy_used',False):c.insert(1,entropy_codegen.runtime())
         if getattr(self,'buffer_patch_used',False):c.insert(1,buffer_patch_codegen.runtime())
+        if TYPES.get(byte_ring_codegen.TYPE)==byte_ring_codegen.CTYPE:c.insert(1,byte_ring_codegen.runtime())
         if getattr(self,'buffer_stdout_used',False):c.insert(1,buffer_stdout_codegen.runtime())
         if getattr(self,'namespace_used',False):c.insert(1,namespace_codegen.runtime(getattr(self,'namespace_read_used',False),getattr(self,'namespace_patch_used',False),short_span_reuse))
         if getattr(self,'f32_used',False) or any(fp32.contains(t,self.records) for t in self.records) or any(x=='f32' for m in self.payload_enums.values() for x in m.values()):
