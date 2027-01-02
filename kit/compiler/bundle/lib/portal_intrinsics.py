@@ -62,6 +62,9 @@ def rows(compiler, origin):
     ):
         entry(name,form(syntax,arity),[vector_overloads,*notes])
     entry('try_pop',form('try_pop(v: V) -> result<T>',1),[vector_overloads,'Plain data element required; empty vector returns an error.'],vector_edits,'lower')
+    entry('try_insert',form('try_insert(v: V, index: i64, x: T) -> result<i64>',3),[vector_overloads,'Plain data or direct payload enum; index in [0,length(v)]. Returns inserted index; invalid index or representational capacity overflow returns error without mutating the vector.'],vector_edits,'indexed_lower')
+    entry('try_remove',form('try_remove(v: V, index: i64) -> result<T>',2),[vector_overloads,'Plain data or direct payload enum; index in [0,length(v)). Returns removed value; preserves order.'],vector_edits,'indexed_lower')
+    entry('try_swap_remove',form('try_swap_remove(v: V, index: i64) -> result<T>',2),[vector_overloads,'Plain data or direct payload enum; index in [0,length(v)). Returns removed value; replaces its slot with the prior last element.'],vector_edits,'indexed_lower')
     entry('vec_swap',form('vec_swap(v: V, a: i64, b: i64) -> void',3),[vector_overloads,'Plain data element required; zero-based indices must both be valid.'],vector_edits,'lower')
     entry('sort',[form('sort(v: V) -> void',1),form('sort(v: vec<R>, field: str) -> void',2),form('sort(v: vec<R>, field: str, descending: bool) -> void',3)],['V is a numeric or string vector. Scalar sorts mutate in place; strings use byte order.','Record R is plain nominal data; field is a compile-time literal path to an ordered scalar or text key. Record ordering is stable, ascending unless descending is true.'],order_codegen,'lower')
     for name in ('lower_bound','upper_bound'):

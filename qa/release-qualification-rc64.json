@@ -1,0 +1,71 @@
+{
+  "checks": [
+    {
+      "case": "source native indexed vector ownership, effect and sharding controls",
+      "stdout": "[[\"ordinary\", \"2aa1c68e976e3470b8476602a8383b3ecb7672a2bd01677b3986292c4667dc53\"], [\"typed\", \"2aa1c68e976e3470b8476602a8383b3ecb7672a2bd01677b3986292c4667dc53\"], [\"graph\", \"ccfdf423db90b9697767847f0f8daedf0fbf08038ead20a36cc51336bfccd342\"]]\nindexed vector edits: ordinary/typed/graph ownership, typed callable, invalid index/type/worker/policy, alias, contextual effects, legacy exact C, overflow, tracked resource, active shard regression PASS\n",
+      "sha256": "4467cbe5fec956e3bc48d9f895483f2cc71e615ce4f0ed3585006a4048ad84d7"
+    },
+    {
+      "case": "image native indexed vector ownership, effect and sharding controls",
+      "stdout": "[[\"ordinary\", \"2aa1c68e976e3470b8476602a8383b3ecb7672a2bd01677b3986292c4667dc53\"], [\"typed\", \"2aa1c68e976e3470b8476602a8383b3ecb7672a2bd01677b3986292c4667dc53\"], [\"graph\", \"ccfdf423db90b9697767847f0f8daedf0fbf08038ead20a36cc51336bfccd342\"]]\nindexed vector edits: ordinary/typed/graph ownership, typed callable, invalid index/type/worker/policy, alias, contextual effects, legacy exact C, overflow, tracked resource, active shard regression PASS\n",
+      "sha256": "4467cbe5fec956e3bc48d9f895483f2cc71e615ce4f0ed3585006a4048ad84d7"
+    },
+    {
+      "case": "managed upgrade, rollback, image/source selection",
+      "pass": true
+    }
+  ],
+  "identities": [
+    {
+      "compiler": "1.22.0-rc.63",
+      "image_present": true,
+      "installation_sha256": "df5df724927f376ee3b0c68da80b262e18971268496af171274f897afdd25e03",
+      "interfaces": {
+        "binary_abi": "rebuild-required",
+        "c_adapter": "local-c11-source-v1",
+        "cli": 1,
+        "edition": "graph-v1",
+        "package_lock": 1,
+        "project_check": 1,
+        "source_bundle": 1
+      },
+      "kit": "1.22.0-rc.63",
+      "schema": "portal-version-1",
+      "source_sha256": "5e7c4efbec768e1f64e9b60f462734f0ca9bd8d861667d93751b0bc7106a686e"
+    },
+    {
+      "compiler": "1.22.0-rc.64",
+      "image_present": true,
+      "installation_sha256": "6412d24efcb014720e09a22dc1acaf172d7c43d8761361c9bc4677e5367068cf",
+      "interfaces": {
+        "binary_abi": "rebuild-required",
+        "c_adapter": "local-c11-source-v1",
+        "cli": 1,
+        "edition": "graph-v1",
+        "package_lock": 1,
+        "project_check": 1,
+        "source_bundle": 1
+      },
+      "kit": "1.22.0-rc.64",
+      "schema": "portal-version-1",
+      "source_sha256": "669d84ff0bf509d68f7e3eda8722485c046f968da18aeffb00e086c4bae48efb"
+    },
+    {
+      "compiler": "1.22.0-rc.64",
+      "image_present": false,
+      "installation_sha256": "669d84ff0bf509d68f7e3eda8722485c046f968da18aeffb00e086c4bae48efb",
+      "interfaces": {
+        "binary_abi": "rebuild-required",
+        "c_adapter": "local-c11-source-v1",
+        "cli": 1,
+        "edition": "graph-v1",
+        "package_lock": 1,
+        "project_check": 1,
+        "source_bundle": 1
+      },
+      "kit": "1.22.0-rc.64",
+      "schema": "portal-version-1",
+      "source_sha256": "669d84ff0bf509d68f7e3eda8722485c046f968da18aeffb00e086c4bae48efb"
+    }
+  ]
+}

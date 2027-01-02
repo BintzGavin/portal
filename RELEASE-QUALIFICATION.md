@@ -3,8 +3,18 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.63.** The [focused installed qualification](qa/release-qualification-rc63.json) and [native function-shard runner](qa/function-shards.py) passed with source-only and locally generated frontend image profiles on Linux/GCC. Source bundle manifest SHA-256: `5e7c4efbec768e1f64e9b60f462734f0ca9bd8d861667d93751b0bc7106a686e`.
+**Current recorded release: 1.22.0-rc.64.** The [installed qualification](qa/release-qualification-rc64.json) and [native vector edits runner](qa/indexed-vector-edits.py) passed on the Linux/GCC source-only and managed frontend image profiles. Source bundle manifest SHA-256: `669d84ff0bf509d68f7e3eda8722485c046f968da18aeffb00e086c4bae48efb`.
 <!-- END CURRENT RELEASE PROOF -->
+
+The existing typed and legacy mutable vectors support recoverable `try_insert`, `try_remove` and `try_swap_remove`. The first two preserve sequence order; the last moves the final slot into the removed position. Invalid indexes fail without modifying the vector after normal argument evaluation. Removal returns the existing element with the established ownership/snapshot semantics. See the [ordering and vector guide](kit/compiler/bundle/docs/ORDERING.md).
+
+Both independently installed source/image profiles executed native ordinary, typed-callable and graph ownership controls, true typed callables, bounds and type errors, worker and policy effect restrictions, aliased and retained values, contextual imported name resolution, older no-use generated C equivalence, actual capacity overflow and tracked resource controls, and an active stable-shard build. The independently reviewed candidate also ran native ownership under ASAN/UBSAN with zero tracked allocations; LSan was unavailable. Managed RC63-to-RC64 upgrade, rollback and source/image reselection passed; two unsigned source packages were byte-identical and verified.
+
+On two frozen 12,007-operation application workloads, compared with the stock manual shifting loop, native indexed edits reduced observed median child CPU time from 37.66 to 5.64 ms for the planner and 33.79 to 2.09 ms for the binary packet editor. Exact application outputs matched; measured RSS was unchanged; both stripped executable sizes grew by eight bytes. These are specific algorithmic/library improvements, not a general compiler or language speed claim. The same independent planner in Blood 0.0.30 ran at 25.93 ms in the observed cohort, with different output buffering; Rust was not tested.
+
+### Previous RC63 qualification
+
+**Current recorded release: 1.22.0-rc.63.** The [focused installed qualification](qa/release-qualification-rc63.json) and [native function-shard runner](qa/function-shards.py) passed with source-only and locally generated frontend image profiles on Linux/GCC. Source bundle manifest SHA-256: `5e7c4efbec768e1f64e9b60f462734f0ca9bd8d861667d93751b0bc7106a686e`.
 
 Stable function shards are an explicit developer-only opt-in via `PORTAL_INCREMENTAL_FUNCTION_SHARDS=1 portal build --incremental` in direct graph-v1 builds. Both installed profiles exercised actual active sharding, exact default-disabled binaries, unchanged warm reuse, a one-shard body edit, common ABI invalidation, retention after invalid source, parallel jobs, unknown-runtime/include override fallback, and actual local native HTTP pool request/reply with two acknowledgments and stock-equivalent executable. The previous same-module pool failure was reproduced independently on the earlier candidate and corrected by preserving the canonical module partition for translation-unit-owned state. The source and compiler identity guards fail safe; the ordinary default is unchanged.
 
