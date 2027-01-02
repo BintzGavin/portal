@@ -1,0 +1,8 @@
+fn publish(path:str)->result<bool>{
+ let w:staged_writer=stage_begin(path)?;
+ let n:i64=stage_write(w,"ordinary staged data")?;
+ return stage_commit(w);
+}
+fn main()->i64{
+ if argc()!=2{return 2;}let r:result<bool>=publish(arg(1));if !is_ok(r){return 3;}if !value(r){return 4;}return 0;
+}

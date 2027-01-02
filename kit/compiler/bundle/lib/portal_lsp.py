@@ -202,7 +202,7 @@ class Server:
         m=msg.get('method');p=msg.get('params') or {};id=msg.get('id');hasid='id' in msg
         result=None;err=None
         try:
-            if m=='initialize':result={'capabilities':{'textDocumentSync':{'openClose':True,'change':1},'definitionProvider':True,'hoverProvider':True,'completionProvider':{'triggerCharacters':[':', '.']},'renameProvider':True,'positionEncoding':'utf-16'},'serverInfo':{'name':'Portal local','version':'1.22.0-rc.76'}}
+            if m=='initialize':result={'capabilities':{'textDocumentSync':{'openClose':True,'change':1},'definitionProvider':True,'hoverProvider':True,'completionProvider':{'triggerCharacters':[':', '.']},'renameProvider':True,'positionEncoding':'utf-16'},'serverInfo':{'name':'Portal local','version':'1.22.0-rc.77'}}
             elif m=='shutdown':self.shutdown=True
             elif m=='exit':return False
             elif self.shutdown:err={'code':-32600,'message':'server is shut down'}

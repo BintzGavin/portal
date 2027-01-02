@@ -1,0 +1,20 @@
+{
+  "release": "1.22.0-rc.77",
+  "baseline": "c400303cbebb31310bc59f9c97e64b84b0c7b1ea",
+  "scope": "Linux local unnamed staged file, bounded existing byte range patch, atomic create-only publication. No new OS or throughput claim.",
+  "source_manifest_sha256": "8372b3cadfbf4d70d3e07d4c8ab63ca035c8146b4e747243e39c05affea877c2",
+  "unsigned_source_archive_sha256": "28d126025535b94a189c1a90b01a94edaee03151ec8cf137bcc7e1bb610cd8c5",
+  "candidate_native_builds": 12,
+  "candidate_native_exact_byte_and_negative_controls": 138,
+  "direct_native_GCC_and_Clang_lifecycle": "passed visibility, cursor, bounds, injected EINTR, actual partial write then error poison, no-clobber, abort, lexical cleanup, zero live tracked resources",
+  "legacy_active_publish_and_shadow": "exact generated C, native outputs passed on three modes",
+  "independent_source_review": "GO; exact old stage and user-shadow C, correct new file-write effects and syntax, ownership and bounds",
+  "api_discovery": "fixed callable row signature stage_write_at(staged_writer,i64,str)->result<i64>; file_write effect, source hash exact",
+  "installed_profiles": 2,
+  "installed_native_builds": 24,
+  "installed_exact_byte_and_negative_controls": 276,
+  "active_function_shards_gcc_source_clang_image": "passed",
+  "managed_upgrade_rollback_reselection": "passed",
+  "two_unsigned_packages_byte_identical": true,
+  "public_runner_controls": 138
+}

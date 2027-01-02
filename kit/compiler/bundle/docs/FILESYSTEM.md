@@ -100,3 +100,22 @@ and whole-inode replacement. For atomic new-file publication use stage;
 for whole-file cooperative replacement use txn. This operation reports
 file_write, unavailable in worker bodies and live policies. Current
 qualification is source-only Linux GNU; no additional host claim.
+
+## Backpatching an unpublished staged file
+
+On the existing Linux unnamed-file stage, 
+`stage_write_at(writer:staged_writer, offset:i64, bytes:str) -> result<i64>`
+overwrites at most 1 MiB of bytes already written to the stage. This is useful
+for filling a binary header after a single streaming pass. The offset is
+absolute and nonnegative; the patch cannot extend the file or create a hole.
+An empty patch at the exclusive end succeeds. Successful results count
+overwritten bytes. The sequential append position is unchanged.
+
+An invalid range returns an error before modifying the stage. A syscall write
+failure poisons the stage, including after a partial write; a later commit
+refuses publication. Abort or lexical teardown discards the unnamed file.
+Existing commit behavior (sync, no clobber, explicit uncertain-durability
+result) is unchanged. This is not an overwrite API for a published file.
+The intrinsic reports file_write and is unavailable in worker bodies and
+live policies. Existing Linux O_TMPFILE support is required; no additional
+platform portability is claimed.

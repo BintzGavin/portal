@@ -22,6 +22,7 @@ import entropy_codegen
 import namespace_codegen
 import byte_codec_codegen
 import buffer_patch_codegen
+import stage_position_codegen
 import float_wire_codegen
 import portal_intrinsics
 
@@ -102,6 +103,8 @@ def rows(typed):
     found[entropy_codegen.NAME]['constraints'] = ['Returns 0–1 MiB owned bytes from the Linux getrandom kernel source. Non-deterministic entropy effect.', 'No weak fallback; failure returns no partial bytes. No worker or live policy access.']
 
     add(buffer_patch_codegen.NAME, buffer_patch_codegen.PARAMS, buffer_patch_codegen.RESULT, buffer_patch_codegen, 'PARAMS / RESULT / lower')
+    add(stage_position_codegen.NAME, stage_position_codegen.PARAMS, stage_position_codegen.RESULT, stage_position_codegen, 'PARAMS / RESULT / lower')
+    found[stage_position_codegen.NAME]['constraints']=['Patch up to 1 MiB inside an unpublished stage without changing append position. Invalid range is nonmutating; write failure poisons publication.', 'Requires the existing Linux unnamed-file stage; unavailable in workers and live policies.']
     found[buffer_patch_codegen.NAME]['constraints'] = ['Overwrite existing bytes in place; no growth, negative offsets and ranges beyond length return an error before mutation.', 'Empty patch at length succeeds; snapshots remain independent.']
 
     for name, result in byte_codec_codegen.OPS.items():

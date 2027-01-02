@@ -43,6 +43,7 @@ import entropy_codegen
 import namespace_codegen
 import byte_codec_codegen
 import buffer_patch_codegen
+import stage_position_codegen
 import byte_ring_codegen
 import buffer_stdout_codegen
 import reuse_codegen
@@ -551,7 +552,7 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 n,a=e[1:]
                 enum=enum_reference(n) if '::' in n else None
                 if enum is not None:return (k,enum,[expr(x,bound) for x in a])
-                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or byte_ring_codegen.resolve(n,local) or buffer_stdout_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
+                target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or stage_position_codegen.resolve(n,local) or byte_ring_codegen.resolve(n,local) or buffer_stdout_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
                 if observer is not None and n not in bound:observer.site(p,function,n,target)
                 return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
             if k=='tcall':
@@ -1060,6 +1061,8 @@ class Emit:
                 return byte_ring_codegen.lower(self,n,a,TYPES,Error)
             if n==buffer_patch_codegen.QUALIFIED or (n==buffer_patch_codegen.NAME and n not in self.sig):
                 return buffer_patch_codegen.lower(self,n,a,TYPES,Error)
+            if n==stage_position_codegen.QUALIFIED or (n==stage_position_codegen.NAME and n not in self.sig):
+                return stage_position_codegen.lower(self,n,a,TYPES,Error)
             if n==affected.QUALIFIED or (n==affected.NAME and n not in self.sig):
                 return affected.lower(self,a,TYPES,Error)
             if n==communicate.QUALIFIED or (n==communicate.NAME and n not in self.sig):
@@ -1497,6 +1500,7 @@ class Emit:
             if self.policy_module:raise Error('gzip reader unavailable in live policy modules')
             c.insert(1,pathlib.Path(__file__).resolve().with_name('gzip_runtime.h').read_text())
         if self.stage_used:c.insert(1,pathlib.Path(__file__).resolve().with_name('stage_runtime.h').read_text())
+        if getattr(self,'stage_position_used',False):c.insert(2,stage_position_codegen.runtime())
         map_fields={e:map_storage.fields(self,e) for e in self.maps}
         intmap_fields={e:map_storage.fields(self,e) for e in getattr(self,'intmaps',())}
         cell_maps=any(map_fields.values()) or any(intmap_fields.values())

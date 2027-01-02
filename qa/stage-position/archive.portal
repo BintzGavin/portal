@@ -1,0 +1,26 @@
+fn pack(input_path:str,output_path:str)->result<bool>{
+ let r:reader=try_open_regular(input_path)?;
+ let w:staged_writer=stage_begin(output_path)?;
+ let h:buffer=buffer_new();buffer_append(h,"PAR1");
+ let p0:i64=buffer_write_int(h,0,8,false,false)?;
+ let p1:i64=buffer_write_int(h,0,8,false,false)?;
+ let p2:i64=stage_write(w,buffer_value(h))?;
+ var count:i64=0;var checksum:i64=0;var done:bool=false;
+ while !done{arena{
+  let chunk:str=read_chunk(r,32768)?;
+  if len(chunk)==0{done=true;}else{
+   let n:i64=stage_write(w,chunk)?;count=count+n;
+   var i:i64=0;while i<len(chunk){checksum=(checksum+byte(chunk,i))%2147483647;i=i+1;}
+  }
+ }}
+ let closed:i64=reader_close(r)?;
+ buffer_clear(h);let n0:i64=buffer_write_int(h,count,8,false,false)?;let n1:i64=buffer_write_int(h,checksum,8,false,false)?;
+ let patched:i64=stage_write_at(w,4,buffer_value(h))?;
+ let footer:i64=stage_write(w,"END!")?;
+ return stage_commit(w);
+}
+fn main()->i64{
+ if argc()!=3{return 2;}let res:result<bool>=pack(arg(1),arg(2));
+ if !is_ok(res){eprint(error(res));return 3;}
+ if !value(res){return 4;}return 0;
+}

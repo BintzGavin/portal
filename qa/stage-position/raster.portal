@@ -1,0 +1,31 @@
+fn put(b:buffer,x:i64,width:i64)->result<i64>{return buffer_write_int(b,x,width,false,false);}
+fn raster(input_path:str,output_path:str)->result<bool>{
+ let r:reader=try_open_regular(input_path)?;
+ let w:staged_writer=stage_begin(output_path)?;
+ let h:buffer=buffer_new();buffer_append(h,"BM");
+ let a0:i64=put(h,0,4)?;let a1:i64=put(h,0,4)?;let a2:i64=put(h,54,4)?;
+ let a3:i64=put(h,40,4)?;let a4:i64=put(h,4,4)?;let a5:i64=put(h,0,4)?;
+ let a6:i64=put(h,1,2)?;let a7:i64=put(h,24,2)?;let a8:i64=put(h,0,4)?;
+ let a9:i64=put(h,0,4)?;let a10:i64=put(h,2835,4)?;let a11:i64=put(h,2835,4)?;let a12:i64=put(h,0,4)?;let a13:i64=put(h,0,4)?;
+ let header:i64=stage_write(w,buffer_value(h))?;
+ var rows:i64=0;var done:bool=false;
+ while !done{arena{
+  let bytes:str=read_chunk(r,4)?;
+  if len(bytes)==0{done=true;}else{
+   if len(bytes)!=4{let stopped:result<i64>=stage_abort(w);return err<bool>("partial raster row");}
+   let line:buffer=buffer_new();var i:i64=0;while i<4{let x:i64=byte(bytes,i);let w0:i64=put(line,x,1)?;let w1:i64=put(line,x,1)?;let w2:i64=put(line,x,1)?;i=i+1;}
+   let emitted:i64=stage_write(w,buffer_value(line))?;rows=rows+1;
+  }
+ }}
+ let closed:i64=reader_close(r)?;
+ if rows==0{let stopped:result<i64>=stage_abort(w);return err<bool>("empty raster");}
+ buffer_clear(h);let p0:i64=put(h,54+rows*12,4)?;let patch0:i64=stage_write_at(w,2,buffer_value(h))?;
+ buffer_clear(h);let p1:i64=put(h,rows,4)?;let patch1:i64=stage_write_at(w,22,buffer_value(h))?;
+ buffer_clear(h);let p2:i64=put(h,rows*12,4)?;let patch2:i64=stage_write_at(w,34,buffer_value(h))?;
+ return stage_commit(w);
+}
+fn main()->i64{
+ if argc()!=3{return 2;}let res:result<bool>=raster(arg(1),arg(2));
+ if !is_ok(res){eprint(error(res));return 3;}
+ if !value(res){return 4;}return 0;
+}
