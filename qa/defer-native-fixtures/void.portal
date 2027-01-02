@@ -1,0 +1,1 @@
+fn f()->void{print("f");}fn g()->void{defer f();return f();}fn main()->i64{g();return 0;}

@@ -136,7 +136,7 @@ def specialize(program, native_types, builtins, Error):
             elif k=='if':out.append((k,expr(s[1],env),walk_block(s[2],env),walk_block(s[3],env)))
             elif k=='match':out.append((k,expr(s[1],env),[[subst(en,env),v,walk_block(body,env)] for en,v,body in s[2]]))
             elif k=='while':out.append((k,expr(s[1],env),walk_block(s[2],env)))
-            elif k in ('return','expr'):out.append((k,expr(s[1],env)))
+            elif k in ('return','expr','defer'):out.append((k,expr(s[1],env)))
             else:out.append(s)
         return [carry(original,value) for original,value in zip(ss,out)]
 

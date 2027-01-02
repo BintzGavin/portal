@@ -1,0 +1,1 @@
+pub fn close(r:reader)->void{let z:result<i64>=reader_close(r);if is_ok(z){print("closed|");}else{print("close-error|");}}pub fn mark(s:str)->void{print(s);}

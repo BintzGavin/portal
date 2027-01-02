@@ -181,6 +181,7 @@ class Lower:
         k=e[0]
         if k=='pc_lambda':
             _,captures,params,r,sig,body=e
+            if any(s[0]=='defer' for s in body):raise portal_compiler.Error('defer unavailable in lambda body')
             pnames=[n for n,_ in params]
             if len(set(captures))!=len(captures) or len(set(pnames))!=len(pnames) or set(captures)&set(pnames):
                 raise portal_compiler.Error('duplicate/shadowed lambda capture or parameter')
@@ -259,6 +260,11 @@ class Lower:
                     _,mut,n,t,e=s
                     q=(k,mut,n,t,self.expr(e,env,blocked))
                     env[n]=(t,mut=='var')
+                elif k=='defer':
+                    target=s[1][1]
+                    if target in env or target in blocked or target not in self.functions:
+                        raise portal_compiler.Error('defer requires a named Portal void function')
+                    q=(k,self.expr(s[1],env,blocked))
                 elif k in ('expr','return'):q=(k,self.expr(s[1],env,blocked))
                 elif k=='set':
                     if s[1] not in env and s[1] in blocked:raise portal_compiler.Error('uncaptured assignment '+s[1])

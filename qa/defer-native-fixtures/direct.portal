@@ -1,0 +1,20 @@
+fn clean(x:i64)->void{print_i64(x);print(":");}
+fn evaluate(x:i64)->i64{print("E");return x;}
+fn work(fail_now:bool)->result<i64>{
+ var n:i64=1;
+ defer clean(evaluate(n));
+ n=2;
+ defer clean(n);
+ arena{
+  if fail_now{let bad:i64=parse_i64("oops")?;return ok<i64>(bad);}
+  return ok<i64>(evaluate(9));
+ }
+}
+fn fallthrough()->void{defer clean(3);print("V");}
+fn loop()->i64{defer clean(4);for i in range(0,5){if i==2{break;}}return evaluate(8);}
+fn registration()->result<i64>{defer clean(5);defer clean(parse_i64("bad")?);return ok<i64>(0);}
+fn main()->i64{
+ let okr:result<i64>=work(false);print_i64(value(okr));print("|");
+ let failed:result<i64>=work(true);if is_ok(failed){return 1;}print("error|");
+ fallthrough();print("|");print_i64(loop());print("|");if is_ok(registration()){return 2;}print("bad");return 0;
+}

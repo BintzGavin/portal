@@ -263,6 +263,11 @@ class Parser:
         return Located(self.statement(),self.filename,token.line,token.column)
     def statement(self):
         if self.at('for'):return parse_range(self)
+        # Contextual statement: an existing defer(...) call is unchanged.
+        if self.at('defer') and self.t[self.i+1].kind=='id':
+            self.take();call=self.expr();self.take(';')
+            if call[0]!='call':raise Error('defer requires a named void function call')
+            return ('defer',call)
         if self.at('arena'):
             self.take();return ('arena',self.block())
         if self.at('let') or self.at('var'):
@@ -539,7 +544,7 @@ def load_project(path,root,foreign=None,read_source=None):
                 elif k=='if':out.append((k,expr(s[1]),block(s[2]),block(s[3])))
                 elif k=='match':out.append((k,expr(s[1]),[[enum_part(en,v),v,block(b)] for en,v,b in s[2]]))
                 elif k=='while':out.append((k,expr(s[1]),block(s[2])))
-                elif k in ('return','expr'):out.append((k,expr(s[1])))
+                elif k in ('return','expr','defer'):out.append((k,expr(s[1])))
                 else:out.append(s)
             return [carry(original, value) for original,value in zip(ss,out)]
         for n,m in records:
@@ -718,6 +723,7 @@ class Emit:
             def walk(node):
                 if not isinstance(node,(tuple,list)):return
                 if isinstance(node,tuple) and node and node[:2]==('gcall',int_map_codegen.NAME):raise Error(f'parallel worker {name}: forbidden effect map_new<i64,V>')
+                if isinstance(node,tuple) and node and node[0]=='defer':raise Error('defer unavailable in named worker or policy')
                 if isinstance(node,tuple) and node and node[0]=='call':
                     target=node[1]
                     if target=='map_accumulate':
@@ -782,6 +788,9 @@ class Emit:
             if self.arenas:
                 saved=self.fresh();pre.append(f'S {saved}=lt_copy_in({self.arenas[0]}.parent,{error});');error=saved
                 pre+=self.scope_unwind(0)
+            elif self.deferred_calls:
+                saved=self.fresh();pre.append(f'S {saved}={error};');error=saved
+            pre+=list(reversed(self.deferred_calls))
             carry=f',.code={v}.code' if self.faults else ''
             pre += [f'return ({TYPES[self.ret]}){{.ok=false,.error={error}{carry}}};','}']
             return t[7:-1],v+'.value',pre
@@ -1127,13 +1136,28 @@ class Emit:
     def scope_unwind(self,depth):
         return [f'lt_arena_end(&{r});' for r in reversed(self.arenas[depth:])]
     def block(self,ss,new_scope=True):
+        function_body=not new_scope and len(self.scope)==1
         if new_scope:self.scope.append({})
         c=['{']
         for pos,s in enumerate(ss):
             before=len(c)
             try:
                 k=s[0]
-                if k=='def':
+                if k=='defer':
+                    if not function_body:raise Error('defer is restricted to direct function-body statements')
+                    _,call=s
+                    target,args=call[1:]
+                    if any(target in frame for frame in self.scope) or target not in self.function_bodies:
+                        raise Error('defer requires a named Portal void function')
+                    params,result=self.sig[target]
+                    if result!='void' or len(params)!=len(args):raise Error('defer requires matching arguments to a void function')
+                    vals=[]
+                    for arg,want in zip(args,params):
+                        got,temporary,pre=self.materialize(self.expr(arg));self.need(got,want)
+                        c+=pre;vals.append(temporary)
+                    # Register only after all eager arguments succeeded.
+                    self.deferred_calls.append(f'f_{target}({",".join(vals)});')
+                elif k=='def':
                     _,m,n,t,e=s
                     self.typecheck(t,False)
                     if n in self.scope[-1] or t=='void':raise Error("invalid local declaration "+n)
@@ -1199,14 +1223,22 @@ class Emit:
                     c+=self.scope_unwind(self.loop_regions[-1])+[k+';']
                 elif k=='return':
                     if s[1] is None:
-                        self.need('void',self.ret);c+=self.scope_unwind(0)+['return;']
+                        self.need('void',self.ret);c+=self.scope_unwind(0)+list(reversed(self.deferred_calls))+['return;']
                     else:
                         t,e,pre=self.expr(s[1]);self.need(t,self.ret);c+=pre
-                        if self.arenas:
-                            v=self.fresh();c.append(f'{TYPES[t]} {v} = {e};')
-                            c+=self.scope_return_copy(t,v,self.arenas[0]+'.parent')
-                            c+=self.scope_unwind(0);e=v
-                        c.append('return '+e+';')
+                        if t=='void' and self.deferred_calls:
+                            c.append(e+';')
+                            c+=self.scope_unwind(0)+list(reversed(self.deferred_calls))
+                            c.append('return;')
+                        else:
+                            if self.arenas or self.deferred_calls:
+                                v=self.fresh();c.append(f'{TYPES[t]} {v} = {e};')
+                                if self.arenas:
+                                    c+=self.scope_return_copy(t,v,self.arenas[0]+'.parent')
+                                    c+=self.scope_unwind(0)
+                                e=v
+                            c+=list(reversed(self.deferred_calls))
+                            c.append('return '+e+';')
                 elif k=='expr':
                     t,e,pre=self.expr(s[1]);c+=pre
                     if s[1][0]=='try':c.append('(void)('+e+');')
@@ -1217,6 +1249,7 @@ class Emit:
                     error=Error(f'{where}: {exc}');error.located=True;error.assist_anchor=s;error.location=where;error.location_detail=str(exc);raise error from exc
                 raise
             if self.debug: c[before:]=annotate(s,c[before:])
+        if function_body and self.ret=='void':c+=list(reversed(self.deferred_calls))
         c.append('}')
         if new_scope:self.scope.pop()
         return '\n'.join(c)
@@ -1255,6 +1288,7 @@ class Emit:
         bodies=[]
         for f in self.fs:
             self.local_slots=0
+            self.deferred_calls=[]
             self.origins={}
             self.stable_reads=()
             self.facts=Facts(self)

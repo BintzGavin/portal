@@ -115,7 +115,7 @@ def materialize_records(recs,fs,templates,signatures):
             elif k=='arena':q=(k,block(s[1]))
             elif k=='if':q=(k,expr(s[1]),block(s[2]),block(s[3]))
             elif k=='while':q=(k,expr(s[1]),block(s[2]))
-            elif k in ('return','expr'):q=(k,expr(s[1]))
+            elif k in ('return','expr','defer'):q=(k,expr(s[1]))
             elif k=='match':q=(k,expr(s[1]),[[rewrite(en),v,block(b)] for en,v,b in s[2]])
             else:q=s
             out.append(carry(s,q))

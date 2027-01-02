@@ -68,7 +68,7 @@ class Index:
    k=s[0]
    if k=='def':
     self.expression(rel,s[4],loc,dep);loc.add(s[2])
-   elif k in ('return','expr'):self.expression(rel,s[1],loc,dep)
+   elif k in ('return','expr','defer'):self.expression(rel,s[1],loc,dep)
    elif k in ('set','set_field'):
     if s[1] not in loc:raise Uncertain('unknown assignment')
     self.expression(rel,s[-1],loc,dep)

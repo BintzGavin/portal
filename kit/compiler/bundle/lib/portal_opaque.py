@@ -136,6 +136,7 @@ def validate(program,foreign,resources,signatures,Error):
    elif k in ('set','set_field'):
     if bound.get(s[1]):raise Error('opaque owner cannot be assigned')
     expression(s[-1],bound,depth)
+   elif k=='defer':raise Error('defer unavailable with prepared opaque resources')
    elif k in ('return','expr'):expression(s[1],bound,depth)
    elif k in ('break','continue'):pass
    else:raise Error('unsupported opaque validation statement '+str(k))
