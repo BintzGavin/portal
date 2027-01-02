@@ -1,0 +1,52 @@
+{
+  "version": "1.22.0-rc.59",
+  "scope": "Trusted local Linux GCC check session",
+  "source_manifest_sha256": "7230f718e5336857bf92e9b825e9ca1ea56d69159c1304a7027f8529cfcd98e9",
+  "cohorts": [
+    {
+      "profile": "source",
+      "identity": {
+        "compiler": "1.22.0-rc.59",
+        "image_present": false,
+        "installation_sha256": "7230f718e5336857bf92e9b825e9ca1ea56d69159c1304a7027f8529cfcd98e9",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.59",
+        "schema": "portal-version-1",
+        "source_sha256": "7230f718e5336857bf92e9b825e9ca1ea56d69159c1304a7027f8529cfcd98e9"
+      },
+      "native_output": "ordinary independent edit parity PASS\ncallables independent edit parity PASS\ngraph independent edit parity PASS\n[{\"mode\": \"ordinary\", \"step\": \"base\", \"pch\": \"runtime.h\", \"session_ms\": 61.64609, \"direct_ms\": 208.984718, \"expected\": 30, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"local\", \"pch\": \"runtime.h\", \"session_ms\": 40.328669, \"direct_ms\": 195.746958, \"expected\": 45, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"import\", \"pch\": \"runtime.h\", \"session_ms\": 41.970379, \"direct_ms\": 213.22348, \"expected\": 99, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"bad-import\", \"pch\": null, \"session_ms\": 12.087745, \"direct_ms\": 165.386251, \"expected\": null, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"bad-call\", \"pch\": null, \"session_ms\": 14.300148, \"direct_ms\": 154.188103, \"expected\": null, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"restore\", \"pch\": \"runtime.h\", \"session_ms\": 41.294528, \"direct_ms\": 210.071341, \"expected\": 30, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"base\", \"pch\": \"runtime.h\", \"session_ms\": 71.26327, \"direct_ms\": 337.012069, \"expected\": 30, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"local\", \"pch\": \"runtime.h\", \"session_ms\": 48.576774, \"direct_ms\": 332.43346, \"expected\": 45, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"import\", \"pch\": \"runtime.h\", \"session_ms\": 96.821616, \"direct_ms\": 404.098834, \"expected\": 99, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"bad-import\", \"pch\": null, \"session_ms\": 22.569163, \"direct_ms\": 233.439205, \"expected\": null, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"bad-call\", \"pch\": null, \"session_ms\": 27.517386, \"direct_ms\": 216.232865, \"expected\": null, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"restore\", \"pch\": \"runtime.h\", \"session_ms\": 168.804059, \"direct_ms\": 453.755477, \"expected\": 30, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"base\", \"pch\": \"runtime_base.h\", \"session_ms\": 100.675733, \"direct_ms\": 487.275071, \"expected\": 30, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"local\", \"pch\": \"runtime_base.h\", \"session_ms\": 52.203772, \"direct_ms\": 416.148918, \"expected\": 45, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"import\", \"pch\": \"runtime_base.h\", \"session_ms\": 57.770589, \"direct_ms\": 386.027571, \"expected\": 99, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"bad-import\", \"pch\": null, \"session_ms\": 27.690292, \"direct_ms\": 293.520093, \"expected\": null, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"bad-call\", \"pch\": null, \"session_ms\": 37.976101, \"direct_ms\": 303.435976, \"expected\": null, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"restore\", \"pch\": \"runtime_base.h\", \"session_ms\": 84.660616, \"direct_ms\": 457.233478, \"expected\": 30, \"exact\": true}, {\"control\": \"private corruption, correct ordinary fallback, graph unaffected\", \"passed\": true}, {\"control\": \"default exact cache\", \"passed\": true}, {\"control\": \"CPATH fallback\", \"passed\": true}]\nnative runtime session controls PASS 21\n",
+      "inventory_after_use": "pass"
+    },
+    {
+      "profile": "image",
+      "identity": {
+        "compiler": "1.22.0-rc.59",
+        "image_present": true,
+        "installation_sha256": "fac9779e02ff6c1a02b21067794ee63df97b606d69083ce8de1a7c12427fbfc3",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.59",
+        "schema": "portal-version-1",
+        "source_sha256": "7230f718e5336857bf92e9b825e9ca1ea56d69159c1304a7027f8529cfcd98e9"
+      },
+      "native_output": "ordinary independent edit parity PASS\ncallables independent edit parity PASS\ngraph independent edit parity PASS\n[{\"mode\": \"ordinary\", \"step\": \"base\", \"pch\": \"runtime.h\", \"session_ms\": 40.020039, \"direct_ms\": 220.497843, \"expected\": 30, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"local\", \"pch\": \"runtime.h\", \"session_ms\": 43.012617, \"direct_ms\": 363.77011, \"expected\": 45, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"import\", \"pch\": \"runtime.h\", \"session_ms\": 55.251479, \"direct_ms\": 285.962237, \"expected\": 99, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"bad-import\", \"pch\": null, \"session_ms\": 49.42123, \"direct_ms\": 242.384764, \"expected\": null, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"bad-call\", \"pch\": null, \"session_ms\": 13.196346, \"direct_ms\": 145.724176, \"expected\": null, \"exact\": true}, {\"mode\": \"ordinary\", \"step\": \"restore\", \"pch\": \"runtime.h\", \"session_ms\": 30.02013, \"direct_ms\": 175.939646, \"expected\": 30, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"base\", \"pch\": \"runtime.h\", \"session_ms\": 42.586751, \"direct_ms\": 260.200346, \"expected\": 30, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"local\", \"pch\": \"runtime.h\", \"session_ms\": 45.652311, \"direct_ms\": 469.705463, \"expected\": 45, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"import\", \"pch\": \"runtime.h\", \"session_ms\": 65.125806, \"direct_ms\": 268.517943, \"expected\": 99, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"bad-import\", \"pch\": null, \"session_ms\": 17.94985, \"direct_ms\": 246.707236, \"expected\": null, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"bad-call\", \"pch\": null, \"session_ms\": 17.919845, \"direct_ms\": 120.750263, \"expected\": null, \"exact\": true}, {\"mode\": \"callables\", \"step\": \"restore\", \"pch\": \"runtime.h\", \"session_ms\": 32.130553, \"direct_ms\": 174.865267, \"expected\": 30, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"base\", \"pch\": \"runtime_base.h\", \"session_ms\": 80.542303, \"direct_ms\": 374.234375, \"expected\": 30, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"local\", \"pch\": \"runtime_base.h\", \"session_ms\": 47.24947, \"direct_ms\": 225.358189, \"expected\": 45, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"import\", \"pch\": \"runtime_base.h\", \"session_ms\": 43.377422, \"direct_ms\": 257.289417, \"expected\": 99, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"bad-import\", \"pch\": null, \"session_ms\": 25.519348, \"direct_ms\": 211.973129, \"expected\": null, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"bad-call\", \"pch\": null, \"session_ms\": 29.816288, \"direct_ms\": 273.167357, \"expected\": null, \"exact\": true}, {\"mode\": \"graph\", \"step\": \"restore\", \"pch\": \"runtime_base.h\", \"session_ms\": 74.748247, \"direct_ms\": 286.844338, \"expected\": 30, \"exact\": true}, {\"control\": \"private corruption, correct ordinary fallback, graph unaffected\", \"passed\": true}, {\"control\": \"default exact cache\", \"passed\": true}, {\"control\": \"CPATH fallback\", \"passed\": true}]\nnative runtime session controls PASS 21\n",
+      "inventory_after_use": "pass"
+    }
+  ],
+  "managed_lifecycle": "upgrade/rollback/reselect and source inventory passed"
+}

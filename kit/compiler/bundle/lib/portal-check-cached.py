@@ -6,6 +6,7 @@ def cli(argv=None):
     p.add_argument('--frontend',type=pathlib.Path,required=True)
     p.add_argument('--workspace',type=pathlib.Path,required=True)
     p.add_argument('--precompile-runtime',action='store_true',help='prepare a private GCC runtime header for compact assist')
+    p.add_argument('--native-runtime-check',action='store_true',help='verified retained native runtime headers for local changed checks; supports graph-v1 requests')
     a=p.parse_args(argv);core=a.core.resolve();frontend=a.frontend.resolve();workspace=a.workspace.resolve()
     if not hasattr(os,'fork'):raise SystemExit('fork session requires POSIX')
     sys.path[:0]=[str(frontend),str(core)]
@@ -13,19 +14,24 @@ def cli(argv=None):
     from portal_check_cache import Graphs,Epoch,Cache,canonical,digest,dependencies
     graphs=Graphs(portal_compiler.scan);epoch=Epoch(core,frontend);cache=Cache()
     if pathlib.Path(portal_compiler.__file__).parent.resolve()!=core or pathlib.Path(portal.__file__).parent.resolve()!=frontend:raise SystemExit('compiler mismatch')
-    header=None
-    if a.precompile_runtime:
+    header=None;native_headers={}
+    if a.precompile_runtime or a.native_runtime_check:
         from portal_runtime_header import RuntimeHeader
-        header=RuntimeHeader(core,epoch)
+        if a.precompile_runtime:header=RuntimeHeader(core,epoch)
+        if a.native_runtime_check:
+            native_headers={name:RuntimeHeader(core,epoch,name,verify_usage=True) for name in ('runtime.h','runtime_base.h')}
     def send(o):print(json.dumps(o,separators=(',',':')),flush=True)
     def request(q):
         if not isinstance(q,dict):raise ValueError('expected request object')
         mode=q.get('mode','check')
         fields={'id','source','root','callables','mode'}
         if mode=='assist':fields.update(('limit','edition','compact'))
+        if a.native_runtime_check and mode=='check':fields.add('edition')
         if set(q)-fields:raise ValueError('unexpected request fields')
         if mode not in ('check','emit-c','assist'):raise ValueError('only check, emit-c or assist allowed')
         if not isinstance(q.get('callables',False),bool):raise ValueError('callables is boolean')
+        graph_mode=mode=='check' and q.get('edition')=='graph-v1'
+        if mode=='check' and 'edition' in q and (not graph_mode or q.get('callables')):raise ValueError('invalid edition')
         src=pathlib.Path(q['source']).resolve()
         root=pathlib.Path(q.get('root',str(src.parent))).resolve()
         if not root.is_relative_to(workspace) or not src.is_relative_to(root) or not root.is_dir() or src.suffix not in layout_names.SOURCES or not src.is_file():
@@ -50,7 +56,9 @@ def cli(argv=None):
         if mode=='check':
             try:
                 graph,reader=graphs.snapshot(src,root)
-                key=digest(canonical([epoch.key,str(src),str(root),q.get('callables',False),mode,graph]))
+                fields=[epoch.key,str(src),str(root),q.get('callables',False),mode,graph]
+                if a.native_runtime_check:fields.extend(('retained-native-runtime-check',graph_mode))
+                key=digest(canonical(fields))
             except (portal_compiler.Error,OSError,ValueError,TypeError,RecursionError):reader=None
         if key is not None and cache.hit(key):
             return {'exit':0,'stdout':'','stderr':'','id':q.get('id'),'cache':'hit','key':key,'elapsed_ms':(time.perf_counter_ns()-turn_start)/1e6}
@@ -66,7 +74,20 @@ def cli(argv=None):
                 def receipt(depfile, generated):
                     try:captured['paths']=dependencies(depfile,generated)
                     except (OSError,ValueError):captured['paths']=None
-                try:portal.cli((['--callables'] if q.get('callables',False) else [])+[mode,str(src),'--source-root',str(root)],read_source=reader,check_dependencies=receipt if key is not None else None)
+                options=['--edition','graph-v1'] if graph_mode else ['--callables'] if q.get('callables',False) else []
+                class RuntimeObserver:
+                    def check_syntax(self,command,generated):
+                        from native_check import run_check
+                        data=generated.read_bytes();captured['generated_sha256']=digest(data)
+                        selected=native_headers.get('runtime_base.h' if data.startswith(b'#include "runtime_base.h"\n') else 'runtime.h')
+                        result=selected.check_syntax(command,generated,fallback=lambda c,g:run_check(c,g,receipt))
+                        # Never cache a PCH-checked result without a complete
+                        # ordinary native dependency receipt. A fallback can
+                        # still use the existing exact-hit cache.
+                        captured['native_runtime_header']=selected.header_name if selected.last_used else None
+                        return result
+                observer=RuntimeObserver() if native_headers and key is not None else receipt if key is not None else None
+                try:portal.cli(options+[mode,str(src),'--source-root',str(root)],read_source=reader,check_dependencies=observer)
                 except SystemExit as exc:status=int(exc.code or 0)
                 except Exception:traceback.print_exc();status=1
                 sys.stdout.flush();sys.stderr.flush()
@@ -87,6 +108,10 @@ def cli(argv=None):
         dep_bytes=b''.join(data.pop('deps'))
         response={k:b''.join(v).decode('utf8','replace') for k,v in data.items()}
         response.update(exit=os.waitstatus_to_exitcode(status),id=q.get('id'),child=pid,elapsed_ms=(time.perf_counter_ns()-start)/1e6,cache='bypass' if key is None else 'miss')
+        if a.native_runtime_check and dep_bytes:
+            observation=json.loads(dep_bytes)
+            for field in ('generated_sha256','native_runtime_header'):
+                if field in observation:response[field]=observation[field]
         if key is not None and response['exit']==0 and not response['stdout'] and not response['stderr'] and dep_bytes:
             try:
                 now,_=graphs.snapshot(src,root)
@@ -97,6 +122,7 @@ def cli(argv=None):
         return response
     ready={'ready':True,'pid':os.getpid()}
     if header is not None:ready['runtime_header_bytes']=header.artifact.stat().st_size if header.enabled else 0
+    if native_headers:ready['native_runtime_headers']={name:h.artifact.stat().st_size if h.enabled else 0 for name,h in native_headers.items()}
     send(ready)
     for line in sys.stdin:
         try:
@@ -106,4 +132,5 @@ def cli(argv=None):
         except (KeyError,ValueError,TypeError,OSError,RuntimeError) as exc:
             send({'exit':1,'protocol_error':str(exc)})
     if header is not None:header.tmp.cleanup()
+    for h in native_headers.values():h.tmp.cleanup()
 if __name__=='__main__':cli()

@@ -14,3 +14,19 @@ Each source diagnostic has code, project-relative file, message, one-based line 
 The report groups compiler-identified syntax tokens, local use paths and qualified module lookup errors only when file, content digest, position, code, message and emitted diagnostic match. It preserves opaque errors separately even when their text matches. Missing manifest roots get source.root with a file and no synthetic span. Package validation, some parser paths, ordinary type errors and external driver failures may yield compiler with only a message. Non-UTF-8 driver bytes use replacement characters. Use the normal check command for original driver output.
 
 Keep sources, configuration and tools stable during check. No cache or cross-run grouping is involved. The diagnostic reporter does not provide isolation from untrusted projects or concurrent edits.
+
+## Retained check session with native runtime headers
+
+Agent editors that check arbitrary source edits repeatedly can keep a local check session alive:
+
+    portal check-session --workspace "$PWD" --native-runtime-check
+
+For each edit, send one JSON line with the source and source root:
+
+    {"source":"/absolute/workspace/main.portal","root":"/absolute/workspace"}
+
+Add `"edition":"graph-v1"` for that edition or `"callables":true` for typed callable mode; do not combine them. Send `{"quit":true}` to release the session.
+
+The session privately prepares the two canonical native runtime headers once with a qualifying GCC on trusted Linux. It still runs the complete semantic frontend and actual native C syntax check on each changed request. A successful verified native-header request reports `native_runtime_header` as `runtime.h` or `runtime_base.h` and the generated source digest. If the compiler does not confirm the precompiled header, the header or dependency identity changes, flags are unsupported, or an ordinary native diagnostic is needed, it uses the existing canonical check. Successful ordinary fallback checks retain their familiar exact-hit receipt; a PCH success is not an exact-hit cache receipt. The default one-shot check and existing check-session mode are unchanged.
+
+The private artifacts are session-scoped; no PCH binaries are shipped or shared. Use a trusted local compiler and source tree. This opt-in path focuses on changed-source feedback, not application execution performance.

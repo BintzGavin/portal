@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.58 · source release scope
+# Portal 1.22.0-rc.59 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -108,3 +108,5 @@ RC56 adds [fresh native precompiled common headers](BUILD.md#experimental-fresh-
 RC57 adds [direct sequential buffered reads](INPUTS.md#append-a-sequential-stream-read-to-a-reusable-buffer) over existing regular, gzip and nonregular readers. Closed, borrowed and invalid count inputs fail before reading; read failures preserve existing logical buffer bytes, but may advance the underlying stream. Existing worker/policy and positional-read constraints remain. On the focused reusable 4 MiB fixture, tracked allocations fell from 1,029 to four, with unchanged peak live block count three across six mode/driver runs; this is not a general throughput claim.
 
 RC58 introduces [function-scope deferred cleanup](FRONTEND.md#function-scope-deferred-cleanup) for named Portal void calls with eager captures, reverse-order normal and checked-error cleanup, and explicit static scope boundaries.
+
+RC59 adds optional retained native runtime-header checks for changed-source editor sessions on qualified local Linux GCC. See [retained check sessions](PROJECT-CHECK.md#retained-check-session-with-native-runtime-headers). Full semantic/native syntax validation and ordinary fallback remain.
