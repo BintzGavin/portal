@@ -1,0 +1,66 @@
+namespace catalog_diff;
+struct Item { label:str, cents:i64 }
+fn key_valid(s:str,max:u64)->bool {
+ if s.len()<1||s.len()>max{return false};
+ for i in 0..s.len(){
+  let b=std.text.byte(s,i);
+  if !std.text.is_ascii_alnum(b)&&b!=46&&b!=95&&b!=45{return false}
+ };
+ true
+}
+fn leaf_valid(s:str)->bool{
+ s.len()>0&&s.len()<=255&&s!="."&&s!=".."&&!std.text.contains(s,"/")&&!std.text.contains(s,"\u{0}")
+}
+fn load(root:str,leaf:str,mut out:Map<str,Item>)->u8 needs {std.sys.Fs} {
+ if !leaf_valid(leaf){return 3};
+ try {
+  let raw=std.sys.Fs.read_regular_bounded_nofollow("${root}/${leaf}",4194304)?;
+  let data=raw.to_str()?;
+  if data.len()==0{return 0};
+  let lines=std.text.split(data,"\n");let end=lines.len();
+  if end>0&&lines[end-1]==""{end=end-1};
+  for i in 0..end{
+   let fields=std.text.split(lines[i],"\t");if fields.len()!=3{return 2};
+   let key=fields[0];let label=fields[1];let price=fields[2];
+   if !key_valid(key,64)||label.len()<1||label.len()>80||std.text.contains(label,"\r")||price.len()<1||price.len()>10{return 2};
+   for j in 0..price.len(){if !std.text.is_ascii_digit(std.text.byte(price,j)){return 2}};
+   let cents=std.num.parse_i64(price)?;if cents>1000000000{return 2};
+   if out.contains_str(key){return 2};
+   out.insert(key.clone(),Item{label:label.clone(),cents})
+  };
+  0
+ } catch {
+  std.sys.IoError{..}=>3,
+  std.Malformed{..}=>2,
+  std.Overflow{}=>2,
+ }
+}
+pub fn main()->u8 needs {std.sys.Fs,std.sys.Env,std.sys.Stdio} {
+ let args=std.os.args();if args.len()!=3{return 1};
+ let old:Map<str,Item>=Map.new();let new:Map<str,Item>=Map.new();
+ let a=load(args[0],args[1],mut old);if a!=0{return a};
+ let b=load(args[0],args[2],mut new);if b!=0{return b};
+ let all:Map<str,bool>=Map.new();
+ for k in old.keys_view(){all.insert(k.clone(),true)};
+ for k in new.keys_view(){all.insert(k.clone(),true)};
+ let keys=all.keys();keys.sort();
+ let output=std.text.Builder.new();let added=0u64;let removed=0u64;let changed=0u64;let same=0u64;
+ for k in keys{
+  let x=old.get_view_str(k);let y=new.get_view_str(k);
+  match x {
+   .Some(xv)=>match y {
+    .Some(yv)=>{
+     if xv.label==yv.label&&xv.cents==yv.cents{same=same+1}
+     else{changed=changed+1;output.push_str("${k}\tchanged\t${xv.label}\t${xv.cents}\t${yv.label}\t${yv.cents}\n")}
+    },
+    .None=>{removed=removed+1;output.push_str("${k}\tremoved\t${xv.label}\t${xv.cents}\t\t\n")}
+   },
+   .None=>match y{
+    .Some(yv)=>{added=added+1;output.push_str("${k}\tadded\t\t\t${yv.label}\t${yv.cents}\n")},
+    .None=>{}
+   }
+  }
+ };
+ output.push_str("summary\t${added}\t${removed}\t${changed}\t${same}\n");
+ try{std.sys.Stdio.write_out(output.finish())?;0}catch{std.sys.IoError{..}=>3}
+}

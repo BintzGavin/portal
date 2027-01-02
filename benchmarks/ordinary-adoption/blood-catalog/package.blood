@@ -1,0 +1,5 @@
+Package {
+ name: "catalog_diff"
+ entry: "catalog_diff.main"
+ caps: [.Fs, .Env, .Stdio]
+}

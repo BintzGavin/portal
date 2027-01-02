@@ -1,0 +1,80 @@
+[
+  {
+    "task": "catalog",
+    "name": "catalog-27",
+    "rc": 0
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-13079",
+    "rc": 0
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-duplicate",
+    "rc": 2
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-bad-price",
+    "rc": 2
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-bad-label",
+    "rc": 2
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-extra-column",
+    "rc": 2
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-blank",
+    "rc": 2
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-bad-key",
+    "rc": 2
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-leading-zero",
+    "rc": 0
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-empty",
+    "rc": 0
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-oversize",
+    "rc": 3
+  },
+  {
+    "task": "catalog",
+    "name": "catalog-missing",
+    "rc": 3
+  },
+  {
+    "task": "worker",
+    "name": "worker-29",
+    "rc": 0,
+    "frames": 29
+  },
+  {
+    "task": "worker",
+    "name": "worker-12007",
+    "rc": 0,
+    "frames": 12007
+  },
+  {
+    "task": "worker",
+    "name": "worker-empty",
+    "rc": 0,
+    "frames": 0
+  }
+]

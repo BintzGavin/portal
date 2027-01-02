@@ -1,0 +1,324 @@
+[
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-27",
+    "rc": 0,
+    "output_bytes": 515,
+    "output_sha256": "b00548428e9cfcd6833971cd0ef2754d1d58885ab90267919e99c99659a4eaca",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-13079",
+    "rc": 0,
+    "output_bytes": 216383,
+    "output_sha256": "3082496b3d60c33400f845beb5c6b758322dcccc144046326be9e72f76445dc2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-duplicate",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-bad-price",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-bad-label",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-extra-column",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-blank",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-bad-key",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-leading-zero",
+    "rc": 0,
+    "output_bytes": 16,
+    "output_sha256": "773a8963086582fcd8b3a1e6263e8ea506537cf040d73cdf8c60010031169642",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-empty",
+    "rc": 0,
+    "output_bytes": 16,
+    "output_sha256": "8896060a37f945955b411bc028e7c74d0869be541e6e2bfc33dc4aac0fb9e6f0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-oversize",
+    "rc": 3,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "catalog-missing",
+    "rc": 3,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "worker",
+    "name": "worker-29",
+    "rc": 0,
+    "frames": 29,
+    "output_bytes": 1329,
+    "output_sha256": "ef8fd9f8dfd8a94a8de1621b64e91755c4716ae1eb8002d03278207f898ad597",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "worker",
+    "name": "worker-12007",
+    "rc": 0,
+    "frames": 12007,
+    "output_bytes": 562955,
+    "output_sha256": "aa7900a9fbeefed0828d70c06ba49c45d4c0ef40d8e312b804646212b193a4b6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "worker",
+    "name": "worker-empty",
+    "rc": 0,
+    "frames": 0,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "portal",
+    "task": "catalog",
+    "name": "wrong-invocation",
+    "rc": 1,
+    "output_bytes": 0,
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-27",
+    "rc": 0,
+    "output_bytes": 515,
+    "output_sha256": "b00548428e9cfcd6833971cd0ef2754d1d58885ab90267919e99c99659a4eaca",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-13079",
+    "rc": 0,
+    "output_bytes": 216383,
+    "output_sha256": "3082496b3d60c33400f845beb5c6b758322dcccc144046326be9e72f76445dc2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-duplicate",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-bad-price",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-bad-label",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-extra-column",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-blank",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-bad-key",
+    "rc": 2,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-leading-zero",
+    "rc": 0,
+    "output_bytes": 16,
+    "output_sha256": "773a8963086582fcd8b3a1e6263e8ea506537cf040d73cdf8c60010031169642",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-empty",
+    "rc": 0,
+    "output_bytes": 16,
+    "output_sha256": "8896060a37f945955b411bc028e7c74d0869be541e6e2bfc33dc4aac0fb9e6f0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-oversize",
+    "rc": 3,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "catalog-missing",
+    "rc": 3,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "worker",
+    "name": "worker-29",
+    "rc": 0,
+    "frames": 29,
+    "output_bytes": 1329,
+    "output_sha256": "ef8fd9f8dfd8a94a8de1621b64e91755c4716ae1eb8002d03278207f898ad597",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "worker",
+    "name": "worker-12007",
+    "rc": 0,
+    "frames": 12007,
+    "output_bytes": 562955,
+    "output_sha256": "aa7900a9fbeefed0828d70c06ba49c45d4c0ef40d8e312b804646212b193a4b6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "worker",
+    "name": "worker-empty",
+    "rc": 0,
+    "frames": 0,
+    "output_bytes": 0,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass_": true
+  },
+  {
+    "lang": "blood",
+    "task": "catalog",
+    "name": "wrong-invocation",
+    "rc": 1,
+    "output_bytes": 0,
+    "pass_": true
+  }
+]

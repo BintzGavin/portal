@@ -1,0 +1,85 @@
+namespace revision_worker;
+@derive(std.Json)
+struct Request {op:str,key:str,rev:i64,value:str}
+@derive(std.Json)
+struct Reply {status:str,revision:i64,value:str}
+struct State {revision:i64,live:bool,value:str}
+struct Invalid {}
+fn key_valid(s:str)->bool{
+ if s.len()<1||s.len()>32{return false};
+ for i in 0..s.len(){
+  let b=std.text.byte(s,i);
+  if !std.text.is_ascii_alnum(b)&&b!=46&&b!=95&&b!=45{return false}
+ };
+ true
+}
+fn decode_frame(raw:[u8])->Request fails {std.json.Bad,Invalid}{
+ // Use the installed strict surrogate policy, then enforce the exact
+ // field set without assuming the default record decoder rejects extras.
+ let doc=std.json.Doc.parse_bytes_with(raw,std.json.ParseOptions{surrogates:.Reject})?;
+ let root=doc.root();if !root.is_object(){fail Invalid{}};
+ let fields=root.fields();let seen=0u8;
+ loop{
+  match fields.next(root){
+   .None=>break,
+   .Some(f)=>{
+    let key=f.key_str();
+    let bit=if key=="op"{1u8}else if key=="key"{2u8}else if key=="rev"{4u8}else if key=="value"{8u8}else{fail Invalid{}};
+    if seen&bit!=0{fail Invalid{}};
+    seen=seen|bit
+   }
+  }
+ };
+ if seen!=15{fail Invalid{}};
+ doc.decode<Request>()?
+}
+fn handle(mut table:Map<str,State>,raw:[u8])->Reply{
+ let q=try{decode_frame(raw)?}catch{std.json.Bad{..}=>{return Reply{status:"invalid",revision:0,value:""}},Invalid{}=>{return Reply{status:"invalid",revision:0,value:""}}};
+ if !key_valid(q.key)||q.rev<0||q.value.len()>256{return Reply{status:"invalid",revision:0,value:""}};
+ if q.op!="get"&&q.op!="put"&&q.op!="delete"{return Reply{status:"invalid",revision:0,value:""}};
+ if q.op=="get"&&(q.rev!=0||q.value!=""){return Reply{status:"invalid",revision:0,value:""}};
+ if q.op=="delete"&&q.value!=""{return Reply{status:"invalid",revision:0,value:""}};
+ let old=match table.get_view_str(q.key){.Some(s)=>State{revision:s.revision,live:s.live,value:s.value.clone()},.None=>State{revision:0,live:false,value:""}};
+ if q.op=="get"{
+  if old.live{return Reply{status:"ok",revision:old.revision,value:old.value}};
+  return Reply{status:"missing",revision:old.revision,value:""}
+ };
+ if q.rev!=old.revision{return Reply{status:"stale",revision:old.revision,value:""}};
+ if q.op=="delete"&&!old.live{return Reply{status:"missing",revision:old.revision,value:""}};
+ if old.revision==9223372036854775807{return Reply{status:"invalid",revision:0,value:""}};
+ let rev=old.revision+1;
+ if q.op=="put"{
+  table.insert(q.key,State{revision:rev,live:true,value:q.value.clone()});
+  return Reply{status:"ok",revision:rev,value:q.value}
+ };
+ table.insert(q.key,State{revision:rev,live:false,value:""});
+ Reply{status:"ok",revision:rev,value:""}
+}
+fn emit(r:Reply) needs {std.sys.Stdio} fails {std.sys.IoError}{
+ let text=std.json.encode(r);
+ std.sys.Stdio.write_out("${text}\n")?
+}
+pub fn main()->u8 needs {std.sys.Stdio}{
+ let table:Map<str,State>=Map.new();
+ let chunk=std.bytes.Bytes.new();let line=std.bytes.Bytes.new();let overlong=false;
+ try{
+  loop{
+   chunk.clear();let n=std.sys.Stdio.read_in_max(mut chunk,4096)?;
+   if n==0{break};
+   for i in 0..chunk.len(){
+    let b=chunk.byte(i);
+    if !overlong{
+     if line.len()==1024{overlong=true;line.clear()}else{line.push_byte(b)}
+    };
+    if b==10{
+     if overlong{emit(Reply{status:"too_large",revision:0,value:""})?}
+     else{emit(handle(mut table,line.view_of()))?};
+     line.clear();overlong=false
+    }
+   }
+  };
+  if overlong{emit(Reply{status:"too_large",revision:0,value:""})?}
+  else if line.len()>0{emit(handle(mut table,line.view_of()))?};
+  0
+ }catch{std.sys.IoError{..}=>3}
+}

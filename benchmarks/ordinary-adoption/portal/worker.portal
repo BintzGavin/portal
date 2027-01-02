@@ -1,0 +1,54 @@
+// Local cooperating JSON-lines worker. Per-key revisions survive deletion.
+record Request {op:str; key:str; rev:i64; value:str;}
+record Reply {status:str; revision:i64; value:str;}
+record State {revision:i64; live:bool; value:str;}
+fn key_valid(s:str)->bool{
+ if len(s)<1||len(s)>32{return false;}
+ for i in range(0,len(s)){
+  let b:i64=byte(s,i);
+  if !((b>=65&&b<=90)||(b>=97&&b<=122)||(b>=48&&b<=57)||b==46||b==95||b==45){return false;}
+ }
+ return true;
+}
+fn handle(table:map<State>,line:str)->Reply{
+ if !valid_utf8(line){return Reply("invalid",0,"");}
+ let parsed:result<Request>=json_decode<Request>(line);
+ if !is_ok(parsed){return Reply("invalid",0,"");}
+ let q:Request=value(parsed);
+ if !key_valid(q.key)||q.rev<0||len(q.value)>256{return Reply("invalid",0,"");}
+ if !eq(q.op,"get")&&!eq(q.op,"put")&&!eq(q.op,"delete"){return Reply("invalid",0,"");}
+ if eq(q.op,"get")&&(q.rev!=0||len(q.value)!=0){return Reply("invalid",0,"");}
+ if eq(q.op,"delete")&&len(q.value)!=0{return Reply("invalid",0,"");}
+ let found:result<State>=map_find(table,q.key);
+ var old:State=State(0,false,"");if is_ok(found){old=value(found);}
+ if eq(q.op,"get"){
+  if old.live{return Reply("ok",old.revision,old.value);}
+  return Reply("missing",old.revision,"");
+ }
+ if q.rev!=old.revision{return Reply("stale",old.revision,"");}
+ if eq(q.op,"delete")&&!old.live{return Reply("missing",old.revision,"");}
+ if old.revision==9223372036854775807{return Reply("invalid",0,"");}
+ if eq(q.op,"put"){map_store(table,q.key,State(old.revision+1,true,q.value));return Reply("ok",old.revision+1,q.value);}
+ map_store(table,q.key,State(old.revision+1,false,""));return Reply("ok",old.revision+1,"");
+}
+fn emit(r:Reply)->bool{
+ let output:result<str>=json_encode<Reply>(r);
+ if !is_ok(output){return false;}
+ print(value(output));print("\n");flush();return true;
+}
+fn main()->i64{
+ let opened:result<stdin_reader>=stdin_open();if !is_ok(opened){return 3;}
+ let input:stdin_reader=value(opened);let table:map<State>=map_new<State>();
+ while true{
+  arena{
+   let line:result<str>=stdin_read_line(input,1024);
+   if !is_ok(line){
+    if eq(error(line),"stdin line exceeds bound"){if !emit(Reply("too_large",0,"")){return 3;}continue;}
+    return 3;
+   }
+   if len(value(line))==0{break;}
+   if !emit(handle(table,value(line))){return 3;}
+  }
+ }
+ if !is_ok(stdin_close(input)){return 3;}return 0;
+}

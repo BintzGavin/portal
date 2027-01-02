@@ -1,0 +1,56 @@
+// Bounded local catalog reconciliation. No writes before full validation.
+record Item {label:str; cents:i64;}
+fn key_valid(s:str,max:i64)->bool{
+ if len(s)<1||len(s)>max{return false;}
+ for i in range(0,len(s)){
+  let b:i64=byte(s,i);
+  if !((b>=65&&b<=90)||(b>=97&&b<=122)||(b>=48&&b<=57)||b==46||b==95||b==45){return false;}
+ }
+ return true;
+}
+fn load(root:str,leaf:str,out:map<Item>)->i64{
+ let data:result<str>=read_entry_bounded(root,leaf,4194304);
+ if !is_ok(data){return 3;}
+ let body:str=value(data);if !valid_utf8(body){return 2;}
+ if len(body)==0{return 0;}
+ let lines:vec<str>=split(body,"\n");
+ var end:i64=length(lines);if eq(get(lines,end-1),""){end=end-1;}
+ for i in range(0,end){
+  arena{
+   let fields:vec<str>=split(get(lines,i),"\t");
+   if length(fields)!=3{return 2;}
+   let key:str=get(fields,0);let label:str=get(fields,1);let price:str=get(fields,2);
+   if !key_valid(key,64)||len(label)<1||len(label)>80||find_byte(label,0,len(label),13)!=len(label)||len(price)<1||len(price)>10{return 2;}
+   for j in range(0,len(price)){let b:i64=byte(price,j);if b<48||b>57{return 2;}}
+   let cents:result<i64>=parse_i64(price);
+   if !is_ok(cents)||value(cents)>1000000000{return 2;}
+   if !map_add(out,key,Item(label,value(cents))){return 2;}
+  }
+ }
+ return 0;
+}
+fn main()->i64{
+ if argc()!=4{return 1;}
+ let old:map<Item>=map_new<Item>();let new:map<Item>=map_new<Item>();
+ let a:i64=load(arg(1),arg(2),old);if a!=0{return a;}
+ let b:i64=load(arg(1),arg(3),new);if b!=0{return b;}
+ let all:map<i64>=map_new<i64>();
+ let old_keys:vec<str>=map_keys(old);let new_keys:vec<str>=map_keys(new);
+ for i in range(0,length(old_keys)){map_store(all,get(old_keys,i),1);}
+ for i in range(0,length(new_keys)){map_store(all,get(new_keys,i),1);}
+ let keys:vec<str>=map_keys(all);
+ var added:i64=0;var removed:i64=0;var changed:i64=0;var same:i64=0;
+ for i in range(0,length(keys)){
+  arena{
+   let k:str=get(keys,i);let x:result<Item>=map_find(old,k);let y:result<Item>=map_find(new,k);
+   if is_ok(x)&&is_ok(y)&&eq(value(x).label,value(y).label)&&value(x).cents==value(y).cents{same=same+1;continue;}
+   print(k);print("\t");
+   if !is_ok(x){print("added");added=added+1;}
+   else if !is_ok(y){print("removed");removed=removed+1;}
+   else{print("changed");changed=changed+1;}
+   print("\t");if is_ok(x){print(value(x).label);}print("\t");if is_ok(x){print_i64(value(x).cents);}
+   print("\t");if is_ok(y){print(value(y).label);}print("\t");if is_ok(y){print_i64(value(y).cents);}print("\n");
+  }
+ }
+ print("summary\t");print_i64(added);print("\t");print_i64(removed);print("\t");print_i64(changed);print("\t");print_i64(same);print("\n");return 0;
+}

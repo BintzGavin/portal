@@ -1,0 +1,5 @@
+Package {
+ name: "revision_worker"
+ entry: "revision_worker.main"
+ caps: [.Stdio]
+}
