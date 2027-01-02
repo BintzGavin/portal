@@ -1,0 +1,23 @@
+record Rate{factor:i64;fail:i64;}
+fn price(i:i64,c:Rate)->result<i64>{
+ if i==c.fail{return err<i64>("invalid shipment");}
+ return ok<i64>((i%97)*c.factor+11);
+}
+fn main()->i64{
+ if argc()!=5{return 2;}
+ let n0:result<i64>=parse_i64(arg(1));let w0:result<i64>=parse_i64(arg(2));let f0:result<i64>=parse_i64(arg(3));let m0:result<i64>=parse_i64(arg(4));
+ if !is_ok(n0)||!is_ok(w0)||!is_ok(f0)||!is_ok(m0){return 2;}
+ let n:i64=value(n0);let workers:i64=value(w0);let fail:i64=value(f0);let reuse:i64=value(m0);
+ let out:vec<i64>=vec_new<i64>();let alias:vec<i64>=out;
+ var j:i64=0;
+ while j<reuse{push(out,-9);j=j+1;}
+ while length(out)>0{let z:result<i64>=try_pop(out);if !is_ok(z){return 3;}}
+ arena{
+ let r:result<i64>=parallel_try_map(n,price,workers,0,out,Rate(17,fail));
+ if !is_ok(r){if length(alias)!=0{return 4;}print(error(r));print("\n");return 0;}
+ if value(r)!=n||length(alias)!=n{return 5;}
+ }
+ var i:i64=0;var sum:i64=0;var weighted:i64=0;
+ while i<length(alias){let x:i64=get(alias,i);sum=sum+x;weighted=weighted+x*(i+1);i=i+1;}
+ print_i64(i);print(" ");print_i64(sum);print(" ");print_i64(weighted);print("\n");return 0;
+}

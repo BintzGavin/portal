@@ -85,7 +85,7 @@ static Result_i64 lt_scoped_{h}({spec.param},I workers,I timeout,GVec_{r} *out{s
  LTTaskScope scope={{.stop=ATOMIC_VAR_INIT(false)}};
  if(pthread_mutex_init(&scope.lock,NULL)){{result.error=lt_s("task mutex",10);return result;}}
  if(timeout){{uint64_t now=lt_task_now();if(!now){{pthread_mutex_destroy(&scope.lock);result.error=lt_s("task clock",10);return result;}}scope.deadline=now+(uint64_t)timeout*1000000u;}}
- {types[r]} *values=lt_alloc({spec.n}*sizeof({types[r]}));
+ {types[r]} *values=lt_resize_in(out->owner,NULL,{spec.n},sizeof({types[r]}));
  size_t n=(size_t)workers;if(n>{spec.n})n={spec.n};
  pthread_t threads[8];LTScoped_{h} jobs[8];size_t off=0,started=0;
  for(size_t k=0;k<n;k++){{
@@ -95,7 +95,14 @@ static Result_i64 lt_scoped_{h}({spec.param},I workers,I timeout,GVec_{r} *out{s
  }}
  for(size_t k=0;k<started;k++)if(pthread_join(threads[k],NULL))lt_panic("task join failed");
  if(atomic_load_explicit(&scope.stop,memory_order_acquire))result.error=lt_copy_in(lt_region,(S){{(const unsigned char*)scope.message,scope.n}});
- else{{for(size_t i=0;i<{spec.n};i++)lt_vec_push_{r}(out,values[i]);result.ok=true;result.value=(I){spec.n};}}
+ else{{
+  /* All workers joined. The output was empty and is still unchanged.
+     Reuse existing backing if it fits; otherwise adopt staging. Never
+     free a caller stack-backed builder address. These results are POD. */
+  if(out->c>={spec.n})memcpy(out->p,values,{spec.n}*sizeof({types[r]}));
+  else{{if(!out->scratch)lt_release(out->p);out->p=values;out->c={spec.n};out->scratch=false;values=NULL;}}
+  out->n={spec.n};result.ok=true;result.value=(I){spec.n};
+ }}
  lt_release(values);pthread_mutex_destroy(&scope.lock);return result;
 }}'''
 

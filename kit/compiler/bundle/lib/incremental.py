@@ -218,7 +218,7 @@ def prototype_plan(header, prototypes, units, shared, dependencies, *, native=Fa
 # Exact reviewed emitter/runtime closure (all compiler lib files except this
 # scheduler and bytecode caches). Updating runtime/codegen must re-audit
 # translation-unit-owned state before enabling this experimental partition.
-_SHARD_AUDITED_CLOSURE='c239facba440e06b0925fd3a35fcbc8dac73a87e81432e8ce2b198ffa01d7b95'
+_SHARD_AUDITED_CLOSURE='bdc1caed1ba5a2e584883d3dbf10c222969893aac968ca7aa0ceb3ab19440574'
 _SHARD_TU_STATE=re.compile(r'\b(?:lt_http_pool_(?:next|done)|lt_http_request_drop|lt_pool_(?:active|poison|ready_sent))\b')
 _SHARD_TOOL_OVERRIDES=('CPATH','C_INCLUDE_PATH','COMPILER_PATH','GCC_EXEC_PREFIX','SDKROOT',
                        'CLANG_CONFIG_FILE_SYSTEM_DIR','CLANG_CONFIG_FILE_USER_DIR','LD_PRELOAD','LD_AUDIT')
