@@ -1,0 +1,554 @@
+{
+  "schema": "portal-focused-release-qualification/1",
+  "version": "1.22.0-rc.61",
+  "sourceManifestSHA256": "c5560865c6aadb06e0296ed0e9077b046d1bbbe80c15c5694581f008d6e0422c",
+  "kitManifestSHA256": "ec02cdfa0cdce89388e8862104924fbce8c1d7be82faa408446db993806674da",
+  "sourcePackageSHA256": "e9842db9baf257285c4ccbca043487a479a26a802b524a3cb672996dede18046",
+  "rawPrivateReceiptSHA256": "1545cf041d85bfdf8fb8ff47f3725d9c87d774fc02eec78111482c7000016dc3",
+  "scope": "Linux x64 local GCC/Clang, three ordinary programs, source versus auto-local frontend image; no general runtime speed or other platform claim",
+  "checks": [
+    {
+      "app": "schedule",
+      "mode": [],
+      "driver": "gcc",
+      "profile": "stock",
+      "C": "02435d2283671467c644e0631bb710a4bf0cfb7db14327d6a9efb2ea90cd98ea",
+      "binary": "90048371ad2bcb51c80d08748dfbb44633fd88bef66b5c4a96a26ea93a2bc1e7",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [],
+      "driver": "gcc",
+      "profile": "default",
+      "C": "02435d2283671467c644e0631bb710a4bf0cfb7db14327d6a9efb2ea90cd98ea",
+      "binary": "90048371ad2bcb51c80d08748dfbb44633fd88bef66b5c4a96a26ea93a2bc1e7",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [],
+      "driver": "clang",
+      "profile": "stock",
+      "C": "02435d2283671467c644e0631bb710a4bf0cfb7db14327d6a9efb2ea90cd98ea",
+      "binary": "4f8889e267644d4131955556b0e47e62bf0b1b1ddeeec430b4518e3ed070a91a",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [],
+      "driver": "clang",
+      "profile": "default",
+      "C": "02435d2283671467c644e0631bb710a4bf0cfb7db14327d6a9efb2ea90cd98ea",
+      "binary": "4f8889e267644d4131955556b0e47e62bf0b1b1ddeeec430b4518e3ed070a91a",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "gcc",
+      "profile": "stock",
+      "C": "02435d2283671467c644e0631bb710a4bf0cfb7db14327d6a9efb2ea90cd98ea",
+      "binary": "90048371ad2bcb51c80d08748dfbb44633fd88bef66b5c4a96a26ea93a2bc1e7",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "gcc",
+      "profile": "default",
+      "C": "02435d2283671467c644e0631bb710a4bf0cfb7db14327d6a9efb2ea90cd98ea",
+      "binary": "90048371ad2bcb51c80d08748dfbb44633fd88bef66b5c4a96a26ea93a2bc1e7",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "clang",
+      "profile": "stock",
+      "C": "02435d2283671467c644e0631bb710a4bf0cfb7db14327d6a9efb2ea90cd98ea",
+      "binary": "4f8889e267644d4131955556b0e47e62bf0b1b1ddeeec430b4518e3ed070a91a",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "clang",
+      "profile": "default",
+      "C": "02435d2283671467c644e0631bb710a4bf0cfb7db14327d6a9efb2ea90cd98ea",
+      "binary": "4f8889e267644d4131955556b0e47e62bf0b1b1ddeeec430b4518e3ed070a91a",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "gcc",
+      "profile": "stock",
+      "C": "99a76ef4f34897d6366df69377b2239b815aa06eb6c4e996e68d2edf319eba02",
+      "binary": "90048371ad2bcb51c80d08748dfbb44633fd88bef66b5c4a96a26ea93a2bc1e7",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "gcc",
+      "profile": "default",
+      "C": "99a76ef4f34897d6366df69377b2239b815aa06eb6c4e996e68d2edf319eba02",
+      "binary": "90048371ad2bcb51c80d08748dfbb44633fd88bef66b5c4a96a26ea93a2bc1e7",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "clang",
+      "profile": "stock",
+      "C": "99a76ef4f34897d6366df69377b2239b815aa06eb6c4e996e68d2edf319eba02",
+      "binary": "4f8889e267644d4131955556b0e47e62bf0b1b1ddeeec430b4518e3ed070a91a",
+      "oracle": "exact"
+    },
+    {
+      "app": "schedule",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "clang",
+      "profile": "default",
+      "C": "99a76ef4f34897d6366df69377b2239b815aa06eb6c4e996e68d2edf319eba02",
+      "binary": "4f8889e267644d4131955556b0e47e62bf0b1b1ddeeec430b4518e3ed070a91a",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [],
+      "driver": "gcc",
+      "profile": "stock",
+      "C": "9874b51a1265ae74e1bf38196cfff93d987e21449db8617680637f5d75483460",
+      "binary": "b234f88e948d8c3d17a1f4ef87b0b8c6f236f0b6e5628d7b7db3185dd2c66544",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [],
+      "driver": "gcc",
+      "profile": "default",
+      "C": "9874b51a1265ae74e1bf38196cfff93d987e21449db8617680637f5d75483460",
+      "binary": "b234f88e948d8c3d17a1f4ef87b0b8c6f236f0b6e5628d7b7db3185dd2c66544",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [],
+      "driver": "clang",
+      "profile": "stock",
+      "C": "9874b51a1265ae74e1bf38196cfff93d987e21449db8617680637f5d75483460",
+      "binary": "ca477a5d4e4f4ee2564b64917f880b7d913daa7dfabf11e9d2e68b062fe7829c",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [],
+      "driver": "clang",
+      "profile": "default",
+      "C": "9874b51a1265ae74e1bf38196cfff93d987e21449db8617680637f5d75483460",
+      "binary": "ca477a5d4e4f4ee2564b64917f880b7d913daa7dfabf11e9d2e68b062fe7829c",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "gcc",
+      "profile": "stock",
+      "C": "9874b51a1265ae74e1bf38196cfff93d987e21449db8617680637f5d75483460",
+      "binary": "b234f88e948d8c3d17a1f4ef87b0b8c6f236f0b6e5628d7b7db3185dd2c66544",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "gcc",
+      "profile": "default",
+      "C": "9874b51a1265ae74e1bf38196cfff93d987e21449db8617680637f5d75483460",
+      "binary": "b234f88e948d8c3d17a1f4ef87b0b8c6f236f0b6e5628d7b7db3185dd2c66544",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "clang",
+      "profile": "stock",
+      "C": "9874b51a1265ae74e1bf38196cfff93d987e21449db8617680637f5d75483460",
+      "binary": "ca477a5d4e4f4ee2564b64917f880b7d913daa7dfabf11e9d2e68b062fe7829c",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "clang",
+      "profile": "default",
+      "C": "9874b51a1265ae74e1bf38196cfff93d987e21449db8617680637f5d75483460",
+      "binary": "ca477a5d4e4f4ee2564b64917f880b7d913daa7dfabf11e9d2e68b062fe7829c",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "gcc",
+      "profile": "stock",
+      "C": "bd628e5fd7f2f051c1ce97047478e1bc17b1733849fa9e7af62970a4df883ca4",
+      "binary": "b234f88e948d8c3d17a1f4ef87b0b8c6f236f0b6e5628d7b7db3185dd2c66544",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "gcc",
+      "profile": "default",
+      "C": "bd628e5fd7f2f051c1ce97047478e1bc17b1733849fa9e7af62970a4df883ca4",
+      "binary": "b234f88e948d8c3d17a1f4ef87b0b8c6f236f0b6e5628d7b7db3185dd2c66544",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "clang",
+      "profile": "stock",
+      "C": "bd628e5fd7f2f051c1ce97047478e1bc17b1733849fa9e7af62970a4df883ca4",
+      "binary": "ca477a5d4e4f4ee2564b64917f880b7d913daa7dfabf11e9d2e68b062fe7829c",
+      "oracle": "exact"
+    },
+    {
+      "app": "text-report",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "clang",
+      "profile": "default",
+      "C": "bd628e5fd7f2f051c1ce97047478e1bc17b1733849fa9e7af62970a4df883ca4",
+      "binary": "ca477a5d4e4f4ee2564b64917f880b7d913daa7dfabf11e9d2e68b062fe7829c",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [],
+      "driver": "gcc",
+      "profile": "stock",
+      "C": "051101e5b40b14716409990a3254eb68232d9198ce5cee8a8963d8d968d044a7",
+      "binary": "b8b7bc6430b17c7185b41c47caf1731abf31467b0b35e43d3b8fa9253d8d0f72",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [],
+      "driver": "gcc",
+      "profile": "default",
+      "C": "051101e5b40b14716409990a3254eb68232d9198ce5cee8a8963d8d968d044a7",
+      "binary": "b8b7bc6430b17c7185b41c47caf1731abf31467b0b35e43d3b8fa9253d8d0f72",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [],
+      "driver": "clang",
+      "profile": "stock",
+      "C": "051101e5b40b14716409990a3254eb68232d9198ce5cee8a8963d8d968d044a7",
+      "binary": "593f05efb9cb26b28bb2ab75a64b501a9cdecfd386666fb10fd80a633ee689ac",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [],
+      "driver": "clang",
+      "profile": "default",
+      "C": "051101e5b40b14716409990a3254eb68232d9198ce5cee8a8963d8d968d044a7",
+      "binary": "593f05efb9cb26b28bb2ab75a64b501a9cdecfd386666fb10fd80a633ee689ac",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "gcc",
+      "profile": "stock",
+      "C": "051101e5b40b14716409990a3254eb68232d9198ce5cee8a8963d8d968d044a7",
+      "binary": "b8b7bc6430b17c7185b41c47caf1731abf31467b0b35e43d3b8fa9253d8d0f72",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "gcc",
+      "profile": "default",
+      "C": "051101e5b40b14716409990a3254eb68232d9198ce5cee8a8963d8d968d044a7",
+      "binary": "b8b7bc6430b17c7185b41c47caf1731abf31467b0b35e43d3b8fa9253d8d0f72",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "clang",
+      "profile": "stock",
+      "C": "051101e5b40b14716409990a3254eb68232d9198ce5cee8a8963d8d968d044a7",
+      "binary": "593f05efb9cb26b28bb2ab75a64b501a9cdecfd386666fb10fd80a633ee689ac",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [
+        "--callables"
+      ],
+      "driver": "clang",
+      "profile": "default",
+      "C": "051101e5b40b14716409990a3254eb68232d9198ce5cee8a8963d8d968d044a7",
+      "binary": "593f05efb9cb26b28bb2ab75a64b501a9cdecfd386666fb10fd80a633ee689ac",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "gcc",
+      "profile": "stock",
+      "C": "dd8a548833c667166936c7b37a10ced464ef6c11c129cc9e6364c631430b0ed3",
+      "binary": "b8b7bc6430b17c7185b41c47caf1731abf31467b0b35e43d3b8fa9253d8d0f72",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "gcc",
+      "profile": "default",
+      "C": "dd8a548833c667166936c7b37a10ced464ef6c11c129cc9e6364c631430b0ed3",
+      "binary": "b8b7bc6430b17c7185b41c47caf1731abf31467b0b35e43d3b8fa9253d8d0f72",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "clang",
+      "profile": "stock",
+      "C": "dd8a548833c667166936c7b37a10ced464ef6c11c129cc9e6364c631430b0ed3",
+      "binary": "593f05efb9cb26b28bb2ab75a64b501a9cdecfd386666fb10fd80a633ee689ac",
+      "oracle": "exact"
+    },
+    {
+      "app": "durable-queue",
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "driver": "clang",
+      "profile": "default",
+      "C": "dd8a548833c667166936c7b37a10ced464ef6c11c129cc9e6364c631430b0ed3",
+      "binary": "593f05efb9cb26b28bb2ab75a64b501a9cdecfd386666fb10fd80a633ee689ac",
+      "oracle": "exact"
+    },
+    {
+      "runtime_incompatible": "source fallback actual check pass"
+    },
+    {
+      "corrupt_image_refused": true,
+      "managed_lifecycle": "upgrade image/rollback source/reselection/strict incompatible fail preserved/explicit source restore"
+    }
+  ],
+  "measurementRows": 95,
+  "installProfiles": [
+    {
+      "profile": "stock",
+      "ms": 393.710947,
+      "cpu": 281.123,
+      "rss": 14848,
+      "identity": {
+        "compiler": "1.22.0-rc.60",
+        "image_present": false,
+        "installation_sha256": "cc142933759224496c734da095983c30fab536075e18c538b0e85fccd2354349",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.60",
+        "schema": "portal-version-1",
+        "source_sha256": "cc142933759224496c734da095983c30fab536075e18c538b0e85fccd2354349"
+      },
+      "installed_bytes": 1848075,
+      "image_bytes": 0
+    },
+    {
+      "profile": "default",
+      "ms": 1019.702463,
+      "cpu": 820.933,
+      "rss": 25572,
+      "identity": {
+        "compiler": "1.22.0-rc.61",
+        "image_present": true,
+        "installation_sha256": "24f212e18f6909250e79bed93ceb66a3d8de95e9920bfdfbb3a1ab1e95d5b0d3",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.61",
+        "schema": "portal-version-1",
+        "source_sha256": "c5560865c6aadb06e0296ed0e9077b046d1bbbe80c15c5694581f008d6e0422c"
+      },
+      "installed_bytes": 3492290,
+      "image_bytes": 1642629
+    },
+    {
+      "profile": "explicit-source",
+      "ms": 297.624409,
+      "cpu": 239.529,
+      "rss": 14976,
+      "identity": {
+        "compiler": "1.22.0-rc.61",
+        "image_present": false,
+        "installation_sha256": "c5560865c6aadb06e0296ed0e9077b046d1bbbe80c15c5694581f008d6e0422c",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.61",
+        "schema": "portal-version-1",
+        "source_sha256": "c5560865c6aadb06e0296ed0e9077b046d1bbbe80c15c5694581f008d6e0422c"
+      },
+      "installed_bytes": 1849582,
+      "image_bytes": 0
+    },
+    {
+      "profile": "strict",
+      "ms": 567.671212,
+      "cpu": 500.76200000000006,
+      "rss": 28884,
+      "identity": {
+        "compiler": "1.22.0-rc.61",
+        "image_present": true,
+        "installation_sha256": "24f212e18f6909250e79bed93ceb66a3d8de95e9920bfdfbb3a1ab1e95d5b0d3",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.61",
+        "schema": "portal-version-1",
+        "source_sha256": "c5560865c6aadb06e0296ed0e9077b046d1bbbe80c15c5694581f008d6e0422c"
+      },
+      "installed_bytes": 3492290,
+      "image_bytes": 1642629
+    },
+    {
+      "profile": "incompatible",
+      "ms": 309.840154,
+      "cpu": 285.256,
+      "rss": 15104,
+      "identity": {
+        "compiler": "1.22.0-rc.61",
+        "image_present": false,
+        "installation_sha256": "c5560865c6aadb06e0296ed0e9077b046d1bbbe80c15c5694581f008d6e0422c",
+        "interfaces": {
+          "binary_abi": "rebuild-required",
+          "c_adapter": "local-c11-source-v1",
+          "cli": 1,
+          "edition": "graph-v1",
+          "package_lock": 1,
+          "project_check": 1,
+          "source_bundle": 1
+        },
+        "kit": "1.22.0-rc.61",
+        "schema": "portal-version-1",
+        "source_sha256": "c5560865c6aadb06e0296ed0e9077b046d1bbbe80c15c5694581f008d6e0422c"
+      },
+      "installed_bytes": 1849582,
+      "image_bytes": 0
+    }
+  ],
+  "timing": {
+    "stock": {
+      "count": 27,
+      "wall_ms_median": 322.26,
+      "cpu_ms_median": 237.86,
+      "peak_rss_kib_median": 25264
+    },
+    "default": {
+      "count": 27,
+      "wall_ms_median": 208.59,
+      "cpu_ms_median": 148.6,
+      "peak_rss_kib_median": 18048
+    },
+    "source": {
+      "count": 27,
+      "wall_ms_median": 333.13,
+      "cpu_ms_median": 245.27,
+      "peak_rss_kib_median": 25392
+    }
+  },
+  "negativeCheckRows": 9,
+  "actualStandalonePublicRegression": "managed-frontend-auto.py passed with real source/image/default/strict/incompatible/verification, source/image reselection, corrupt-image refusal",
+  "sourcePackageReproducedAndVerified": true,
+  "independentReview": "GO scoped to same host and source identity; 9 fresh native emitted C matches and 6 GCC syntax checks, actual fallback/relocation/invalid checksum behavior inspected"
+}

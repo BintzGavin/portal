@@ -10,6 +10,8 @@ From the extracted minimal kit, set HOME_DIR to a trusted existing managed home 
     python3 -B install.py "$HOME_DIR" --rollback "$OLD_ID"
     python3 -B install.py "$HOME_DIR" --verify
 
+The managed installer chooses a compatible local frontend image by default. For install or upgrade, pass `--source-only` to keep the source profile or `--precompile` to require the image. These flags cannot be used with listing, verification, rollback, selection or removal. Source and image installations have different managed IDs, even for the same source bundle. See [compiler startup](compiler/bundle/docs/FRONTEND.md).
+
 Use --use with the minimal slot ID to switch back. For reversible removal, choose a fresh location on the same filesystem outside both directories. This moves the whole installation without deleting its contents.
 
     python3 -B install.py "$HOME_DIR" --uninstall-to "$HOME_DIR.saved"

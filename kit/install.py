@@ -81,6 +81,8 @@ def manage(home, args, verify):
             cmd = [sys.executable, '-B', str(COMPILER / 'install.py')]
             if args.precompile:
                 cmd.append('--precompile')
+            elif not args.source_only:
+                cmd.append('--auto-precompile')
             subprocess.run([*cmd, dest], check=True, stdout=subprocess.DEVNULL)
             key = digest(dest)
             slot = slots / key
@@ -111,13 +113,15 @@ def main():
     group.add_argument('--verify', action='store_true', help='check all active SDK files')
     group.add_argument('--use', '--rollback', metavar='ID', help='select an installed ID or unique prefix')
     group.add_argument('--upgrade', action='store_true', help='add this SDK and activate it')
-    p.add_argument('--precompile', action='store_true', help='opt in to a local Front.1.1 image at installation')
+    profile = p.add_mutually_exclusive_group()
+    profile.add_argument('--precompile', action='store_true', help='require a verified local CPython image at installation')
+    profile.add_argument('--source-only', action='store_true', help='install the source frontend without a local image (default: auto on compatible CPython)')
     p.add_argument('--doctor', action='store_true', help='run two native smoke checks before selecting')
     args = p.parse_args()
-    if args.uninstall_to is not None and (args.doctor or args.precompile):
-        p.error('uninstall cannot use doctor or precompile')
-    if args.precompile and (args.list or args.verify or args.use is not None):
-        p.error('--precompile applies only to install or upgrade')
+    if args.uninstall_to is not None and (args.doctor or args.precompile or args.source_only):
+        p.error('uninstall cannot use doctor or a frontend profile')
+    if (args.precompile or args.source_only) and (args.list or args.verify or args.use is not None):
+        p.error('frontend profiles apply only to install or upgrade')
     if args.doctor and (args.list or args.verify):
         p.error('--doctor applies only to install, upgrade or selection')
     home = args.home.expanduser().absolute()

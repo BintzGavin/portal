@@ -1,4 +1,4 @@
-# Portal · 1.22.0-rc.60
+# Portal · 1.22.0-rc.61
 
 Portal source release candidate for Linux GNU, with native programs, reusable packages, a local offline installer and source inspection tools. Original project source is licensed under Apache-2.0. [Unicode data notices](compiler/bundle/docs/NOTICES.md) accompany separately licensed tables. The documented support matrix records tested environments; this source candidate is unsigned.
 
@@ -11,6 +11,8 @@ Use a trusted copy with a separately verified digest. Start in this extracted di
     P="$HOME_DIR/current/bin/portal"
     "$P" --version --json
     "$P" support --cc gcc
+
+The managed installer chooses a locally precompiled compiler image when compatible. Use `--source-only` for a smaller installation, or `--precompile` to require the image. See [compiler startup](compiler/bundle/docs/FRONTEND.md) for the measured tradeoff and profile behavior.
 
 Next follow the [three examples](compiler/bundle/docs/PORTAL-GETTING-STARTED.md) in the same shell. For a persistent installation choose a new dedicated path under an existing directory. No system changes or registry access are needed.
 

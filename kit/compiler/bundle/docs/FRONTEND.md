@@ -1,6 +1,12 @@
 # Local compiler startup
 
-The default installation uses Python source. The managed installer can create a local CPython image with --precompile during install or upgrade. Keep that executable cache inside the matching SDK slot. Recreate the image on the target host and keep the exact source digest. Source mode is the fallback for incompatible image profiles. Do not edit a live installation.
+The managed installer builds a local CPython frontend image by default during install or upgrade when the interpreter is compatible. The image contains precompiled compiler implementation modules, not your project or its native output. Direct use of `compiler/install.py` still defaults to source mode.
+
+Use `--source-only` with the managed installer to keep the smaller source installation, or `--precompile` to require a verified image; an incompatible interpreter or image-creation failure in strict mode fails the install. Automatic mode keeps source only for an incompatible interpreter, but an unexpected image-creation or verification failure also fails the install. These choices apply only to install and upgrade. An unsuccessful managed upgrade does not select a new active slot.
+
+At startup the existing source path is used when the runtime is incompatible or a verified image has a different runtime tag. On compatible startup a damaged or unverified image is refused, rather than loaded or treated as a cache miss. `install.py HOME --verify` checks the complete active slot regardless of runtime profile. Keep the image inside its matching SDK slot, recreate it on the target host, and never edit an installed slot.
+
+On one local Linux qualification run, the earlier source installation occupied approximately 1.76 MiB and the automatic image installation 3.33 MiB (about 1.57 MiB of local image bytes). Measured install times were 459 ms for the earlier source default, 374 ms for the explicit source-only profile and 486 ms for the automatic image. Across three small programs, three compiler modes and three repeated one-shot checks per mode, median wall times were 209 ms, 243 ms and 138 ms respectively. This is an observed startup tradeoff, not a guarantee across programs or hosts, and it does not change the generated native code or its execution speed.
 
 ## Graph project commands
 
