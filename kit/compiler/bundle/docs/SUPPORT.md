@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.100 · source release scope
+# Portal 1.22.0-rc.101 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -154,4 +154,8 @@ Use install.py HOME --doctor --cc DRIVER for managed installation, upgrade or se
 
 ## Fixed-width integer wire vectors
 
-The ordinary, typed-callable and graph-v1 compiler paths support read_vector<T>(data, offset, count, big_endian) and buffer_write_vector<T>(out, vector, big_endian) for i8/u8/i16/u16/i32/u32/i64/u64. The checked reader returns a fresh typed vector; the writer appends to its buffer and returns a checked byte count. Explicit endianness, unaligned byte inputs, representational bounds and existing ownership rules apply; neither operation serializes records or exposes native memory layout. Existing scalar I/O remains available. No float, worker-policy, foreign ABI or new host guarantee is introduced. See [binary I/O](INPUTS.md).
+The ordinary, typed-callable and graph-v1 compiler paths support read_vector<T>(data, offset, count, big_endian) and buffer_write_vector<T>(out, vector, big_endian) for i8/u8/i16/u16/i32/u32/i64/u64. The checked reader returns a fresh typed vector; the writer appends to its buffer and returns a checked byte count. Explicit endianness, unaligned byte inputs, representational bounds and existing ownership rules apply; neither operation serializes records or exposes native memory layout. Existing scalar I/O remains available. No worker-policy, foreign ABI or new host guarantee is introduced. See [binary I/O](INPUTS.md).
+
+## Finite floating wire vectors
+
+The same checked read_vector<T> and buffer_write_vector<T> operations additionally support f32 and f64 finite IEEE values. Full byte bounds/representation and nonfinite exponent patterns are checked before allocating a read result or reserving/mutating the write buffer. Signed zeros and subnormal values preserve their wire bits. The ordinary, typed-callable and graph-v1 native paths are qualified on the existing Linux GNU GCC/Clang profile; no new record, worker-policy, foreign ABI or host guarantee is introduced. See [finite floating binary I/O](INPUTS.md#decode-and-append-finite-ieee-floating-vectors).

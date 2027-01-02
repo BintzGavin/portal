@@ -1129,5 +1129,85 @@
       }
     },
     "scope": "Checked homogeneous fixed-width integer wire vectors with explicit endian, fresh read ownership and checked buffer append; ordinary/typed/graph compiler paths. Existing scalar I/O and worker/policy restrictions unchanged."
+  },
+  "rc101_finite_float_wire_vectors": {
+    "baseline": "36d94a1983cb4f2957c2bbaa6384c33d9fceb309",
+    "base_sdk_manifest_sha256": "6f941f6dfc74add7c64d4dee2941902be492f58c63b0da309cf586931f8d395c",
+    "base_kit_manifest_sha256": "f5f62c4511b7a94bb5253856a4d41af60cb2c1392094efbe03f41f3c505cf33e",
+    "qualified_pre_version_sha256": {
+      "compiler/bundle/lib/wire_vectors.py": "c89636396a1333ed37f92ce9e525a146736ac8dbe5de6f4a31d53c6850f1ecf4",
+      "compiler/bundle/lib/wire_float_vectors.py": "f4f4b6327bb2a17164237fdb429b0408267d9646effd125ce2801b63fe8be3b0",
+      "compiler/bundle/lib/portal_intrinsics.py": "aa56b95848c394b84d2576804c5a0f702a57fdf15d7ed0484d84b68ab1551732"
+    },
+    "public_synthetic_fixture_manifest_sha256": "d729a132994e381bc006aec9a8c4f5129c8e538db8ec825b4a50ff0ca29c7789",
+    "independent_heldout_qualification": {
+      "A_B_native_correctness_rows": 408,
+      "paired_A_B_samples": 240,
+      "paired_stock_scalar_A_samples": 240,
+      "raw_data_and_receipts_retained_separately": true
+    },
+    "kit_paths": {
+      "DEPENDENCIES.json": {
+        "before": "b011fd07e3181b01e15fc81332a6decc840c18188c35e10f69f8fa0279dea1cf",
+        "after": "e6e97ca4cd78e1e1f86888847b3e0b7eb22b20d7f8240fe74be0f4280cd242b0"
+      },
+      "README.md": {
+        "before": "02ae95004a5cade895db8e6b32ad20164c903fe48774795bc6cbdc89d1712244",
+        "after": "f4e4e588fe0923423cf13aac89f17f474764ec2b8cc46a535e186dd871ad3aa8"
+      },
+      "compiler/bundle/bin/portal": {
+        "before": "2d776e5ca3a74b367f4f720eca652a7599204003f63d92b4332c2d9da3add97c",
+        "after": "a5b4a524951227b5fd4added6c166f8fe6b65d9e614881f2f403eef04e796e2b"
+      },
+      "compiler/bundle/bin/portal-classic": {
+        "before": "7ec5d51ded36641165394f8d5c85ea797ce3ce687ab884abf2696a74049dd90e",
+        "after": "731d5034b09bfcc892047559790ed03d9108f933b2796dc334230e173559738e"
+      },
+      "compiler/bundle/bin/portal-notices": {
+        "before": "bdc39368ae7732782dcfd042a65ac51159e659f9d2854b4f604950a5412df941",
+        "after": "5dc3b8caa97d3dc4e7cbe6723ee70ad683c4d190b44409fb6ec1ab03fae85a08"
+      },
+      "compiler/bundle/docs/INPUTS.md": {
+        "before": "c640aff030970fa546e45678c2445afa1feb562ca1d5fd54ee98b487f33b3f3c",
+        "after": "06028e177bcd836d4778e744fba6e55611047bc9f247ed807e74044e792a66c5"
+      },
+      "compiler/bundle/docs/PORTAL-GETTING-STARTED.md": {
+        "before": "f3dff854cff41af63d486664319adfee00d7d12303173c3b5be84d0de1d74a7a",
+        "after": "4b0d610544e3ccfd2542efe743e53010f32b96779d5701654d38c9223751299c"
+      },
+      "compiler/bundle/docs/SUPPORT.md": {
+        "before": "7e5be4fa3beb8b72589b7ed044e55bebde6d247bac6f2a95fe88b0da6bea5073",
+        "after": "0b16f56c7220cb0e558dc6d036ba1b06f61614fbc5a677d7ea727d329250226e"
+      },
+      "compiler/bundle/lib/portal_intrinsics.py": {
+        "before": "950060695ac3eee340cdee025d57ead80f1e22f090e9588e14203c476e56c01b",
+        "after": "aa56b95848c394b84d2576804c5a0f702a57fdf15d7ed0484d84b68ab1551732"
+      },
+      "compiler/bundle/lib/portal_lsp.py": {
+        "before": "f822b55ad3140dbb7ce167cb0610515d34c51c7eb6e9c2ae0dcb35efefc9a9a5",
+        "after": "3e0086a33f954db09d164c2e043fa6818131b71e7826fb7771d1acdf6485a748"
+      },
+      "compiler/bundle/lib/wire_float_vectors.py": {
+        "before": null,
+        "after": "f4f4b6327bb2a17164237fdb429b0408267d9646effd125ce2801b63fe8be3b0"
+      },
+      "compiler/bundle/lib/wire_vectors.py": {
+        "before": "028a0f905a3452c275ea6e2634298858e065267cbc0490bac2db49a31b318ef5",
+        "after": "c89636396a1333ed37f92ce9e525a146736ac8dbe5de6f4a31d53c6850f1ecf4"
+      },
+      "compiler/bundle/support.json": {
+        "before": "049d76bd71a3e772bb54c387c4f8db8208c7ff12496b93bd03a5e8be8dbfde7e",
+        "after": "d868df2f64fcba676fcc00496a3a2bb3bcc4f503f0df363ccd015d6d9908b56a"
+      },
+      "compiler/install.py": {
+        "before": "eb71dccfade6b92a4a6ee2e3bf5ebc6c4062b96cc9e8450578034f94538f5c2b",
+        "after": "88ea71edaaa2b55a360abc5b8f17e006384842ef4c71c3d9c9ac6913fab18a1c"
+      },
+      "release.py": {
+        "before": "6f0411b22dc4feb833f5a492e86e5045b50e33fdce1c16131d513e43b5d30809",
+        "after": "bc7e82931efb52412396bfe3402813f979627970e84f85ca2026172e089cd58c"
+      }
+    },
+    "scope": "Finite IEEE f32/f64 dense wire vectors; prevalidate entire range and exponent bits before result allocation or mutable buffer reserve. Preserve signed zeros/subnormals and existing integer/scalar paths. Explicit endian, existing ownership, no ABI/worker-policy expansion."
   }
 }

@@ -1,0 +1,464 @@
+{
+  "schema": "portal.synthetic-finite-wire/1",
+  "contracts": [
+    {
+      "workload": "plane32",
+      "case": "empty",
+      "input": "plane32-empty.bin",
+      "expected": "plane32-empty.out",
+      "exit": 0,
+      "stdout_bytes": 9,
+      "stdout_sha256": "bb316108f31a89036847322804cdf7403ad0bcba34bcb41c78ac4d0b520fb28e"
+    },
+    {
+      "workload": "plane32",
+      "case": "boundaries",
+      "input": "plane32-boundaries.bin",
+      "expected": "plane32-boundaries.out",
+      "exit": 0,
+      "stdout_bytes": 57,
+      "stdout_sha256": "8a2f58bc85308c5b0e1b3264a4fb8d54180e4ec10540ef95f62010d4df26a851"
+    },
+    {
+      "workload": "plane32",
+      "case": "small",
+      "input": "plane32-small.bin",
+      "expected": "plane32-small.out",
+      "exit": 0,
+      "stdout_bytes": 393,
+      "stdout_sha256": "4ce229f3ce2c851fc8d75449ed192de5def2e64d3d513ce47207da0ac365376d"
+    },
+    {
+      "workload": "plane32",
+      "case": "large",
+      "input": "plane32-large.bin",
+      "expected": "plane32-large.out",
+      "exit": 0,
+      "stdout_bytes": 12297,
+      "stdout_sha256": "ae43d1151a2d5443dd64407895d836afdafbdb8a743d5896cde4193cbef852cd"
+    },
+    {
+      "workload": "plane32",
+      "case": "posinf-tail",
+      "input": "plane32-posinf-tail.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "plane32",
+      "case": "neginf-tail",
+      "input": "plane32-neginf-tail.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "plane32",
+      "case": "qnan-tail",
+      "input": "plane32-qnan-tail.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "plane32",
+      "case": "snan-tail",
+      "input": "plane32-snan-tail.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "plane32",
+      "case": "truncated",
+      "input": "plane32-truncated.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "plane32",
+      "case": "extra",
+      "input": "plane32-extra.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "plane32",
+      "case": "bad-count",
+      "input": "plane32-bad-count.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "plane32",
+      "case": "short-header",
+      "input": "plane32-short-header.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "plane32",
+      "case": "wrong-magic",
+      "input": "plane32-wrong-magic.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "plane32",
+      "case": "bad-marker",
+      "input": "plane32-bad-marker.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "empty",
+      "input": "points64-empty.bin",
+      "expected": "points64-empty.out",
+      "exit": 0,
+      "stdout_bytes": 9,
+      "stdout_sha256": "490da903a7b3ac67915d0539034c7fab770fd7ac6cf29a1faf15dd62b23c1e14"
+    },
+    {
+      "workload": "points64",
+      "case": "boundaries",
+      "input": "points64-boundaries.bin",
+      "expected": "points64-boundaries.out",
+      "exit": 0,
+      "stdout_bytes": 105,
+      "stdout_sha256": "bd5fdf0b440ccc06df9d81fe3f84e0f37aaf75752ec229b141c9e8b354745aab"
+    },
+    {
+      "workload": "points64",
+      "case": "small",
+      "input": "points64-small.bin",
+      "expected": "points64-small.out",
+      "exit": 0,
+      "stdout_bytes": 801,
+      "stdout_sha256": "aa188d5889a21ad01628ac9a5cbd8c29fadc455391204131c2f0e68fb9fbec44"
+    },
+    {
+      "workload": "points64",
+      "case": "large",
+      "input": "points64-large.bin",
+      "expected": "points64-large.out",
+      "exit": 0,
+      "stdout_bytes": 24609,
+      "stdout_sha256": "56da830070b8873d6f358b8793360b5406170b89e4681cff85a1e33ff2e8b369"
+    },
+    {
+      "workload": "points64",
+      "case": "posinf-tail",
+      "input": "points64-posinf-tail.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "neginf-tail",
+      "input": "points64-neginf-tail.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "qnan-tail",
+      "input": "points64-qnan-tail.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "snan-tail",
+      "input": "points64-snan-tail.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "truncated",
+      "input": "points64-truncated.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "extra",
+      "input": "points64-extra.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "bad-count",
+      "input": "points64-bad-count.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "short-header",
+      "input": "points64-short-header.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "wrong-magic",
+      "input": "points64-wrong-magic.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "workload": "points64",
+      "case": "bad-marker",
+      "input": "points64-bad-marker.bin",
+      "expected": null,
+      "exit": 2,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "files": [
+    {
+      "path": "controls.portal",
+      "bytes": 2641,
+      "sha256": "ea666354beffba3697c155ba75eac8b66ba4c05f3dfc6fc0e20cb909bd9d5697"
+    },
+    {
+      "path": "freeze.py",
+      "bytes": 3012,
+      "sha256": "7c63cad5d9e751d92ccf41c33620a3c10e1c1629facec6d55904475a2bfdfaa4"
+    },
+    {
+      "path": "guards.c",
+      "bytes": 2850,
+      "sha256": "bf313700bc823092dfc11d86654b20876323598714ba4d2fd39a26884948b3b3"
+    },
+    {
+      "path": "plane32-bad-count.bin",
+      "bytes": 393,
+      "sha256": "f51ac924486caed2abb12fe208cc9752db420ce5b13c0295041322837f4ff4ca"
+    },
+    {
+      "path": "plane32-bad-marker.bin",
+      "bytes": 393,
+      "sha256": "f22dfed3dfc1312da5912659ac07b6779f70650a96f089fb7e09895702fbeb63"
+    },
+    {
+      "path": "plane32-boundaries.bin",
+      "bytes": 57,
+      "sha256": "7d1ff542fc75ddc9dd5ca9aed40f22b76e6101b56dc9eb4063661d375ee381a3"
+    },
+    {
+      "path": "plane32-boundaries.out",
+      "bytes": 57,
+      "sha256": "8a2f58bc85308c5b0e1b3264a4fb8d54180e4ec10540ef95f62010d4df26a851"
+    },
+    {
+      "path": "plane32-empty.bin",
+      "bytes": 9,
+      "sha256": "c18e6d280090f7ffa9702b77030c935b9196b88944a7e47a8d2dda3bdb211b67"
+    },
+    {
+      "path": "plane32-empty.out",
+      "bytes": 9,
+      "sha256": "bb316108f31a89036847322804cdf7403ad0bcba34bcb41c78ac4d0b520fb28e"
+    },
+    {
+      "path": "plane32-extra.bin",
+      "bytes": 394,
+      "sha256": "d3f99c5268f0541deac3728cdf2e5b34d72fc45eebf7144e243e53bb202f8e60"
+    },
+    {
+      "path": "plane32-large.bin",
+      "bytes": 12297,
+      "sha256": "df1d8c4733af600458ccbc2e3ccbd07f8dcd9fa7e9974b4c01afa9202bc29a50"
+    },
+    {
+      "path": "plane32-large.out",
+      "bytes": 12297,
+      "sha256": "ae43d1151a2d5443dd64407895d836afdafbdb8a743d5896cde4193cbef852cd"
+    },
+    {
+      "path": "plane32-neginf-tail.bin",
+      "bytes": 393,
+      "sha256": "0613347ce94013e6797e8a367e64eb9fa38745588a807a03efdb566736542a91"
+    },
+    {
+      "path": "plane32-posinf-tail.bin",
+      "bytes": 393,
+      "sha256": "1656d4bbd3145c7154e149c962d281e67f1ff0a7f8312ef6befe6b8c6643f37a"
+    },
+    {
+      "path": "plane32-qnan-tail.bin",
+      "bytes": 393,
+      "sha256": "73c8e87c254b4a1cc3e4aae9475f71080bf4c0b9c05609cb236d9ed8e91c13fb"
+    },
+    {
+      "path": "plane32-short-header.bin",
+      "bytes": 8,
+      "sha256": "938fe8a61e199fde2a4f33dd77592ee0701f84f119635986a9852217d38c645d"
+    },
+    {
+      "path": "plane32-small.bin",
+      "bytes": 393,
+      "sha256": "af072f10eb89bb0c0632b3c1ef5aa0efff37edcfb3fbec8d1461d4541ba970fd"
+    },
+    {
+      "path": "plane32-small.out",
+      "bytes": 393,
+      "sha256": "4ce229f3ce2c851fc8d75449ed192de5def2e64d3d513ce47207da0ac365376d"
+    },
+    {
+      "path": "plane32-snan-tail.bin",
+      "bytes": 393,
+      "sha256": "7ceb78f37eba4fb6d6348e124dbb37b82109e8319eb4a63804388e4ce594c8ec"
+    },
+    {
+      "path": "plane32-truncated.bin",
+      "bytes": 392,
+      "sha256": "1bf5636b4d437a439a1ba8910a4acf0cc2a7b6992571a65717955eeae75cb50d"
+    },
+    {
+      "path": "plane32-wrong-magic.bin",
+      "bytes": 393,
+      "sha256": "4bb19691bfb75c77b75ac1a58d7a5c88b9430d692f95730471dae61a0569d778"
+    },
+    {
+      "path": "plane32.portal",
+      "bytes": 652,
+      "sha256": "22abce3eeda56822e888883268dcabf27e3e99d2c70da6df5fc1dd5914a25ff8"
+    },
+    {
+      "path": "points64-bad-count.bin",
+      "bytes": 801,
+      "sha256": "a113f11ff344a904100fbc7b85c23c7aef156592d22afbde2baeded75968a774"
+    },
+    {
+      "path": "points64-bad-marker.bin",
+      "bytes": 801,
+      "sha256": "693492f87f0ddaed1559f9db419d44da5ea93ca2b056bc1e48d13cc83f5f175c"
+    },
+    {
+      "path": "points64-boundaries.bin",
+      "bytes": 105,
+      "sha256": "b0b9eb2784e3e7d110df9d599ad39056e29a7410c8a4f3a5797951a7adaa0766"
+    },
+    {
+      "path": "points64-boundaries.out",
+      "bytes": 105,
+      "sha256": "bd5fdf0b440ccc06df9d81fe3f84e0f37aaf75752ec229b141c9e8b354745aab"
+    },
+    {
+      "path": "points64-empty.bin",
+      "bytes": 9,
+      "sha256": "d2d1857128b5e3e3d7b09da13162bb4c4334518e7cae3fa38893fb969fb0993b"
+    },
+    {
+      "path": "points64-empty.out",
+      "bytes": 9,
+      "sha256": "490da903a7b3ac67915d0539034c7fab770fd7ac6cf29a1faf15dd62b23c1e14"
+    },
+    {
+      "path": "points64-extra.bin",
+      "bytes": 802,
+      "sha256": "1abf83a2b198190df4582402b3cc6fb0926064ee978b93affce3d820a701d02f"
+    },
+    {
+      "path": "points64-large.bin",
+      "bytes": 24609,
+      "sha256": "2d865b1488a98fa14c1c5f44a2e36f032fbb7c46e8b6f66260490e928369cb75"
+    },
+    {
+      "path": "points64-large.out",
+      "bytes": 24609,
+      "sha256": "56da830070b8873d6f358b8793360b5406170b89e4681cff85a1e33ff2e8b369"
+    },
+    {
+      "path": "points64-neginf-tail.bin",
+      "bytes": 801,
+      "sha256": "2f7eb9721f424b1cf0918cfbc9cfa16bc7bd5d662769836461545e38133c3c8f"
+    },
+    {
+      "path": "points64-posinf-tail.bin",
+      "bytes": 801,
+      "sha256": "bd3d5d1f9c1f7768ce9719fbc32480049ee4df33d8b85567b388f3fa66f587ca"
+    },
+    {
+      "path": "points64-qnan-tail.bin",
+      "bytes": 801,
+      "sha256": "cf9db4e04118fdf167198052ca55686f95c5381618ba7a6d769c95c425ea0dcb"
+    },
+    {
+      "path": "points64-short-header.bin",
+      "bytes": 8,
+      "sha256": "f54d6e99d5d26a90a9fa28283a6452ab854ccfcafa72d56ec0e849b976a18d9a"
+    },
+    {
+      "path": "points64-small.bin",
+      "bytes": 801,
+      "sha256": "c0f38754070c2c0094fe6e77e935655f64180fdf8f4c9a270646e158982af336"
+    },
+    {
+      "path": "points64-small.out",
+      "bytes": 801,
+      "sha256": "aa188d5889a21ad01628ac9a5cbd8c29fadc455391204131c2f0e68fb9fbec44"
+    },
+    {
+      "path": "points64-snan-tail.bin",
+      "bytes": 801,
+      "sha256": "50066c9ecc0f06eec832b216f0dfc562d10c2a5f29a87d5ace24c44273266612"
+    },
+    {
+      "path": "points64-truncated.bin",
+      "bytes": 800,
+      "sha256": "09a5ffca74453c4aa38cdc6097d75a3d16335a290fbf89680afeebbb8dae14c3"
+    },
+    {
+      "path": "points64-wrong-magic.bin",
+      "bytes": 801,
+      "sha256": "9872d5db15dc78ae9f86ffb7736e54ff36ff2f3c4f3ea9bb8ae75994f93f308b"
+    },
+    {
+      "path": "points64.portal",
+      "bytes": 664,
+      "sha256": "8f08a6ee81862bd677877d962bedb6acc3a0ea2b9aa806f53b59fe69f2ec6e98"
+    }
+  ]
+}

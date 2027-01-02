@@ -1,0 +1,13 @@
+fn main()->i64 {
+ if argc()!=2{return 1;}
+ let input:result<str>=try_read_file(arg(1));if !is_ok(input){return 3;}let data:str=value(input);
+ if len(data)<9{return 2;}
+ if !eq(slice(data,0,4),"FB64")||byte(data,8)!=167{return 2;}
+ let count:i64=value(read_u32_be(data,4));
+ if count%3!=0||len(data)!=9+count*8{return 2;}
+ let r:result<vec<f64>>=read_vector<f64>(data,9,count,true);if !is_ok(r){return 2;}
+ let out:buffer=buffer_new();buffer_append(out,"FL64");buffer_append(out,slice(data,4,9));
+ let n:result<i64>=buffer_write_vector<f64>(out,value(r),false);
+ if !is_ok(n)||value(n)!=count*8{return 4;}
+ if !is_ok(buffer_stdout_write(out)){return 4;}return 0;
+}

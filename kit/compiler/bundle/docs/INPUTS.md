@@ -72,7 +72,21 @@ Use buffer_write_vector<T>(out:buffer, src:vec<T>, big_endian:bool) -> result<i6
     if !is_ok(samples){return 1;}
     let written:result<i64>=buffer_write_vector<i16>(output,value(samples),true);
 
-Native decoding uses unaligned-safe loads into declared typed local values, then typed stores. Same-endian output can copy a contiguous native span into byte storage. Opposite-endian values use checked wire conversion, with a portable per-byte fallback; records, float values, shared mutation, named worker/live-policy permissions and native FFI are not widened. No native-layout record dump, new host, ABI or universal speed claim. Existing scalar wire calls are unchanged.
+Native decoding uses unaligned-safe loads into declared typed local values, then typed stores. Same-endian output can copy a contiguous native span into byte storage. Opposite-endian values use checked wire conversion, with a portable per-byte fallback; records, shared mutation, named worker/live-policy permissions and native FFI are not widened. No native-layout record dump, new host, ABI or universal speed claim. Existing scalar wire calls are unchanged.
+
+## Decode and append finite IEEE floating vectors
+
+The same two checked vector operations accept `f32` and `f64` in addition to the eight integer widths. Both IEEE binary32 and binary64 use explicit byte order and arbitrary byte alignment, not native record images. The reader accepts all finite bit patterns, including positive and negative zero and subnormal values. Exponent patterns for infinities and any NaN, including signaling NaNs, return `nonfinite f32 wire value` or `nonfinite f64 wire value` before allocating the result vector. The complete byte range and representational allocation bounds are checked first. No partial result is returned.
+
+```portal
+let samples:result<vec<f32>>=read_vector<f32>(input,13,count,false);
+if !is_ok(samples){return 1;}
+let written:result<i64>=buffer_write_vector<f32>(output,value(samples),true);
+```
+
+The writer preflights representation/capacity and all finite values before reserving or modifying the destination. It returns the appended byte count, preserves earlier owned snapshots and accepts an empty vector with zero bytes. Failure leaves output bytes, length and capacity unchanged; prior argument effects are not rolled back. Existing fatal allocation exhaustion, vector ownership, worker/policy boundaries and FFI rules are unchanged. The floating values are copied as finite IEEE bit patterns through declared local values, not floating arithmetic or unaligned typed reads.
+
+Use the scalar `read_f32_le/be`, `read_f64_le/be` and `buffer_write_f32/f64` operations when handling individual fields. The bulk operation is a simpler batch contract, not an unconditional speed claim for every file or driver.
 
 ## Append a positional read to a reusable buffer
 

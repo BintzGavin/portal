@@ -1,9 +1,10 @@
 """Explicit fixed-width integer wire vectors, not C record memory images."""
+import wire_float_vectors
 OPS=('read_vector','buffer_write_vector')
-WIDTHS=('i8','u8','i16','u16','i32','u32','i64','u64')
+WIDTHS=('i8','u8','i16','u16','i32','u32','i64','u64','f32','f64')
 
 def lower(em,op,t,args,types,Error):
-    if t not in WIDTHS:raise Error(op+'<T> requires an explicit fixed-width integer type')
+    if t not in WIDTHS:raise Error(op+'<T> requires an explicit fixed-width integer or finite floating type')
     if getattr(em,'policy_module',False):raise Error(op+' unavailable in live policy')
     vec='vec<'+t+'>'
     params,rt=(['str','i64','i64','bool'],'result<'+vec+'>') if op=='read_vector' else (['buffer',vec,'bool'],'result<i64>')
@@ -86,9 +87,13 @@ def generate(em,types):
     if not ops:return []
     c=['_Static_assert(CHAR_BIT==8,"binary vector requires 8-bit bytes");']
     if any(op=='buffer_write_vector' for op,_ in ops):c.append(SPACE)
+    if any(op=='buffer_write_vector' and t in ('f32','f64') for op,t in ops):c.append(wire_float_vectors.PREFLIGHT)
     for op,t in ops:
         ct=types[t];bits=int(t[1:]);n=bits//8;u='uint'+str(bits)+'_t'
         c.append(f'_Static_assert(sizeof({ct})=={n},"binary vector width");')
         rt=types['result<vec<'+t+'>>' if op=='read_vector' else 'result<i64>']
-        c.append((read if op=='read_vector' else write)(t,ct,rt,n,bits,u))
+        if t in ('f32','f64'):
+            c.append(wire_float_vectors.STATIC[t])
+            c.append((wire_float_vectors.read if op=='read_vector' else wire_float_vectors.write)(t,ct,rt,n,bits,u,NATIVE))
+        else:c.append((read if op=='read_vector' else write)(t,ct,rt,n,bits,u))
     return c

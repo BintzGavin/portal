@@ -1,0 +1,40 @@
+fn fresh()->result<vec<f64>>{
+ arena{
+  let b:buffer=buffer_new();
+  let n:i64=value(buffer_write_u64(b,0x8000000000000000u64,8,false));
+  return read_vector<f64>(buffer_take(b),0,1,false);
+ }
+}
+fn main()->i64{
+ let a:vec<u64>=vec_new<u64>();
+ push(a,0u64);push(a,0x80000000u64);push(a,1u64);push(a,0x80000001u64);push(a,0x7f7fffffu64);push(a,0xff7fffffu64);
+ let b:buffer=buffer_new();buffer_byte(b,42);
+ let expected:buffer=buffer_new();buffer_byte(expected,17);
+ for i in range(0,length(a)){let z:i64=value(buffer_write_u64(b,get(a,i),4,false));let e:i64=value(buffer_write_u64(expected,get(a,i),4,true));}
+ let s:str=buffer_value(b);
+ let r:result<vec<f32>>=read_vector<f32>(s,1,6,false);
+ if !is_ok(r)||length(value(r))!=6{return 1;}
+ let out:buffer=buffer_new();buffer_byte(out,17);
+ if value(buffer_write_vector<f32>(out,value(r),true))!=24||!eq(buffer_value(out),buffer_value(expected)){return 2;}
+ let reverse:result<vec<f32>>=read_vector<f32>(buffer_value(out),1,6,true);
+ let round:buffer=buffer_new();buffer_byte(round,42);
+ if value(buffer_write_vector<f32>(round,value(reverse),false))!=24||!eq(buffer_value(round),s){return 3;}
+ let nan:i64=value(buffer_write_u64(b,0x7fc00000u64,4,false));
+ let bad:result<vec<f32>>=read_vector<f32>(buffer_value(b),1,7,false);
+ if is_ok(bad)||!eq(error(bad),"nonfinite f32 wire value"){return 4;}
+ if is_ok(read_vector<f32>(s,1,7,false))||is_ok(read_vector<f32>(s,-1,1,false)){return 5;}
+ let empty:result<vec<f32>>=read_vector<f32>(s,len(s),0,true);
+ if !is_ok(empty)||length(value(empty))!=0||value(buffer_write_vector<f32>(out,value(empty),false))!=0{return 6;}
+ let c:vec<u64>=vec_new<u64>();push(c,0u64);push(c,0x8000000000000000u64);push(c,1u64);push(c,0x8000000000000001u64);push(c,0x7fefffffffffffffu64);push(c,0xffefffffffffffffu64);
+ let f:buffer=buffer_new();buffer_byte(f,99);let fe:buffer=buffer_new();
+ for i in range(0,length(c)){let n:i64=value(buffer_write_u64(f,get(c,i),8,true));let e:i64=value(buffer_write_u64(fe,get(c,i),8,false));}
+ let fr:result<vec<f64>>=read_vector<f64>(buffer_value(f),1,6,true);
+ let fo:buffer=buffer_new();
+ if !is_ok(fr)||value(buffer_write_vector<f64>(fo,value(fr),false))!=48||!eq(buffer_value(fo),buffer_value(fe)){return 7;}
+ let inf:i64=value(buffer_write_u64(f,0x7ff0000000000000u64,8,true));
+ let fb:result<vec<f64>>=read_vector<f64>(buffer_value(f),1,7,true);
+ if is_ok(fb)||!eq(error(fb),"nonfinite f64 wire value"){return 8;}
+ let own:result<vec<f64>>=fresh();let ownb:buffer=buffer_new();
+ if !is_ok(own)||value(buffer_write_vector<f64>(ownb,value(own),false))!=8||byte(buffer_value(ownb),7)!=128{return 9;}
+ print("OK");return 0;
+}

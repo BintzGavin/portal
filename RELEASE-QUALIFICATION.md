@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.100.** [Qualification](qa/release-qualification-rc100.json) and [native integer wire-vector evidence](qa/wire-vectors/EVIDENCE.md) cover checked fixed-width integer reads and buffer append in explicit endian. Source bundle manifest SHA-256: 6f941f6dfc74add7c64d4dee2941902be492f58c63b0da309cf586931f8d395c.
+**Current recorded release: 1.22.0-rc.101.** [Qualification](qa/release-qualification-rc101.json) and [finite floating wire-vector evidence](qa/float-wire-vectors/EVIDENCE.md) cover checked finite f32/f64 bulk reads and buffer append in explicit endian. Source bundle manifest SHA-256: 404bf622acd154c604f166f9ed70f694d9324c4fe08a30319955d241280db0d1.
 <!-- END CURRENT RELEASE PROOF -->
+
+Finite signed zeros/subnormal bit patterns and nonfinite rejection before result allocation or buffer reserve passed native and portable GCC/Clang controls. Actual complete held-out application timings against RC100 scalar were mixed (large GCC f64 and Clang f32 improved, large Clang f64 and small GCC f32 slowed); selected A avoids staged invalid allocations. Extracted managed source/GCC and image/Clang upgrade, rollback and reselection, inherited scalar/integer emitted-C parity, independent and public synthetic contracts, incremental edit/restore and negative worker/type controls passed. Two deterministic unsigned source archives matched SHA-256 6f9bfb98c9dd5a3233e2d37c6343783cdfa1035f3230e67c9f1141f86c8d8bda. No universal speed, new host or ABI claim.
+
+### Previous RC100 qualification
+
+**Previous recorded release: 1.22.0-rc.100.** [Qualification](qa/release-qualification-rc100.json) and [native integer wire-vector evidence](qa/wire-vectors/EVIDENCE.md) cover checked fixed-width integer reads and buffer append in explicit endian. Source bundle manifest SHA-256: 6f941f6dfc74add7c64d4dee2941902be492f58c63b0da309cf586931f8d395c.
 
 Native whole application CPU improved on large signed sample strips 2.65x GCC / 2.82x Clang and large event IDs 1.65x / 1.11x; small event-ID inputs slowed. Same-endian 32 MiB decode approached allocation-matched copy on this host. A competing restrict hint was rejected on mixed/regressed measurements. Native all-width/portable/ownership/refusal/guard/incremental controls and extracted managed source/GCC and image/Clang upgrade, rollback and reselection passed. Two deterministic unsigned source archives matched SHA-256 962cef639a964fdb491de618b0dc95b0b549d0b5993aafc6ee9484d65a105127. No universal speed or new host claim.
 
