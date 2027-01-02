@@ -1,4 +1,4 @@
-# Portal · 1.22.0-rc.98
+# Portal · 1.22.0-rc.99
 
 Portal source release candidate for Linux GNU, with native programs, reusable packages, a local offline installer and source inspection tools. Original project source is licensed under Apache-2.0. [Unicode data notices](compiler/bundle/docs/NOTICES.md) accompany separately licensed tables. The documented support matrix records tested environments; this source candidate is unsigned.
 
@@ -11,6 +11,8 @@ Use a trusted copy with a separately verified digest. Start in this extracted di
     P="$HOME_DIR/current/bin/portal"
     "$P" --version --json
     "$P" support --cc gcc
+
+For an installed Clang or other explicitly selected trusted C driver, use the same health gate with --cc DRIVER, for example: python3 -B install.py "$HOME_DIR" --doctor --cc clang. This does not change the SDK slot identity or subsequent compiler defaults.
 
 The managed installer chooses a locally precompiled compiler image when compatible. Use `--source-only` for a smaller installation, or `--precompile` to require the image. See [compiler startup](compiler/bundle/docs/FRONTEND.md) for the measured tradeoff and profile behavior.
 

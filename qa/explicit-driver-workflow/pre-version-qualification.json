@@ -1,0 +1,150 @@
+{
+  "scope": "Pinned actual Linux GNU Clang, no GCC driver on controlled PATH; existing host GCC libraries/headers may be used. No new platform or ABI claim. Existing default GCC check result receipts and PCH options retained.",
+  "controls": [
+    {
+      "case": "source-install-doctor",
+      "native_build_calls": 2,
+      "slot": "a4ba4a6372f51bfa3d0ae158972ddb8fefe0c85773bc9ba2c635347c8bb2dab9",
+      "gcc_on_path": false
+    },
+    {
+      "case": "image-upgrade-doctor",
+      "native_build_calls": 2,
+      "slot": "e601edcd6c64c5b450f159f0b525ce4ab3f121b17b0ac64a0a8f8c6057ba319f"
+    },
+    {
+      "case": "failed-selection-preserves-active-and-successful-reselection",
+      "failed_driver_calls": 1,
+      "slot": "a4ba4a6372f51bfa3d0ae158972ddb8fefe0c85773bc9ba2c635347c8bb2dab9"
+    },
+    {
+      "case": "actual-explicit-support-probe",
+      "driver": {
+        "family": "clang",
+        "target": "x86_64-pc-linux-gnu",
+        "version": "19.1.7"
+      },
+      "inventory": "pass",
+      "doctor": "pass"
+    },
+    {
+      "case": "held-catalog",
+      "cases": 12,
+      "binary_sha256": "98bed57c8ad6fb0e8dafc14eaa27208cd444baf7498d4b52d0ab1652c6334140"
+    },
+    {
+      "case": "held-worker",
+      "cases": 3,
+      "binary_sha256": "f300b12e6ce8eca30809a1f9303df940ca84e5255369714c6c6696fd1e7b6b19"
+    },
+    {
+      "case": "clang-native-debug-fault-stack",
+      "status": "runtime_failed",
+      "frames": [
+        {
+          "file": "fault.portal",
+          "line": 4,
+          "native_symbol": "f_main"
+        }
+      ],
+      "driver_build_calls": 1
+    },
+    {
+      "case": "default-gcc-native-debug-parity",
+      "frames": [
+        [
+          "fault.portal",
+          4,
+          "f_main"
+        ]
+      ]
+    },
+    {
+      "case": "explicit-clang-fresh-session",
+      "target": "x86_64-pc-linux-gnu",
+      "native_syntax_calls_per_request": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "ordinary_typed_graph_assist": true,
+      "emit_c_parity": true,
+      "edit_recovery": true,
+      "driver_mutation_refusal": true
+    },
+    {
+      "case": "explicit-driver-rejects-gcc-only-header-options",
+      "count": 2
+    },
+    {
+      "case": "legacy-default-gcc-dependency-receipt",
+      "modes": [
+        {
+          "exit": 0,
+          "cache": "miss",
+          "cached": true
+        },
+        {
+          "exit": 0,
+          "cache": "hit"
+        },
+        {
+          "exit": 1,
+          "cache": "miss"
+        },
+        {
+          "exit": 0,
+          "cache": "hit"
+        }
+      ],
+      "runtime_headers": {}
+    },
+    {
+      "case": "legacy-default-gcc---native-runtime-check",
+      "modes": [
+        {
+          "exit": 0,
+          "cache": "miss",
+          "cached": true,
+          "native_runtime_header": null
+        },
+        {
+          "exit": 0,
+          "cache": "hit"
+        },
+        {
+          "exit": 1,
+          "cache": "miss"
+        },
+        {
+          "exit": 0,
+          "cache": "hit"
+        }
+      ],
+      "runtime_headers": {
+        "native_runtime_headers": {
+          "runtime.h": 0,
+          "runtime_base.h": 0
+        }
+      }
+    },
+    {
+      "case": "legacy-default-gcc---precompile-runtime",
+      "modes": [
+        {
+          "exit": 0
+        }
+      ],
+      "runtime_headers": {
+        "runtime_header_bytes": 10698740
+      }
+    }
+  ]
+}

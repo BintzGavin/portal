@@ -45,6 +45,14 @@ The session privately prepares the two canonical native runtime headers once wit
 
 The private artifacts are session-scoped; no PCH binaries are shipped or shared. Use a trusted local compiler and source tree. This opt-in path focuses on changed-source feedback, not application execution performance.
 
+## Explicit trusted C driver in a retained check session
+
+Start portal check-session --workspace ROOT --cc DRIVER to keep the compiler implementation loaded while running a fresh native syntax check on each check request, using the selected driver. Requests may use ordinary mode, callables or graph-v1 edition; assist uses the same native driver and emit-c remains a source-only operation. The ready reply adds driver, target and check_policy: fresh-native. Check responses report cache: bypass; repeated source still invokes the actual driver. No GCC dependency receipt or precompiled native runtime header is claimed for explicit-driver sessions. Omit --cc to use the existing GCC default receipt and runtime-header options; combining those options with explicit --cc is refused.
+
+The explicit driver is resolved at session startup. A changed loaded SDK implementation or directly selected executable requires restarting the session. Trusted wrapper behavior and transitive native dependencies remain the responsibility of the local toolchain owner. Stable trusted source inputs and the existing platform scope still apply.
+
+For native runtime diagnosis, use portal diagnose --cc DRIVER SOURCE -- [args]. It builds the actual debug executable with the same explicit driver and resolves native stack locations with GNU addr2line. Portal assist --cc DRIVER already selects the native syntax driver. Omit --cc to retain default GCC. No new host or ABI is implied.
+
 ## Authored module call arity
 
 When a shared ordinary function changes its parameter count, the direct compiler check or build reports the authored module alias or local function name at the actual callee token, with expected and actual argument counts. After the existing semantic checker refuses that first direct call, it may list up to 32 further distinct authored direct calls to already resolved, checked ordinary signatures whose argument counts also disagree. It does not attempt type recovery or report all semantic errors. Resolve failed declarations and other compiler errors normally, then check again. Successful generated C and native behavior are unchanged; failed builds do not replace the previous executable. Structured Assist retains its primary diagnostic metadata.

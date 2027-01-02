@@ -1,0 +1,49 @@
+{
+  "release": "1.22.0-rc.99",
+  "baseline": "6b89887e23d7196f817426301d9936753e7d6d17",
+  "source_manifest_sha256": "c1112e5f59b7e38acceac8f44745980ce4a15c9673e181bc4f04aee6b8df4696",
+  "kit_manifest_sha256": "c51844a194180a44c9da7d89c548dcdf81f82d7bf9733a12913140a729ba7a16",
+  "unsigned_source_archive_sha256": "e36a6ebcc68a5b3e036213fef7c520c4896aa9105b88603481a9bba22e605a5c",
+  "scope": "Explicit trusted C driver selection for managed install/selection health checks, native debugging and fresh retained compiler checks. Default GCC behavior unchanged; no new platform or ABI.",
+  "qualification": {
+    "actual_extracted_kit_controls": 13,
+    "held_catalog_native_cases": 12,
+    "held_worker_native_cases": 3,
+    "clang_actual_native_syntax_calls_per_request": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "managed_health_checks_and_selection": "pass",
+    "default_gcc_source_image_upgrade_rollback_reselection": "pass",
+    "native_debug_stack": "actual authored f_main line4; runtime failure correctly exits1",
+    "default_gcc_dependency_receipt": "miss, hit, refusal/miss, hit",
+    "gcc_runtime_header_profile": {
+      "runtime.h": 0,
+      "runtime_base.h": 0
+    },
+    "gcc_verified_native_header_observations": 0,
+    "gcc_compact_assist_header_bytes": 10698743,
+    "deterministic_unsigned_source_archive": "all five files reproduced and verified"
+  },
+  "limitations": [
+    "Pinned Clang19.1.7 Linux x86-64 GNU, GCC driver absent on controlled PATH only; host GCC libraries/headers still present.",
+    "Explicit-driver retained requests always fresh; no GCC receipt/PCH claim.",
+    "No new OS, ABI or universal performance claim."
+  ],
+  "evidence_sha256": {
+    "explicit-driver-workflow/EVIDENCE.md": "77891dea26ebf7d47ff3e96847b8854fa377d61a2a0b834b8925a75d055964c9",
+    "explicit-driver-workflow/default-gcc-lifecycle.json": "355f6b40a718f87632eb6b56f443d88b0889676f0dc37a16f7d1d0a0c48db3ca",
+    "explicit-driver-workflow/default-lifecycle.py": "2f62f1d1aa15682feac5558081ce5f78c5ae50d7aef5c808b4f1d89724cd9d6e",
+    "explicit-driver-workflow/explicit-driver-qualification.json": "981cc0adcc50b7cd3211ebdddfa02b0786dcabbadd3f2cc196e51427beebd461",
+    "explicit-driver-workflow/pre-version-qualification.json": "1387b345a85193259d2a59fecfad0b129df0176cd8157e8769a288fb2a5cbf3b",
+    "explicit-driver-workflow/qualify.py": "022710fc7ee83ab15e721bb6b2bdfbf10f982590067d64c00c4857c40c06a51f"
+  }
+}

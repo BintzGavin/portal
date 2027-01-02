@@ -109,6 +109,29 @@ class Epoch:
             all(os.environ.get(k)==v for k,v in self.env.items()))
         except (OSError,TypeError):return False
 
+class FreshEpoch:
+    """Explicit trusted native driver. Every check actually invokes it.
+
+    Unlike the legacy GCC-only result receipt, no driver-dependency proof
+    is reused. Guard the loaded SDK implementation and selected executable
+    across requests; do not assume a wrapper's transitive toolchain identity.
+    """
+    def __init__(self,core,frontend,driver):
+        self.core=core;self.frontend=frontend
+        self.driver=pathlib.Path(driver)
+        self.resolved=self.driver.resolve(strict=True)
+        self.driver_guard=FINGERPRINTS.record(self.driver)
+        self.python=pathlib.Path(sys.executable).resolve(strict=True)
+        self.python_guard=FINGERPRINTS.record(self.python)
+        self.sdk=Epoch.sdk_hash(self)
+        self.target=subprocess.check_output([str(self.driver),'-dumpmachine'],text=True).strip()
+    def stable(self):
+        try:return (Epoch.sdk_hash(self)==self.sdk and
+            self.driver.resolve(strict=True)==self.resolved and
+            FINGERPRINTS.record(self.driver)==self.driver_guard and
+            FINGERPRINTS.record(self.python)==self.python_guard)
+        except (OSError,TypeError,ValueError,RuntimeError):return False
+
 def dependencies(depfile,generated):
     # GCC -MT supplies a fixed target; parse a restricted, unambiguous subset
     # of Make prerequisite quoting. Never ask Make to interpret the receipt.

@@ -8,6 +8,7 @@ def stream(b):return {'text':decode(b),'bytes':len(b),'base64':base64.b64encode(
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--callables',action='store_true');p.add_argument('--source-root',type=pathlib.Path)
+ p.add_argument('--cc',help='explicit trusted C driver for the native debug build (default gcc)')
  p.add_argument('--timeout-ms',type=int,default=10000);p.add_argument('--stdin',type=pathlib.Path)
  p.add_argument('source',type=pathlib.Path);p.add_argument('args',nargs=argparse.REMAINDER);a=p.parse_args()
  source=a.source.resolve();root=a.source_root.resolve() if a.source_root else source.parent
@@ -19,11 +20,13 @@ def main():
  if a.stdin:
   with a.stdin.open('rb') as f:stdin=f.read(pp.CASE_LIMIT+1)
   if len(stdin)>pp.CASE_LIMIT:p.error('stdin exceeds 1 MiB')
+ cc=portal_workspace.select_cc(a.cc)
  tool=shutil.which('addr2line')
  if not tool:p.error('GNU addr2line is required')
  with tempfile.TemporaryDirectory(prefix='portal-diagnose-') as tmp:
   exe=pathlib.Path(tmp)/'debug'
   cmd=[sys.executable,'-B',str(pp.ROOT/'portal.py'),*(['--callables'] if a.callables else []),'build',str(source),'--source-root',str(root),'--debug','-o',str(exe)]
+  if cc is not None:cmd+=['--cc',cc]
   build=subprocess.run(cmd,cwd=root,capture_output=True,timeout=120)
   if build.returncode:
    print(json.dumps({'status':'compile_failed','exit':build.returncode,'stdout':stream(build.stdout),'stderr':stream(build.stderr)},indent=2));return 1

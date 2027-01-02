@@ -1,18 +1,30 @@
 import portal_layout as layout_names
-import argparse,json,os,pathlib,selectors,sys,time,traceback
+import argparse,json,os,pathlib,selectors,shutil,subprocess,sys,time,traceback
 def cli(argv=None):
     p=argparse.ArgumentParser()
     p.add_argument('--core',type=pathlib.Path,required=True)
     p.add_argument('--frontend',type=pathlib.Path,required=True)
     p.add_argument('--workspace',type=pathlib.Path,required=True)
+    p.add_argument('--cc',help='explicit trusted C driver; fresh native checks, no GCC receipt/PCH reuse')
     p.add_argument('--precompile-runtime',action='store_true',help='prepare a private GCC runtime header for compact assist')
     p.add_argument('--native-runtime-check',action='store_true',help='verified retained native runtime headers for local changed checks; supports graph-v1 requests')
     a=p.parse_args(argv);core=a.core.resolve();frontend=a.frontend.resolve();workspace=a.workspace.resolve()
+    explicit=a.cc is not None
+    if explicit and (a.precompile_runtime or a.native_runtime_check):p.error('explicit --cc uses fresh checks; omit --cc for the GCC-only runtime header options')
+    if explicit:
+        cc=shutil.which(a.cc)
+        if not cc:p.error('C driver not found or not executable: '+a.cc)
+        cc=os.path.abspath(cc)
+    else:cc='gcc'
     if not hasattr(os,'fork'):raise SystemExit('fork session requires POSIX')
     sys.path[:0]=[str(frontend),str(core)]
     import portal_compiler,portal,portal_callable
-    from portal_check_cache import Graphs,Epoch,Cache,canonical,digest,dependencies
-    graphs=Graphs(portal_compiler.scan);epoch=Epoch(core,frontend);cache=Cache()
+    from portal_check_cache import Graphs,Epoch,FreshEpoch,Cache,canonical,digest,dependencies
+    graphs=None if explicit else Graphs(portal_compiler.scan);cache=None if explicit else Cache()
+    if explicit:
+        try:epoch=FreshEpoch(core,frontend,cc)
+        except (OSError,ValueError,subprocess.SubprocessError) as exc:p.error(str(exc))
+    else:epoch=Epoch(core,frontend)
     if pathlib.Path(portal_compiler.__file__).parent.resolve()!=core or pathlib.Path(portal.__file__).parent.resolve()!=frontend:raise SystemExit('compiler mismatch')
     header=None;native_headers={}
     if a.precompile_runtime or a.native_runtime_check:
@@ -26,7 +38,7 @@ def cli(argv=None):
         mode=q.get('mode','check')
         fields={'id','source','root','callables','mode'}
         if mode=='assist':fields.update(('limit','edition','compact'))
-        if a.native_runtime_check and mode=='check':fields.add('edition')
+        if (explicit or a.native_runtime_check) and mode=='check':fields.add('edition')
         if set(q)-fields:raise ValueError('unexpected request fields')
         if mode not in ('check','emit-c','assist'):raise ValueError('only check, emit-c or assist allowed')
         if not isinstance(q.get('callables',False),bool):raise ValueError('callables is boolean')
@@ -47,13 +59,13 @@ def cli(argv=None):
             options=['--edition','graph-v1'] if 'edition' in q else ['--callables'] if q.get('callables') else []
             compact=q.get('compact',False)
             if type(compact) is not bool:raise ValueError('compact is boolean')
-            result=run(src,root,options,limit,compact=compact,header=header if compact else None)
+            result=run(src,root,options,limit,cc=cc,compact=compact,header=header if compact else None)
             if not epoch.stable():raise RuntimeError('compiler/toolchain changed; restart check session')
             if compact:return dict(exit=int(not result['ok']),id=q.get('id'),assist=result)
             return dict(exit=int(not result['ok']),id=q.get('id'),cache='bypass',assist=result,
                         elapsed_ms=(time.perf_counter_ns()-turn_start)/1e6)
         key=None;reader=None
-        if mode=='check':
+        if mode=='check' and not explicit:
             try:
                 graph,reader=graphs.snapshot(src,root)
                 fields=[epoch.key,str(src),str(root),q.get('callables',False),mode,graph]
@@ -87,7 +99,8 @@ def cli(argv=None):
                         captured['native_runtime_header']=selected.header_name if selected.last_used else None
                         return result
                 observer=RuntimeObserver() if native_headers and key is not None else receipt if key is not None else None
-                try:portal.cli(options+[mode,str(src),'--source-root',str(root)],read_source=reader,check_dependencies=observer)
+                args=options+[mode,str(src),'--source-root',str(root)]+(['--cc',cc] if explicit else [])
+                try:portal.cli(args,read_source=reader,check_dependencies=observer)
                 except SystemExit as exc:status=int(exc.code or 0)
                 except Exception:traceback.print_exc();status=1
                 sys.stdout.flush();sys.stderr.flush()
@@ -105,6 +118,7 @@ def cli(argv=None):
                     if buf:data[key_fd.data].append(buf)
                     else:selector.unregister(key_fd.fd);os.close(key_fd.fd)
         _,status=os.waitpid(pid,0)
+        if explicit and not epoch.stable():raise RuntimeError('compiler/toolchain changed; restart check session')
         dep_bytes=b''.join(data.pop('deps'))
         response={k:b''.join(v).decode('utf8','replace') for k,v in data.items()}
         response.update(exit=os.waitstatus_to_exitcode(status),id=q.get('id'),child=pid,elapsed_ms=(time.perf_counter_ns()-start)/1e6,cache='bypass' if key is None else 'miss')
@@ -121,6 +135,7 @@ def cli(argv=None):
             except (portal_compiler.Error,OSError,ValueError,TypeError,KeyError,RecursionError):response['cached']=False
         return response
     ready={'ready':True,'pid':os.getpid()}
+    if explicit:ready.update(driver=cc,target=epoch.target,check_policy='fresh-native')
     if header is not None:ready['runtime_header_bytes']=header.artifact.stat().st_size if header.enabled else 0
     if native_headers:ready['native_runtime_headers']={name:h.artifact.stat().st_size if h.enabled else 0 for name,h in native_headers.items()}
     send(ready)

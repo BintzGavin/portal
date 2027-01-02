@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.98.** [Qualification](qa/release-qualification-rc98.json) and [ordinary project startup evidence](qa/ordinary-project-startup/EVIDENCE.md) cover the standard Linux launch and per-invocation compiler implementation architecture. Source bundle manifest SHA-256: `38ea22457321fc63931ef9c3738858c44ca8e92a983d4be41bc4e53980fe7a6b`.
+**Current recorded release: 1.22.0-rc.99.** [Qualification](qa/release-qualification-rc99.json) and [explicit driver workflow evidence](qa/explicit-driver-workflow/EVIDENCE.md) cover the managed native health checks, native diagnostics and fresh retained check sessions. Source bundle manifest SHA-256: c1112e5f59b7e38acceac8f44745980ce4a15c9673e181bc4f04aee6b8df4696.
 <!-- END CURRENT RELEASE PROOF -->
+
+Actual pinned Clang19.1.7 on a controlled PATH without a GCC driver passed managed source/image health checks, failed-selection preservation, native held applications and an authored runtime fault stack. Every retained successful native check invoked the selected driver. Default GCC exact receipts and observed header behavior matched the parent; default GCC managed source/image upgrade, rollback and reselection passed. Two deterministic unsigned source archives matched SHA-256 e36a6ebcc68a5b3e036213fef7c520c4896aa9105b88603481a9bba22e605a5c. No claim of a GCC-free host, new OS/ABI, GCC PCH reuse by explicit drivers or universal speed.
+
+### Previous RC98 qualification
+
+**Previous recorded release: 1.22.0-rc.98.** [Qualification](qa/release-qualification-rc98.json) and [ordinary project startup evidence](qa/ordinary-project-startup/EVIDENCE.md) cover the standard Linux launch and per-invocation compiler implementation architecture. Source bundle manifest SHA-256: `38ea22457321fc63931ef9c3738858c44ca8e92a983d4be41bc4e53980fe7a6b`.
 
 Actual managed source/GCC and image/Clang upgrade, rollback and reselection, held outputs and binaries, semantic edit/restore, nine native syntax and target probes, and negative root controls passed. Three paired installed warehouse check trials improved CPU 2.21× source/GCC and 1.92× image/Clang; pre-loss historical observations are separately labeled. No persistent cache, blanket speed or process-tree memory claim. Two deterministic source archives matched SHA-256 `4354a81787e95c1b1dcfdb2900bb851fac0947e9a3634d42e6660aeb51c009db`.
 

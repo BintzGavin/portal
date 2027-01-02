@@ -946,5 +946,92 @@
       }
     },
     "scope": "Default ordinary Linux workspace dispatch avoids redundant interpreter launches; ordinary check/test isolated compiler implementation fork only, no project or output cache. Existing native syntax checks and separate root compiler state retained."
+  },
+  "rc99_explicit_native_driver_workflow": {
+    "baseline": "6b89887e23d7196f817426301d9936753e7d6d17",
+    "base_sdk_manifest_sha256": "38ea22457321fc63931ef9c3738858c44ca8e92a983d4be41bc4e53980fe7a6b",
+    "qualified_pre_version_sdk_manifest_sha256": "a4ba4a6372f51bfa3d0ae158972ddb8fefe0c85773bc9ba2c635347c8bb2dab9",
+    "qualified_pre_version_kit_manifest_sha256": "be0162614239829a3990928eecd1aa36737104492c24115549832049be3644ec",
+    "qualified_pre_version_sha256": {
+      "install.py": "28e01b6a7cbcc4ce5df1904f206ca1e9f3ab4d9bc129bf1ac2765842fe3ab285",
+      "compiler/bundle/lib/portal_diagnose.py": "93119a146549c9676d9ecc68d4866687a34d16de0ca4eb4c911182ade81d1bc9",
+      "compiler/bundle/lib/portal_check_cache.py": "0cada4030db060a9c1677a9caf33a2493f67772ba73104338f9e6b6ccbab7011",
+      "compiler/bundle/lib/portal-check-cached.py": "2ba524e02b67d6700cd83e691c28ee7589e8a3b9b2cdd1aa725f11465f2ed9a9",
+      "compiler/bundle/bin/portal": "2d335bff183944ca23f5123f89b37155a942274329e764e5d08d3c6c02d04d73",
+      "README.md": "11eb0459a115d6b0b6000fada279cae09f0ede01b8148ffc1c3f500d48266b0d",
+      "RELEASE.md": "2f85c582044a6b7251c5cec49d78fcd84fd271f1aaa7c13b10010748361ff22e",
+      "compiler/bundle/docs/PROJECT-CHECK.md": "a07a3e984999c25c370bbac7541f2170eb9ab2e42e53be1cdf23da3a6eb7f067"
+    },
+    "kit_paths": {
+      "DEPENDENCIES.json": {
+        "before": "bc19a2121b6a3a4a6153e7e0e25bba81ecc9a84b67a922c03386ab85f14701e5",
+        "after": "7575675cbc1afd31e111b3cde708b003545eb2f06b0f8af1c86c7323af5ab292"
+      },
+      "README.md": {
+        "before": "faca8a265bbfdd41750e178c2a4c48c74efa68d5ce0fd496ab8af3ce0c855136",
+        "after": "4c50e47e83596eef3109d7f5b4a6a3fcb979350c1adc3210ae3708b8ce5e3d0f"
+      },
+      "RELEASE.md": {
+        "before": "417aa6f6fc750be3b3a6b8f76a5816c94ede0b03923bb2dc24f4b71c86906b21",
+        "after": "2f85c582044a6b7251c5cec49d78fcd84fd271f1aaa7c13b10010748361ff22e"
+      },
+      "compiler/bundle/bin/portal": {
+        "before": "8e71a9b45771a6931a73a733c4ae111ff8fa7d742fc8853efab7ae5611709f80",
+        "after": "8eafee135279dbd827631fd4489cd37a6be4196f552c00bed67db012f2bfcf22"
+      },
+      "compiler/bundle/bin/portal-classic": {
+        "before": "93e0c447214cc174efbd442b96fbae0eede90c5400e2ee571e22c457d22951e3",
+        "after": "8df969ce1d589574bcc68b7adfed9fe794cbdd640e9c6b0c3dba03a7bbeea7e7"
+      },
+      "compiler/bundle/bin/portal-notices": {
+        "before": "a67f6a28960435e95d3238062eef619d944c3abb0f86d239f029b2411aa8a016",
+        "after": "e79ef73251eb73d16f0057a216dbbde4420eacf644794df2f5449b38d6e86bcc"
+      },
+      "compiler/bundle/docs/PORTAL-GETTING-STARTED.md": {
+        "before": "ef27ae6ea7158a8fab50a6fb7516131fb108d4e375e8687919dafa0e22967649",
+        "after": "7cfb2c407cff6337d2299d61ea43c66a76937e9d19cf4439727375e3cd9b1e5d"
+      },
+      "compiler/bundle/docs/PROJECT-CHECK.md": {
+        "before": "5c1a5464a42670dbb0184ce9310e91d148130b47bd57df1297781941de23c004",
+        "after": "a07a3e984999c25c370bbac7541f2170eb9ab2e42e53be1cdf23da3a6eb7f067"
+      },
+      "compiler/bundle/docs/SUPPORT.md": {
+        "before": "6c31f1ce9c893e261855dce013ca8e609afcdb95fbc1f4985ac79c1304f69d72",
+        "after": "cf19cf0bbace2f221c107e0f0d7b41e4984e763ad2e65abb26b14920712e89f7"
+      },
+      "compiler/bundle/lib/portal-check-cached.py": {
+        "before": "f670175431fada4592d254cced52e8b1b375cfc36dc14e6ff0ef6234af895c40",
+        "after": "2ba524e02b67d6700cd83e691c28ee7589e8a3b9b2cdd1aa725f11465f2ed9a9"
+      },
+      "compiler/bundle/lib/portal_check_cache.py": {
+        "before": "22b0e1be389424c26c8ba18ed288d4dd0b6461a75c69f3a9a154ab232b54fba0",
+        "after": "0cada4030db060a9c1677a9caf33a2493f67772ba73104338f9e6b6ccbab7011"
+      },
+      "compiler/bundle/lib/portal_diagnose.py": {
+        "before": "528a5f877b40f4bf477e23472a7564c5b7501332a3783c05c681c4019afb49ff",
+        "after": "93119a146549c9676d9ecc68d4866687a34d16de0ca4eb4c911182ade81d1bc9"
+      },
+      "compiler/bundle/lib/portal_lsp.py": {
+        "before": "a74fa7873df2d49a990294724ecdb23fe62cb5f81aae8592e18ab694186642cc",
+        "after": "ee2a7e78cb2eff0d05285dd7c6571769481d4407c1e27fde43a7f07ac796e7bc"
+      },
+      "compiler/bundle/support.json": {
+        "before": "5f40e75fb631fb4291f4a5944ba2fc78accc0c8813b3bfaf27c0b007768412be",
+        "after": "59de26061116d8d78062cccbee237665a249c0ddced67014c80f48c6df7fba5f"
+      },
+      "compiler/install.py": {
+        "before": "e1e19c92982696beebfeab8bb55a3979a66e2dee6b7ccf5028e2175642528576",
+        "after": "dc5ad33b852fc7423c9be1f2e10311fc995311b7a715de5bc1bed7725c01fd57"
+      },
+      "install.py": {
+        "before": "bc57398877f27cbc9af16ef2bdeccecf4874b9b210b5ee2edfed22d68fc3c42d",
+        "after": "28e01b6a7cbcc4ce5df1904f206ca1e9f3ab4d9bc129bf1ac2765842fe3ab285"
+      },
+      "release.py": {
+        "before": "99bfb3a7eb9e2279047c435db2b34f98c59e8fdc951c046c0daebf2825823173",
+        "after": "038764e42b1d0de1ea006b3586dd6671dd22ccf112b3fef0ac583638c3e483b2"
+      }
+    },
+    "scope": "Explicit trusted C driver for managed native health checks, native debugging and fresh retained compiler checks. Existing default GCC receipt/PCH and conservative fallback paths unchanged; no new OS or ABI."
   }
 }

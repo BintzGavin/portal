@@ -1,0 +1,42 @@
+[
+  {
+    "profile": "source",
+    "previous_slot": "38ea22457321fc63931ef9c3738858c44ca8e92a983d4be41bc4e53980fe7a6b",
+    "new_slot": "c1112e5f59b7e38acceac8f44745980ce4a15c9673e181bc4f04aee6b8df4696",
+    "previous_default_gcc_doctor": {
+      "python": "3.12.16",
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_default_gcc_doctor": {
+      "python": "3.12.16",
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "verified_upgrade": true,
+    "verified_rollback": true,
+    "verified_reselection": true
+  },
+  {
+    "profile": "image",
+    "previous_slot": "2e59df66b23dd7130cd583d7c304672e22ed0c72ee8bd9c8032380537f6a9c09",
+    "new_slot": "adbff07095c336a210bf327927195eed0fe7898b1546366ee2d099b5ab5ecb72",
+    "previous_default_gcc_doctor": {
+      "python": "3.12.16",
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "new_default_gcc_doctor": {
+      "python": "3.12.16",
+      "target": "x86_64-linux-gnu",
+      "ordinary_native": "passed",
+      "typed_callable_native": "passed"
+    },
+    "verified_upgrade": true,
+    "verified_rollback": true,
+    "verified_reselection": true
+  }
+]
