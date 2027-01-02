@@ -18,21 +18,24 @@ for d in ALL:
 def limits(t):
     b=int(t[1:]);return (-(1<<(b-1)),(1<<(b-1))-1) if t[0]=='i' else (0,(1<<b)-1)
 def contains_numeric(t,records,targets,seen=()):
-    # Shared traversal for bounded native scalar types; inspect nominal field
-    # trees and generic applications, not substrings of generated identifiers.
-    if t in targets:return True
-    if t in seen:return False
-    visited=(*seen,t)
-    # Frozen arrays materialize as a record containing only backing bytes.
-    # Inspect the semantic payload before that implementation record.
-    for prefix in ('__g_array_','__g_presence_'):
-        if t.startswith(prefix):return contains_numeric(t[len(prefix):],records,targets,visited)
-    if t in records:return any(contains_numeric(x,records,targets,visited) for x in records[t].values())
-    if '<' in t:
-        from portal_types import split_type_app
-        base,args=split_type_app(t)
-        return any(contains_numeric(x,records,targets,visited) for x in (base,*args))
-    return False
+    # Reachability over a nominal type DAG, not its expanded value tree.
+    # One invocation owns its visited set; records/targets are not cached.
+    visited=set(seen)
+    def walk(t):
+        if t in targets:return True
+        if t in visited:return False
+        visited.add(t)
+        # Frozen arrays materialize as a record containing only backing bytes.
+        # Inspect the semantic payload before that implementation record.
+        for prefix in ('__g_array_','__g_presence_'):
+            if t.startswith(prefix):return walk(t[len(prefix):])
+        if t in records:return any(walk(x) for x in records[t].values())
+        if '<' in t:
+            from portal_types import split_type_app
+            base,args=split_type_app(t)
+            return any(walk(x) for x in (base,*args))
+        return False
+    return walk(t)
 def has_width(t,records,seen=()):
     return contains_numeric(t,records,(*WIDTHS,'f32'),seen)
 def suffix(raw):return re.search(r'(u8|u16|u32|u64|i8|i16|i32)$',raw)

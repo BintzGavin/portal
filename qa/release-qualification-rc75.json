@@ -1,0 +1,301 @@
+{
+  "release": "1.22.0-rc.75",
+  "scope": "Invocation-local nominal containment DFS in the existing source and local image frontends on Linux x86-64. Native emission unchanged.",
+  "baseline": "fff4c550a0268afa57b1910ce5dba937f4cf9807",
+  "source_manifest_sha256": "cd563b7581d0b9632bac820eb569642111e8862a1f3dcdb2cbf5409c2c6aabd6",
+  "unsigned_source_package_sha256": "61820a656b9818b5b9974ea1c307a186ee6aedb3884f2f8fa62a4bd4f3c9dd6f",
+  "native_baseline_candidate": {
+    "builds": 86,
+    "outputs": 516,
+    "emitted_c_pairs": 24,
+    "limits": "Depth 12 baseline ordinary B Clang exited in downstream optimizer; identical C emitted. Other depth 12 Clang not repeated except A ordinary; GCC all."
+  },
+  "installed_source_image": {
+    "builds": 24,
+    "outputs": 144,
+    "emitted_c_pairs": 24,
+    "profiles": 2,
+    "drivers": 2
+  },
+  "compiler_frontend": {
+    "method": "fresh source compiler process, paired randomized order, same exact emitted C; deep schema-only not runtime workload",
+    "groups": [
+      {
+        "app": "A",
+        "depth": 4,
+        "mode": "ordinary-app",
+        "sha": "3a6766d7f20d37c06caf3e00f76787b0bd118bb853f2b69bb35ef0aae5b79791",
+        "reps": 7,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 151.207,
+            "cpu_ms": 147.081
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 164.969,
+            "cpu_ms": 158.724
+          }
+        ]
+      },
+      {
+        "app": "A",
+        "depth": 8,
+        "mode": "ordinary-app",
+        "sha": "2c28ed88f5b57c32f13ec0a668b283cb4f29ef208d352a5dc5c0b0d9d90fe250",
+        "reps": 7,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 155.82,
+            "cpu_ms": 154.536
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 138.629,
+            "cpu_ms": 137.299
+          }
+        ]
+      },
+      {
+        "app": "A",
+        "depth": 12,
+        "mode": "ordinary-app",
+        "sha": "c7d14891e3773806199fdda6a5dad9390526f622e8592068893a1974d1127ed8",
+        "reps": 7,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 202.967,
+            "cpu_ms": 198.738
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 156.824,
+            "cpu_ms": 155.675
+          }
+        ]
+      },
+      {
+        "app": "A",
+        "depth": 16,
+        "mode": "graph-schema-only",
+        "sha": "d14d343f4df05b054815d547d8fad9bfacbe46b7a3732ae60d5102cd62793edc",
+        "reps": 3,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 522.315,
+            "cpu_ms": 520.663
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 191.753,
+            "cpu_ms": 182.489
+          }
+        ]
+      },
+      {
+        "app": "A",
+        "depth": 20,
+        "mode": "graph-schema-only",
+        "sha": "bf92e0dd3352611ece06f3489b3b026eb0909512f70d5099d35e5c06a6e7f938",
+        "reps": 1,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 5250.987,
+            "cpu_ms": 5203.814
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 479.167,
+            "cpu_ms": 417.951
+          }
+        ]
+      },
+      {
+        "app": "B",
+        "depth": 4,
+        "mode": "ordinary-app",
+        "sha": "5c857babb288d376db955fa9a5d6b57b074ced50993856bb6a9fd455a70088b1",
+        "reps": 7,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 144.569,
+            "cpu_ms": 144.061
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 123.622,
+            "cpu_ms": 123.28
+          }
+        ]
+      },
+      {
+        "app": "B",
+        "depth": 8,
+        "mode": "ordinary-app",
+        "sha": "5c20726e99ca16b52ef8e4e8e6f47e19f9d74122739f2cff0f33f88c1fdc3789",
+        "reps": 7,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 151.557,
+            "cpu_ms": 151.159
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 134.58,
+            "cpu_ms": 134.187
+          }
+        ]
+      },
+      {
+        "app": "B",
+        "depth": 12,
+        "mode": "ordinary-app",
+        "sha": "c8d41860d0092f78e3c75e4fb58f80cb0a95f2fed0ee017663f73a026e8c23c6",
+        "reps": 7,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 209.791,
+            "cpu_ms": 209.443
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 169.701,
+            "cpu_ms": 169.297
+          }
+        ]
+      },
+      {
+        "app": "B",
+        "depth": 16,
+        "mode": "graph-schema-only",
+        "sha": "a81a0466dad900842c3ccad3e98930f7ae73235ba7081210ee6e20d3eb0e6a30",
+        "reps": 3,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 745.305,
+            "cpu_ms": 744.645
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 156.758,
+            "cpu_ms": 156.374
+          }
+        ]
+      },
+      {
+        "app": "B",
+        "depth": 20,
+        "mode": "graph-schema-only",
+        "sha": "5e0645ba80eaa0c172ec83d33b4a5d6f35a95db5988bb51de51be83bfc2ed037",
+        "reps": 1,
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 10108.914,
+            "cpu_ms": 10018.024
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 150.955,
+            "cpu_ms": 150.61
+          }
+        ]
+      }
+    ]
+  },
+  "native_fresh_gcc": {
+    "runs": 40,
+    "method": "fresh complete native GCC builds, unique output path, exact native output and binary equality, randomized pairs",
+    "groups": [
+      {
+        "app": "A",
+        "depth": 8,
+        "sha": "4c390dc0e5291ce7972ab0009ea76c39045846e5638e1239bfe7bfbbb15d6878",
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 260.501,
+            "cpu_ms": 260.456,
+            "binary": 14520
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 257.548,
+            "cpu_ms": 256.476,
+            "binary": 14520
+          }
+        ]
+      },
+      {
+        "app": "A",
+        "depth": 12,
+        "sha": "f9ce2762d57d1b9e4220873ecdcac79d54cdf862f75a8a8c0aac837e5870d21f",
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 372.986,
+            "cpu_ms": 371.618,
+            "binary": 14528
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 312.284,
+            "cpu_ms": 312.299,
+            "binary": 14528
+          }
+        ]
+      },
+      {
+        "app": "B",
+        "depth": 8,
+        "sha": "1a007376ceeed62bca2ded1e9b0acf920f738c93a94cda891d87c5180222613a",
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 441.748,
+            "cpu_ms": 416.979,
+            "binary": 14520
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 366.165,
+            "cpu_ms": 364.148,
+            "binary": 14520
+          }
+        ]
+      },
+      {
+        "app": "B",
+        "depth": 12,
+        "sha": "8d534fa8fd46697b2247c9bbff01857af919a960e25d125ea6cc386a1df7c69d",
+        "variants": [
+          {
+            "variant": "baseline",
+            "wall_ms": 484.458,
+            "cpu_ms": 462.519,
+            "binary": 18624
+          },
+          {
+            "variant": "candidate",
+            "wall_ms": 390.959,
+            "cpu_ms": 383.996,
+            "binary": 18624
+          }
+        ]
+      }
+    ]
+  },
+  "independent_review": "24 generated C pairs exact; independent 4,011 traversal oracle cases; 18 invalid diagnostics exact; independent additional 570,451 differential traversal controls. Artificial interpreter recursion cliff not reachable through current source parsing limits.",
+  "managed_upgrade_rollback_reselection": "passed",
+  "function_shards_gcc_source_clang_image": "passed",
+  "unsigned_source_packages_byte_identical": true
+}
