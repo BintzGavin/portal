@@ -1,0 +1,35 @@
+pub record Sample { device:u32; raw:i64; offset:i64; active:bool; }
+pub record Reading { device:u32; value:i64; alert:bool; }
+pub fn adjust(items:vec<Sample>,limit:i64)->result<vec<Reading>>{
+ arena {
+  let out:vec<Reading>=vec_new<Reading>();
+  var i:i64=0;
+  while i<length(items){
+   let x:Sample=get(items,i);
+   if x.active {
+    let v:i64=try_i64_add(x.raw,x.offset)?;
+    push(out,Reading(x.device,v,v>limit));
+   }
+   i=i+1;
+  }
+  return ok<vec<Reading>>(out);
+ }
+}
+pub fn divide(items:vec<Sample>)->result<vec<Reading>>{
+ arena {
+  let out:vec<Reading>=vec_new<Reading>();
+  var i:i64=0;
+  while i<length(items){
+   let x:Sample=get(items,i);
+   push(out,Reading(x.device,x.raw/x.offset,false));
+   i=i+1;
+  }
+  return ok<vec<Reading>>(out);
+ }
+}
+pub fn repeat(item:Reading,count:i64)->result<vec<Reading>>{
+ let out:vec<Reading>=vec_new<Reading>();
+ var i:i64=0;
+ while i<count{push(out,item);i=i+1;}
+ return ok<vec<Reading>>(out);
+}

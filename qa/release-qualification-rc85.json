@@ -1,0 +1,13 @@
+{
+  "release": "1.22.0-rc.85",
+  "baseline": "a59037b89e0e72410ef495eea50188800b83544e",
+  "scope": "Explicit ABI3 flat-record arrays via owned vectors, bounded count and capacity 8192; valid aligned nonoverlapping caller buffers; no host pointer exposure or arbitrary native imports; Linux x86-64 GNU.",
+  "source_manifest_sha256": "73c9d58b9483439dc3193f1402f27c6d8e6bac715c2444914ecd3866fa19a986",
+  "unsigned_source_archive_sha256": "0dff5f6594b7ae07ba91f8c91e97544f1200822089faaa11faede7ad79ebbb76",
+  "native_export_module_sha256": "7f85e5e61c8d2a905873af4bb927d32168411be7fe508a45e2275f5f3c1de3db",
+  "native_hosts": "Actual stock and field applications: GCC/Clang native C shared and static four-thread host and independent Python ctypes oracle, 0/1/7/19/8192 results, wrong shapes, checked errors, traps, output capacity, bounds/Boolean, actual injected allocation failure, tracked zero staging/arena allocations. Seven negative generation controls. Both final installed profiles pass.",
+  "ordinary_native": "Existing ABI1 quote and ABI2 parcel/sensor generation C/header exact independently; actual prior static and ABI2 host tests passed. Same-driver ordinary checked-total executables byte identical.",
+  "independent": "Scoped actual compiler and source GO; direct return of input vector and copy-mutated arrays, separate inputs, checked access and child arena output; no hostile native isolation claim.",
+  "installed": "Source and image doctor/inventory passed; RC84 to RC85 upgrade, rollback and reselection verified.",
+  "deterministic_packages": true
+}

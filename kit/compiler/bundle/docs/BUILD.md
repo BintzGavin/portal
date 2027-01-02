@@ -191,3 +191,41 @@ The archive can be linked into an application's own shared bridge; Python
 ctypes loads that bridge, not the archive file directly. This does not request
 a fully static libc executable. Without `--format static`, the original
 shared library output and receipt remain unchanged.
+
+
+### Export bounded record arrays with ABI 3
+
+The explicit ABI 3 manifest uses the same public root flat, fixed-width record
+declarations as ABI 2. It adds owned `vec<Record>` input arrays and checked
+`result<vec<Record>>` outputs. For example:
+
+```portal
+pub record Sample { channel:u32; value:i64; valid:bool; }
+pub fn echo(input:vec<Sample>)->result<vec<Sample>>{
+ return ok<vec<Sample>>(input);
+}
+```
+
+```json
+{"abi":3,"prefix":"samples","exports":["echo"],"records":["Sample"]}
+```
+
+The generated C function receives a `const samples_record_Sample *` input
+and its `size_t` count, then a caller-owned output array, its capacity and a
+required-count pointer. Counts and capacities are each bounded to 8,192.
+Pass valid aligned, nonoverlapping, stable caller-owned storage. Null input
+or output pointers are permitted only for zero count or capacity; the
+written pointer is required for an array result. Input Boolean bytes are 0/1.
+Portal copies records into its arena-owned vector; it never exposes foreign
+storage as a native vector. The output members are staged and copied only
+after successful runtime cleanup.
+
+Status 4 writes the required record count without changing output bytes.
+Status 1 covers a checked result exceeding the bound; status 2 rejects
+invalid argument shape, and status 3 captures a trap or staging allocation
+failure. Other failures preserve both output and written count. A size
+query runs the pure function; a retry runs it again, rather than retaining
+its result. Padding is not serialized. ABI 1 and 2 remain available with
+the previous contracts, for both shared and static output. Scalar arrays,
+nested or reference records, floating fields, callbacks and external imports
+are outside ABI 3.

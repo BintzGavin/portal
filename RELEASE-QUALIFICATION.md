@@ -3,8 +3,18 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.84.** [Native qualification](qa/release-qualification-rc84.json) and [actual static archive host tests](qa/native-static-export/run.py) cover explicit native static library output on Linux x86-64 GNU. Source bundle manifest SHA-256: `c3cbc0e40b5169181947ca179a0b58e942d8bcc14fa147ce851f5d35483d6a57`.
+**Current recorded release: 1.22.0-rc.85.** [Native qualification](qa/release-qualification-rc85.json) and [actual C/Python array host tests](qa/native-record-array-export/run.py) cover explicit bounded record-array exports on Linux x86-64 GNU. Source bundle manifest SHA-256: `73c9d58b9483439dc3193f1402f27c6d8e6bac715c2444914ecd3866fa19a986`.
 <!-- END CURRENT RELEASE PROOF -->
+
+ABI3 uses caller-owned fixed-width flat record arrays, bounded 0–8192 rows, and Portal-owned vector copies. Checked results stage member copies and publish after cleanup. More-space writes required count only; shape, app-error, trap and allocation-failure paths preserve outputs. ABI1/2 and shared/static output remain unchanged. Correctly aligned, stable, nonoverlapping trusted buffers are required; no arbitrary host pointer or sandbox guarantee.
+
+Two actual ordinary applications passed GCC and Clang C shared/static four-thread hosts and Python independent array oracles including 8192 rows. Actual tracked arena/staging cleanup preserved no live allocations after success, MORE_SPACE, checked errors, injected staging allocation failure and traps. Seven refused generation cases, prior native shared/static and ABI2 host controls, byte-exact ABI1/2 C/header and same-driver ordinary executable comparisons passed. Independent source and actual compiler review gave scoped GO.
+
+Both installed profiles and managed upgrade/rollback/reselection passed; two identical unsigned source archives SHA-256 `0dff5f6594b7ae07ba91f8c91e97544f1200822089faaa11faede7ad79ebbb76`.
+
+### Previous RC84 qualification
+
+**Previous recorded release: 1.22.0-rc.84.** [Native qualification](qa/release-qualification-rc84.json) and [actual static archive host tests](qa/native-static-export/run.py) cover explicit native static library output on Linux x86-64 GNU. Source bundle manifest SHA-256: `c3cbc0e40b5169181947ca179a0b58e942d8bcc14fa147ce851f5d35483d6a57`.
 
 `portal native export --format static` emits a conventional deterministic position-independent archive with a single compiled member, generated C and header, and receipt hashing exact source, manifest, member, artifacts and symbols. The default shared output and ABI1/ABI2 contracts remain unchanged. Use unique prefixes when linking multiple libraries; this is not a fully static libc or arbitrary-code sandbox.
 
