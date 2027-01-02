@@ -1,4 +1,4 @@
-"""Find direct source calls to a named function across graph-v1 entry and tests."""
+"""Find direct source callers or inspect outgoing lexical dependencies across graph-v1 entry and tests."""
 import argparse
 import json
 import re
@@ -101,7 +101,7 @@ class BatchQuery(Query):
                     results=[q.report(files,module) for q in self.queries.values()])
 
 
-def analyze(root, name, module, *, batch=False):
+def analyze(root, name, module, *, batch=False, outgoing=False, depth=2, include_source=False):
     with tempfile.TemporaryDirectory(prefix='portal-callers-') as tmp:
         stage = Path(tmp).resolve()/'inputs'
         if stage.is_relative_to(root):
@@ -112,7 +112,10 @@ def analyze(root, name, module, *, batch=False):
             raise ValueError('callers needs a graph-v1 project without native bindings')
         _,entry,tests = workspace.read_manifest(stage,graph=True)
         api = PackageContext()
-        q = BatchQuery(stage,name) if batch else Query(stage,name)
+        if outgoing:
+            from portal_outgoing import OutgoingQuery
+            q=OutgoingQuery(stage,name)
+        else:q = BatchQuery(stage,name) if batch else Query(stage,name)
         old = hints.enabled
         try:
             lock = api.verify(stage)
@@ -121,7 +124,7 @@ def analyze(root, name, module, *, batch=False):
             with compiler_session():
                 for source in (entry,*tests):
                     q.scan(source,api,lock)
-            result = q.report(files,module)
+            result = q.report(files,module,depth,include_source) if outgoing else q.report(files,module)
         except (core.Error,packages.PackageError,ValueError,OSError) as exc:
             raise ValueError(str(exc).replace(str(stage)+'/','')) from exc
         finally:
@@ -150,7 +153,13 @@ def main(argv):
     p.add_argument('--format',choices=['text','compact','json'],default='text')
     p.add_argument('name',nargs='?')
     p.add_argument('--batch',nargs='+',metavar='NAME',help='resolve up to 32 distinct names in one source revision')
+    p.add_argument('--outgoing',action='store_true',help='inspect a function and its lexical source dependencies')
+    p.add_argument('--depth',type=int,choices=range(5),help='outgoing source dependency depth (default 2)')
+    p.add_argument('--include-source',action='store_true',help='include bounded exact declaration source in outgoing report')
     args = p.parse_args(argv)
+    if args.outgoing and (args.batch is not None or args.name is None):p.error('--outgoing requires a single NAME')
+    if not args.outgoing and (args.depth is not None or args.include_source):p.error('--depth and --include-source require --outgoing')
+    if args.outgoing and (len(args.name)>256 or re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',args.name) is None):p.error('--outgoing requires an identifier of at most 256 characters')
     if (args.name is None)==(args.batch is None):
         p.error('supply exactly one NAME or --batch NAME...')
     if args.batch is not None and (len(args.batch)>32 or len(set(args.batch))!=len(args.batch) or
@@ -158,12 +167,16 @@ def main(argv):
         p.error('--batch requires 1 to 32 distinct identifiers of at most 256 characters')
     try:
         result = analyze(workspace.locate(args.project),args.batch if args.batch is not None else args.name,
-                         args.module,batch=args.batch is not None)
+                         args.module,batch=args.batch is not None,outgoing=args.outgoing,
+                         depth=args.depth if args.depth is not None else 2,include_source=args.include_source)
     except (ValueError,RuntimeError,OSError,workspace.ProjectError,packages.PackageError,core.Error) as exc:
         print('portal callers: '+safe_text(str(exc)),file=sys.stderr)
         return 1
     if args.format!='text':
         print(encode(result) if args.format=='compact' else json.dumps(result,indent=2))
+    elif args.outgoing:
+        from portal_outgoing import render_text as outgoing_text
+        outgoing_text(result,safe_text)
     elif args.batch is not None:
         print('revision '+result['revision'])
         for row in result['results']:

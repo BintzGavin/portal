@@ -3,8 +3,16 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.87.** [Native qualification](qa/release-qualification-rc87.json) and [actual diagnostic tests](qa/generic-diagnostics/run.py) cover structured generic inference evidence on Linux x86-64 GNU. Source bundle manifest SHA-256: `9d93fac8cb3b965127c35700114e66da389c2bdc3ba4f33bc8ccaa56419677fc`.
+**Current recorded release: 1.22.0-rc.88.** [Native qualification](qa/release-qualification-rc88.json) and [actual source-slice tests](qa/outgoing-source-slices/run.py) cover bounded lexical dependency navigation on Linux x86-64 GNU. Source bundle manifest SHA-256: `0f5177fbe7e4f6f36b5b441fe32c55802a0ffc828f8d2d0926af114e097db02a`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Use the outgoing callers command to inspect exact source declaration ranges, resolved direct source calls and lexical function references from a pinned project revision. Depth and output limits bound the preview; local callable invocations are boundaries, not inferred runtime targets. The report does not establish runtime reachability or native type-check success.
+
+Actual two multi-module programs passed source and managed installed GCC and Clang profiles with byte-identical emitted C, original source spans and incoming/batch report parity. Independent unseen lexical shadow and module-reference controls, depth and bounds passed. Managed upgrade, rollback and reselection passed. Two identical unsigned source archives SHA-256 `0affb3b504337df5105a82cf3f9b071054f23050d0728f0774940efbff56a435`.
+
+### Previous RC87 qualification
+
+**Previous recorded release: 1.22.0-rc.87.** [Native qualification](qa/release-qualification-rc87.json) and [actual diagnostic tests](qa/generic-diagnostics/run.py) cover structured generic inference evidence on Linux x86-64 GNU. Source bundle manifest SHA-256: `9d93fac8cb3b965127c35700114e66da389c2bdc3ba4f33bc8ccaa56419677fc`.
 
 Generic inference errors can include a versioned packet describing missing, conflicting, incompatible shape and arity cases, with exact declaration/location and raw resolved type identities. Full and compact views retain byte spans, and shared project roots group only complete identical source-bound evidence. Truncated or unlocated packets stay separate. No inference behavior or automatic repair changed.
 

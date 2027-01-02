@@ -215,7 +215,9 @@ class Parser:
                 if sig!=FOREIGN_ABI[key]:raise Error('foreign signature mismatch '+library+'::'+name)
             if name in self.foreign:raise Error('duplicate foreign declaration '+name)
             self.foreign[name]=key
+        capture_declarations=getattr(self,'capture_declarations',False)
         while self.tok().kind!='eof':
+            declaration_start=self.tok() if capture_declarations else None
             public=self.at('pub')
             if public:self.take()
             if self.at('enum'):
@@ -262,7 +264,11 @@ class Parser:
                     pn=self.ident();self.take(':');pt=self.ty();params.append((pn,pt))
                     if not self.at(','):break
                     self.take(',')
-            self.take(')');self.take('->');r=self.ty();fs.append(Located((n+('<'+','.join(type_params)+'>' if type_params else ''),params,r,self.block()),self.filename,fn_token.line,fn_token.column))
+            self.take(')');self.take('->');r=self.ty();body=self.block()
+            function=Located((n+('<'+','.join(type_params)+'>' if type_params else ''),params,r,body),self.filename,fn_token.line,fn_token.column)
+            if capture_declarations:
+                function.declaration_start=declaration_start;function.declaration_end=self.t[self.i-1]
+            fs.append(function)
             if public:self.exports.add(n)
         return uses,records,fs
     def block(self):
@@ -555,7 +561,9 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 enum=enum_reference(n) if '::' in n else None
                 if enum is not None:return (k,enum,[expr(x,bound) for x in a])
                 target=n if n in bound else vector_edits.resolve(n,local) or numeric_codegen.resolve(n,local) or parts_codegen.resolve(n,local) or edit_codegen.resolve(n,local) or position_codegen.resolve(n,local) or math_codegen.resolve(n,local) or communicate.resolve(n,local) or affected.resolve(n,local) or environment_codegen.resolve(n,local) or entropy_codegen.resolve(n,local) or namespace_codegen.resolve(n,local) or byte_codec_codegen.resolve(n,local) or buffer_patch_codegen.resolve(n,local) or stage_position_codegen.resolve(n,local) or byte_ring_codegen.resolve(n,local) or gzip_encoder_codegen.resolve(n,local) or buffer_stdout_codegen.resolve(n,local) or float_wire_codegen.resolve(n,local) or map_codegen.resolve(n,local) or resolve(n,bound)
-                if observer is not None and n not in bound:observer.site(p,function,n,target)
+                if observer is not None:
+                    if n not in bound:observer.site(p,function,n,target)
+                    elif hasattr(observer,'local_site'):observer.local_site(p,function,n)
                 return (k,hints.resolved_call(n,target),[expr(x,bound) for x in a])
             if k=='tcall':
                 target=resolve(e[1])
@@ -570,7 +578,9 @@ def load_project(path,root,foreign=None,read_source=None,*,parser_factory=None,p
                 n=e[1]
                 if n in bound:return e
                 enum=enum_reference(n) if '::' in n else None
-                return (k,enum if enum is not None else resolve(n,bound))
+                target=enum if enum is not None else resolve(n,bound)
+                if observer is not None and enum is None and hasattr(observer,'reference'):observer.reference(p,function,n,target)
+                return (k,target)
             return e
         def block(ss,bound):
             bound=set(bound);out=[]

@@ -1,0 +1,29 @@
+{
+  "release": "1.22.0-rc.88",
+  "baseline": "21ae09c3d329f801ddeaa2fef681bc09819e7219",
+  "scope": "Bounded outgoing lexical source dependency slices in existing graph-v1 caller navigation; no claim of runtime reachability, successful native typing, dynamic callable inference or effects.",
+  "source_manifest_sha256": "0f5177fbe7e4f6f36b5b441fe32c55802a0ffc828f8d2d0926af114e097db02a",
+  "kit_manifest_sha256": "fe3055157564b6bf46cbf906a838a23881c180255d8ad8c938a087a6cb2d1c05",
+  "unsigned_source_archive_sha256": "0affb3b504337df5105a82cf3f9b071054f23050d0728f0774940efbff56a435",
+  "source_controls": {
+    "gcc": "passed",
+    "clang_19_pinned": "passed",
+    "two_actual_native_apps": "passed (inventory and dispatch; generated C exactly previous baseline)",
+    "old_incoming_and_batch": "exact",
+    "source_declaration_ranges": "exact CRLF/Unicode, aliases and lexical references",
+    "bounds": "depth, source byte, node, group, site and root limits with explicit truncation and frontier"
+  },
+  "installed": {
+    "source_gcc": "passed",
+    "image_clang19": "passed",
+    "managed_upgrade_rollback_reselect": "passed",
+    "log_sha256": {
+      "installed-source.log": "d073bdf73598dc0ca8050423496fe3815d3410f01b800504b6147185608f5189",
+      "installed-image.log": "d073bdf73598dc0ca8050423496fe3815d3410f01b800504b6147185608f5189",
+      "source-lifecycle.log": "03816bc5a8282eaccbe4b67a1396886a73c74207441f55208a7b755c1bbffa58",
+      "image-lifecycle.log": "08af6607bc703d6c72e6c97b9ecf8c6f325379a9af20d7a110617695647e938e"
+    }
+  },
+  "independent_review": "Fresh actual two-file resolver with lexical shadow, function references and local callable boundary: exact source slices, depth zero frontier, old incoming call result unchanged. Scoped GO.",
+  "limitations": "Linux x86-64 GNU source qualification, bounded static lexical report, no general performance or production readiness claim."
+}

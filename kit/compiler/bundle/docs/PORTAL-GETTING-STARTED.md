@@ -1,4 +1,4 @@
-# Portal source kit · 1.22.0-rc.87
+# Portal source kit · 1.22.0-rc.88
 
 Use a trusted source copy on the [supported host](SUPPORT.md). The examples use checked integers, typed JSON, local packages and Unicode. From the extracted kit use the outer README to install first. In an installed copy, set P to the absolute current/bin/portal path, then use Bash.
 
@@ -145,3 +145,7 @@ For concatenating byte strings, see [nested immutable concatenation](FIELDS.md#n
 
 
 For trusted installed libraries in a monolithic graph-v1 program, see [optional prepared shared libraries](WORKFLOWS.md#optional-prepared-shared-libraries). This route requires installed GCC; static preparation remains the default, and general Clang support does not extend to shared preparation.
+
+## Outgoing source dependency slices
+
+Use `portal callers --outgoing total --module src/inventory.portal --depth 2 --format compact` for a revision-bound lexical dependency slice. Each node carries exact source declaration byte ranges, file SHA and roots; each edge carries source call/reference sites. Add `--include-source` for exact declaration bodies within a bounded preview. Local callable invocations are listed as boundaries, not inferred dynamic targets; the report does not establish runtime reachability, effects or native type-check success. Depth controls source dependency selection, frontier counts omitted targets; bounds and any truncation are explicit. Existing incoming callers and batch modes are unchanged.
