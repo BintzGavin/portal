@@ -1,0 +1,12 @@
+{
+  "differential_cases_per_run": 1771896,
+  "rolling_digest": "b658a6799dd75903",
+  "scanner_cases_per_candidate_run": 1971969,
+  "stock_gcc": "exact",
+  "candidate_gcc": "exact",
+  "candidate_forced_sse2": "exact",
+  "candidate_portable_word": "exact",
+  "stock_clang": "exact",
+  "candidate_clang": "exact",
+  "method": "Guard-page data, exhaustive byte classification around vector lanes, random malformed and valid string scans and quotes, parser byte offsets, borrowed-vs-owned result identity, and existing output cap behavior. Stock and candidate rolling result digest identical; candidate scanner independently compared every accepted position against scalar byte predicate."
+}

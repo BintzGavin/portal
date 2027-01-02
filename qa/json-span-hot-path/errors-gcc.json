@@ -1,0 +1,17 @@
+{
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "modes": [
+    {
+      "mode": "ordinary",
+      "exact_native_pairs": 420
+    },
+    {
+      "mode": "typed",
+      "exact_native_pairs": 420
+    },
+    {
+      "mode": "graph",
+      "exact_native_pairs": 420
+    }
+  ]
+}

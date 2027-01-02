@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.95 · source release scope
+# Portal 1.22.0-rc.96 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -19,6 +19,8 @@ Local typed and graph-v1 Portal callables accept statically checked nominal enum
 ## JSON document storage
 
 This revision keeps the existing document API and the same byte, text, node and depth limits. The runtime uses bounded internal node IDs. Large objects share a key index for duplicate checks, reads and writes. Positional reads can build a separate array of child IDs. Sibling traversal and serialization retain insertion order. No new dependencies are required.
+
+String scanning and serialization share a checked span scanner for quotation marks, backslashes and unescaped C0 control bytes. On the qualified Linux x86-64 GNU host it uses baseline SSE2 and optional CPU/OS-detected AVX2 for long spans; the portable tail/fallback uses bounded word scans. Escaped ordinary runs are appended in bulk. Full-input UTF-8 validation, exact parser error byte offsets, Unicode surrogate handling, duplicate-key checks, ownership and all existing JSON limits remain unchanged. The optimization applies to both document and typed JSON codecs; it introduces no new native dependency or general performance promise.
 
 The first indexed access may scan the whole container. Key probes compare decoded bytes and can still be linear in the worst case. Removing a position can shift later entries. Use jdoc_first and jdoc_next for a sequential pass. The document owns its indexes across caller arena exits. Replacing a subtree discards its child indexes and invalidates descendants. Node IDs are local to one document and are never recycled. Edits still consume cumulative node and text budgets. Reparse periodically when necessary. Do not share mutable documents across threads.
 

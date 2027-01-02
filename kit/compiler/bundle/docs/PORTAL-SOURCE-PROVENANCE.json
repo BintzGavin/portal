@@ -806,5 +806,43 @@
       }
     },
     "scope": "Measured native hexadecimal decode SIMD and scalar optimization, complete validation before allocation, CPU-selected exact compatible paths and unchanged non-decode generated C. Monolithic Linux x86-64 GNU GCC/Clang and exercised ordinary/graph incremental invalidation; no general performance claim."
+  },
+  "rc96_native_json_spans": {
+    "baseline": "1b3da2df280ca4c28ac7391462283d3a8e4366a4",
+    "paths": {
+      "bin/portal": {
+        "before": "98b30c075822b66a3302c551bf812f273217ead42679306fcd258e1db965aeb1",
+        "after": "5622e3237561847743be1f77bc227c19b5bdbd87b30696432ff6e58143f4f8d5"
+      },
+      "bin/portal-classic": {
+        "before": "5dfa4cd43e8b94479e3ec8002ecfb73e7822223cb702038bd11206fc65f7ecd4",
+        "after": "aaba71cc3b1f4640e90c6704b003221e334b9c964237f0fb024bee604434a187"
+      },
+      "bin/portal-notices": {
+        "before": "abac1ada949164a30d2f2295e4c4962b480c105ac35b21261b01af6d82624f3e",
+        "after": "2181647e0c68d50d37b93b8ce1e5eae87ae086505c32251e91e044548ffb5b03"
+      },
+      "docs/PORTAL-GETTING-STARTED.md": {
+        "before": "fbb38cc68158de379e79c56788634a1a0c0caad9839bde4fca17c6b88d45b6fd",
+        "after": "b408997d00a4657612dd0f5e5af1b6aa3a272105ec0c823cbbc6caf5acc4178c"
+      },
+      "docs/SUPPORT.md": {
+        "before": "40b8bd081aa5099aea5e593167e8ef2084d4339cf7e71931309367557e1e32c7",
+        "after": "f185438673de37817424ddd35d504135f08ffbfead4b0ba6be34b6586db45283"
+      },
+      "lib/json_dom_runtime.h": {
+        "before": "3579ae6df69f6b842579acb9996328e4d6bc12013125269e21365b7e2c78d60b",
+        "after": "6832dd2ecb77a78c3665d62adcabf199e8013099c9e54d258e4cac199ea40068"
+      },
+      "lib/portal_lsp.py": {
+        "before": "20452387db901db23b2431e90f25dac670deb06a73b6990f6af59257a2c34053",
+        "after": "02816b39dd2585ceba250a47a6712bf747d20cb81fff66e92622edba865ab89b"
+      },
+      "support.json": {
+        "before": "947b8279597dbabfc0516293165102a65470b6fac46cc03837e25ba2a5cf9753",
+        "after": "6585bf758f4a916183d48bf36c2dc5176ca9923d8c3f232b204616d11b0cde37"
+      }
+    },
+    "scope": "Measured JSON DOM and typed codec shared bounded plain-span scanning and bulk escaped-run append. SSE2/CPU-gated AVX2 and portable word fallback; strict UTF-8, parser byte offsets, surrogate handling, ownership and JSON limits unchanged. No general speed, platform, or dense-escape claim."
   }
 }

@@ -1,0 +1,10 @@
+record Article {title:str; body:str; locale:str; id:i64;}
+fn main()->i64 {
+ let input:str=read_file(arg(1));
+ let entries:vec<Article>=vec_new<Article>();
+ let parsed:result<i64>=json_append<Article>(input,entries);
+ if !is_ok(parsed){eprint(error(parsed));return 2;}
+ let serialized:result<str>=json_encode_array<Article>(entries);
+ if !is_ok(serialized){eprint(error(serialized));return 3;}
+ print(value(serialized));return 0;
+}

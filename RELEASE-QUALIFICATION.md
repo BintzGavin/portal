@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.95.** [Qualification](qa/release-qualification-rc95.json) and [native hex decode evidence](qa/hex-decode-hot-path/EVIDENCE.md) cover a measured SIMD/scalar hot-path optimization. Source bundle manifest SHA-256: `7572b8db8a47da69ba8ff82d2124ed646e4ddb632b1c8fe2069d98e7b9020173`.
+**Current recorded release: 1.22.0-rc.96.** [Qualification](qa/release-qualification-rc96.json) and [JSON span evidence](qa/json-span-hot-path/EVIDENCE.md) cover the measured native JSON scanner and escaped-run copy optimization. Source bundle manifest SHA-256: `009f2f7953840523a55e3b3c8d16768faeac13e6ccf375d4a120705880118966`.
 <!-- END CURRENT RELEASE PROOF -->
+
+Native DOM reports and typed multilingual catalogs improved with exact canonical byte outputs. On the measured host, pinned 25-pair child CPU medians improved 2.21–2.51× for reports and 1.63–1.82× for typed catalog. Dense short-field CPU controls were near parity or modest gain; a slower contended installed wall cohort remains recorded. Native malformed/error-offset and frozen numeric JSON controls, scanner guard pages, ownership, prior hex C/binary parity and ordinary/graph incremental invalidation passed. The source/image RC95 upgrade, rollback and reselection rebuilt exact executables and verified inventory. Two independently built unsigned source archives matched SHA-256 `21df8ca60f027544787ab3087f9127972052ced4adbc2c8cb2648c1f21aca2ca`. No altered JSON limits or universal speed claim.
+
+### Previous RC95 qualification
+
+**Previous recorded release: 1.22.0-rc.95.** [Qualification](qa/release-qualification-rc95.json) and [native hex decode evidence](qa/hex-decode-hot-path/EVIDENCE.md) cover a measured SIMD/scalar hot-path optimization. Source bundle manifest SHA-256: `7572b8db8a47da69ba8ff82d2124ed646e4ddb632b1c8fe2069d98e7b9020173`.
 
 Native exact-output artifact and variable-record workloads improved in measured whole executable runs on GCC and Clang. The exact RC95 source achieved 1.06× and 1.13× the matched memory-only comparator time at 32 and 128 MiB input. No new safety limits, allocation before validation, or altered byte/error semantics. Previous codec controls, SIMD fallback guards, unrelated C parity, incremental invalidation and prior width-worker checks passed. Managed source and image RC94 upgrade, rollback and reselection reconstructed exact old and new executables and verified inventories. Two independently built unsigned source archives matched SHA-256 `8923d430466f3ee8f34a4e3871e4171132ef23b93bbd0d44908bec56b0bcc035`. These are focused observed results, not a universal speed or new host claim.
 

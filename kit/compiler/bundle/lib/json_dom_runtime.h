@@ -145,18 +145,82 @@ static void jd_utf8(LB *b,unsigned v){
  if(v<65536){lt_buffer_byte(b,224|(v>>12));lt_buffer_byte(b,128|((v>>6)&63));lt_buffer_byte(b,128|(v&63));return;}
  lt_buffer_byte(b,240|(v>>18));lt_buffer_byte(b,128|((v>>12)&63));lt_buffer_byte(b,128|((v>>6)&63));lt_buffer_byte(b,128|(v&63));
 }
+/* Return exact offset of the next quote, slash, or C0 control byte.
+ * All loads are contained in the supplied span. UTF-8 validation remains
+ * the existing complete-document check, not a responsibility of this scan. */
+static size_t jd_special_scalar(const unsigned char *p,size_t n){
+ size_t i=0;while(i<n){unsigned char c=p[i];if(c<32||c=='"'||c=='\\')break;i++;}return i;
+}
+static size_t jd_special_word(const unsigned char *p,size_t n){
+ const uint64_t ones=UINT64_C(0x0101010101010101),high=UINT64_C(0x8080808080808080);
+ size_t i=0;
+ for(;n-i>=8;i+=8){
+  uint64_t w;memcpy(&w,p+i,8);
+  uint64_t q=w^UINT64_C(0x2222222222222222),b=w^UINT64_C(0x5c5c5c5c5c5c5c5c);
+  /* May report an extra affected lane; scalar check resolves full word. */
+  if((((q-ones)&~q)|((b-ones)&~b)|((w-UINT64_C(0x2020202020202020))&~w))&high){
+   size_t k=jd_special_scalar(p+i,8);if(k<8)return i+k;
+  }
+ }
+ return i+jd_special_scalar(p+i,n-i);
+}
+
+#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+#include <emmintrin.h>
+static inline unsigned jd_special_mask(__m128i v){
+ __m128i q=_mm_cmpeq_epi8(v,_mm_set1_epi8('"')),b=_mm_cmpeq_epi8(v,_mm_set1_epi8('\\'));
+ __m128i c=_mm_cmpeq_epi8(_mm_subs_epu8(v,_mm_set1_epi8(31)),_mm_setzero_si128());
+ return (unsigned)_mm_movemask_epi8(_mm_or_si128(_mm_or_si128(q,b),c));
+}
+static size_t jd_special_sse(const unsigned char *p,size_t n){
+ size_t i=0;
+ for(;n-i>=16;i+=16){
+  unsigned mask=jd_special_mask(_mm_loadu_si128((const __m128i*)(p+i)));
+  if(mask)return i+(unsigned)__builtin_ctz(mask);
+ }
+ return i+jd_special_word(p+i,n-i);
+}
+#endif
+
+#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+#include <immintrin.h>
+__attribute__((target("avx2"))) static size_t jd_special_avx(const unsigned char *p,size_t n){
+ size_t i=0;
+ for(;n-i>=32;i+=32){
+  __m256i v=_mm256_loadu_si256((const __m256i*)(p+i));
+  __m256i q=_mm256_cmpeq_epi8(v,_mm256_set1_epi8('"')),b=_mm256_cmpeq_epi8(v,_mm256_set1_epi8('\\'));
+  __m256i c=_mm256_cmpeq_epi8(_mm256_subs_epu8(v,_mm256_set1_epi8(31)),_mm256_setzero_si256());
+  unsigned mask=(unsigned)_mm256_movemask_epi8(_mm256_or_si256(_mm256_or_si256(q,b),c));
+  if(mask)return i+(unsigned)__builtin_ctz(mask);
+ }
+ return i+jd_special_sse(p+i,n-i);
+}
+#endif
+static inline size_t jd_special(const unsigned char *p,size_t n){
+#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+ /* Typical small strings finish in the first vector before ISA dispatch. */
+ if(n>=16){
+  unsigned mask=jd_special_mask(_mm_loadu_si128((const __m128i*)p));
+  if(mask)return (unsigned)__builtin_ctz(mask);
+  if(n-16>=128&&__builtin_cpu_supports("avx2"))return 16+jd_special_avx(p+16,n-16);
+  return 16+jd_special_sse(p+16,n-16);
+ }
+#endif
+ return jd_special_word(p,n);
+}
 /* Result borrowed input for plain strings, temporary owned decoded bytes otherwise. */
 static bool jd_string(JDParser *p,S *out,LB *scratch){
  if(!jd_take(p,'"'))return false;size_t start=p->i;
- while(p->i<p->s.n){unsigned char c=p->s.p[p->i++];
-  if(c=='"'){*out=(S){p->s.p+start,p->i-start-1};return true;}
-  if(c<32)return false;if(c=='\\'){p->i--;break;}
- }
- if(p->i>=p->s.n)return false;
+ p->i+=jd_special(p->s.p+p->i,p->s.n-p->i);
+ if(p->i==p->s.n)return false;
+ unsigned char c=p->s.p[p->i];
+ if(c=='"'){*out=(S){p->s.p+start,p->i-start};p->i++;return true;}
+ if(c<32){p->i++;return false;}
+ /* The first special byte is a backslash. Preserve ordinary runs by span,
+    not one buffer append per byte after the first escape. */
  lt_buffer_append(scratch,(S){p->s.p+start,p->i-start});
- while(p->i<p->s.n){unsigned char c=p->s.p[p->i++];
-  if(c=='"'){*out=(S){scratch->p,scratch->n};return true;}if(c<32)return false;
-  if(c!='\\'){lt_buffer_byte(scratch,c);continue;}
+ while(p->i<p->s.n){
+  p->i++; /* consume the known backslash */
   if(p->i>=p->s.n)return false;c=p->s.p[p->i++];
   switch(c){
    case '"':case '\\':case '/':lt_buffer_byte(scratch,c);break;
@@ -167,6 +231,12 @@ static bool jd_string(JDParser *p,S *out,LB *scratch){
     else if(v>=0xdc00&&v<=0xdfff)return false;jd_utf8(scratch,v);break;}
    default:return false;
   }
+  size_t run=jd_special(p->s.p+p->i,p->s.n-p->i);
+  if(run)lt_buffer_append(scratch,(S){p->s.p+p->i,run});p->i+=run;
+  if(p->i==p->s.n)return false;
+  c=p->s.p[p->i];
+  if(c=='"'){p->i++;*out=(S){scratch->p,scratch->n};return true;}
+  if(c<32){p->i++;return false;}
  }
  return false;
 }
@@ -263,14 +333,16 @@ static bool jd_append(LB *b,S s){if(s.n>JD_MAX_BYTES-b->n)return false;lt_buffer
 static bool jd_char(LB *b,unsigned char c){return jd_append(b,(S){&c,1});}
 static bool jd_quote(LB *b,S s){
  if(!jd_char(b,'"'))return false;size_t start=0;static const char hex[]="0123456789abcdef";
- for(size_t i=0;i<s.n;i++){unsigned char c=s.p[i];if(c>=32&&c!='"'&&c!='\\')continue;
-  if(i>start&&!jd_append(b,(S){s.p+start,i-start}))return false;
-  unsigned char z[6]={'\\',0,0,0,0,0};size_t n=2;
+ while(start<s.n){
+  size_t run=jd_special(s.p+start,s.n-start);
+  if(run&&!jd_append(b,(S){s.p+start,run}))return false;start+=run;
+  if(start==s.n)break;
+  unsigned char c=s.p[start++],z[6]={'\\',0,0,0,0,0};size_t n=2;
   if(c=='"'||c=='\\')z[1]=c;else if(c==8)z[1]='b';else if(c==12)z[1]='f';else if(c==10)z[1]='n';else if(c==13)z[1]='r';else if(c==9)z[1]='t';
   else{z[1]='u';z[2]='0';z[3]='0';z[4]=hex[c>>4];z[5]=hex[c&15];n=6;}
-  if(!jd_append(b,(S){z,n}))return false;start=i+1;
+  if(!jd_append(b,(S){z,n}))return false;
  }
- return (start==s.n||jd_append(b,(S){s.p+start,s.n-start}))&&jd_char(b,'"');
+ return jd_char(b,'"');
 }
 static bool jd_write(JDoc *d,size_t id,LB *b){
  JDNode *n=&d->p[id];if(n->kind==3)return jd_quote(b,n->text);

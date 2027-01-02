@@ -1,0 +1,44 @@
+{
+  "incremental": [
+    {
+      "mode": [
+        "ordinary"
+      ],
+      "old_compiled_count": 3,
+      "candidate_recompiled_count": 3,
+      "unchanged_reuse_compiled_count": 0,
+      "wire_sha256": "922a939a958a8b7b1d11df85e67c4e1f897d7daf6a00b3aa279ccc53bfcce3a5"
+    },
+    {
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "old_compiled_count": 2,
+      "candidate_recompiled_count": 2,
+      "unchanged_reuse_compiled_count": 0,
+      "wire_sha256": "922a939a958a8b7b1d11df85e67c4e1f897d7daf6a00b3aa279ccc53bfcce3a5"
+    }
+  ],
+  "non_json_parity": [
+    {
+      "mode": [
+        "ordinary"
+      ],
+      "sha256": "be92d2a8ef3bba769720f1609f3a359e4dff31ebb69b7dc36fb56ec73836174f"
+    },
+    {
+      "mode": [
+        "--callables"
+      ],
+      "sha256": "be92d2a8ef3bba769720f1609f3a359e4dff31ebb69b7dc36fb56ec73836174f"
+    },
+    {
+      "mode": [
+        "--edition",
+        "graph-v1"
+      ],
+      "sha256": "6b6ad36268656551bc4280853d9238f5f3eaa2a02626b061ab04062d3c3787f3"
+    }
+  ]
+}
