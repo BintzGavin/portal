@@ -616,7 +616,15 @@ static M *lt_map_str_i64(void){M *m=lt_alloc(sizeof(*m));*m=(M){.owner=lt_region
 static void lt_rehash(M *m){size_t c=lt_grow(m->c);if(c>SIZE_MAX/sizeof(Entry))lt_panic("map overflow");Entry *p=lt_alloc_in(m->owner,c*sizeof(Entry));memset(p,0,c*sizeof(Entry));
 for(size_t i=0;i<m->c;i++)if(m->p[i].key.p)p[lt_slot(p,c,m->p[i].key)]=m->p[i];
 lt_release(m->p);m->p=p;m->c=c;}
-static void lt_map_put(M *m,S key,I x){if(!m->c||m->n>=m->c-m->c/4)lt_rehash(m);size_t i=lt_slot(m->p,m->c,key);if(!m->p[i].key.p){m->n++;m->p[i]=(Entry){lt_copy_in(m->owner,key),x};}else m->p[i].value=x;}
+static void lt_map_put(M *m,S key,I x){
+ if(!m->c)lt_rehash(m);
+ size_t i=lt_slot(m->p,m->c,key);
+ /* Updating a present key does not increase membership. Do not grow a
+    threshold-sized table merely to replace its scalar value. */
+ if(m->p[i].key.p){m->p[i].value=x;return;}
+ if(m->n>=m->c-m->c/4){lt_rehash(m);i=lt_slot(m->p,m->c,key);}
+ m->n++;m->p[i]=(Entry){lt_copy_in(m->owner,key),x};
+}
 /* Insert iff absent; existing value is untouched, return false on duplicate. */
 static bool lt_map_insert_new(M *m,S key,I x){
  if(!m->c)lt_rehash(m);

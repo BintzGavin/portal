@@ -1,4 +1,4 @@
-# Portal 1.22.0-rc.71 · source release scope
+# Portal 1.22.0-rc.72 · source release scope
 
 This is a source-only release candidate derived from earlier Portal kits. It retains the standard packages. This revision selects runtime components during closed graph-v1 monolithic compilation. Incremental, debug, prepared and policy builds keep the full runtime umbrella. Use the matching SDK headers when rebuilding generated C. Older demonstration directories, generated snapshots and historical tutorials remain in that private archive. See the [current walkthrough](PORTAL-GETTING-STARTED.md), [notice handling](NOTICES.md), [historical source claims](PORTAL-SOURCE-PROVENANCE.json) and [Unicode input hashes](UNICODE-PROVENANCE.json). Project source is Apache-2.0; the Unicode material retains its own notices.
 
@@ -114,3 +114,5 @@ RC59 adds optional retained native runtime-header checks for changed-source edit
 RC60 improves [authored module call arity diagnostics](PROJECT-CHECK.md#authored-module-call-arity) on ordinary, typed and graph-v1 compilation. Additional direct-call counts are bounded, reported after a real semantic refusal and are not general multi-error recovery. Successful native output is unchanged.
 
 RC71 extends deferred cleanup to ordinary lexical blocks, loops and arenas. Argument capture and prior function-scope behavior are preserved. See [deferred cleanup](FRONTEND.md#function-scope-deferred-cleanup).
+
+RC72 corrects legacy string-key map replacement at the growth threshold: replacing an existing value does not grow capacity. Key hashing, typed maps, and entry layout are unchanged.

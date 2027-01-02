@@ -3,8 +3,14 @@
 ## Release qualification
 
 <!-- BEGIN CURRENT RELEASE PROOF -->
-**Current recorded release: 1.22.0-rc.71.** The [installed qualification](qa/release-qualification-rc71.json) and [lexical cleanup runner](qa/lexical-defer-native.py) passed on Linux x86-64 using GCC and Clang with source and locally precompiled frontend installations. Source bundle manifest SHA-256: `48f11826c156515bc9e74808d604e7a45c6d07fc734cb1b4377e5745c20378b4`.
+**Current recorded release: 1.22.0-rc.72.** [Installed qualification](qa/release-qualification-rc72.json) and [native map allocation runner](qa/legacy-map-threshold.py) verify the legacy existing-key replacement correction on Linux x86-64 with GCC and Clang, source and locally precompiled frontend. Source bundle manifest SHA-256: `0d68ddc51ffd33227bcbda3e6df38ca1722ee3c896d7724a1fad1b22c39070e2`.
 <!-- END CURRENT RELEASE PROOF -->
+
+A legacy string-key map replaces an existing value without increasing membership. At thresholds of 12, 24, 48, 96 and 192 entries, the preceding implementation doubled its table on updates. Actual tracked runs now retain capacities 16, 32, 64, 128 and 256 and perform no table allocation for those updates. True new insertion, duplicate handling, original FNV hash, typed map behavior and entry layout are unchanged. Eight unaffected native executable comparisons were byte-identical. The installed large legacy inventory application matched its independent oracle on both profiles and drivers. Native experimental shard correctness and managed upgrade/rollback/reselection passed. Two unsigned source packages rebuilt byte-identically (SHA-256 `eec9ed3ed99af66a0b032439b1e3cdbf5904c23aff085a7b55566be677106727`). These are scoped resource and correctness results, not blanket runtime speed or new platform claims.
+
+### Previous RC71 qualification
+
+**Current recorded release: 1.22.0-rc.71.** The [installed qualification](qa/release-qualification-rc71.json) and [lexical cleanup runner](qa/lexical-defer-native.py) passed on Linux x86-64 using GCC and Clang with source and locally precompiled frontend installations. Source bundle manifest SHA-256: `48f11826c156515bc9e74808d604e7a45c6d07fc734cb1b4377e5745c20378b4`.
 
 Ordinary named functions now support lexical `defer` in conditionals, loop bodies and nested arenas. The two independent native applications repeatedly open and close actual files and SQLite databases/statements, with normal fallthrough, early return, checked error, break and continue. Across both installed profiles, 156 new native executions and 12 exact legacy emitted-C controls passed. Both SQLite test databases remained byte-identical. Existing deferred cleanup, tracked resource accounting, retained artifacts and incremental edit controls passed. Experimental function sharding retained its exact default-disabled bytes, active/warm/edit behavior and conservative translation-unit state fallback.
 

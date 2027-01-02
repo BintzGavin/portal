@@ -1,0 +1,43 @@
+{
+  "release": "1.22.0-rc.72",
+  "scope": "Linux x86-64 native GCC and Clang, installed source and locally precompiled frontend",
+  "source_manifest_sha256": "0d68ddc51ffd33227bcbda3e6df38ca1722ee3c896d7724a1fad1b22c39070e2",
+  "unsigned_source_package_sha256": "eec9ed3ed99af66a0b032439b1e3cdbf5904c23aff085a7b55566be677106727",
+  "actual_allocation_controls": {
+    "thresholds": [
+      12,
+      24,
+      48,
+      96,
+      192
+    ],
+    "baseline_capacity": [
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "corrected_capacity": [
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "baseline_existing_update_allocations": 1,
+    "corrected_existing_update_allocations": 0,
+    "entry_bytes": 24,
+    "duplicate_new_membership_and_owned_keys": "passed",
+    "tracked_blocks_readers": 0,
+    "installed_profiles": 2,
+    "C_drivers": 2
+  },
+  "unaffected_binaries_exact": 8,
+  "actual_large_legacy_app_oracle": "passed on both installed profiles and drivers",
+  "independent_source_review": "existing hash, rehash, layout and typed map paths unchanged; scoped resource fix only",
+  "experimental_function_shards": "native active/warm/body/ABI/failed artifact/unknown library/pool/default exact passed",
+  "managed_lifecycle": "upgrade RC71 / rollback / reselect and inventory passed",
+  "two_unsigned_packages": "byte-identical; all five expected outputs verified",
+  "general_speed_claim": null
+}
